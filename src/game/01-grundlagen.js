@@ -18,9 +18,10 @@ const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 let st=document.createElement('canvas'),sx=st.getContext('2d');
 let tc=document.createElement('canvas'),tx=tc.getContext('2d');let terrDirty=true;
 let st2=document.createElement('canvas'),sx2=st2.getContext('2d'),tc2=document.createElement('canvas'),tx2=tc2.getContext('2d'),sJob=null,fadeT=-1;
-const dpr=Math.min(MOB?1.5:2,window.devicePixelRatio||1);
+/* DPR0 = volle Auflösung; dpr = aktuelle Zeichen-Auflösung (wird bei Ruckeln automatisch gesenkt, siehe 23-schleife) */
+const DPR0=Math.min(MOB?1.5:2,window.devicePixelRatio||1);let dpr=DPR0;
 cv.width=VW*dpr;cv.height=VH*dpr;const sv=document.createElement('canvas'),svx=sv.getContext('2d');sv.width=cv.width;sv.height=cv.height;let SS=2,TS=1,svOK=false,stAge=0;
-function sizeWorld(w,h){WW=w;HH=h;SS=Math.min(dpr*2,Math.sqrt((MOB?4e6:8e6)/(WW*HH)));TS=Math.min(SS,Math.sqrt((MOB?2e6:4e6)/(WW*HH)));st.width=Math.ceil(WW*SS);st.height=Math.ceil(HH*SS);tc.width=Math.ceil(WW*TS);tc.height=Math.ceil(HH*TS);terrDirty=true;svOK=false;cam.z=zMin();camClamp()}
+function sizeWorld(w,h){WW=w;HH=h;SS=Math.min(DPR0*2,Math.sqrt((MOB?4e6:8e6)/(WW*HH)));TS=Math.min(SS,Math.sqrt((MOB?2e6:4e6)/(WW*HH)));st.width=Math.ceil(WW*SS);st.height=Math.ceil(HH*SS);tc.width=Math.ceil(WW*TS);tc.height=Math.ceil(HH*TS);terrDirty=true;svOK=false;cam.z=zMin();camClamp()}
 ctx.setTransform(dpr,0,0,dpr,0,0);sx.setTransform(dpr,0,0,dpr,0,0);tx.setTransform(dpr,0,0,dpr,0,0);
 const cam={z:1,x:0,y:0},camR={z:1,x:0,y:0};let camT=0;
 const ZMAX=3;
@@ -30,7 +31,10 @@ function camMoved(){camClamp();camT=.25;const tp=document.getElementById('tip');
 const camXf=(c,o)=>c.setTransform(dpr*o.z,0,0,dpr*o.z,-o.x*o.z*dpr,-o.y*o.z*dpr);
 /* statische Ebene (gerendert mit camR) in die aktuelle Kamera einblenden */
 let sharpOn=false,sharpT=0; // scharfe Ebene weich einblenden statt hart umschalten (Flackern beim Zoomen)
-function blitStatic(c){c.save();camXf(c,cam);const dn=cam.z*dpr<SS*.7;if(dn){c.imageSmoothingQuality='high'}c.drawImage(st,0,0,WW,HH);if(dn)c.imageSmoothingQuality='low';if(fadeT>=0){const k=(performance.now()-fadeT)/700;if(k<1&&!sJob&&st2.width===st.width){c.globalAlpha=1-k;c.drawImage(st2,0,0,WW,HH);c.globalAlpha=1}else fadeT=-1}if(sharpOn){const k=Math.min(1,(performance.now()-sharpT)/180);c.setTransform(1,0,0,1,0,0);c.globalAlpha=k;c.drawImage(sv,0,0);c.globalAlpha=1}c.restore()}
+function blitStatic(c){c.save();camXf(c,cam);const dn=cam.z*dpr<SS*.7&&camT<=0;if(dn){c.imageSmoothingQuality='high'}
+  // nur den sichtbaren Ausschnitt der Weltkarte kopieren (grosse Texturen sind auf schwachen Grafikchips teuer)
+  {const x0=Math.max(0,Math.floor(cam.x-2)),y0=Math.max(0,Math.floor(cam.y-2)),x1=Math.min(WW,Math.ceil(cam.x+VW/cam.z+2)),y1=Math.min(HH,Math.ceil(cam.y+VH/cam.z+2)),K=st.width/WW;
+   if(x1>x0&&y1>y0&&!(sharpOn&&performance.now()-sharpT>200&&c===ctx))c.drawImage(st,x0*K,y0*K,(x1-x0)*K,(y1-y0)*K,x0,y0,x1-x0,y1-y0)}if(dn)c.imageSmoothingQuality='low';if(fadeT>=0){const k=(performance.now()-fadeT)/700;if(k<1&&!sJob&&st2.width===st.width){c.globalAlpha=1-k;c.drawImage(st2,0,0,WW,HH);c.globalAlpha=1}else fadeT=-1}if(sharpOn){const k=Math.min(1,(performance.now()-sharpT)/180);c.setTransform(1,0,0,1,0,0);c.globalAlpha=k;c.drawImage(sv,0,0);c.globalAlpha=1}c.restore()}
 (()=>{const P=CanvasRenderingContext2D.prototype,o=P.arc;if(!o.__cl){P.arc=function(x,y,r,a,b,cc){return o.call(this,x,y,r>0?r:0,a,b,cc)};P.arc.__cl=1}
   const oe=P.ellipse;if(oe&&!oe.__cl){P.ellipse=function(x,y,rx,ry,...q){return oe.call(this,x,y,rx>0?rx:0,ry>0?ry:0,...q)};P.ellipse.__cl=1}})();
 const $=id=>document.getElementById(id);
