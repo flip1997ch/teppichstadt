@@ -1,0 +1,181 @@
+/* ================= Wegnetz ================= */
+function addNode(x,y){const n={id:nid++,x,y};nodes.push(n);NM.set(n.id,n);return n}
+function addEdge(a,b,pts,lv){const e={id:eid++,a:a.id,b:b.id,lv,pts,cum:cumOf(pts),jam:0};e.len=e.cum[e.cum.length-1];edges.push(e);EM.set(e.id,e);return e}
+function delEdge(e){edges=edges.filter(x=>x!==e);EM.delete(e.id)}
+function deg(n){let k=0;for(const e of edges)if(e.a===n.id||e.b===n.id)k++;return k}
+function splitEdge(e,s){
+  const A=NM.get(e.a),B=NM.get(e.b);
+  if(s<10)return A;if(s>e.len-10)return B;
+  const p=at(e.pts,e.cum,s),n=addNode(p[0],p[1]);
+  const p1=[],p2=[[p[0],p[1]]];
+  for(let k=0;k<e.pts.length;k++){if(e.cum[k]<s)p1.push(e.pts[k]);else if(e.cum[k]>s)p2.push(e.pts[k])}
+  p1.push([p[0],p[1]]);
+  delEdge(e);const e1=addEdge(A,n,p1,e.lv),e2=addEdge(n,B,p2,e.lv);
+  return n;
+}
+function snapAt(x,y,r){
+  let bn=null,bd=r;for(const n of nodes){const d=hyp(n.x-x,n.y-y);if(d<bd){bd=d;bn=n}}
+  if(bn)return{node:bn};
+  let be=null,bs=0;bd=r;for(const e of edges){const q=nearestOn(e.pts,e.cum,x,y);if(q.d<bd){bd=q.d;be=e;bs=q.s}}
+  if(be)return{edge:be,s:bs};return null;
+}
+function nearEdge(x,y,r){let be=null,bd=r,bs=0;for(const e of edges){const q=nearestOn(e.pts,e.cum,x,y);if(q.d<bd){bd=q.d;be=e;bs=q.s}}return be?{e:be,s:bs,d:bd}:null}
+function waterLen(pts){let w=0;for(let k=1;k<pts.length;k++){const mx=(pts[k][0]+pts[k-1][0])/2,my=(pts[k][1]+pts[k-1][1])/2;if(isWater(mx,my))w+=hyp(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1])}return w}
+function strokeCost(pts,lv){const c=cumOf(pts),L=c[c.length-1],w=waterLen(pts);return Math.ceil((L-w)*PXCOST[lv]+w*PXCOST[lv]*3)}
+/* Prüft, ob ein Strich einem bestehenden Weg folgt (dann: Ausbau) */
+function upgradeTargets(raw,lv){
+  const span=new Map;let on=0;
+  for(const p of raw){const q=nearEdge(p[0],p[1],9);if(q){on++;const o=span.get(q.e.id)||{e:q.e,lo:1e9,hi:-1};o.lo=Math.min(o.lo,q.s);o.hi=Math.max(o.hi,q.s);span.set(q.e.id,o)}}
+  if(!(on>=raw.length*.9&&raw.length>2))return null;
+  return [...span.values()].filter(o=>o.e.lv<lv&&o.hi-o.lo>=Math.min(o.e.len*.5,30)).map(o=>o.e);
+}
+function upgradeCost(list,lv){let c=0;for(const e of list){const w=waterLen(e.pts);c+=Math.ceil(((e.len-w)+w*3)*(PXCOST[lv]-PXCOST[e.lv]))}return c}
+function planStroke(raw,lv){
+  if(raw.length<2)return null;
+  const up=upgradeTargets(raw,lv);
+  if(up){const out={kind:'up',list:up,cost:upgradeCost(up,lv)},ids=new Set(up.map(e=>e.id));
+    for(const b of blds){if(!b.acc||!ids.has(b.acc.e)||'RCIBFD'.includes(b.t)&&!b.sub)continue;const e=EM.get(b.acc.e),q=nearestOn(e.pts,e.cum,b.x,b.y);
+      if(q.d<HW[lv]+rad(b)-1){if(b.t!=='S'){const p=at(e.pts,e.cum,q.s),side=Math.sign((b.x-p[0])*-p[3]+(b.y-p[1])*p[2])||1,off=HW[lv]+5+rad(b),nx=p[0]-p[3]*off*side,ny=p[1]+p[2]*off*side;if(fits(nx,ny,rad(b)*.8,b))continue}out.blocked=`Für die breitere Strasse fehlt hier der Platz neben ${b.t==='S'?'dem Bahnhof':b.t==='M'?'dem Marktplatz':b.t==='K'?'der Kirche':b.t==='E'?'der Schule':b.t==='A'?'dem Rathaus':'diesem Gebäude'}.`;break}}
+    return out}
+  let pts=smooth(raw.map(p=>[clamp(p[0],6,WW-6),clamp(p[1],6,HH-6)]));
+  const c=cumOf(pts);if(c[c.length-1]<14)return null;
+  const out={kind:'new',pts,cost:strokeCost(pts,lv)};
+  for(const b of blds)if(!'RCIBX'.includes(b.t)&&nearestOn(pts,c,b.x,b.y).d<HW[lv]+rad(b)*.55){out.blocked=`Der Weg kann nicht durch ${b.t==='M'?'den Marktplatz':b.t==='F'?'den Bauernhof':'dieses Gebäude'} führen.`;break}
+  let run=0,maxRun=0;for(let k=1;k<pts.length;k++){if(isWater(pts[k][0],pts[k][1]))run+=c[k]-c[k-1];else run=0;maxRun=Math.max(maxRun,run)}
+  for(const p of pts)if(isRock(p[0],p[1],HW[lv]-1)){out.blocked='Hier liegen Felsen im Weg. Führe den Weg daran vorbei oder entferne sie mit Abreissen.';break}
+  if(maxRun>150)out.blocked='So lange Brücken gehen nicht. Überquere den Fluss auf kürzerem Weg.';
+  out.houses=blds.filter(b=>'RCIBX'.includes(b.t)&&nearestOn(pts,c,b.x,b.y).d<HW[lv]+rad(b)*.6).length;
+  return out;
+}
+function commitStroke(plan,lv){
+  if(plan.kind==='up'){for(const e of plan.list)e.lv=lv;
+    const ids=new Set(plan.list.map(e=>e.id));
+    for(const b of blds){if(!b.acc||!ids.has(b.acc.e)||b.t==='F'||b.t==='D')continue;const e=EM.get(b.acc.e),r=rad(b),q=nearestOn(e.pts,e.cum,b.x,b.y);
+      if(q.d>=HW[lv]+r-1)continue;const p=at(e.pts,e.cum,q.s),side=Math.sign((b.x-p[0])*-p[3]+(b.y-p[1])*p[2])||1,off=HW[lv]+5+r;
+      const nx=p[0]-p[3]*off*side,ny=p[1]+p[2]*off*side;if(fits(nx,ny,r*.8,b)){b.x=nx;b.y=ny;b.acc=null}else if('RCIBX'.includes(b.t)&&!b.sub){blds=blds.filter(o=>o!==b);poof(b.x,b.y,0)}}money-=plan.cost;snd('upgrade',{spieler:true});for(const e of plan.list){const m=at(e.pts,e.cum,e.len/2);poof(m[0],m[1],1)}dirty=netDirty=true;return}
+  let pts=plan.pts;
+  // Anfang und Ende andocken
+  const ends=[];
+  for(const which of [0,1]){
+    const p=which?pts[pts.length-1]:pts[0],sn=snapAt(p[0],p[1],16);let n;
+    if(sn&&sn.node)n=sn.node;else if(sn&&sn.edge)n=splitEdge(sn.edge,sn.s);else n=addNode(p[0],p[1]);
+    if(which)pts[pts.length-1]=[n.x,n.y];else pts[0]=[n.x,n.y];ends.push(n);
+  }
+  if(ends[0]===ends[1]&&cumOf(pts).slice(-1)[0]<60)return;
+  // Kreuzungen mit bestehenden Wegen
+  const cuts=[];
+  for(let k=1;k<pts.length;k++)for(const e of edges){
+    if(e.a===ends[0].id&&k<4||e.b===ends[0].id&&k<4)continue;
+    for(let j=1;j<e.pts.length;j++){const r=segX(pts[k-1],pts[k],e.pts[j-1],e.pts[j]);if(!r)continue;
+      const x=pts[k-1][0]+(pts[k][0]-pts[k-1][0])*r[0],y=pts[k-1][1]+(pts[k][1]-pts[k-1][1])*r[0];
+      cuts.push({k,t:r[0],x,y})}}
+  const c0=cumOf(pts),Ltot=c0[c0.length-1];
+  const cutList=[];
+  for(const cu of cuts){const s=c0[cu.k-1]+cu.t*(c0[cu.k]-c0[cu.k-1]);if(s<14||s>Ltot-14)continue;if(cutList.some(o=>Math.abs(o.s-s)<14))continue;cutList.push({s,x:cu.x,y:cu.y})}
+  cutList.sort((a,b)=>a.s-b.s);
+  const junc=[{s:0,n:ends[0]}];
+  for(const cu of cutList){const sn=snapAt(cu.x,cu.y,3);let n;
+    if(sn&&sn.node)n=sn.node;else if(sn&&sn.edge)n=splitEdge(sn.edge,sn.s);else continue;
+    if(junc[junc.length-1].n===n)continue;junc.push({s:cu.s,n})}
+  junc.push({s:Ltot,n:ends[1]});
+  if(junc.length===2&&junc[0].n===junc[1].n){const m=at(pts,c0,Ltot/2);junc.splice(1,0,{s:Ltot/2,n:addNode(m[0],m[1])})}
+  let added=0;
+  for(let k=1;k<junc.length;k++){
+    const A=junc[k-1],B=junc[k];if(A.n===B.n)continue;
+    const seg=[[A.n.x,A.n.y]];for(let j=0;j<pts.length;j++)if(c0[j]>A.s+3&&c0[j]<B.s-3)seg.push(pts[j]);seg.push([B.n.x,B.n.y]);
+    if(cumOf(seg).slice(-1)[0]<6)continue;
+    {const sm=seg[seg.length>>1];if(edges.some(e=>(e.a===A.n.id&&e.b===B.n.id||e.a===B.n.id&&e.b===A.n.id)&&nearestOn(e.pts,e.cum,sm[0],sm[1]).d<8))continue;}
+    addEdge(A.n,B.n,seg,lv);added++;
+  }
+  for(const n of nodes.slice())if(!edges.some(e=>e.a===n.id||e.b===n.id)){nodes=nodes.filter(o=>o!==n);NM.delete(n.id)}
+  if(!added){netDirty=true;return}
+  money-=plan.cost;
+  for(const b of blds.slice())if('RCIBX'.includes(b.t)&&nearestOn(pts,c0,b.x,b.y).d<HW[lv]+rad(b)*.6){blds=blds.filter(o=>o!==b);cars=cars.filter(c=>c.src!==b&&c.dst!==b);poof(b.x,b.y,0)}
+  // Bäume und Felder weichen
+  const hw=HW[lv];
+  trees=trees.filter(t=>nearestOn(pts,c0,t.x,t.y).d>hw+t.r*.4);
+  fields=fields.filter(f=>nearestOn(pts,c0,f.x,f.y).d>hw+Math.min(f.w,f.h)*.45);
+  cows=cows.filter(c=>fields.includes(c.fl));
+  for(let k=0;k<pts.length;k+=4)if(Math.random()<.5)parts.push({x:pts[k][0],y:pts[k][1],t:-k*.004,k:2});
+  snd('weg',{stufe:lv,laenge:Ltot});
+  dirty=netDirty=true;
+}
+/* Gebäude, die ein Kreisel überdecken würde, rücken nach aussen oder weichen */
+function ringClear(n,apply){
+  const R=RR(n)+6,hits=blds.filter(b=>b.t!=='D'&&hyp(b.x-n.x,b.y-n.y)<R+rad(b));let bad=null;const moves=[];
+  for(const b of hits){const a=Math.atan2(b.y-n.y,b.x-n.x),r=rad(b);let done=false;
+    for(const ex of [2,8,14,22]){const dd=R+r+ex,nx=n.x+Math.cos(a)*dd,ny=n.y+Math.sin(a)*dd;
+      let ok=true;for(const e of edges){if(nearestOn(e.pts,e.cum,nx,ny).d<HW[e.lv]+r*.8){ok=false;break}}
+      if(ok&&fits(nx,ny,r*.85,b)){moves.push([b,nx,ny]);done=true;break}}
+    if(!done){if('RCIBX'.includes(b.t)&&!b.sub)moves.push([b,null]);else{bad=b;break}}}
+  if(bad)return `Für den Kreisel müsste ${TYPEN[bad.t]?TYPEN[bad.t][0]:'ein Gebäude'} weichen. Setze ihn an eine andere Kreuzung.`;
+  if(apply)for(const [b,nx,ny] of moves){if(nx===null){b.dead=true;poof(b.x,b.y,0)}else{b.x=nx;b.y=ny;b.acc=null;b.born=now;clearTrees(nx,ny,rad(b))}}
+  if(apply&&blds.some(b=>b.dead)){blds=blds.filter(b=>!b.dead);cars=cars.filter(o=>!o.src.dead&&!o.dst.dead)}
+  if(apply&&moves.length)dirty=netDirty=true;return null}
+function placeCtrl(x,y){
+  const [k,c,nm]=CTRL[tool];let n=pickNode(x,y,24);
+  if(n){if(n.k===k){money+=c/2;n.k=null;poof(n.x,n.y,0);snd('abriss')}else{if(money<c){snd('fehler');toast(`Dafür fehlen noch ${fr(c-money)}.`);return}const old=n.k;n.k=k;if(k==='R'){const bl=ringClear(n,false);if(bl){n.k=old;snd('fehler');toast(bl);return}ringClear(n,true)}money-=c;n.t=0;poof(n.x,n.y,1);snd('upgrade',{spieler:true,x:n.x,y:n.y})}
+    dirty=netDirty=true;calcNet();rerouteAll();return}
+  if(nodes.some(q=>hyp(q.x-x,q.y-y)<26)||nearEdge(x,y,HW[3]+8)){snd('fehler');toast('Hier treffen nur zwei Wege zusammen. Kreisel und Ampel gehören auf eine Kreuzung oder auf freie Wiese.');return}
+  if(x<80||y<80||x>WW-80||y>HH-80){snd('fehler');toast('Zu nah am Kartenrand für eine fertige Kreuzung.');return}
+  if(isWater(x,y,24)){snd('fehler');toast('Eine Kreuzung im Wasser geht nicht. Setze sie ans Ufer.');return}
+  if(isRock(x,y,24)){snd('fehler');toast('Hier liegen Felsen. Setze die Kreuzung daneben.');return}
+  const lv=G.station?3:2,L=70,s1=[],s2=[];for(let t=-L;t<=L;t+=6){s1.push([x+t,y]);s2.push([x,y+t])}
+  const p1=planStroke(s1,lv),p2=planStroke(s2,lv);
+  if(!p1||!p2||p1.kind!=='new'||p2.kind!=='new'){snd('fehler');toast('Hier passt keine fertige Kreuzung hin.');return}
+  if(p1.blocked||p2.blocked){snd('fehler');toast(p1.blocked||p2.blocked);return}
+  const total=p1.cost+p2.cost+c;if(money<total){snd('fehler');toast(`Dafür fehlen noch ${fr(total-money)}.`);return}
+  snapCars();commitStroke(p1,lv);calcNet();remapSplits();const p2b=planStroke(s2,lv);if(p2b&&p2b.kind==='new'){commitStroke(p2b,lv)}calcNet();remapSplits();
+  n=pickNode(x,y,8);if(n){money-=c;n.k=k;n.t=0;if(k==='R')ringClear(n,true);poof(n.x,n.y,1)}else toast('Die Kreuzung ist gebaut, das Element passte aber nicht. Klicke nochmals auf die Kreuzung.');calcNet();rerouteAll();dirty=true;
+}
+function demolishAt(x,y){
+  const b=pickB(x,y);if(b&&'RCIBX'.includes(b.t)&&!b.sub){if(b.cons&&b.cons.merge){const ids=new Set(b.cons.merge);for(const o of blds)if(ids.has(o.id))o.merging=false}blds=blds.filter(o=>o!==b);cars=cars.filter(c=>c.dst!==b&&c.src!==b);poof(b.x,b.y,0);snd('abriss');dirty=netDirty=true;return true}
+  const q=nearEdge(x,y,12);
+  if(q){const e=q.e,w=waterLen(e.pts);money+=Math.floor(((e.len-w)+w*3)*PXCOST[e.lv]*.5);
+    delEdge(e);cars=cars.filter(c=>{if(c.legs.some(L=>L.e===e.id)){poof(c.dx,c.dy,0);return false}return true});
+    for(const id of [e.a,e.b]){const n=NM.get(id);if(n&&deg(n)===0){nodes=nodes.filter(o=>o!==n);NM.delete(id)}}
+    for(let k=0;k<e.pts.length;k+=3)parts.push({x:e.pts[k][0],y:e.pts[k][1],t:-k*.003,k:0});
+    mergeDeg2();snd('abriss');dirty=netDirty=true;return true}
+  const hit=trees.filter(t=>hyp(t.x-x,t.y-y)<t.r+4);if(hit.length){const hs=new Set(hit);trees=trees.filter(o=>!hs.has(o));for(const t of hit)poof(t.x,t.y,0);snd('abriss');markR(x,y,52);return true} // im Wald überlappen Bäume: alle unter dem Klick fällen
+  const k=rockAt(x,y);if(k){const c=rockCost(k);if(money<c){snd('fehler');toast(`Für diesen Stein fehlen noch ${fr(c-money)}.`);return true}
+    money-=c;rocks.splice(rocks.indexOf(k),1);poof(k.x,k.y,0);snd('abriss');floats.push({x:k.x,y:k.y-8,s:'-'+c,t:0});terrLocal(k.x,k.y,k.r+12);return true}
+  return false;
+}
+function mergeDeg2(){
+  for(const n of nodes.slice()){
+    const es=edges.filter(e=>e.a===n.id||e.b===n.id);if(n.k||es.length!==2||es[0].lv!==es[1].lv||es[0]===es[1])continue;
+    if(cars.some(c=>c.legs.some(L=>L.e===es[0].id||L.e===es[1].id)))continue;
+    const [e1,e2]=es;const p1=e1.b===n.id?e1.pts:e1.pts.slice().reverse(),p2=e2.a===n.id?e2.pts:e2.pts.slice().reverse();
+    const o1=e1.b===n.id?e1.a:e1.b,o2=e2.a===n.id?e2.b:e2.a;if(o1===o2)continue;
+    delEdge(e1);delEdge(e2);addEdge(NM.get(o1),NM.get(o2),p1.concat(p2.slice(1)),e1.lv);
+    nodes=nodes.filter(o=>o!==n);NM.delete(n.id);
+  }
+}
+/* Zugänge, Netzteile, Knotenlisten */
+let adj=new Map,compOf=new Map,hub=new Set;
+function bigReach(b){const [w,d]=sz(b);return Math.max(d/2,rad(b))+HW[3]+15}
+function calcNet(){
+  const oldAcc=new Map(blds.map(b=>[b.id,b.acc?b.acc.x+','+b.acc.y:'']));
+  adj=new Map;for(const n of nodes)adj.set(n.id,[]);
+  for(const e of edges){adj.get(e.a).push(e);adj.get(e.b).push(e)}
+  for(const n of nodes)if(n.k&&adj.get(n.id).length<3){money+=(n.k==='R'?120:60)/2;n.k=null;dirty=true}
+  compOf=new Map;let id=0;
+  for(const n of nodes){if(compOf.has(n.id))continue;const s=[n.id];compOf.set(n.id,id);
+    while(s.length){const u=s.pop();for(const e of adj.get(u)){const v=e.a===u?e.b:e.a;if(!compOf.has(v)){compOf.set(v,id);s.push(v)}}}id++}
+  for(const b of blds){
+    const reach=b.t==='F'?58:b.t==='D'?52:'MSKEAGTPSAHF'.includes(b.t)&&b.t!=='H'?bigReach(b):rad(b)+18+(b.back||0);
+    const q=nearEdge(b.x,b.y,reach);
+    if(q){const p=at(q.e.pts,q.e.cum,q.s);b.acc={e:q.e.id,s:q.s,x:p[0],y:p[1]};
+      if('RCI'.includes(b.t)&&!b.fixedA)b.a=Math.atan2(p[1]-b.y,p[0]-b.x)}else b.acc=null;
+  }
+  for(const n of nodes){const es=adj.get(n.id);if(es.length<3&&n.k==='L')n.k=null;if(es.length<2&&n.k==='R')n.k=null;
+    if(n.k==='L'){n.grp=new Map;const a0=edgeAng(n,es[0]);for(const e of es)n.grp.set(e.id,Math.abs(Math.sin(edgeAng(n,e)-a0))<.5?0:1)}}
+  hub=new Set;for(const k of ['dock','market','station','station2','mSite']){const b=byId(G[k]);if(b&&b.acc)hub.add(compOf.get(EM.get(b.acc.e).a))}
+  calcXings();netDirty=false;
+  const sig=edges.map(e=>e.id+':'+e.lv+':'+e.pts.length).join()+'|'+nodes.map(n=>n.k||'').join('')+'|'+(rails?rails.len|0:0);
+  if(sig!==lastSig){lastSig=sig;dirty=true}else for(const b of blds){const k=b.acc?b.acc.x+','+b.acc.y:'';if(oldAcc.get(b.id)!==k){markB(b);if(oldAcc.get(b.id)){const [ox,oy]=oldAcc.get(b.id).split(',').map(Number);markR(ox,oy,10)}}}
+}
+const byId=id=>id?blds.find(b=>b.id===id):null;
+const linked=b=>!!(b&&b.acc&&EM.get(b.acc.e)&&hub.has(compOf.get(EM.get(b.acc.e).a)));
+const farms=()=>blds.filter(b=>b.t==='F');
+

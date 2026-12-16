@@ -1,0 +1,9 @@
+{
+  "name": "teppichstadt",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "smoke": "node tools/build.mjs && node tools/smoke.cjs dist/index.html"
+  }
+}

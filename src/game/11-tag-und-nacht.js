@@ -1,0 +1,31 @@
+/* ================= Tag und Nacht (Optik und Klang) =================
+   Ein Tag dauert 16 Minuten Echtzeit (Wanduhr). Der Tag (6-20 Uhr) nimmt 3/4 davon ein, die Nacht 1/4. Taste N springt 3 Stunden weiter, ?zeit=21 setzt fest. */
+const DAYC=(()=>{const LEN=16*60;let ov=null;try{const q=new URLSearchParams(location.search).get('zeit');if(q!==null&&q!==''&&!isNaN(+q))ov=((+q)%24+24)%24}catch(e){}
+  const real=()=>{const f=((Date.now()/1000)%LEN)/LEN;return f<.75?6+f/.75*14:(20+(f-.75)/.25*10)%24};
+  return{h:()=>ov!==null?ov:real(),skip(){ov=((ov!==null?ov:real())+3)%24;return ov},clear(){ov=null}}})();
+window.DAYC=DAYC;
+let lampE=null,lampSig='';
+function lampsTick(){if(!life||!window.ANIM||!ANIM.lamps||!ANIM.path)return;let lk=0;for(const e of edges)lk+=e.lv*(e.id%997+1);const lsg=lastSig+'|'+lk;if(lampSig===lsg&&lampE)return;lampSig=lsg; // Ausbau ändert Breite: Laternen neu setzen
+  if(lampE){const i=life.ents.indexOf(lampE);if(i>=0)life.ents.splice(i,1);lampE=null}
+  const mk=byId(G.market),w=edges.filter(e=>e.lv>=2&&e.len>40).map(e=>({lv:Math.min(3,e.lv),path:ANIM.path(e.pts)}));if(!w.length)return;
+  try{lampE=life.add(ANIM.lamps(w,{origin:mk?{x:mk.x,y:mk.y}:null}))}catch(e){lampE=null}}
+/* Fensterlicht: in eine eigene Ebene (Weltgrösse, Auflösung TS) gebacken, schrittweise (4 ms/Frame), alle 4 s bzw. bei Änderungen; pro Frame nur ein Blit */
+let wl=document.createElement('canvas'),wl2=document.createElement('canvas'),wJob=null,wT=-99,wK=-1,wN=-1,wOK=false,wLamp=null;
+/* Laternenlicht: sobald alle Laternen ruhig brennen, wird ihr Licht mit in die Fensterebene gebacken (spart hunderte additive Sprites pro Frame) */
+const lampsSteady=()=>!!(lampE&&lampE.list&&lampE.list.length&&lampE.list.every(l=>l.on>=1&&!(l.fl>0)));
+function winTick(){const D=A.DAY;if(D.lightsOn<=.02){wOK=false;wJob=null;return}const t0=performance.now();
+  const lsd=lampsSteady()?lampE:null;if(!wJob&&(now-wT>4||Math.abs(D.lightsOn-wK)>.08||blds.length!==wN||!wOK||lsd!==wLamp)){wJob={i:0,j:0,lamp:lsd,list:blds.filter(b=>b.t!=='X'&&b.t!=='D'&&!isSite(b)),k:D.lightsOn};
+    const W=Math.ceil(WW*TS),H=Math.ceil(HH*TS);if(wl2.width!==W||wl2.height!==H){wl2.width=W;wl2.height=H}const g=wl2.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H)}
+  if(!wJob)return;const g=wl2.getContext('2d');
+  while(wJob.i<wJob.list.length){const b=wJob.list[wJob.i++],rot=b.a+Math.PI/2;g.setTransform(TS,0,0,TS,0,0);g.translate(b.x,b.y);g.rotate(rot);try{A.windows(g,artT(b),artL(b),b.seed,rot,{time:now})}catch(e){}
+    if((wJob.i&7)===0&&performance.now()-t0>4)return}
+  if(wJob.lamp&&A.lamp){const LL=wJob.lamp.list;while(wJob.j<LL.length){const l=LL[wJob.j++];g.setTransform(TS,0,0,TS,0,0);g.translate(l.x,l.y);g.rotate(l.an);try{A.lamp(g,l.an,{reach:5,part:'light',on:1,r:20})}catch(e){}
+    if((wJob.j&15)===0&&performance.now()-t0>4)return}}
+  [wl,wl2]=[wl2,wl];wT=now;wK=wJob.k;wN=blds.length;wOK=true;wLamp=wJob.lamp;wJob=null}
+function nightPass(){if(!A||!A.nightTint||!A.DAY)return;const D=A.DAY,x0=cam.x,y0=cam.y,w=VW/cam.z,h=VH/cam.z;
+  if(D.dark>.01||D.dusk>.01)try{A.nightTint(ctx,x0,y0,w,h)}catch(e){}
+  if(A.windows){winTick();if(wOK&&D.lightsOn>.02){ctx.save();ctx.globalCompositeOperation='lighter';{const sx=Math.max(0,x0),sy=Math.max(0,y0),ex=Math.min(WW,x0+w),ey=Math.min(HH,y0+h),K=wl.width/WW;if(ex>sx&&ey>sy)ctx.drawImage(wl,sx*K,sy*K,(ex-sx)*K,(ey-sy)*K,sx,sy,ex-sx,ey-sy)}ctx.restore()}}
+  if(lampE)lampE.layers=wOK&&wLamp===lampE&&D.lightsOn>.02?['over']:['over','light'];
+  if(life)try{life.draw(ctx,'light')}catch(e){}
+  let nL=0;if(D.lightsOn>.02&&window.ANIM&&ANIM.carLights)for(const c of cars){if(c.dx<x0-40||c.dy<y0-40||c.dx>x0+w+40||c.dy>y0+h+40)continue;if(++nL>60)break;if(c._ls==null)c._ls=Math.random()*997;
+    try{ANIM.carLights(ctx,c.dx,c.dy,c.da,c.kind,{brake:c.wait>.3,seed:c._ls})}catch(e){}}}

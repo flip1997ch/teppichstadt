@@ -1,0 +1,63 @@
+<canvas id="c" aria-label="Spielwelt"></canvas>
+<button class="glass goal" id="goal" aria-expanded="false" aria-controls="gtl">
+  <span class="thumb"><canvas id="gc" width="112" height="112"></canvas><span class="badge" id="gbadge"></span></span>
+  <span class="gt"><small id="gk">Nächstes Ziel</small><b id="gn">Dorfmarkt</b>
+    <span class="bar" id="gbar"><i id="gfill" style="width:0%"></i></span>
+    <span class="meta"><span id="gm"></span><span class="chip" id="gu" hidden></span></span></span>
+  <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 10l5 5 5-5"/></svg>
+</button>
+<div class="glass gtl" id="gtl" role="dialog" aria-label="Meilensteine"><h4 id="gtlh">Deine Stadt wächst</h4><div id="tlist"></div></div>
+<div class="h-res" role="toolbar" aria-label="Vorräte">
+  <button class="glass pill" data-k="people" id="pPeople"><canvas></canvas><span class="v" id="sPop">0</span><span class="tr"></span></button>
+  <button class="glass pill" data-k="food" id="pFood" hidden><canvas></canvas><span class="v" id="sFood">0</span><span class="tr"></span></button>
+  <button class="glass pill" data-k="wood" id="pWood" hidden><canvas></canvas><span class="v" id="sWood">0</span><span class="tr"></span></button>
+  <button class="glass pill" data-k="money" id="pMoney"><canvas></canvas><span class="v" id="sMon">0</span><span class="tr"></span></button>
+  <div class="glass pop" id="pop" role="dialog" hidden>
+    <div class="ph"><canvas></canvas><div><b id="popT"></b><small id="popS"></small></div><button class="x" id="popX" aria-label="Schliessen">×</button></div>
+    <ol class="chain" id="popC"></ol>
+    <p class="fix" id="popF"></p>
+    <button class="go" id="popGo" hidden></button>
+  </div>
+</div>
+<div id="portr"><div><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="11" rx="2"/><path d="M8 3l-3 3 3 3"/></svg>Bitte das Handy quer halten.</div></div>
+<div class="glass h-dock" role="toolbar" aria-label="Werkzeuge" id="tools">
+  <button class="tool tch" data-t="4" aria-label="Ansehen"><canvas data-ic="4"></canvas>Ansehen<span class="tipx">Karte verschieben und Infos antippen</span></button>
+  <button class="tool" data-t="1" aria-label="Feldweg"><canvas data-ic="1"></canvas>Feldweg<kbd>1</kbd><span class="lk"><svg viewBox="0 0 12 12"><path d="M3.5 5V3.8a2.5 2.5 0 015 0V5h.7c.4 0 .8.4.8.8v4.4c0 .4-.4.8-.8.8H2.8c-.4 0-.8-.4-.8-.8V5.8c0-.4.4-.8.8-.8zm1.2 0h2.6V3.8a1.3 1.3 0 00-2.6 0z"/></svg></span><span class="tipx"></span></button><button class="tool" data-t="2" aria-label="Strasse"><canvas data-ic="2"></canvas>Strasse<kbd>2</kbd><span class="lk"><svg viewBox="0 0 12 12"><path d="M3.5 5V3.8a2.5 2.5 0 015 0V5h.7c.4 0 .8.4.8.8v4.4c0 .4-.4.8-.8.8H2.8c-.4 0-.8-.4-.8-.8V5.8c0-.4.4-.8.8-.8zm1.2 0h2.6V3.8a1.3 1.3 0 00-2.6 0z"/></svg></span><span class="tipx"></span></button><button class="tool" data-t="3" aria-label="Hauptstrasse"><canvas data-ic="3"></canvas>Hauptstrasse<kbd>3</kbd><span class="lk"><svg viewBox="0 0 12 12"><path d="M3.5 5V3.8a2.5 2.5 0 015 0V5h.7c.4 0 .8.4.8.8v4.4c0 .4-.4.8-.8.8H2.8c-.4 0-.8-.4-.8-.8V5.8c0-.4.4-.8.8-.8zm1.2 0h2.6V3.8a1.3 1.3 0 00-2.6 0z"/></svg></span><span class="tipx"></span></button><button class="tool" data-t="5" aria-label="Bäume"><canvas data-ic="5"></canvas>Bäume<kbd>4</kbd><span class="lk"><svg viewBox="0 0 12 12"><path d="M3.5 5V3.8a2.5 2.5 0 015 0V5h.7c.4 0 .8.4.8.8v4.4c0 .4-.4.8-.8.8H2.8c-.4 0-.8-.4-.8-.8V5.8c0-.4.4-.8.8-.8zm1.2 0h2.6V3.8a1.3 1.3 0 00-2.6 0z"/></svg></span><span class="tipx"></span></button><button class="tool" data-t="6" aria-label="Kreisel"><canvas data-ic="6"></canvas>Kreisel<kbd>5</kbd><span class="lk"><svg viewBox="0 0 12 12"><path d="M3.5 5V3.8a2.5 2.5 0 015 0V5h.7c.4 0 .8.4.8.8v4.4c0 .4-.4.8-.8.8H2.8c-.4 0-.8-.4-.8-.8V5.8c0-.4.4-.8.8-.8zm1.2 0h2.6V3.8a1.3 1.3 0 00-2.6 0z"/></svg></span><span class="tipx"></span></button><button class="tool" data-t="7" aria-label="Ampel"><canvas data-ic="7"></canvas>Ampel<kbd>6</kbd><span class="lk"><svg viewBox="0 0 12 12"><path d="M3.5 5V3.8a2.5 2.5 0 015 0V5h.7c.4 0 .8.4.8.8v4.4c0 .4-.4.8-.8.8H2.8c-.4 0-.8-.4-.8-.8V5.8c0-.4.4-.8.8-.8zm1.2 0h2.6V3.8a1.3 1.3 0 00-2.6 0z"/></svg></span><span class="tipx"></span></button><button class="tool" data-t="0" aria-label="Abreissen"><canvas data-ic="0"></canvas>Abreissen<kbd>X</kbd><span class="lk"><svg viewBox="0 0 12 12"><path d="M3.5 5V3.8a2.5 2.5 0 015 0V5h.7c.4 0 .8.4.8.8v4.4c0 .4-.4.8-.8.8H2.8c-.4 0-.8-.4-.8-.8V5.8c0-.4.4-.8.8-.8zm1.2 0h2.6V3.8a1.3 1.3 0 00-2.6 0z"/></svg></span><span class="tipx"></span></button>
+  <span class="dsep"></span>
+  <button class="tool" id="ov" aria-label="Verkehrsansicht"><canvas data-ic="ov"></canvas>Verkehr<kbd>V</kbd><span class="tipx">Zeigt, wo es sich staut</span></button>
+</div>
+<div class="glass h-time" role="group" aria-label="Zeit und Einstellungen">
+  <button id="sp" aria-label="Pause" title="Pause (Leertaste)"><svg viewBox="0 0 16 16"><rect x="4" y="3" width="3" height="10" rx="1"/><rect x="9" y="3" width="3" height="10" rx="1"/></svg></button>
+  <button id="tpR" aria-label="Ruhig" title="Tempo ruhig: wächst gemächlich, gut für nebenher"><svg viewBox="0 0 16 16"><path d="M5 3l8 5-8 5z"/></svg></button>
+  <button id="tpZ" aria-label="Zügig" title="Tempo zügig: die Stadt wächst dreimal so schnell"><svg viewBox="0 0 16 16"><path d="M2 3l6 5-6 5zM8 3l6 5-6 5z"/></svg></button>
+  <button id="ff" aria-label="Zeitraffer" title="Zeitraffer: alles läuft dreimal so schnell"><svg viewBox="0 0 16 16"><path d="M0.5 3.5l5 4.5-5 4.5zM5.5 3.5l5 4.5-5 4.5zM10.5 3.5l5 4.5-5 4.5z"/></svg></button>
+  <span class="sep"></span>
+  <button id="snd" aria-label="Ton" title="Ton ein/aus"><svg viewBox="0 0 16 16"><path d="M2 6h3l4-3v10l-4-3H2z"/><path id="sndw" d="M11 5.5a3.5 3.5 0 010 5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
+  <button id="hl" aria-label="Hilfe" title="Hilfe"><svg viewBox="0 0 16 16"><path d="M8 1.5a6.5 6.5 0 100 13 6.5 6.5 0 000-13zm0 10.2a.9.9 0 110-1.8.9.9 0 010 1.8zm1.2-4.1c-.6.4-.7.6-.7 1.1v.3H7.3v-.4c0-.9.3-1.3 1-1.8.5-.3.7-.5.7-.9 0-.4-.4-.7-.9-.7-.6 0-.9.3-1 .9L5.9 6c.1-1.2 1-2 2.3-2 1.3 0 2.2.7 2.2 1.8 0 .8-.4 1.3-1.2 1.8z"/></svg></button>
+  <button id="nw" aria-label="Neue Karte" title="Neue Karte"><svg viewBox="0 0 16 16"><path d="M2 3.5l4-1.5 4 1.5 4-1.5v10.5l-4 1.5-4-1.5-4 1.5zM6 3.3v8.4M10 4.7v8.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></button>
+</div>
+<div class="h-toasts" id="toasts" aria-live="polite"></div>
+<div id="help"><div class="glass">
+  <p><b>Bauen:</b> Mit gedrückter Maus frei Wege zeichnen. Sie docken an bestehende Wege an und bilden Kreuzungen. Ziehst du eine bessere Strasse entlang eines Weges, wird er ausgebaut. Ein Klick auf eine Strasse öffnet ein Menü zum Ausbauen, Rückbauen, Begradigen und Löschen.</p>
+  <p><b>Wachsen:</b> Die Siedlung wächst dort, wo deine Wege hinführen. Sonderbauten wie Kirche, Schule oder Bahnhof sind Meilensteine: Ab einer Einwohnerzahl entsteht eine Baustelle, sie braucht Holz und etwas Zeit. Bis sie fertig ist, entstehen keine neuen Häuser.</p>
+  <p><b>Vorräte:</b> Klick auf Nahrung oder Holz zeigt, woher sie kommen und was fehlt. Gelb heisst: Hier stockt etwas, nichts geht kaputt.</p>
+  <p><b>Ansicht:</b> Mausrad zoomt, rechte Maustaste verschiebt. Fährst du beim Zeichnen an den Bildrand, rollt die Karte mit. Tasten + und − zoomen, Pfeiltasten verschieben, 0 zeigt die ganze Karte.</p>
+  <p><b>Nebenher:</b> Im Tempo «Ruhig» wächst die Stadt gemächlich. Bist du weg, wächst sie langsamer weiter (bis zu 8 Stunden).</p>
+  <button class="go" id="helpX">Schliessen</button>
+</div></div>
+<section id="start" aria-label="Startbildschirm">
+  <div class="logo"><canvas class="lgc" width="88" height="88"></canvas><div><b>Teppichstadt</b><small>Die Stadt wächst nebenher</small></div></div>
+  <nav class="menu">
+    <button class="btn pri" id="stGo"><svg viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z" fill="currentColor" stroke="none"/></svg><span><b id="stGoT">Weiterspielen</b><small id="stGoS"></small></span></button>
+    <button class="btn" id="stNew"><svg viewBox="0 0 24 24"><path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3z"/><path d="M9 4v13M15 7v13"/></svg><span><b>Neue Karte</b><small>Fluss, Wald und ein erster Hof</small></span></button>
+    <button class="btn" id="stHelp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.9.6-1.5 1-1.5 2M12 17h.01"/></svg><span><b>So geht's</b><small>Wege zeichnen, Stadt wachsen lassen</small></span></button>
+  </nav>
+  <div class="foot" id="stFoot"></div>
+</section>
+<section id="load" aria-label="Ladebildschirm" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+  <div class="lwrap">
+    <div class="logo"><canvas class="lgc" width="88" height="88"></canvas><div><b>Teppichstadt</b><small>Die Stadt wächst nebenher</small></div></div>
+    <canvas id="lbar"></canvas>
+    <div class="lstat"><span id="lstep"><b>Teppich ausrollen</b></span><span id="lpct">0 %</span></div>
+  </div>
+</section>

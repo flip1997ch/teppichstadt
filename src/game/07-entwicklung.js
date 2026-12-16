@@ -1,0 +1,228 @@
+/* ================= Entwicklung ================= */
+const popOf=b=>b.t==='R'?POP[b.lv]:b.t==='X'?(b.pop||100)*(b.lv>1?2:1):0;
+function popTotal(){let p=0;for(const b of blds)if(!isSite(b))p+=popOf(b);return p}
+function boxOf(b){const [w,d]=sz(b);return{x:b.x,y:b.y,w,d,rot:b.a+Math.PI/2}}
+function boxHit(A1,B1,m){
+  const ax=[[Math.cos(A1.rot),Math.sin(A1.rot)],[-Math.sin(A1.rot),Math.cos(A1.rot)],[Math.cos(B1.rot),Math.sin(B1.rot)],[-Math.sin(B1.rot),Math.cos(B1.rot)]];
+  const dx=B1.x-A1.x,dy=B1.y-A1.y;
+  const pr=(R,u)=>Math.abs(Math.cos(R.rot)*u[0]+Math.sin(R.rot)*u[1])*R.w/2+Math.abs(-Math.sin(R.rot)*u[0]+Math.cos(R.rot)*u[1])*R.d/2;
+  for(const u of ax)if(Math.abs(dx*u[0]+dy*u[1])>=pr(A1,u)+pr(B1,u)+m)return false;return true}
+function corners(R){const c=Math.cos(R.rot),s=Math.sin(R.rot),o=[];for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,1],[0,0]])o.push([R.x+u*R.w/2*c-v*R.d/2*s,R.y+u*R.w/2*s+v*R.d/2*c]);return o}
+function famAt(x,y){const m=byId(G.market);if(!m)return 4;const d=hyp(x-m.x,y-m.y);if(d<140)return 0;return x<m.x?(y<m.y?1:3):(y<m.y?2:4)}
+/* Liegt die Strasse e (mit Halbbreite lim) irgendwo in der gedrehten Box? Bisher wurden nur die Ecken geprüft: grosse Plätze wuchsen über Strassen */
+function roadInBox(e,Bx,lim){const c=Math.cos(Bx.rot),s=Math.sin(Bx.rot),hw=Bx.w/2+lim,hd=Bx.d/2+lim,R=hyp(hw,hd);
+  for(let k=1;k<e.pts.length;k++){const [ax,ay]=e.pts[k-1],[bx,by]=e.pts[k];if(Math.min(ax,bx)>Bx.x+R||Math.max(ax,bx)<Bx.x-R||Math.min(ay,by)>Bx.y+R||Math.max(ay,by)<Bx.y-R)continue;
+    const L=hyp(bx-ax,by-ay),n=Math.max(1,Math.ceil(L/4));for(let j=0;j<=n;j++){const dx=ax+(bx-ax)*j/n-Bx.x,dy=ay+(by-ay)*j/n-Bx.y;if(Math.abs(dx*c+dy*s)<hw&&Math.abs(-dx*s+dy*c)<hd)return true}}
+  return false}
+function fitsBox(Bx,self){
+  const mk=byId(G.market),core=mk&&hyp(mk.x-Bx.x,mk.y-Bx.y)<170,gap=core?0:2.5,r=hyp(Bx.w,Bx.d)/2;
+  if(Bx.x<r+6||Bx.y<r+6||Bx.x>WW-r-6||Bx.y>HH-r-6)return false;
+  const cs=corners(Bx);
+  for(const [px,py] of cs)if(isWater(px,py,2)||isRock(px,py,3))return false;
+  if(onHill(Bx.x,Bx.y)&&!(mk&&hyp(mk.x-Bx.x,mk.y-Bx.y)<260))return false;
+  for(const b of blds){if(b===self)continue;const o=boxOf(b);if(hyp(o.x-Bx.x,o.y-Bx.y)>r+hyp(o.w,o.d)/2+gap)continue;if(boxHit(Bx,o,gap))return false}
+  for(const e of edges){const lim=HW[e.lv]+(e.lv>=2?6:1);if(roadInBox(e,Bx,lim))return false}
+  if(rails)for(const [px,py] of cs)if(nearestOn(rails.pts,rails.cum,px,py).d<11)return false;
+  for(const n of nodes)if(n.k==='R'&&hyp(n.x-Bx.x,n.y-Bx.y)<r+RR(n)+40){const R=RR(n)+5;for(const [px,py] of cs)if(hyp(px-n.x,py-n.y)<R)return false;if(hyp(Bx.x-n.x,Bx.y-n.y)<R+4)return false}
+  for(const f of fields)if(hyp(f.x-Bx.x,f.y-Bx.y)<Math.max(f.w,f.h)*.5+r*.8)return false;
+  if(!self||(self.t!=='M'&&self.t!=='S'))for(const rb of reserves())if(hyp(rb.x-Bx.x,rb.y-Bx.y)<r+hyp(rb.w,rb.d)/2&&boxHit(Bx,rb,0))return false;
+  return true;
+}
+function fits(x,y,r,self){
+  const mk=byId(G.market),gap=mk&&hyp(mk.x-x,mk.y-y)<130?1.5:4;
+  if(x<r+6||y<r+6||x>WW-r-6||y>HH-r-6)return false;
+  if(isWater(x,y,r)||isRock(x,y,r))return false;
+  for(const b of blds)if(b!==self&&hyp(b.x-x,b.y-y)<r+rad(b)+gap)return false;
+  for(const e of edges)if(nearestOn(e.pts,e.cum,x,y).d<HW[e.lv]+r-1)return false;
+  if(rails&&nearestOn(rails.pts,rails.cum,x,y).d<12+r)return false;
+  for(const f of fields)if(hyp(f.x-x,f.y-y)<Math.max(f.w,f.h)*.5+r)return false;
+  return true;
+}
+function lot(e,s,side,r,extra=0){const p=at(e.pts,e.cum,s),off=HW[e.lv]+(e.lv>=2?7:2)+r+extra;return[p[0]-p[3]*off*side,p[1]+p[2]*off*side,p[0],p[1]]}
+function hubEdges(){return edges.filter(e=>hub.has(compOf.get(e.a)))}
+function findLot(t,HE,mkt){let bestL=null;
+  for(let k=0;k<200;k++){const e=HE[ri(HE.length)];if(e.len<30)continue;const s=rnd(12,e.len-12),side=Math.random()<.5?1:-1,seed=Math.random()*1e4|0,r=rad({t,lv:1,seed});
+    if(t==='T'&&e.lv<3)continue;const [bw,bd]=sz({t,lv:1,seed}),[x,y,ax,ay]=lot(e,s,side,bd/2,HW[3]+7-HW[e.lv]-(e.lv>=2?7:2)),dd=hyp(x-mkt.x,y-mkt.y);if(dd>(t==='T'||t==='SA'?400:t==='E'||t==='G'||t==='P'?260:t==='A'?220:170)||(t==='SA'&&dd<140)||!fitsBox({x,y,w:bw,d:bd,rot:Math.atan2(ay-y,ax-x)+Math.PI/2}))continue;
+    if(!bestL||dd<bestL.dd)bestL={x,y,ax,ay,seed,r,dd}}
+  return bestL}
+function develop(){
+  const fs=farms(),lf=fs.filter(linked).length,pop=popTotal();
+  G.farmT++;
+  const maxF=Math.min(12,4+Math.floor(pop/50)+(G.market?2:0));
+  if(G.firstDel&&lf===fs.length&&fs.length<maxF&&G.farmT>=G.nextFarm){
+    for(let k=0;k<300;k++){const x=rnd(60,WW-60),y=rnd(60,HH-60);if(!farmOk(x,y))continue;
+      let md=1e9;for(const e of edges)md=Math.min(md,nearestOn(e.pts,e.cum,x,y).d);for(const b of blds)md=Math.min(md,hyp(b.x-x,b.y-y));
+      if(md>=170&&md<=400){placeFarm(x,y);G.farmT=0;G.nextFarm=40+ri(30);if(fs.length===1)toast('Ein neuer Hof ist entstanden. Verbinde ihn mit deinem Wegnetz.');break}}
+  }
+  const HE=hubEdges();
+  const mkt=byId(G.market);
+  if(mkt&&HE.length){
+    const R=Math.min(520,100+pop*1.1);
+    const cnt=t=>blds.filter(b=>b.t===t).length,nR=cnt('R'),nC=cnt('C'),nI=cnt('I');
+    const st=byId(G.station),tries=msCap()&&Math.random()>1/3?0:(pop>120?2:1)+(st&&st.lv>=2?1:0);
+    for(let k=0;k<tries;k++){
+      let t='R';if(pop>=50&&nC<nR/5)t='C';else if(pop>=110&&nI<nR/7)t='I';else if(G.station&&cnt('B')<nR/6)t='B';
+      const cand=[];
+      for(let j=0;j<40;j++){const e=HE[ri(HE.length)];if(e.len<20)continue;const s=rnd(8,e.len-8),side=Math.random()<.5?1:-1;
+        const seed=Math.random()*1e4|0,[bw,bd]=sz({t,lv:1,seed}),p0=at(e.pts,e.cum,s),dm=hyp(p0[0]-mkt.x,p0[1]-mkt.y),back=t==='R'&&dm<200&&Math.random()<.45?bd+(dm<170?0:4):0;
+        const [x,y,ax,ay]=lot(e,s,side,bd/2,back),d=hyp(x-mkt.x,y-mkt.y);if(d>R)continue;
+        const bx={x,y,w:bw,d:bd,rot:Math.atan2(ay-y,ax-x)+Math.PI/2};if(!fitsBox(bx))continue;
+        if(back){let touch=false;for(const o of blds)if(hyp(o.x-x,o.y-y)<bd+hyp(...sz(o))/2+2){touch=true;break}if(!touch)continue}let w=t==='I'?Math.max(.2,d/R):t==='C'||t==='B'?(1-d/R)**4+.02:(1-d/R)**2+.05;w*=1-e.jam*.7;if(trees.some(tr=>hyp(tr.x-x,tr.y-y)<50))w*=1.5;
+        if(back)w*=1.3;cand.push([[x,y,ax,ay,seed,back],w])}
+      G.noLot=cand.length?0:(G.noLot||0)+1;
+      const c=pickW(cand);if(!c||Math.random()>.6)continue;
+      if(sitesActive()>=maxSites())continue;
+      if(t==='R'){if(G.res.food<FOOD_R){G.short.food=now;continue}G.res.food-=FOOD_R}
+      const b=mkB(t,c[0],c[1]);b.seed=c[4];b.back=c[5]||0;b.fam=famAt(c[0],c[1]);b.a=Math.atan2(c[3]-c[1],c[2]-c[0]);b.cons={need:t==='R'?1:2,sent:0,got:0,t0:now};blds.push(b);snd('baustelle',{x:b.x,y:b.y});clearTrees(b.x,b.y,rad(b)+4);poof(b.x,b.y,0);netDirty=true;
+    }
+  }
+  if(mkt&&HE.length){const want=[['SA',60,'Eine Sägerei ist entstanden. Holzfäller liefern ihr doppelt so viel Holz wie dem Markt.'],].concat(G.station?[['G',280,'Ein Park ist entstanden.'],['T',320,'An der Hauptstrasse steht jetzt eine Tankstelle.'],['P',450,'Die Stadt baut ein Parkhaus.']]:[]);
+    for(const [t,need,msg] of want){if(pop<need||blds.some(b=>b.t===t))continue;
+      const L=findLot(t,HE,mkt);
+      if(L){const b=mkB(t,L.x,L.y);b.seed=L.seed;b.a=Math.atan2(L.ay-L.y,L.ax-L.x);blds.push(b);clearTrees(L.x,L.y,L.r+4);poof(L.x,L.y,1);snd('gebaeude',{typ:t,x:L.x,y:L.y});toast(msg);netDirty=dirty=true;break}}}
+  if(mkt&&pop>=60)for(const f of farms()){let n=0;for(const o of blds)if('RCIBX'.includes(o.t)&&hyp(o.x-f.x,o.y-f.y)<105)n++;
+    if(n>=5){const have=new Set(blds.filter(o=>o.sub).map(o=>o.sub));const sub=pop>=250&&!have.has('supermarkt')?'supermarkt':!have.has('baeckerei')?'baeckerei':!have.has('metzgerei')?'metzgerei':['baeckerei','metzgerei'][ri(2)];
+      f.t='C';f.lv=sub==='supermarkt'?3:2;f.sub=sub;f.fam=famAt(f.x,f.y);fields=fields.filter(x=>x.f!==f.id);cows=cows.filter(c=>c.f!==f.id);f.born=now;poof(f.x,f.y,1);snd('upgrade',{x:f.x,y:f.y});
+      toast(`Der Hof ist von der Stadt umgeben und wird zur ${SUBN[sub]}.`);netDirty=dirty=true;break}}
+  const list=blds.filter(b=>'RCIFBX'.includes(b.t)&&linked(b));
+  const sch=G.ms&&G.ms.includes('E')?blds.find(o=>o.t==='E'&&!o.cons):null,nearS=b=>!!sch&&b.t==='R';
+  const rList=sch?list.filter(b=>b.t==='R'):[];
+  for(let k=0;k<(sch?12:4)&&list.length;k++){
+    const b=k>=8&&rList.length?rList[ri(rList.length)]:list[ri(list.length)];
+    if(b.sub||b.cons||b.merging)continue;
+    if(b.t==='F'){const ae=EM.get(b.acc.e);if(b.lv===2&&b.del>=160&&ae&&ae.lv>=2&&!farmRoom(b))continue;if(b.lv<2&&b.del>=40||b.lv===2&&b.del>=160&&ae&&ae.lv>=2){if(b.lv===2){const B=farmBox(b);fields=fields.filter(f=>f.f!==b.id||!boxHit(B,{x:f.x,y:f.y,w:f.w,d:f.h,rot:f.a},2));cows=cows.filter(c=>fields.includes(c.fl));clearTrees(b.x,b.y,Math.max(B.w,B.d)/2)}markB(b);b.lv++;poof(b.x,b.y,1);snd('upgrade',{x:b.x,y:b.y});markB(b);toast(b.lv===2?'Ein Hof ist gewachsen. Sein Traktor fährt jetzt mit grossem Anhänger und bringt doppelt so viel.':'Ein Hof ist zum Grosshof geworden. Ein Lastwagen bringt jetzt viermal so viel pro Fahrt.')}continue}
+    const e=EM.get(b.acc.e),cored=mkt?hyp(b.x-mkt.x,b.y-mkt.y):999,maxL=b.t==='X'?(G.station&&e.lv===3&&cored<260?2:1):b.t==='R'&&G.station&&e.lv===3&&cored<220?4:Math.min(3,e.lv+(nearS(b)?1:0));if(b.lv>=maxL)continue; // Schule: Häuser in ihrer Nähe wachsen eine Stufe über die Strasse hinaus
+    if(b.t==='R'&&b.lv===2&&mkt&&hyp(b.x-mkt.x,b.y-mkt.y)>200&&!nearS(b))continue;
+    const core=mkt?clamp(1.3-hyp(b.x-mkt.x,b.y-mkt.y)/220,.15,1):.5;
+    {let ch=.35*core*(b.g<.4?.3:1);if(sch&&b.t==='R')ch=Math.max(.35,ch)*1.6;if(Math.random()>ch)continue} // Schule: Familienhäuser wachsen schneller (auch am Rand)
+    if(sitesActive()>=maxSites())continue;
+    b.lv++;const okU=!!upSpot(b,!!sch&&b.t==='R');b.lv--;if(okU){b.cons={up:true,need:b.lv,sent:0,got:0,t0:now};snd('klick')}
+  }
+  if(mkt&&pop>=20){const nHF=blds.filter(b=>b.t==='HF').length,maxHF=Math.min(3,1+Math.floor(pop/100));
+    if(nHF<maxHF&&blds.filter(b=>b.t==='HF').every(linked))placeWoodcutter(mkt,nHF===0);}
+  if(mkt&&!mkt.cons&&mkt.lv>=2&&now-(mkt._rc||-99)>5){mkt._rc=now;const B=boxOf(mkt);if(edges.some(e=>e.id!==(mkt.acc&&mkt.acc.e)&&roadInBox(e,B,HW[e.lv]-2))){const nb=mktBox(mkt,mkt.lv);if(nb&&fitsBox(nb,mkt)){markB(mkt);mkt.x=nb.x;mkt.y=nb.y;markB(mkt)}else{markB(mkt);mkt.lv--;markB(mkt);toast('Der Marktplatz war über eine Strasse gewachsen und ist wieder kleiner. Mit mehr Platz wächst er erneut.')}dirty=true}}
+  if(mkt&&!mkt.cons){const want=G.station&&pop>=400?3:pop>=120&&blds.some(b=>b.sub)?2:1;if(mkt.lv<want)growMarket(mkt)}
+  if(mkt&&pop>=160&&G.ms&&G.ms.includes('A')&&Math.random()<(G.station?.35:.2)&&sitesActive()<maxSites())tryMerge(mkt);
+  supplySites();
+  msTick(pop,lf,HE,mkt);forestTick();if(G.res.wood>woodCap())G.res.wood=woodCap();
+}
+/* Nachbarhäuser im Zentrum verschmelzen zu einem Stadtblock */
+/* Platz für einen Ausbau (b.lv schon erhöht): erst normal, dann tiefer, dann ±12 px entlang der Strasse; mit Schule darf ein angrenzendes kleines Haus übernommen werden */
+function upSpot(b,eat){const e=b.acc&&EM.get(b.acc.e);if(!e)return null;const [bw,bd]=sz(b),r=bd/2,q=nearestOn(e.pts,e.cum,b.x,b.y),base=HW[e.lv]+(e.lv>=2?7:2)+r+(b.back?Math.max(0,q.d-HW[e.lv]-(e.lv>=2?7:2)-r):0);
+  const p0=at(e.pts,e.cum,q.s),side=Math.sign((b.x-p0[0])*-p0[3]+(b.y-p0[1])*p0[2])||1;
+  const spot=(ds,db)=>{const p=at(e.pts,e.cum,clamp(q.s+ds,0,e.len)),off=base+db;return{x:p[0]-p[3]*off*side,y:p[1]+p[2]*off*side}};
+  const box=o=>({x:o.x,y:o.y,w:bw,d:bd,rot:b.a+Math.PI/2});
+  for(const [ds,db] of [[0,0],[0,10],[0,20],[12,0],[-12,0],[12,10],[-12,10]]){const o=spot(ds,db);if(fitsBox(box(o),b))return o}
+  if(!eat)return null;const o=spot(0,0),B=box(o),vic=blds.filter(x=>x!==b&&x.t==='R'&&x.lv===1&&!x.cons&&!x.merging&&!x.sub&&hyp(x.x-o.x,x.y-o.y)<hyp(bw,bd)&&boxHit(B,boxOf(x),1));
+  if(!vic.length||vic.length>2)return null;const keep=blds;blds=blds.filter(x=>!vic.includes(x));let ok=false;try{ok=fitsBox(B,b)}finally{blds=keep}return ok?{x:o.x,y:o.y,eat:vic.map(v=>v.id)}:null}
+function tryMerge(mkt){
+  const cand=blds.filter(b=>b.t==='R'&&!b.cons&&!b.merging&&b.acc&&hyp(b.x-mkt.x,b.y-mkt.y)<240);if(!cand.length)return 'nocand';
+  const b=cand[ri(cand.length)],e=EM.get(b.acc.e);if(!e||e.lv<2)return 'lv';
+  const info=o=>{const q=nearestOn(e.pts,e.cum,o.x,o.y),p=at(e.pts,e.cum,q.s),side=Math.sign((o.x-p[0])*-p[3]+(o.y-p[1])*p[2])||1,[w,d]=sz(o);return{o,s:q.s,side,w,d,dist:q.d}};
+  const me=info(b);const row=blds.filter(o=>o!==b&&o.t==='R'&&!o.cons&&!o.merging&&o.acc&&o.acc.e===e.id&&!o.back).map(info).filter(i=>i.side===me.side&&Math.abs(i.dist-me.dist)<26);
+  row.push(me);row.sort((x,y)=>x.s-y.s);const k=row.indexOf(me);
+  // zusammenhängende Kette um b (höchstens 3)
+  let lo=k,hi=k;const touch=(a,c)=>c.s-a.s<(a.w+c.w)/2+20;
+  while(hi-lo<2){if(hi+1<row.length&&touch(row[hi],row[hi+1]))hi++;else if(lo>0&&touch(row[lo-1],row[lo]))lo--;else break}
+  if(hi===lo)return 'single'+row.length;const grp=row.slice(lo,hi+1);
+  const s0=grp[0].s-grp[0].w/2,s1=grp[grp.length-1].s+grp[grp.length-1].w/2;if(s0<10||s1>e.len-10)return 'end';
+  const W=Math.min(150,s1-s0-2),sm=(s0+s1)/2,p=at(e.pts,e.cum,sm),side=me.side,md=Math.max(...grp.map(i=>i.d));
+  const ids=new Set(grp.map(i=>i.o.id)),keep=blds;blds=blds.filter(o=>!ids.has(o.id));let ok=false,x,y,rot,D;
+  for(const dd of [md+2,md,Math.min(...grp.map(i=>i.d)),26]){D=clamp(dd,24,46);const off=HW[e.lv]+(e.lv>=2?7:2)+D/2;x=p[0]-p[3]*off*side;y=p[1]+p[2]*off*side;rot=Math.atan2(p[1]-y,p[0]-x)+Math.PI/2;
+    if(fitsBox({x,y,w:W,d:D,rot})){ok=true;break}if(fitsBox({x,y,w:W-6,d:D,rot})){ok=true;break}}
+  blds=keep;if(!ok)return 'fit';
+  const pop=grp.reduce((a,i)=>a+POP[i.o.lv],0);
+  const nb=mkB('X',x,y);nb.w=W;nb.d=D;nb.a=rot-Math.PI/2;nb.fixedA=true;nb.pop=Math.max(90,Math.round(pop*1.6/10)*10);nb.fam=b.fam??famAt(x,y);nb.cons={need:3+grp.length,sent:0,got:0,t0:now,merge:[...ids]};
+  for(const i of grp)i.o.merging=true;blds.push(nb);snd('baustelle',{x:nb.x,y:nb.y});netDirty=dirty=true;return 'ok'
+}
+/* Der Markt wächst in Stufen: Dorfmarkt, Marktplatz, Stadtplatz */
+function mktBox(m,lv){
+  const e=m.acc&&EM.get(m.acc.e);if(!e)return null;const [w,d]=sz({t:'M',lv,seed:m.seed}),q=nearestOn(e.pts,e.cum,m.x,m.y),p=at(e.pts,e.cum,q.s),side=Math.sign((m.x-p[0])*-p[3]+(m.y-p[1])*p[2])||1;
+  const off=HW[e.lv]+(e.lv>=2?7:2)+d/2;return {x:p[0]-p[3]*off*side,y:p[1]+p[2]*off*side,w,d,rot:m.a+Math.PI/2}}
+/* Reservefläche für den künftigen Stadtplatz: Häuser bauen dort nicht */
+function mktReserve(){const m=byId(G.market);if(!m||m.lv>=3||!m.acc)return null;const k=m.acc.e+':'+Math.round(m.acc.s)+':'+m.lv;if(m._rk!==k){m._rk=k;m._rb=mktBox(m,3)}return m._rb}
+function growMarket(m){
+  const Bx=mktBox(m,m.lv+1);if(!Bx)return;
+  // kleine Häuser dürfen dem neuen Platz weichen (Ersatz entsteht anderswo)
+  const clear=blds.filter(o=>o!==m&&'RCIBX'.includes(o.t)&&!o.sub&&boxHit(Bx,boxOf(o),1));
+  if(clear.length>8||clear.some(o=>o.t==='X'||o.cons))return;
+  const keep=blds;blds=blds.filter(o=>o===m||!clear.includes(o));const ok=fitsBox(Bx,m);blds=keep;if(!ok)return;
+  for(const o of clear)o.merging=true;
+  m.cons={up:true,need:m.lv===1?4:6,sent:0,got:0,t0:now,merge:clear.map(o=>o.id),mk:1};snd('baustelle',{x:m.x,y:m.y});
+  toast(m.lv===1?'Der Dorfmarkt wird zum Marktplatz ausgebaut.':'Der Marktplatz wird zum Stadtplatz ausgebaut.');dirty=true;
+}
+function placeWoodcutter(mkt,first){
+  let best=null;
+  for(let k=0;k<120;k++){const t=trees[ri(trees.length)];if(!t)break;let cx=0,cy=0,n=0;for(const o of trees)if(hyp(o.x-t.x,o.y-t.y)<60){cx+=o.x;cy+=o.y;n++}if(n<7)continue;cx/=n;cy/=n;
+    const dm=hyp(cx-mkt.x,cy-mkt.y);if(dm<160||dm>560)continue;const a=Math.atan2(mkt.y-cy,mkt.x-cx);
+    for(const off of[48,62,76]){const x=cx+Math.cos(a)*off,y=cy+Math.sin(a)*off;if(!fits(x,y,17)||isWater(x,y,24)||blds.some(b=>b.t==='HF'&&hyp(b.x-x,b.y-y)<200))continue;
+      const sc=n-dm/60;if(!best||sc>best.sc)best={x,y,a,sc};break}}
+  if(!best)return;
+  const b=mkB('HF',best.x,best.y);b.a=best.a;b.fixedA=true;blds.push(b);clearTrees(b.x,b.y,18);poof(b.x,b.y,1);snd('gebaeude',{typ:'HF',x:b.x,y:b.y});netDirty=dirty=true;
+  toast(first?'Am Waldrand steht ein Holzfäller. Verbinde ihn mit dem Dorf: Grössere Häuser brauchen Holz.':'Ein weiterer Holzfäller ist entstanden. Verbinde ihn mit deinem Wegnetz.');
+}
+const FOOD_R=3,WOOD_UP=2,WOOD_DEL=2;
+const isSite=b=>!!(b&&b.cons&&!b.cons.up);
+const sitesActive=()=>blds.filter(b=>b.cons&&b.acc).length,maxSites=()=>3+Math.floor(popTotal()/50);
+function spawnTo(src,dst,kind,cargo){
+  if(!src.acc||!dst.acc||cars.length>260)return false;
+  const legs=plan({e:src.acc.e,s:src.acc.s},{e:dst.acc.e,s:dst.acc.s});if(!legs)return false;
+  const L0=legs[0];if(!laneFree(L0.e,L0.dir,0,L0.p0,GAP[kind]+4))return false;
+  let ideal=0;for(const L of legs)ideal+=(L.p1-L.p0)/SPEED[EM.get(L.e).lv];
+  const c={cargo,legs,li:0,p:L0.p0,lane:0,kind,src,dst,col:CARC[ri(8)],wait:0,time:0,ideal:Math.max(.5,ideal),age:0,dx:src.acc.x,dy:src.acc.y,da:0,res:null,site:true};
+  placeCar(c,true);cars.push(c);return true}
+/* Baustellen beliefern: Bretter von der Sägerei, sonst aus dem Lager am Markt */
+function supplySites(){
+  const mkt=byId(G.market),dock=byId(G.dock);
+  const srcs=blds.filter(o=>o.t==='SA'&&linked(o));if(!srcs.length&&mkt&&linked(mkt))srcs.push(mkt);if(!srcs.length&&dock&&linked(dock))srcs.push(dock);if(!srcs.length)return;
+  let sent=0;const list=blds.filter(b=>b.cons).sort((a,b)=>(b.cons.ms?1:0)-(a.cons.ms?1:0));
+  for(const b of list){if(!b.cons||b.cons.sent>=b.cons.need||!linked(b)||srcs.includes(b))continue;if(sent>=3)break;const per=b.cons.per||WOOD_DEL;
+    if(G.res.wood<per){G.short.wood=now;b.needW=now;continue}
+    let s=srcs[0],bd=1e9;for(const o of srcs){const d=hyp(o.x-b.x,o.y-b.y);if(d<bd){bd=d;s=o}}
+    if(spawnTo(s,b,'truck','planks')){G.res.wood-=per;b.cons.sent++;b.needW=0;sent++}}
+}
+function finishSites(){
+  for(const b of blds){const c=b.cons;if(c&&!c.up&&!c.got&&!b.acc&&!c.ms){c.noAcc=(c.noAcc||now);if(now-c.noAcc>30){b.dead=true;if(c.merge){const ids=new Set(c.merge);for(const o of blds)if(ids.has(o.id))o.merging=false}}}else if(c)c.noAcc=0}
+  if(blds.some(b=>b.dead)){blds=blds.filter(b=>!b.dead);dirty=netDirty=true}
+  for(const b of blds){const c=b.cons;if(c&&c.up&&!b.acc&&!c.got&&!c.ms){if(c.merge){const ids=new Set(c.merge);for(const o of blds)if(ids.has(o.id))o.merging=false}b.cons=null;continue}if(!c||!c.fin||now-c.fin<(c.dur||2.2))continue;
+    if(c.ms){msDone(b,c);continue}
+    if(c.merge){const ids=new Set(c.merge);for(const o of blds)if(ids.has(o.id)){poof(o.x,o.y,0);markB(o)}blds=blds.filter(o=>!ids.has(o.id));cars=cars.filter(o=>!ids.has(o.src.id)&&!ids.has(o.dst.id));clearTrees(b.x,b.y,rad(b));if(b.t==='X')toast(b.lv>1?'Ein Hochhaus ist fertig.':'Aus mehreren Häusern ist ein Stadtblock geworden.')}
+    markB(b);
+    if(c.up){const e=b.acc&&EM.get(b.acc.e);b.lv++;let ok=false;
+      if(e){const o=upSpot(b,b.t==='R'&&G.ms&&G.ms.includes('E'));if(o){if(o.eat){const ids=new Set(o.eat);for(const v of blds)if(ids.has(v.id)){v.dead=true;poof(v.x,v.y,0);markB(v)}cars=cars.filter(c=>!ids.has(c.src.id)&&!ids.has(c.dst.id))}
+          markB(b);b.x=o.x;b.y=o.y;ok=true;clearTrees(o.x,o.y,sz(b)[1]/2+3)}}
+      if(!ok)b.lv--}
+    b.cons=null;b.born=now;b._mk=0;b.needW=0;poof(b.x,b.y,1);snd(c.up?'upgrade':'gebaeude',{typ:b.t,x:b.x,y:b.y});markB(b);netDirty=true}
+}
+function placeStation(){
+  const mkt=byId(G.market),HE=hubEdges();let best=null;
+  for(let k=0;k<200;k++){const e=HE[ri(HE.length)];if(e.len<40)continue;const s=rnd(20,e.len-20),side=Math.random()<.5?1:-1,r=22;
+    const [x,y,ax,ay]=lot(e,s,side,r),d=hyp(x-mkt.x,y-mkt.y);if(d<110||d>340||!fits(x,y,r))continue;
+    const ang=Math.atan2(y-ay,x-ax);
+    for(const da of [0,-.5,.5,-1,1]){const a=ang+da,dx=Math.cos(a),dy=Math.sin(a);const pts=[];let ok=true,px=x+dx*24,py=y+dy*24;
+      while(px>-30&&py>-30&&px<WW+30&&py<HH+30){if(isWater(px,py,8)||isRock(px,py,8)){ok=false;break}
+        for(const b of blds)if(hyp(b.x-px,b.y-py)<rad(b)+12){ok=false;break}if(!ok)break;pts.push([px,py]);px+=dx*8;py+=dy*8}
+      pts.push([px,py]);
+      if(ok&&pts.length>3&&(!best||pts.length<best.pts.length))best={x,y,a:Math.atan2(ay-y,ax-x),ra:a,pts}}}
+  if(!best)return;
+  const s=mkB('S',best.x,best.y);s.a=best.a;s.ra=best.ra;s.fixedA=true;blds.push(s);G.station=s.id;
+  rails={pts:best.pts,cum:cumOf(best.pts)};rails.len=rails.cum[rails.cum.length-1];
+  trees=trees.filter(t=>nearestOn(rails.pts,rails.cum,t.x,t.y).d>12+t.r*.4);
+  fields=fields.filter(f=>nearestOn(rails.pts,rails.cum,f.x,f.y).d>14+Math.min(f.w,f.h)*.4);
+  poof(s.x,s.y,1);netDirty=dirty=true;toast('Die Eisenbahn ist da. Neu: Hauptstrasse');snd('freischaltung');snd('gebaeude',{typ:'S'});
+}
+
+function placeMarketSite(HE,fs){
+    let best=null,bs=-1;
+    const [mw,md]=sz({t:'M',lv:1,seed:1});
+    const fl0=fields;fields=[];
+    for(let k=0;k<300;k++){const e=HE[ri(HE.length)];if(e.len<30)continue;const s=e.len<mw?e.len/2:rnd(mw/2,e.len-mw/2),side=Math.random()<.5?1:-1,r=19;
+      const [x,y,ax,ay]=lot(e,s,side,md/2);if(!fitsBox({x,y,w:mw,d:md,rot:Math.atan2(ay-y,ax-x)+Math.PI/2}))continue;
+      if(blds.some(b=>b.t==='F'&&hyp(b.x-x,b.y-y)<mw*.5+30))continue;
+      let sc=Math.random()*.5;for(const n of nodes){const d=hyp(n.x-x,n.y-y);if(d<140)sc+=(adj.get(n.id).length>=3?3:.5)}
+      for(const f of fs)if(linked(f))sc+=200/(hyp(f.x-x,f.y-y)+100);
+      if(sc>bs){bs=sc;best=[x,y,ax,ay]}}
+    fields=fl0;
+    if(best){const m=mkB('M',best[0],best[1]);m.seed=1;m.a=Math.atan2(best[3]-best[1],best[2]-best[0]);m.fixedA=true;blds.push(m);{const B=boxOf(m),n0=fields.length;fields=fields.filter(f=>!boxHit(B,{x:f.x,y:f.y,w:f.w,d:f.h,rot:f.a},2));if(fields.length!==n0)cows=cows.filter(c=>fields.includes(c.fl))}G.mSite=m.id;clearTrees(m.x,m.y,52);poof(m.x,m.y,1);netDirty=dirty=true;return m}
+    return null
+  }
