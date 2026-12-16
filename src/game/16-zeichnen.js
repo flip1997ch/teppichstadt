@@ -225,9 +225,19 @@ function drawBlock(g,w,d,lv,seed,a,fam){
   g.fillStyle='rgba(255,255,255,.18)';for(let k=0;k<n;k++){const x0=-w/2+2+k*(w-4)/n;g.fillRect(x0+1,-d/2+2,(w-4)/n-2,2)}
   if(lv>1){const tw=Math.min(w*.45,34),td=Math.min(d-8,30);g.fillStyle='rgba(30,40,20,.3)';g.fillRect(-tw/2+sx*1.6,-td/2+sy*1.6,tw,td);g.fillStyle='#8a949c';g.fillRect(-tw/2,-td/2,tw,td);g.fillStyle='#a9b2b9';g.fillRect(-tw/2+3,-td/2+3,tw-6,td-6);g.fillStyle='#cfd5da';g.fillRect(-4,-4,8,8)}
   g.setLineDash([3,2]);g.strokeStyle='rgba(255,250,235,.45)';g.lineWidth=1;g.strokeRect(-w/2+1.5,-d/2+1.5,w-3,d-3);g.setLineDash([])}
+/* Marktplatz in freier Form: ART.plaza (Visuals), sonst Rückfall: Belag im Polygon + bisherige Markt-Grafik verkleinert in der Mitte */
+function drawPlaza(g,b,sc){const P=b.poly;
+  if(A.plaza){g.save();if(sc!==1){g.translate(b.x,b.y);g.scale(sc,sc);g.translate(-b.x,-b.y)}try{const r=A.plaza(g,P,{lv:b.lv,seed:b.seed,a:b.a,x:b.x,y:b.y}),k=r&&r.fountain?b.lv+':'+r.fountain.map(Math.round).join(','):'';
+    if(r&&(!b._pl||b._pl.k!==k)){b._pl={k,fountain:r.fountain,spots:r.spots||[]};freiSig='';crowdSig=''}}catch(e){}g.restore();return}
+  g.save();g.beginPath();P.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();
+  g.fillStyle='rgba(40,50,30,.18)';g.save();g.translate(2,3);g.fill();g.restore();g.fillStyle=b.lv>=2?'#e2d8c2':'#d9c9a4';g.fill();
+  g.setLineDash([3,2]);g.strokeStyle='rgba(255,250,235,.6)';g.lineWidth=1;g.stroke();g.setLineDash([]);g.restore();
+  const [w0,d0]=A.size?A.size(artT(b),artL(b),b.seed):[72,60],k=Math.min(1,(b.pr||30)*1.8/Math.max(w0,d0))*sc,rot=b.a+Math.PI/2;
+  g.save();g.translate(b.x,b.y);g.rotate(rot);g.scale(k,k);A.building(g,artT(b),artL(b),b.seed,rot,b.fam??null);g.restore()}
 function drawB(g,b,sc){
   const [w,d]=sz(b),lv=b.lv,rot=b.a+Math.PI/2;
   if(A){
+    if(b.t==='M'&&b.poly){drawPlaza(g,b,sc);return}
     if(b.t==='D'&&b.lv>=2){const q=nearestOn(river,river.cum,b.x,b.y),pa=Math.atan2(q.y-b.y,q.x-b.x),k=Math.max(0,q.d-river.w/2),bx=b.x+Math.cos(pa)*k,by=b.y+Math.sin(pa)*k;
       g.save();g.translate(bx,by);g.rotate(pa-Math.PI/2);g.scale(sc,sc);A.building(g,'H',b.lv,b.seed,pa-Math.PI/2);g.restore();return}
     if(b.t==='D'){const q=nearestOn(river,river.cum,b.x,b.y),pa=Math.atan2(q.y-b.y,q.x-b.x),bx=b.x+Math.cos(pa)*(d/2),by=b.y+Math.sin(pa)*(d/2);

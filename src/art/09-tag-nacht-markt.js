@@ -88,6 +88,92 @@ function cart(g,x,y,col,a){shadowRect(g,x,y,8,5,a,1.5,1);g.fillStyle=PAL.wood;g.
 function marketLamp(g,x,y,a){shadowCirc(g,x,y,1.2,a,4);circ(g,x,y,1.3,'#3f4448');circ(g,x-.3,y-.3,.6,'#f4e3a0')}
 function bollards(g,x,w,y,a){for(let k=x+3;k<x+w-2;k+=7){shadowCirc(g,k,y,.9,a,1);circ(g,k,y,1,'#6d7176')}}
 const SCOL=['#c8553d','#3d74c8','#4f9c8f','#d9a43a','#8a6aa8','#6fae4a'];
+// ---------- Marktplatz als freie Fläche ----------
+// plaza(g,poly,{lv:1|2|3,seed,a}) zeichnet den Markt in ein beliebiges Polygon (Weltkoordinaten): Belag je Stufe, Randstein, Naht,
+// Stände entlang der Ränder (Ware zeigt nach innen), Brunnen (lv1 Ziehbrunnen, lv2 Brunnen, lv3 Brunnen + Markthalle am längsten Rand).
+// Keine Menschen: die kommen aus ANIM.crowd. Gibt {spots:[[x,y],..] freie Stellen für Leute, hall:{x,y,an,w,h}|null, fountain:[x,y,R]} zurück.
+// plazaFit(poly,lv) -> {ok, fehlt:''|Text, area, need, inner} ob die Fläche für die Stufe reicht.
+const PLZ={1:{min:2200,R:5,inner:12,pave:0},2:{min:5000,R:11,inner:16,pave:1},3:{min:9000,R:9,inner:14,pave:2,hw:64,hh:24}};
+function plArea(p){let s=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];s+=a[0]*b[1]-b[0]*a[1]}return s/2}
+function plInside(p,x,y){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[xi,yi]=p[i],[xj,yj]=p[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
+function plEdgeDist(p,x,y){let m=1e9;for(let i=0;i<p.length;i++){const[ax,ay]=p[i],[bx,by]=p[(i+1)%p.length],dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/L));m=Math.min(m,Math.hypot(ax+dx*t-x,ay+dy*t-y))}return m}
+function plClear(p,x,y){return plInside(p,x,y)?plEdgeDist(p,x,y):-1}
+function plBox(p){const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]);return[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]}
+// grösster Innenkreis (grob per Raster), optional mit Sperrkreisen
+function plPole(p,block=[],step=3){const[x0,y0,x1,y1]=plBox(p);let best=[0,0,-1];for(let y=y0+step/2;y<y1;y+=step)for(let x=x0+step/2;x<x1;x+=step){let d=plClear(p,x,y);if(d<=0)continue;for(const[bx,by,br] of block)d=Math.min(d,Math.hypot(x-bx,y-by)-br);if(d>best[2])best=[x,y,d]}return best}
+function plHall(p,w,h){// Halle parallel zur längsten Kante, 3 px nach innen; prüft alle Ecken
+  const ord=p.map((a,i)=>{const b=p[(i+1)%p.length];return[Math.hypot(b[0]-a[0],b[1]-a[1]),i]}).sort((a,b)=>b[0]-a[0]);const ccw=plArea(p)>0;
+  for(const[len,i] of ord){if(len<w*.8)break;const a=p[i],b=p[(i+1)%p.length],an=Math.atan2(b[1]-a[1],b[0]-a[0]),nx=ccw?-Math.sin(an):Math.sin(an),ny=ccw?Math.cos(an):-Math.cos(an);
+    for(const f of[.5,.4,.6,.3,.7])for(const ins of[h/2+4,h/2+8]){const cx=a[0]+(b[0]-a[0])*f+nx*ins,cy=a[1]+(b[1]-a[1])*f+ny*ins;let ok=true;
+      for(const[u,v] of[[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2],[0,0]]){const X=cx+Math.cos(an)*u-Math.sin(an)*v,Y=cy+Math.sin(an)*u+Math.cos(an)*v;if(plClear(p,X,Y)<1.5){ok=false;break}}
+      if(ok){// Front (Eingang) zeigt zur Platzmitte: lokale -y zeigt nach innen
+        return{x:cx,y:cy,an:Math.atan2(-nx,ny)+Math.PI,w,h}}}}return null}
+function plazaFit(poly,lv=1){const P=PLZ[lv]||PLZ[1],area=Math.abs(plArea(poly));if(area<P.min)return{ok:false,fehlt:`Zu wenig Platz: ${Math.round(area)} von ${P.min} px²`,area,need:P.min,inner:0};
+  let block=[],hall=null;if(lv===3){hall=plHall(poly,P.hw,P.hh);if(!hall)return{ok:false,fehlt:'Die Markthalle passt nicht hinein (braucht eine gerade Seite von etwa 70 px)',area,need:P.min,inner:0};block=[[hall.x,hall.y,Math.hypot(P.hw,P.hh)/2]]}
+  const pole=plPole(poly,block);if(pole[2]<P.inner)return{ok:false,fehlt:lv===1?'Der Platz ist zu schmal':`Der Brunnen passt nicht (braucht ${P.inner*2} px freien Durchmesser)`,area,need:P.min,inner:pole[2]};
+  return{ok:true,fehlt:'',area,need:P.min,inner:pole[2]}}
+function marketHall(g,w,h,a,r){// um den Ursprung, Front -y
+  const x=-w/2,y=-h/2;longShadow(g,x,y,w,h,a,7,1);const rc=['#6f9a94','#7d8f9a','#8a9a86'][(r()*3)|0];
+  for(let k=0;k<6;k++){const f=[.28,.2,.1,-.05,-.16,-.26][k];g.fillStyle=f>0?lighten(rc,f):darken(rc,-f);g.fillRect(x,y+k*h/6,w,h/6+.2)}
+  g.strokeStyle='rgba(0,0,0,.12)';g.lineWidth=.7;for(let k=x+8;k<x+w-4;k+=8){g.beginPath();g.moveTo(k,y+1);g.lineTo(k,y+h-1);g.stroke()}
+  g.fillStyle='#a9cde3';g.fillRect(x+4,-1.5,w-8,3);g.strokeStyle='rgba(60,80,95,.6)';g.lineWidth=.6;for(let k=x+6;k<x+w-4;k+=5){g.beginPath();g.moveTo(k,-1.5);g.lineTo(k,1.5);g.stroke()}
+  g.strokeStyle=darken(rc,.35);g.lineWidth=1;g.strokeRect(x+.5,y+.5,w-1,h-1);
+  for(const ex of[x-1,x+w-9])box(g,ex,-h/2+5,10,h-10,'#b9a88c',a,3);
+  // Eingang mit Markise zur Platzseite
+  g.fillStyle='#e8c240';g.fillRect(-10,y-1.6,20,1.6);awning(g,-8,y-4.5,16,3,'#c8553d',a)}
+function plazaPave(g,p,kind,r,P0){const[x0,y0,x1,y1]=plBox(p),w=x1-x0,h=y1-y0;
+  if(kind===0){g.fillStyle='#d9c79e';g.fillRect(x0,y0,w,h);g.fillStyle='rgba(120,95,60,.22)';for(let i=0;i<w*h/14;i++)g.fillRect(x0+r()*w,y0+r()*h,1,1);g.fillStyle='rgba(255,255,255,.25)';for(let i=0;i<w*h/30;i++)g.fillRect(x0+r()*w,y0+r()*h,1,1);
+    g.fillStyle='rgba(150,120,80,.18)';for(let i=0;i<6;i++){g.beginPath();g.ellipse(x0+r()*w,y0+r()*h,4+r()*6,2+r()*3,r()*3,0,7);g.fill()}}
+  else if(kind===1){g.fillStyle=PAL.stone;g.fillRect(x0,y0,w,h);g.strokeStyle=PAL.stone2;g.lineWidth=.7;for(let yy=y0;yy<y1+6;yy+=5)for(let xx=x0-((yy-y0)/5%2)*4;xx<x1+8;xx+=8){g.beginPath();g.arc(xx,yy,4,Math.PI,2*Math.PI);g.stroke()}}
+  else{g.fillStyle='#d6cdb9';g.fillRect(x0,y0,w,h);g.strokeStyle='rgba(150,135,110,.35)';g.lineWidth=.6;for(let k=x0;k<x1;k+=6){g.beginPath();g.moveTo(k,y0);g.lineTo(k,y1);g.stroke()}for(let k=y0;k<y1;k+=6){g.beginPath();g.moveTo(x0,k);g.lineTo(x1,k);g.stroke()}
+    // Rosette um den Brunnen
+    if(P0){g.strokeStyle='#b39c78';g.lineWidth=1.6;for(const rr2 of[P0[2]+5,P0[2]+11]){g.beginPath();g.arc(P0[0],P0[1],rr2,0,7);g.stroke()}g.lineWidth=.8;for(let i=0;i<16;i++){const an=i/16*6.283;g.beginPath();g.moveTo(P0[0]+Math.cos(an)*(P0[2]+5),P0[1]+Math.sin(an)*(P0[2]+5));g.lineTo(P0[0]+Math.cos(an)*(P0[2]+11),P0[1]+Math.sin(an)*(P0[2]+11));g.stroke()}}}}
+function insetPoly(p,d){const c=p.reduce((s,q)=>[s[0]+q[0]/p.length,s[1]+q[1]/p.length],[0,0]);const ccw=plArea(p)>0,n=p.length,out=[];
+  for(let i=0;i<n;i++){const a=p[(i-1+n)%n],b=p[i],cpt=p[(i+1)%n];const nrm=(u,v)=>{const dx=v[0]-u[0],dy=v[1]-u[1],L=Math.hypot(dx,dy)||1;return ccw?[-dy/L,dx/L]:[dy/L,-dx/L]};
+    const n1=nrm(a,b),n2=nrm(b,cpt);let mx=n1[0]+n2[0],my=n1[1]+n2[1];const ml=Math.hypot(mx,my)||1;mx/=ml;my/=ml;const cs=Math.max(.35,mx*n1[0]+my*n1[1]);out.push([b[0]+mx*d/cs,b[1]+my*d/cs])}return out}
+function plaza(g,poly,o={}){const lv=Math.max(1,Math.min(3,o.lv||1)),P=PLZ[lv],r=rng((o.seed||1)*977+lv),a=o.a||0;
+  const res={spots:[],hall:null,fountain:null};
+  // Planung: Halle, Brunnen
+  let block=[];if(lv===3){const h=plHall(poly,P.hw,P.hh);if(h){res.hall=h;block.push([h.x,h.y,Math.hypot(P.hw,P.hh)/2+2])}}
+  const pole=plPole(poly,block);const R=Math.max(3,Math.min(P.R,pole[2]-4));res.fountain=[pole[0],pole[1],R];
+  // Randstein bzw. Grasrand, dann Belag geclippt
+  g.save();g.lineJoin='round';roundPoly(g,poly,5);
+  if(lv===1){g.strokeStyle=darken(PAL.grass,.08);g.lineWidth=3;g.stroke()}else{g.strokeStyle=darken(PAL.curb,.18);g.lineWidth=4.2;g.stroke();roundPoly(g,poly,5);g.strokeStyle=PAL.curb;g.lineWidth=2.6;g.stroke()}
+  roundPoly(g,poly,5);g.save();g.clip();plazaPave(g,poly,P.pave,r,lv===3?res.fountain:null);
+  if(lv>=2){const ip=insetPoly(poly,4.5);g.strokeStyle=lv===3?'#b39c78':PAL.stone2;g.lineWidth=lv===3?2:1.4;roundPoly(g,ip,4);g.stroke()}
+  g.restore();
+  // Naht
+  g.setLineDash([3,2.5]);g.strokeStyle=PAL.stitch;g.lineWidth=1;roundPoly(g,insetPoly(poly,2.2),4);g.stroke();g.setLineDash([]);g.restore();
+  // Halle
+  if(res.hall){const h=res.hall;g.save();g.translate(h.x,h.y);g.rotate(h.an);marketHall(g,h.w,h.h,a+h.an,r);g.restore()}
+  // Brunnen
+  const[fx,fy]=pole,taken=[...block,[fx,fy,R+5]];
+  if(lv===1){shadowCirc(g,fx,fy,R,a,2);circ(g,fx,fy,R,PAL.stone2);circ(g,fx,fy,R-1.6,'#4a7f9e');circ(g,fx-R*.2,fy-R*.2,R*.35,'#6a9fbe');box(g,fx+R-.5,fy-3,1.6,6,PAL.wood2,a,1.5)}
+  else{fountain(g,fx,fy,R,a,lv>=2);if(R>=8)for(let k=0;k<4;k++){const an=k*1.571+.785,bx=fx+Math.cos(an)*(R+6),by=fy+Math.sin(an)*(R+6);if(plClear(poly,bx,by)>4){g.save();g.translate(bx,by);g.rotate(an+Math.PI/2);bench(g,-3,-.8,a+an);g.restore();taken.push([bx,by,4])}}}
+  // Stände entlang der Kanten, Ware nach innen
+  const ccw=plArea(poly)>0,cs=SCOL.slice().sort(()=>r()-.5);let si=0;const free=(x,y,rad)=>plClear(poly,x,y)>rad&&taken.every(([bx,by,br])=>Math.hypot(x-bx,y-by)>br+rad);
+  const maxSt=Math.min(18,Math.round(Math.abs(plArea(poly))/(lv===1?450:lv===2?520:600)));
+  for(let i=0;i<poly.length&&si<maxSt;i++){const A=poly[i],B=poly[(i+1)%poly.length],len=Math.hypot(B[0]-A[0],B[1]-A[1]);if(len<14)continue;const an=Math.atan2(B[1]-A[1],B[0]-A[0]),nx=ccw?-Math.sin(an):Math.sin(an),ny=ccw?Math.cos(an):-Math.cos(an);
+    for(let d=8;d<len-8&&si<maxSt;d+=14){const cx=A[0]+(B[0]-A[0])*d/len+nx*9,cy=A[1]+(B[1]-A[1])*d/len+ny*9;if(!free(cx,cy,6.5))continue;
+      g.save();g.translate(cx,cy);const ra=Math.atan2(ny,nx)+Math.PI/2;g.rotate(ra);stall(g,-5.5,-1.5,11,7,cs[si%cs.length],a+ra,r);g.restore();taken.push([cx,cy,7.5]);si++}}
+  // zweite Reihe Rücken an Rücken im Inneren (grosse Plätze): kleine Inseln statt nur Randring
+  if(lv>=2){const ip=insetPoly(poly,30),extra=Math.round(Math.abs(plArea(poly))/5500);let k=0;
+    for(let i=0;i<ip.length&&k<extra;i++){const A=ip[i],B=ip[(i+1)%ip.length],len=Math.hypot(B[0]-A[0],B[1]-A[1]);if(len<24)continue;const an=Math.atan2(B[1]-A[1],B[0]-A[0]);
+      for(let d=12;d<len-12&&k<extra;d+=30){const cx=A[0]+(B[0]-A[0])*d/len,cy=A[1]+(B[1]-A[1])*d/len;if(!free(cx,cy,14))continue;
+        for(const s of[0,Math.PI]){g.save();g.translate(cx,cy);g.rotate(an+s);stall(g,-5.5,-7.3,11,7,cs[si++%cs.length],a+an+s,r);g.restore()}taken.push([cx,cy,10]);k++}}}
+  // Kleinkram: Karren, Kisten, Schirme, Bäume in Ecken, Laternen
+  const sc=(n,rad,f)=>{let k=0,tries=0;while(k<n&&tries++<80){const[x0,y0,x1,y1]=plBox(poly),x=x0+r()*(x1-x0),y=y0+r()*(y1-y0);if(free(x,y,rad)){f(x,y);taken.push([x,y,rad+1]);k++}}};
+  sc(lv===1?2:1,4,(x,y)=>cart(g,x-4,y-2.5,GOODS[(r()*GOODS.length)|0],a));
+  sc(lv===1?3:2,3,(x,y)=>{crate(g,x-3,y-3,['#c89a5c','#b5854a'][(r()*2)|0],a)});
+  if(lv===1)sc(1,3.5,(x,y)=>hay(g,x,y,a));
+  if(lv>=2)sc(lv===2?3:4,3.6,(x,y)=>umbrella(g,x,y,cs[(r()*cs.length)|0],a));
+  // Bäume in spitzen Ecken
+  for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length],m=poly[(i-1+poly.length)%poly.length];const v1=[m[0]-p[0],m[1]-p[1]],v2=[q[0]-p[0],q[1]-p[1]],cosA=(v1[0]*v2[0]+v1[1]*v2[1])/(Math.hypot(...v1)*Math.hypot(...v2)||1);
+    if(cosA>-.2){const bx=p[0]+(v1[0]/Math.hypot(...v1)+v2[0]/Math.hypot(...v2))*7,by=p[1]+(v1[1]/Math.hypot(...v1)+v2[1]/Math.hypot(...v2))*7;if(free(bx,by,4)){g.save();g.translate(bx,by);tree(g,lv===1?6:5,(r()*99)|0,a);g.restore();taken.push([bx,by,6])}}}
+  if(lv>=2){const L0=lens0([...poly,poly[0]]),tot=L0[L0.length-1];for(let d=10;d<tot;d+=lv===3?34:44){const[x,y,an]=at0([...poly,poly[0]],L0,d),nx=ccw?-Math.sin(an):Math.sin(an),ny=ccw?Math.cos(an):-Math.cos(an),lx=x+nx*3,ly=y+ny*3;if(free(lx,ly,1.5))marketLamp(g,lx,ly,a)}}
+  // freie Stellen für Menschen
+  const[x0,y0,x1,y1]=plBox(poly);for(let y=y0+4;y<y1;y+=7)for(let x=x0+4;x<x1;x+=7)if(free(x,y,2.5))res.spots.push([x,y]);
+  return res}
 Object.assign(VAR,{
  M1:[r=>({w:72,h:60,chim:[],draw:(g,a)=>{const W=72,H=60,x=-W/2,y=-H/2;paving(g,x,y,W,H,0,r);
    g.fillStyle='rgba(147,184,102,.7)';rr(g,x+W-24,y+H-22,22,20,8);g.fill();

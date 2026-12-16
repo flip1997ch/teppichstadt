@@ -1,0 +1,60 @@
+/* ================= Marktplatz als freie Form =================
+   Philipp 16.12.: Der Markt ist kein festes Rechteck, sondern füllt die freie Fläche an seinen Strassen.
+   Vom Mittelpunkt aus wird in 32 Richtungen abgetastet, bis Strasse, Gebäude, Wasser, Fels, Gleis, Feld
+   oder Kartenrand kommen. Kleine Häuser (R/C/I/B) dürfen dem Platz weichen (höchstens 8).
+   Reicht die Fläche nicht für die nächste Stufe, kommt eine Meldung statt Wachstum.
+   Gespeichert: b.poly (Weltpunkte), b.pr (Innenradius), b.pw/b.pd (Ausdehnung in Blickrichtung). */
+const MKT_R=[0,38,52,68],MKT_A=[0,2200,5000,9000],MKT_N=32;
+function polyArea(P){let a=0;for(let i=0,j=P.length-1;i<P.length;j=i++)a+=(P[j][0]+P[i][0])*(P[j][1]-P[i][1]);return Math.abs(a)/2}
+function pip(P,x,y){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
+function inBoxPt(B,x,y,m){const c=Math.cos(B.rot),s=Math.sin(B.rot),dx=x-B.x,dy=y-B.y;return Math.abs(dx*c+dy*s)<B.w/2+m&&Math.abs(-dx*s+dy*c)<B.d/2+m}
+/* Überlappen Polygon und gedrehte Box (mit Rand m)? */
+function polyBoxHit(P,B,m){for(const [x,y] of P)if(inBoxPt(B,x,y,m))return true;
+  const c=Math.cos(B.rot),s=Math.sin(B.rot),hw=B.w/2+m,hd=B.d/2+m;
+  for(let u=-1;u<=1;u+=.25)for(const v of[-1,1]){if(pip(P,B.x+u*hw*c-v*hd*s,B.y+u*hw*s+v*hd*c))return true;if(pip(P,B.x+v*hw*c-u*hd*s,B.y+v*hw*s+u*hd*c))return true}
+  return pip(P,B.x,B.y)}
+/* Platzform für Stufe lv um (cx,cy). weich=true: kleine Häuser sind kein Hindernis (sie würden weichen) */
+/* Fast gerade Punktfolgen zusammenfassen (Douglas-Peucker, geschlossen), damit lange gerade Seiten entstehen */
+function mktSimplify(P,eps){const n=P.length;if(n<5)return P;let i0=0,dm=-1;for(let i=1;i<n;i++){const d=hyp(P[i][0]-P[0][0],P[i][1]-P[0][1]);if(d>dm){dm=d;i0=i}}
+  const keep=new Uint8Array(n);keep[0]=keep[i0]=1;
+  const dp=(a,b)=>{const L=b>a?b-a:b+n-a;if(L<2)return;const A=P[a],B=P[b%n],vx=B[0]-A[0],vy=B[1]-A[1],l=hyp(vx,vy)||1;let mx=-1,mi=-1;
+    for(let k=1;k<L;k++){const q=P[(a+k)%n],d=Math.abs((q[0]-A[0])*vy-(q[1]-A[1])*vx)/l;if(d>mx){mx=d;mi=(a+k)%n}}if(mx>eps){keep[mi]=1;dp(a,mi);dp(mi,b)}};
+  dp(0,i0);dp(i0,0);return P.filter((_,i)=>keep[i])}
+function mktPoly(cx,cy,lv,self,weich){
+  const R=MKT_R[lv],E=edges.filter(e=>e.pts.some(p=>Math.abs(p[0]-cx)<R+60&&Math.abs(p[1]-cy)<R+60)),
+    H=blds.filter(b=>b!==self&&hyp(b.x-cx,b.y-cy)<R+rad(b)/.85+4).map(b=>({b,B:boxOf(b),soft:weich&&'RCIB'.includes(b.t)&&!b.sub&&!b.cons})),
+    F=fields.filter(f=>hyp(f.x-cx,f.y-cy)<R+Math.max(f.w,f.h)),RN=nodes.filter(n=>n.k==='R'&&hyp(n.x-cx,n.y-cy)<R+RR(n)+10),
+    rl=rails&&rails.pts.some(p=>Math.abs(p[0]-cx)<R+20&&Math.abs(p[1]-cy)<R+20);
+  const blocked=(x,y)=>{if(x<6||y<6||x>WW-6||y>HH-6||isWater(x,y,3)||isRock(x,y,3))return true;
+    for(const e of E)if(nearestOn(e.pts,e.cum,x,y).d<HW[e.lv]+3)return true;
+    for(const h of H)if(!h.soft&&inBoxPt(h.B,x,y,2))return true;
+    for(const f of F){const c=Math.cos(-f.a),s=Math.sin(-f.a),dx=x-f.x,dy=y-f.y;if(Math.abs(dx*c-dy*s)<f.w/2+2&&Math.abs(dx*s+dy*c)<f.h/2+2)return true}
+    for(const n of RN)if(hyp(x-n.x,y-n.y)<RR(n)+6)return true;
+    if(rl&&nearestOn(rails.pts,rails.cum,x,y).d<12)return true;return false};
+  if(blocked(cx,cy))return null;
+  // Grundform ist ein zur Strasse ausgerichtetes Quadrat (gerade Seiten für Stände/Halle), Hindernisse schneiden es zu
+  const rot=self&&self.a!=null?self.a+Math.PI/2:0,Rq=R*.89;
+  let r=[];for(let i=0;i<MKT_N;i++){const b0=i/MKT_N*Math.PI*2,a=b0+rot,c=Math.cos(a),s=Math.sin(a),lim=Rq/Math.max(Math.abs(Math.cos(b0)),Math.abs(Math.sin(b0)));let d=0;while(d<lim&&!blocked(cx+c*(d+2),cy+s*(d+2)))d+=2;r.push(Math.min(d,lim))}
+  for(let k=0;k<2;k++)r=r.map((v,i)=>Math.min(v,(r[(i+MKT_N-1)%MKT_N]+r[(i+1)%MKT_N])/2+6)); // Spitzen glätten
+  const P=mktSimplify(r.map((v,i)=>{const a=i/MKT_N*Math.PI*2+rot;return[cx+Math.cos(a)*Math.max(4,v),cy+Math.sin(a)*Math.max(4,v)]}),2.5);
+  const soft=H.filter(h=>h.soft&&polyBoxHit(P,h.B,1)).map(h=>h.b);
+  return{P,cx,cy,area:polyArea(P),pr:Math.min(...r),soft}}
+/* Beste Form aus einigen Mittelpunkten (aktueller Platz und weiter weg von der Zufahrt) */
+function mktCands(m,lv){const cand=[[m.x,m.y]];const Bx=mktBox(m,lv);if(Bx)cand.push([Bx.x,Bx.y]);
+  const e=m.acc&&EM.get(m.acc.e);if(e){const q=nearestOn(e.pts,e.cum,m.x,m.y),p=at(e.pts,e.cum,q.s),side=Math.sign((m.x-p[0])*-p[3]+(m.y-p[1])*p[2])||1;
+    for(const off of[HW[e.lv]+MKT_R[lv]*.6,HW[e.lv]+MKT_R[lv]*.85])for(const ds of[0,-20,20])cand.push((()=>{const p2=at(e.pts,e.cum,clamp(q.s+ds,0,e.len));return[p2[0]-p2[3]*off*side,p2[1]+p2[2]*off*side]})())}
+  return cand}
+function mktScore(m,lv,[x,y],weich){const o=mktPoly(x,y,lv,m,weich);if(!o)return null;o.score=o.area-o.soft.length*400+(A.plazaFit&&o.area>=MKT_A[lv]&&A.plazaFit(o.P,lv).ok?1e6:0);return o}
+function mktBest(m,lv,weich){let best=null;for(const c of mktCands(m,lv)){const o=mktScore(m,lv,c,weich);if(o&&(!best||o.score>best.score))best=o}return best}
+function mktApply(m,o){markB(m);m.poly=o.P.map(p=>[Math.round(p[0]*10)/10,Math.round(p[1]*10)/10]);m.x=o.cx;m.y=o.cy;m.pr=o.pr;mktDims(m);markB(m);clearTrees(m.x,m.y,MKT_R[m.lv]);dirty=true}
+function mktDims(m){if(!m.poly)return;const c=Math.cos(m.a+Math.PI/2),s=Math.sin(m.a+Math.PI/2);let w=0,d=0;for(const [x,y] of m.poly){const dx=x-m.x,dy=y-m.y;w=Math.max(w,Math.abs(dx*c+dy*s));d=Math.max(d,Math.abs(-dx*s+dy*c))}m.pw=w*2;m.pd=d*2}
+/* Altes Rechteck als Polygon (Rückfall für alte Spielstände ohne Platz) */
+function mktRectPoly(m){const B=boxOf(m),c=Math.cos(B.rot),s=Math.sin(B.rot),P=[];for(const [u,v] of[[-1,-1],[1,-1],[1,1],[-1,1]])P.push([B.x+u*B.w/2*c-v*B.d/2*s,B.y+u*B.w/2*s+v*B.d/2*c]);return P}
+/* Beim Laden und nach dem Dorfmarkt-Meilenstein: Form bestimmen, ohne Häuser zu verdrängen */
+function mktEnsure(){const m=byId(G.market);if(!m||m.t!=='M'||m.poly||isSite(m))return;
+  const o=mktPoly(m.x,m.y,m.lv,m,false);if(o&&o.area>=MKT_A[m.lv]*.6)mktApply(m,o);else{m.poly=mktRectPoly(m);m.pr=Math.min(...sz(m))/2;mktDims(m);dirty=true}}
+let mktMsgT={};
+function mktNoRoom(lv,why){const k=lv;if(now-(mktMsgT[k]??-1e9)<600)return;mktMsgT[k]=now;
+  toast(`Für den ${lv===2?'Marktplatz':'Stadtplatz'} ist am Markt zu wenig Platz${why?' ('+why+')':''}. Halte die Fläche neben dem Markt frei oder verlege eine Strasse.`)}
+/* Vorbehalt für die grösste Stufe: dort bauen keine neuen Häuser (wird bei Wegänderungen neu berechnet) */
+function mktReservePoly(){const m=byId(G.market);if(!m||m.lv>=3||!m.acc||isSite(m))return null;const k=lastSig+':'+m.lv+':'+edges.length;if(m._rpk!==k){m._rpk=k;const o=mktBest(m,3,true);m._rp=o&&o.area>=MKT_A[3]*.8?o.P:null}return m._rp}

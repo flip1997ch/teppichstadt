@@ -40,7 +40,7 @@ function planStroke(raw,lv){
   let pts=smooth(raw.map(p=>[clamp(p[0],6,WW-6),clamp(p[1],6,HH-6)]));
   const c=cumOf(pts);if(c[c.length-1]<14)return null;
   const out={kind:'new',pts,cost:strokeCost(pts,lv)};
-  for(const b of blds)if(!'RCIBX'.includes(b.t)&&nearestOn(pts,c,b.x,b.y).d<HW[lv]+rad(b)*.55){out.blocked=`Der Weg kann nicht durch ${b.t==='M'?'den Marktplatz':b.t==='F'?'den Bauernhof':'dieses Gebäude'} führen.`;break}
+  for(const b of blds)if(!'RCIBX'.includes(b.t)&&(b.poly?pts.some(p=>pip(b.poly,p[0],p[1])||b.poly.some(q=>hyp(q[0]-p[0],q[1]-p[1])<HW[lv]+2)):nearestOn(pts,c,b.x,b.y).d<HW[lv]+rad(b)*.55)){out.blocked=`Der Weg kann nicht durch ${b.t==='M'?'den Marktplatz':b.t==='F'?'den Bauernhof':'dieses Gebäude'} führen.`;break}
   let run=0,maxRun=0;for(let k=1;k<pts.length;k++){if(isWater(pts[k][0],pts[k][1]))run+=c[k]-c[k-1];else run=0;maxRun=Math.max(maxRun,run)}
   for(const p of pts)if(isRock(p[0],p[1],HW[lv]-1)){out.blocked='Hier liegen Felsen im Weg. Führe den Weg daran vorbei oder entferne sie mit Abreissen.';break}
   if(maxRun>150)out.blocked='So lange Brücken gehen nicht. Überquere den Fluss auf kürzerem Weg.';
