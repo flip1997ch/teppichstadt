@@ -13,7 +13,7 @@ function chooseTrip(b){
   return[pickW(L),'car'];
 }
 const GAP={car:15,van:17,truck:22,tractor:26,bus:30};
-const gapOf=c=>c.kind==='tractor'&&c.mult>=2?42:GAP[c.kind]; // grosser Anhänger (Traktor 7.5 + Anhänger 25 + Front des Folgenden)
+const gapOf=c=>c.kind==='tractor'&&c.mult>=2?34:GAP[c.kind]; // grosser Anhänger ((7.5 + 25) x 0.72 + Front des Folgenden + Rand)
 function laneFree(e,dir,lane,p,gap){for(const c of cars){if(c.rb)continue;const L=c.legs[c.li];if(L.e===e&&L.dir===dir&&c.lane===lane&&Math.abs(c.p-p)<(c.p>p?Math.max(gap,gapOf(c)+2):gap))return false}return true} // vor einem grossen Anhänger dessen Länge abwarten
 function spawnFrom(b){
   if(!linked(b)||cars.length>240)return;

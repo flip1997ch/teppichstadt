@@ -260,13 +260,15 @@ function drawB(g,b,sc){
     g.fillStyle='#fff';g.beginPath();g.arc(0,Y+3+(d-9)/2,3,0,7);g.fill();g.fillStyle='#b8b2a4';g.fillRect(X,Y+d-5,w,5)}
   g.restore();
 }
+/* Traktor mit Anhänger war so gross wie ein Hof (Philipp 16.12.): ganzes Gespann verkleinert */
+const TRAKTOR_S=.72;
 function drawCar(c){
   const alpha=Math.min(1,c.age/.35);ctx.globalAlpha=alpha;
-  if(A&&c.kind==='tractor'&&A.trailer&&A.hitch){const big=c.mult>=2&&(A.hitch('big')||{}).len>0,ht=A.hitch('tractor'),hc=A.hitch(big?'big':'cart'),ax=Math.abs(hc.axle||9),hx=c.dx+Math.cos(c.da)*ht.back,hy=c.dy+Math.sin(c.da)*ht.back;
+  if(A&&c.kind==='tractor'&&A.trailer&&A.hitch){const big=c.mult>=2&&(A.hitch('big')||{}).len>0,ht=A.hitch('tractor'),hc=A.hitch(big?'big':'cart'),S=TRAKTOR_S,ax=Math.abs(hc.axle||9)*S,hx=c.dx+Math.cos(c.da)*ht.back*S,hy=c.dy+Math.sin(c.da)*ht.back*S;
     if(!c.ta||hyp(c.ta[0]-hx,c.ta[1]-hy)>ax*3)c.ta=[hx-Math.cos(c.da)*ax,hy-Math.sin(c.da)*ax];
     let vx=hx-c.ta[0],vy=hy-c.ta[1];const L=hyp(vx,vy)||1;c.ta=[hx-vx/L*ax,hy-vy/L*ax];const ta=Math.atan2(vy,vx);
-    ctx.save();ctx.translate(hx,hy);ctx.rotate(ta);A.trailer(ctx,big?'big':'cart',{cargo:c.cargo||undefined,load:c.cargo?(big?4:3):0,a:ta});ctx.restore();
-    ctx.save();ctx.translate(c.dx,c.dy);ctx.rotate(c.da);A.vehicle(ctx,'tractor',{trailer:false,wait:c.wait>.6,a:c.da});ctx.restore();ctx.globalAlpha=1;return}
+    ctx.save();ctx.translate(hx,hy);ctx.rotate(ta);ctx.scale(S,S);A.trailer(ctx,big?'big':'cart',{cargo:c.cargo||undefined,load:c.cargo?(big?4:3):0,a:ta});ctx.restore();
+    ctx.save();ctx.translate(c.dx,c.dy);ctx.rotate(c.da);ctx.scale(S,S);A.vehicle(ctx,'tractor',{trailer:false,wait:c.wait>.6,a:c.da});ctx.restore();ctx.globalAlpha=1;return}
   if(A){ctx.save();ctx.translate(c.dx,c.dy);ctx.rotate(c.da);A.vehicle(ctx,c.kind,{col:c.kind==='tractor'||c.kind==='van'?undefined:c.col,wait:c.wait>.6,load:c.cargo?3:0,cargo:c.cargo||undefined,a:c.da});ctx.restore();ctx.globalAlpha=1;return}
   ctx.save();ctx.translate(c.dx,c.dy);ctx.rotate(c.da);ctx.fillStyle='#0003';
   if(c.kind==='tractor'){ctx.fillRect(-10,-3,20,8);ctx.fillStyle='#d9b24a';ctx.fillRect(-11,-3.5,9,7);ctx.fillStyle='#c09a38';ctx.fillRect(-10,-1,7,2);ctx.fillStyle='#333';ctx.fillRect(-2,-.5,2,1);
