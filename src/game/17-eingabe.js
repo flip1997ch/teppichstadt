@@ -55,7 +55,7 @@ function primDown(e){lastPtr=[e.clientX,e.clientY];if(e.button!==0||pan)return;t
   if(CTRL[tool]){if(!isOpen(tool))return;placeCtrl(x,y);save();return}
   if(tool===5){if(!isOpen(5))return;if(money<3||isWater(x,y,6)||nearEdge(x,y,14)||pickB(x,y)||(rails&&nearestOn(rails.pts,rails.cum,x,y).d<16)){snd('fehler');return}money-=3;trees.push({x,y,n:1+ri(3),r:rnd(9,12)});poof(x,y,0);snd('klick');markR(x,y,32);return}
   if(!isOpen(tool)){snd('fehler');return}
-  const sn=snapAt(x,y,16),p=sn?(sn.node?[sn.node.x,sn.node.y]:(()=>{const r=at(sn.edge.pts,sn.edge.cum,sn.s);return[r[0],r[1]]})()):[x,y];
+  const sn=snapAt(x,y,snapR()),p=sn?snapPt(sn):[x,y];
   stroke={raw:[p],plan:null};showTip(e,x,y)}
 cv.addEventListener('pointerdown',primDown);
 let ptrC=null;
