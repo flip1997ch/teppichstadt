@@ -42,6 +42,11 @@ const FG=4;function freiBuild(){const W=Math.ceil(WW/FG),H=Math.ceil(HH/FG),m=ne
   for(const b of blds){if(b.t==='M'||b.t==='G')continue;const B=boxOf(b),c=Math.cos(B.rot),sn=Math.sin(B.rot),hw=B.w/2+1,hd=B.d/2+1,r=hyp(hw,hd);
     const i0=Math.max(0,Math.floor((B.x-r)/FG)),i1=Math.min(W-1,Math.floor((B.x+r)/FG)),j0=Math.max(0,Math.floor((B.y-r)/FG)),j1=Math.min(H-1,Math.floor((B.y+r)/FG));
     for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const dx=(i+.5)*FG-B.x,dy=(j+.5)*FG-B.y;if(Math.abs(dx*c+dy*sn)<=hw&&Math.abs(-dx*sn+dy*c)<=hd)m[j*W+i]|=1}}
+  /* Polygon-Markt: Stände/Halle/Brunnen sperren, nur die freien Stellen der Grafik sind begehbar */
+  for(const b of blds){const pl=b.t==='M'&&b.poly&&b._pl;if(!pl)continue;const xs=b.poly.map(p=>p[0]),ys=b.poly.map(p=>p[1]);
+    const i0=Math.max(0,Math.floor(Math.min(...xs)/FG)),i1=Math.min(W-1,Math.floor(Math.max(...xs)/FG)),j0=Math.max(0,Math.floor(Math.min(...ys)/FG)),j1=Math.min(H-1,Math.floor(Math.max(...ys)/FG));
+    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)if(pip(b.poly,(i+.5)*FG,(j+.5)*FG))m[j*W+i]|=1;
+    for(const [x,y] of pl.spots)for(let j=Math.floor((y-4)/FG);j<=Math.floor((y+4)/FG);j++)for(let i=Math.floor((x-4)/FG);i<=Math.floor((x+4)/FG);i++)if(i>=0&&j>=0&&i<W&&j<H)m[j*W+i]&=~1}
   for(const e of edges){const hw=HW[e.lv];for(let k=1;k<e.pts.length;k++){const [ax,ay]=e.pts[k-1],[bx,by]=e.pts[k],vx=bx-ax,vy=by-ay,L2=vx*vx+vy*vy||1;
     const i0=Math.max(0,Math.floor((Math.min(ax,bx)-hw)/FG)),i1=Math.min(W-1,Math.floor((Math.max(ax,bx)+hw)/FG)),j0=Math.max(0,Math.floor((Math.min(ay,by)-hw)/FG)),j1=Math.min(H-1,Math.floor((Math.max(ay,by)+hw)/FG));
     for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const px=(i+.5)*FG,py=(j+.5)*FG,t=Math.max(0,Math.min(1,((px-ax)*vx+(py-ay)*vy)/L2));if(hyp(px-ax-vx*t,py-ay-vy*t)<=hw)m[j*W+i]|=2}}}
@@ -60,7 +65,10 @@ function crowdTick(){try{if(!life||!ANIM.crowd||!ANIM.path)return;const pop=popT
   if(sig&&sig===crowdSig&&crowdE&&crowdE.wsig!==wsig&&crowdE.c.setWege){crowdE.c.setWege(wege);crowdE.wsig=wsig}
   if(sig!==crowdSig){crowdSig=sig;if(crowdE){const i=life.ents.indexOf(crowdE);if(i>=0)life.ents.splice(i,1);crowdE=null}
     if(sig){const plaetze=[],baenke=[];
-      if(mk&&!isSite(mk)){const r=rad(mk);plaetze.push({x:mk.x,y:mk.y,r:r*.55,innen:mk.lv>=2?12:0});
+      const pl=mk&&mk.poly&&mk._pl;
+      if(pl&&!isSite(mk)){const [fx,fy,R]=pl.fountain;plaetze.push({x:fx,y:fy,r:Math.max(R+10,(mk.pr||30)*.8),innen:R+4});
+        if(R>=8)for(let k=0;k<4;k++){const an=k*1.571+.785,bx=fx+Math.cos(an)*(R+6),by=fy+Math.sin(an)*(R+6);if(pip(mk.poly,bx,by))baenke.push({x:bx,y:by,a:an+Math.PI})}}
+      else if(mk&&!isSite(mk)){const r=rad(mk);plaetze.push({x:mk.x,y:mk.y,r:mk.pr?mk.pr*.85:r*.55,innen:mk.lv>=2?12:0});
         if(mk.lv>=2)for(let k=0;k<3;k++){const an=mk.a+k*2.09+.5;baenke.push({x:mk.x+Math.cos(an)*20,y:mk.y+Math.sin(an)*20,a:an+Math.PI/2})}}
       for(const b of parks){plaetze.push({x:b.x,y:b.y,r:rad(b)*.5,kinder:true});baenke.push({x:b.x+Math.cos(b.a)*rad(b)*.45,y:b.y+Math.sin(b.a)*rad(b)*.45,a:b.a+Math.PI/2})}
       const c=ANIM.crowd({wege,baenke,plaetze,n:4,frei});

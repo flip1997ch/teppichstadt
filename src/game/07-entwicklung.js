@@ -20,11 +20,12 @@ function fitsBox(Bx,self){
   const cs=corners(Bx);
   for(const [px,py] of cs)if(isWater(px,py,2)||isRock(px,py,3))return false;
   if(onHill(Bx.x,Bx.y)&&!(mk&&hyp(mk.x-Bx.x,mk.y-Bx.y)<260))return false;
-  for(const b of blds){if(b===self)continue;const o=boxOf(b);if(hyp(o.x-Bx.x,o.y-Bx.y)>r+hyp(o.w,o.d)/2+gap)continue;if(boxHit(Bx,o,gap))return false}
+  for(const b of blds){if(b===self)continue;const o=boxOf(b);if(hyp(o.x-Bx.x,o.y-Bx.y)>r+hyp(o.w,o.d)/2+gap)continue;if(b.poly){if(polyBoxHit(b.poly,Bx,gap))return false;continue}if(boxHit(Bx,o,gap))return false}
   for(const e of edges){const lim=HW[e.lv]+(e.lv>=2?6:1);if(roadInBox(e,Bx,lim))return false}
   if(rails)for(const [px,py] of cs)if(nearestOn(rails.pts,rails.cum,px,py).d<11)return false;
   for(const n of nodes)if(n.k==='R'&&hyp(n.x-Bx.x,n.y-Bx.y)<r+RR(n)+40){const R=RR(n)+5;for(const [px,py] of cs)if(hyp(px-n.x,py-n.y)<R)return false;if(hyp(Bx.x-n.x,Bx.y-n.y)<R+4)return false}
   for(const f of fields)if(hyp(f.x-Bx.x,f.y-Bx.y)<Math.max(f.w,f.h)*.5+r*.8)return false;
+  if(!self||self.t!=='M'){const rp=mktReservePoly();if(rp&&hyp(Bx.x-rp[0][0],Bx.y-rp[0][1])<r+160&&polyBoxHit(rp,Bx,0))return false}
   if(!self||(self.t!=='M'&&self.t!=='S'))for(const rb of reserves())if(hyp(rb.x-Bx.x,rb.y-Bx.y)<r+hyp(rb.w,rb.d)/2&&boxHit(Bx,rb,0))return false;
   return true;
 }
@@ -32,7 +33,7 @@ function fits(x,y,r,self){
   const mk=byId(G.market),gap=mk&&hyp(mk.x-x,mk.y-y)<130?1.5:4;
   if(x<r+6||y<r+6||x>WW-r-6||y>HH-r-6)return false;
   if(isWater(x,y,r)||isRock(x,y,r))return false;
-  for(const b of blds)if(b!==self&&hyp(b.x-x,b.y-y)<r+rad(b)+gap)return false;
+  for(const b of blds)if(b!==self&&hyp(b.x-x,b.y-y)<r+rad(b)+gap&&(!b.poly||pip(b.poly,x,y)||b.poly.some(p=>hyp(p[0]-x,p[1]-y)<r+gap)))return false;
   for(const e of edges)if(nearestOn(e.pts,e.cum,x,y).d<HW[e.lv]+r-1)return false;
   if(rails&&nearestOn(rails.pts,rails.cum,x,y).d<12+r)return false;
   for(const f of fields)if(hyp(f.x-x,f.y-y)<Math.max(f.w,f.h)*.5+r)return false;
@@ -100,7 +101,8 @@ function develop(){
   }
   if(mkt&&pop>=20){const nHF=blds.filter(b=>b.t==='HF').length,maxHF=Math.min(3,1+Math.floor(pop/100));
     if(nHF<maxHF&&blds.filter(b=>b.t==='HF').every(linked))placeWoodcutter(mkt,nHF===0);}
-  if(mkt&&!mkt.cons&&mkt.lv>=2&&now-(mkt._rc||-99)>5){mkt._rc=now;const B=boxOf(mkt);if(edges.some(e=>e.id!==(mkt.acc&&mkt.acc.e)&&roadInBox(e,B,HW[e.lv]-2))){const nb=mktBox(mkt,mkt.lv);if(nb&&fitsBox(nb,mkt)){markB(mkt);mkt.x=nb.x;mkt.y=nb.y;markB(mkt)}else{markB(mkt);mkt.lv--;markB(mkt);toast('Der Marktplatz war über eine Strasse gewachsen und ist wieder kleiner. Mit mehr Platz wächst er erneut.')}dirty=true}}
+  mktEnsure();
+  if(mkt&&!mkt.poly&&!mkt.cons&&mkt.lv>=2&&now-(mkt._rc||-99)>5){mkt._rc=now;const B=boxOf(mkt);if(edges.some(e=>e.id!==(mkt.acc&&mkt.acc.e)&&roadInBox(e,B,HW[e.lv]-2))){const nb=mktBox(mkt,mkt.lv);if(nb&&fitsBox(nb,mkt)){markB(mkt);mkt.x=nb.x;mkt.y=nb.y;markB(mkt)}else{markB(mkt);mkt.lv--;markB(mkt);toast('Der Marktplatz war über eine Strasse gewachsen und ist wieder kleiner. Mit mehr Platz wächst er erneut.')}dirty=true}}
   if(mkt&&!mkt.cons){const want=G.station&&pop>=400?3:pop>=120&&blds.some(b=>b.sub)?2:1;if(mkt.lv<want)growMarket(mkt)}
   if(mkt&&pop>=160&&G.ms&&G.ms.includes('A')&&Math.random()<(G.station?.35:.2)&&sitesActive()<maxSites())tryMerge(mkt);
   supplySites();
@@ -141,7 +143,16 @@ function mktBox(m,lv){
   const off=HW[e.lv]+(e.lv>=2?7:2)+d/2;return {x:p[0]-p[3]*off*side,y:p[1]+p[2]*off*side,w,d,rot:m.a+Math.PI/2}}
 /* Reservefläche für den künftigen Stadtplatz: Häuser bauen dort nicht */
 function mktReserve(){const m=byId(G.market);if(!m||m.lv>=3||!m.acc)return null;const k=m.acc.e+':'+Math.round(m.acc.s)+':'+m.lv;if(m._rk!==k){m._rk=k;m._rb=mktBox(m,3)}return m._rb}
-function growMarket(m){
+function growMarket(m){if(m.lv>=3)return;
+  if(m.poly||A&&A.plaza){// Formsuche kostet ~50 ms: nur bei Änderungen am Netz/an Häusern oder alle 30 s erneut versuchen
+    const gk=lastSig+':'+blds.length;if(m._gk===gk&&now-m._gt<30)return;m._gk=gk;m._gt=now;
+    const lv=m.lv+1,o=mktBest(m,lv,true);
+    if(!o||o.area<MKT_A[lv]){mktNoRoom(lv,o?'erst '+Math.round(o.area/MKT_A[lv]*100)+' % der nötigen Fläche':'');return}
+    const f=A.plazaFit?A.plazaFit(o.P,lv):{ok:true};if(!f.ok){mktNoRoom(lv,lv===3&&/halle/i.test(f.fehlt)?'die Markthalle braucht eine lange gerade Seite':'die Fläche ist zu schmal');return}
+    if(o.soft.length>8||o.soft.some(b=>b.t==='X'||b.cons||b.merging)){mktNoRoom(lv,'zu viele Häuser im Weg');return}
+    for(const b of o.soft)b.merging=true;m.npoly={P:o.P,cx:o.cx,cy:o.cy,pr:o.pr};
+    m.cons={up:true,need:m.lv===1?4:6,sent:0,got:0,t0:now,merge:o.soft.map(b=>b.id),mk:1};snd('baustelle',{x:m.x,y:m.y});
+    toast(m.lv===1?'Der Dorfmarkt wird zum Marktplatz ausgebaut.':'Der Marktplatz wird zum Stadtplatz ausgebaut.');dirty=true;return}
   const Bx=mktBox(m,m.lv+1);if(!Bx)return;
   // kleine Häuser dürfen dem neuen Platz weichen (Ersatz entsteht anderswo)
   const clear=blds.filter(o=>o!==m&&'RCIBX'.includes(o.t)&&!o.sub&&boxHit(Bx,boxOf(o),1));
@@ -188,7 +199,8 @@ function finishSites(){
     if(c.ms){msDone(b,c);continue}
     if(c.merge){const ids=new Set(c.merge);for(const o of blds)if(ids.has(o.id)){poof(o.x,o.y,0);markB(o)}blds=blds.filter(o=>!ids.has(o.id));cars=cars.filter(o=>!ids.has(o.src.id)&&!ids.has(o.dst.id));clearTrees(b.x,b.y,rad(b));if(b.t==='X')toast(b.lv>1?'Ein Hochhaus ist fertig.':'Aus mehreren Häusern ist ein Stadtblock geworden.')}
     markB(b);
-    if(c.up){const e=b.acc&&EM.get(b.acc.e);b.lv++;let ok=false;
+    if(c.up&&b.t==='M'&&b.npoly){b.lv++;const o=b.npoly;b.npoly=null;mktApply(b,{P:o.P,cx:o.cx,cy:o.cy,pr:o.pr})}
+    else if(c.up){const e=b.acc&&EM.get(b.acc.e);b.lv++;let ok=false;
       if(e){const o=upSpot(b,b.t==='R'&&G.ms&&G.ms.includes('E'));if(o){if(o.eat){const ids=new Set(o.eat);for(const v of blds)if(ids.has(v.id)){v.dead=true;poof(v.x,v.y,0);markB(v)}cars=cars.filter(c=>!ids.has(c.src.id)&&!ids.has(c.dst.id))}
           markB(b);b.x=o.x;b.y=o.y;ok=true;clearTrees(o.x,o.y,sz(b)[1]/2+3)}}
       if(!ok)b.lv--}
