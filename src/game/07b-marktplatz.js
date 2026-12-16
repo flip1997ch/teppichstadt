@@ -40,10 +40,12 @@ function mktPoly(cx,cy,lv,self,weich){
   const soft=H.filter(h=>h.soft&&polyBoxHit(P,h.B,1)).map(h=>h.b);
   return{P,cx,cy,area:polyArea(P),pr:Math.min(...r),soft}}
 /* Beste Form aus einigen Mittelpunkten (aktueller Platz und weiter weg von der Zufahrt) */
-function mktBest(m,lv,weich){let best=null;const cand=[[m.x,m.y]];const Bx=mktBox(m,lv);if(Bx)cand.push([Bx.x,Bx.y]);
+function mktCands(m,lv){const cand=[[m.x,m.y]];const Bx=mktBox(m,lv);if(Bx)cand.push([Bx.x,Bx.y]);
   const e=m.acc&&EM.get(m.acc.e);if(e){const q=nearestOn(e.pts,e.cum,m.x,m.y),p=at(e.pts,e.cum,q.s),side=Math.sign((m.x-p[0])*-p[3]+(m.y-p[1])*p[2])||1;
     for(const off of[HW[e.lv]+MKT_R[lv]*.6,HW[e.lv]+MKT_R[lv]*.85])for(const ds of[0,-20,20])cand.push((()=>{const p2=at(e.pts,e.cum,clamp(q.s+ds,0,e.len));return[p2[0]-p2[3]*off*side,p2[1]+p2[2]*off*side]})())}
-  for(const [x,y] of cand){const o=mktPoly(x,y,lv,m,weich);if(!o)continue;o.score=o.area-o.soft.length*400+(A.plazaFit&&o.area>=MKT_A[lv]&&A.plazaFit(o.P,lv).ok?1e6:0);if(!best||o.score>best.score)best=o}return best}
+  return cand}
+function mktScore(m,lv,[x,y],weich){const o=mktPoly(x,y,lv,m,weich);if(!o)return null;o.score=o.area-o.soft.length*400+(A.plazaFit&&o.area>=MKT_A[lv]&&A.plazaFit(o.P,lv).ok?1e6:0);return o}
+function mktBest(m,lv,weich){let best=null;for(const c of mktCands(m,lv)){const o=mktScore(m,lv,c,weich);if(o&&(!best||o.score>best.score))best=o}return best}
 function mktApply(m,o){markB(m);m.poly=o.P.map(p=>[Math.round(p[0]*10)/10,Math.round(p[1]*10)/10]);m.x=o.cx;m.y=o.cy;m.pr=o.pr;mktDims(m);markB(m);clearTrees(m.x,m.y,MKT_R[m.lv]);dirty=true}
 function mktDims(m){if(!m.poly)return;const c=Math.cos(m.a+Math.PI/2),s=Math.sin(m.a+Math.PI/2);let w=0,d=0;for(const [x,y] of m.poly){const dx=x-m.x,dy=y-m.y;w=Math.max(w,Math.abs(dx*c+dy*s));d=Math.max(d,Math.abs(-dx*s+dy*c))}m.pw=w*2;m.pd=d*2}
 /* Altes Rechteck als Polygon (Rückfall für alte Spielstände ohne Platz) */

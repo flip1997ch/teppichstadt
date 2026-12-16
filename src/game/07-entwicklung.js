@@ -144,9 +144,15 @@ function mktBox(m,lv){
 /* Reservefläche für den künftigen Stadtplatz: Häuser bauen dort nicht */
 function mktReserve(){const m=byId(G.market);if(!m||m.lv>=3||!m.acc)return null;const k=m.acc.e+':'+Math.round(m.acc.s)+':'+m.lv;if(m._rk!==k){m._rk=k;m._rb=mktBox(m,3)}return m._rb}
 function growMarket(m){if(m.lv>=3)return;
-  if(m.poly||A&&A.plaza){// Formsuche kostet ~50 ms: nur bei Änderungen am Netz/an Häusern oder alle 30 s erneut versuchen
-    const gk=lastSig+':'+blds.length;if(m._gk===gk&&now-m._gt<30)return;m._gk=gk;m._gt=now;
-    const lv=m.lv+1,o=mktBest(m,lv,true);
+  if(m.poly||A&&A.plaza){// Formsuche verteilt: pro Tick ein Kandidat (~5 ms); neu nur bei Änderungen in der Nähe oder nach 120 s
+    if(G.res.wood<WOOD_DEL)return; // ohne Holz keine Baustelle beginnen
+    const lv=m.lv+1,R0=MKT_R[lv]+80;let gk='';for(const e of edges)if(e.pts.some(p=>Math.abs(p[0]-m.x)<R0&&Math.abs(p[1]-m.y)<R0))gk+=e.id+':'+e.lv+':'+Math.round(e.len)+',';
+    gk+='|';for(const b of blds)if(b!==m&&Math.abs(b.x-m.x)<R0&&Math.abs(b.y-m.y)<R0)gk+=b.id+b.t+b.lv+(b.cons?'c':'')+(b.merging?'m':'')+',';
+    let S=m._ms;
+    if(!S){if(m._mk===gk&&now-m._mt<120)return;S=m._ms={k:gk,c:mktCands(m,lv),i:0,best:null}}
+    if(S.k!==gk){m._ms=null;return}
+    if(S.i<S.c.length){const o=mktScore(m,lv,S.c[S.i++],true);if(o&&(!S.best||o.score>S.best.score))S.best=o;return}
+    m._ms=null;m._mk=gk;m._mt=now;const o=S.best;
     if(!o||o.area<MKT_A[lv]){mktNoRoom(lv,o?'erst '+Math.round(o.area/MKT_A[lv]*100)+' % der nötigen Fläche':'');return}
     const f=A.plazaFit?A.plazaFit(o.P,lv):{ok:true};if(!f.ok){mktNoRoom(lv,lv===3&&/halle/i.test(f.fehlt)?'die Markthalle braucht eine lange gerade Seite':'die Fläche ist zu schmal');return}
     if(o.soft.length>8||o.soft.some(b=>b.t==='X'||b.cons||b.merging)){mktNoRoom(lv,'zu viele Häuser im Weg');return}
