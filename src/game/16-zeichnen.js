@@ -226,6 +226,13 @@ function drawBlock(g,w,d,lv,seed,a,fam){
   if(lv>1){const tw=Math.min(w*.45,34),td=Math.min(d-8,30);g.fillStyle='rgba(30,40,20,.3)';g.fillRect(-tw/2+sx*1.6,-td/2+sy*1.6,tw,td);g.fillStyle='#8a949c';g.fillRect(-tw/2,-td/2,tw,td);g.fillStyle='#a9b2b9';g.fillRect(-tw/2+3,-td/2+3,tw-6,td-6);g.fillStyle='#cfd5da';g.fillRect(-4,-4,8,8)}
   g.setLineDash([3,2]);g.strokeStyle='rgba(255,250,235,.45)';g.lineWidth=1;g.strokeRect(-w/2+1.5,-d/2+1.5,w-3,d-3);g.setLineDash([])}
 /* Marktplatz in freier Form: ART.plaza (Visuals), sonst Rückfall: Belag im Polygon + bisherige Markt-Grafik verkleinert in der Mitte */
+/* Einrast-Markierung in Bildschirm-Grösse: grün = bestehende Kreuzung, weiss = neue Abzweigung (mit Strich quer zur Strasse) */
+function snapMark(sn){const q=snapPt(sn),k=1/cam.z,pu=1+.12*Math.sin(performance.now()/160);ctx.save();ctx.lineWidth=2.2*k;
+  ctx.fillStyle='rgba(17,20,23,.35)';ctx.beginPath();ctx.arc(q[0],q[1],11*k*pu,0,7);ctx.fill();
+  ctx.strokeStyle=sn.node?'#4ade80':'#ffffff';ctx.beginPath();ctx.arc(q[0],q[1],10*k*pu,0,7);ctx.stroke();
+  ctx.fillStyle=sn.node?'#4ade80':'#ffffff';ctx.beginPath();ctx.arc(q[0],q[1],3*k,0,7);ctx.fill();
+  if(sn.edge){const r=at(sn.edge.pts,sn.edge.cum,sn.s);ctx.beginPath();ctx.moveTo(q[0]-r[2]*12*k,q[1]-r[3]*12*k);ctx.lineTo(q[0]+r[2]*12*k,q[1]+r[3]*12*k);ctx.stroke()}
+  ctx.restore()}
 function drawPlaza(g,b,sc){const P=b.poly;
   if(A.plaza){g.save();if(sc!==1){g.translate(b.x,b.y);g.scale(sc,sc);g.translate(-b.x,-b.y)}try{const r=A.plaza(g,P,{lv:b.lv,seed:b.seed,a:b.a,x:b.x,y:b.y}),k=r&&r.fountain?b.lv+':'+r.fountain.map(Math.round).join(','):'';
     if(r&&(!b._pl||b._pl.k!==k)){b._pl={k,fountain:r.fountain,spots:r.spots||[]};freiSig='';crowdSig=''}}catch(e){}g.restore();return}
@@ -355,8 +362,8 @@ function render(){
     const ok=pl&&!pl.blocked&&money>=pl.cost;
     if(pl&&pl.kind==='up'){for(const e of pl.list){polyPath(ctx,e.pts);ctx.strokeStyle=ok?'#ffffffaa':'#ef4444aa';ctx.lineWidth=HW[tool]*2+4;ctx.stroke()}}
     else if(pl){polyPath(ctx,pl.pts);ctx.strokeStyle=ok?'#ffffff88':'#ef444488';ctx.lineWidth=HW[tool]*2+2;ctx.stroke();
-      for(const which of [0,1]){const p=which?pl.pts[pl.pts.length-1]:pl.pts[0],sn=snapAt(p[0],p[1],16);if(sn){const q=sn.node?[sn.node.x,sn.node.y]:at(sn.edge.pts,sn.edge.cum,sn.s);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(q[0],q[1],4,0,7);ctx.fill()}}}}
-  else if(hoverP&&tool>=1&&tool<=3&&isOpen(tool)){const sn=snapAt(hoverP[0],hoverP[1],16);ctx.fillStyle=sn?'#ffffff':'#ffffff88';const q=sn?(sn.node?[sn.node.x,sn.node.y]:at(sn.edge.pts,sn.edge.cum,sn.s)):hoverP;ctx.beginPath();ctx.arc(q[0],q[1],sn?4.5:3,0,7);ctx.fill()}
+      if(pl.snap)for(const which of [0,1]){const sn=pl.snap[which];if(sn)snapMark(sn)}}}
+  else if(hoverP&&tool>=1&&tool<=3&&isOpen(tool)){const sn=snapAt(hoverP[0],hoverP[1],snapR());if(sn)snapMark(sn);else{ctx.fillStyle='#ffffff88';ctx.beginPath();ctx.arc(hoverP[0],hoverP[1],3/Math.max(.6,cam.z)*1.4,0,7);ctx.fill()}}
   if(rmSel&&EM.get(rmSel.e.id)){const e=rmSel.e;ctx.lineCap='round';ctx.lineJoin='round';polyPath(ctx,e.pts);ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=HW[e.lv]*2+6;ctx.stroke();
     if(rmSel.pts){polyPath(ctx,rmSel.pts);ctx.strokeStyle=rmSel.bl?'rgba(239,68,68,.55)':'rgba(74,222,128,.5)';ctx.lineWidth=HW[e.lv]*2;ctx.stroke();ctx.setLineDash([6,5]);ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();ctx.setLineDash([])}}
   if(false){}

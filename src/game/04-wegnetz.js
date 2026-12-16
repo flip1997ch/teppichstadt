@@ -13,12 +13,24 @@ function splitEdge(e,s){
   delEdge(e);const e1=addEdge(A,n,p1,e.lv),e2=addEdge(n,B,p2,e.lv);
   return n;
 }
+/* Einrasten: Radius in Bildschirm-Pixeln (je Zoom gleich gross), Kreuzungen haben Vorrang,
+   Abstand zu Strassen ab deren Rand gemessen, Anschluss nahe an einer Kreuzung nimmt die Kreuzung */
+const snapR=()=>clamp((MOB?26:16)/cam.z,8,40);
 function snapAt(x,y,r){
-  let bn=null,bd=r;for(const n of nodes){const d=hyp(n.x-x,n.y-y);if(d<bd){bd=d;bn=n}}
+  let bn=null,bd=r+6;for(const n of nodes){const d=hyp(n.x-x,n.y-y);if(d<bd){bd=d;bn=n}}
   if(bn)return{node:bn};
-  let be=null,bs=0;bd=r;for(const e of edges){const q=nearestOn(e.pts,e.cum,x,y);if(q.d<bd){bd=q.d;be=e;bs=q.s}}
-  if(be)return{edge:be,s:bs};return null;
+  let be=null,bs=0;bd=r;for(const e of edges){const q=nearestOn(e.pts,e.cum,x,y),d=q.d-HW[e.lv]*.6;if(d<bd){bd=d;be=e;bs=q.s}}
+  if(!be)return null;const m=HW[be.lv]+10;
+  if(bs<m&&NM.get(be.a))return{node:NM.get(be.a)};if(bs>be.len-m&&NM.get(be.b))return{node:NM.get(be.b)};
+  return{edge:be,s:bs};
 }
+const snapPt=sn=>sn.node?[sn.node.x,sn.node.y]:(()=>{const r=at(sn.edge.pts,sn.edge.cum,sn.s);return[r[0],r[1]]})();
+/* Weicher Anschluss: die Verschiebung zum Einrastpunkt wird über die letzten ~40 px verteilt statt nur den Endpunkt zu versetzen */
+function snapEnds(pts){const out=[null,null];if(pts.length<2)return out;const c=cumOf(pts),L=c[c.length-1],R=snapR();
+  for(const which of[0,1]){const i0=which?pts.length-1:0,p=pts[i0],sn=snapAt(p[0],p[1],R);if(!sn)continue;out[which]=sn;const q=snapPt(sn),dx=q[0]-p[0],dy=q[1]-p[1],B=Math.min(40,L/3);
+    for(let i=0;i<pts.length;i++){const d=which?L-c[i]:c[i];if(d>=B)continue;const f=1-d/B,w=f*f*(3-2*f);pts[i]=[pts[i][0]+dx*w,pts[i][1]+dy*w]}
+    pts[i0]=[q[0],q[1]]}
+  return out}
 function nearEdge(x,y,r){let be=null,bd=r,bs=0;for(const e of edges){const q=nearestOn(e.pts,e.cum,x,y);if(q.d<bd){bd=q.d;be=e;bs=q.s}}return be?{e:be,s:bs,d:bd}:null}
 function waterLen(pts){let w=0;for(let k=1;k<pts.length;k++){const mx=(pts[k][0]+pts[k-1][0])/2,my=(pts[k][1]+pts[k-1][1])/2;if(isWater(mx,my))w+=hyp(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1])}return w}
 function strokeCost(pts,lv){const c=cumOf(pts),L=c[c.length-1],w=waterLen(pts);return Math.ceil((L-w)*PXCOST[lv]+w*PXCOST[lv]*3)}
@@ -37,9 +49,9 @@ function planStroke(raw,lv){
     for(const b of blds){if(!b.acc||!ids.has(b.acc.e)||'RCIBFD'.includes(b.t)&&!b.sub)continue;const e=EM.get(b.acc.e),q=nearestOn(e.pts,e.cum,b.x,b.y);
       if(q.d<HW[lv]+rad(b)-1){if(b.t!=='S'){const p=at(e.pts,e.cum,q.s),side=Math.sign((b.x-p[0])*-p[3]+(b.y-p[1])*p[2])||1,off=HW[lv]+5+rad(b),nx=p[0]-p[3]*off*side,ny=p[1]+p[2]*off*side;if(fits(nx,ny,rad(b)*.8,b))continue}out.blocked=`Für die breitere Strasse fehlt hier der Platz neben ${b.t==='S'?'dem Bahnhof':b.t==='M'?'dem Marktplatz':b.t==='K'?'der Kirche':b.t==='E'?'der Schule':b.t==='A'?'dem Rathaus':'diesem Gebäude'}.`;break}}
     return out}
-  let pts=smooth(raw.map(p=>[clamp(p[0],6,WW-6),clamp(p[1],6,HH-6)]));
+  let pts=smooth(raw.map(p=>[clamp(p[0],6,WW-6),clamp(p[1],6,HH-6)]));const snap=snapEnds(pts);
   const c=cumOf(pts);if(c[c.length-1]<14)return null;
-  const out={kind:'new',pts,cost:strokeCost(pts,lv)};
+  const out={kind:'new',pts,snap,cost:strokeCost(pts,lv)};
   for(const b of blds)if(!'RCIBX'.includes(b.t)&&(b.poly?pts.some(p=>pip(b.poly,p[0],p[1])||b.poly.some(q=>hyp(q[0]-p[0],q[1]-p[1])<HW[lv]+2)):nearestOn(pts,c,b.x,b.y).d<HW[lv]+rad(b)*.55)){out.blocked=`Der Weg kann nicht durch ${b.t==='M'?'den Marktplatz':b.t==='F'?'den Bauernhof':'dieses Gebäude'} führen.`;break}
   let run=0,maxRun=0;for(let k=1;k<pts.length;k++){if(isWater(pts[k][0],pts[k][1]))run+=c[k]-c[k-1];else run=0;maxRun=Math.max(maxRun,run)}
   for(const p of pts)if(isRock(p[0],p[1],HW[lv]-1)){out.blocked='Hier liegen Felsen im Weg. Führe den Weg daran vorbei oder entferne sie mit Abreissen.';break}
@@ -57,7 +69,7 @@ function commitStroke(plan,lv){
   // Anfang und Ende andocken
   const ends=[];
   for(const which of [0,1]){
-    const p=which?pts[pts.length-1]:pts[0],sn=snapAt(p[0],p[1],16);let n;
+    const p=which?pts[pts.length-1]:pts[0],sn=snapAt(p[0],p[1],3);let n;
     if(sn&&sn.node)n=sn.node;else if(sn&&sn.edge)n=splitEdge(sn.edge,sn.s);else n=addNode(p[0],p[1]);
     if(which)pts[pts.length-1]=[n.x,n.y];else pts[0]=[n.x,n.y];ends.push(n);
   }
