@@ -116,8 +116,8 @@ function placeFarm(x,y){
   const f=mkB('F',x,y);f.a=rnd(0,6.28);blds.push(f);clearTrees(x,y,70);
   const n=2+ri(2),base=rnd(0,6.28),c=ri(11),big=n<3?1.15:1,fr=rad(f);
   for(let k=0;k<n;k++){const ang=base+k*(6.28/n)+rnd(-.25,.25),w=rnd(82,124)*big,h=rnd(56,84)*big,dist=fr+h/2+rnd(6,14);
-    const fx=x+Math.cos(ang)*dist,fy=y+Math.sin(ang)*dist,fa=ang+Math.PI/2;if(!fieldOk(fx,fy,w,h,fa,f))continue;
-    fields.push({x:fx,y:fy,w,h,a:fa,c:(c+k*3)%11,f:f.id})}
+    const fx=x+Math.cos(ang)*dist,fy=y+Math.sin(ang)*dist,fa=ang+Math.PI/2,nf={x:fx,y:fy,w,h,tw:w,th:h,a:fa,c:(c+k*3)%11,f:f.id,sd:rnd(0,100)};
+    if(growField(nf,null,.45))fields.push(nf)}
   clearTrees(x,y,105);
   for(let k=0;k<2;k++){const fl=fields[fields.length-1-k%n];if(!fl||fl.f!==f.id)continue;cows.push({f:f.id,fl,x:fl.x,y:fl.y,a:rnd(0,6),t:0})}
   poof(x,y,1);snd('gebaeude',{typ:'F',x,y});dirty=netDirty=true;

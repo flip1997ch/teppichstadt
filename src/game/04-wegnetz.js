@@ -106,8 +106,7 @@ function commitStroke(plan,lv){
   // Bäume und Felder weichen
   const hw=HW[lv];
   trees=trees.filter(t=>nearestOn(pts,c0,t.x,t.y).d>hw+t.r*.4);
-  fields=fields.filter(f=>{const k=nearestOn(pts,c0,f.x,f.y).d>hw+Math.min(f.w,f.h)*.45;if(!k)markR(f.x,f.y,Math.max(f.w,f.h)/2+12);return k});
-  cows=cows.filter(c=>fields.includes(c.fl));
+  fieldsFix(f=>fieldNear(f,pts,c0,hw+3)); // Felder schmiegen sich an die neue Strasse an
   for(let k=0;k<pts.length;k+=4)if(Math.random()<.5)parts.push({x:pts[k][0],y:pts[k][1],t:-k*.004,k:2});
   snd('weg',{stufe:lv,laenge:Ltot});
   netDirty=true;

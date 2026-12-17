@@ -229,7 +229,7 @@ function placeStation(){
   const s=mkB('S',best.x,best.y);s.a=best.a;s.ra=best.ra;s.fixedA=true;blds.push(s);G.station=s.id;
   rails={pts:best.pts,cum:cumOf(best.pts)};rails.len=rails.cum[rails.cum.length-1];
   trees=trees.filter(t=>nearestOn(rails.pts,rails.cum,t.x,t.y).d>12+t.r*.4);
-  fields=fields.filter(f=>nearestOn(rails.pts,rails.cum,f.x,f.y).d>14+Math.min(f.w,f.h)*.4);
+  fieldsFix(f=>fieldNear(f,rails.pts,rails.cum,16));
   poof(s.x,s.y,1);netDirty=true;toast('Die Eisenbahn ist da. Neu: Hauptstrasse');snd('freischaltung');snd('gebaeude',{typ:'S'});
 }
 
@@ -244,6 +244,6 @@ function placeMarketSite(HE,fs){
       for(const f of fs)if(linked(f))sc+=200/(hyp(f.x-x,f.y-y)+100);
       if(sc>bs){bs=sc;best=[x,y,ax,ay]}}
     fields=fl0;
-    if(best){const m=mkB('M',best[0],best[1]);m.seed=1;m.a=Math.atan2(best[3]-best[1],best[2]-best[0]);m.fixedA=true;blds.push(m);{const B=boxOf(m),n0=fields.length;fields=fields.filter(f=>!boxHit(B,{x:f.x,y:f.y,w:f.w,d:f.h,rot:f.a},2));if(fields.length!==n0)cows=cows.filter(c=>fields.includes(c.fl))}G.mSite=m.id;clearTrees(m.x,m.y,52);poof(m.x,m.y,1);netDirty=true;return m}
+    if(best){const m=mkB('M',best[0],best[1]);m.seed=1;m.a=Math.atan2(best[3]-best[1],best[2]-best[0]);m.fixedA=true;blds.push(m);{const B=boxOf(m);fieldsFix(f=>fieldHitBox(f,B,2),[B])}G.mSite=m.id;clearTrees(m.x,m.y,52);poof(m.x,m.y,1);netDirty=true;return m}
     return null
   }
