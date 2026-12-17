@@ -51,7 +51,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();const [wx,wy]=worldAt(e),r=cv
 function zoomBy(f){const cx=cam.x+VW/cam.z/2,cy=cam.y+VH/cam.z/2;cam.z=clamp(cam.z*f,zMin(),ZMAX);cam.x=cx-VW/cam.z/2;cam.y=cy-VH/cam.z/2;camMoved()}
 let lastPtr=[0,0];
 function primDown(e){lastPtr=[e.clientX,e.clientY];if(e.button!==0||pan)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}ptrC=[e.clientX,e.clientY];try{window.SND&&SND.start()}catch(_){}
-  const [x,y]=worldAt(e);if(tool===4)return;
+  const [x,y]=worldAt(e);if(mv&&mv.armed){mvHandle(x,y);return}if(tool===4)return;
   if(tool===0){const n=pickNode(x,y,14);if(n&&n.k){money+=CTRL[n.k==='R'?6:7][1]/2;n.k=null;poof(n.x,n.y,0);snd('abriss');dirty=netDirty=true;save();return}demolishAt(x,y);save();return}
   if(CTRL[tool]){if(!isOpen(tool))return;placeCtrl(x,y);save();return}
   if(tool===5){if(!isOpen(5))return;if(money<3||isWater(x,y,6)||nearEdge(x,y,14)||pickB(x,y)||(rails&&nearestOn(rails.pts,rails.cum,x,y).d<16)){snd('fehler');return}money-=3;trees.push({x,y,n:1+ri(3),r:rnd(9,12)});poof(x,y,0);snd('klick');markR(x,y,32);return}
