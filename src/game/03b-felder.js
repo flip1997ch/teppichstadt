@@ -19,22 +19,24 @@ function fieldHitBox(f,B,m){
   const c=Math.cos(B.rot),s=Math.sin(B.rot);
   for(let u=-B.w/2;u<=B.w/2+.1;u+=8)for(let v=-B.d/2;v<=B.d/2+.1;v+=8)if(ptInPoly(f.poly,B.x+u*c-v*s,B.y+u*s+v*c))return true;
   return false}
-/* Feld f (Mittelpunkt, Winkel, Wunschgrösse) neu wachsen lassen. extra = zusätzliche Hindernis-Boxen. false = kein Platz */
-function growField(f,extra,minArea=.25){
-  const tw=f.tw||f.w,th=f.th||f.h,R=hyp(tw,th)/2+10,sd=f.sd||(f.sd=Math.random()*100);
-  const old=f.poly,ox=f.x,oy=f.y;
+/* Prüffunktion "Punkt ist für Feld f gesperrt" (Strasse, Gleis, Wasser, Fels, Gebäude, Boxen, Bäume, andere Felder) */
+function fieldBlocker(f,R,extra){
   const E=edges.filter(e=>e.pts.some(p=>hyp(p[0]-f.x,p[1]-f.y)<R+e.len+20)),
     Bd=blds.filter(b=>hyp(b.x-f.x,b.y-f.y)<R+rad(b)+8),
     T=trees.filter(t=>hyp(t.x-f.x,t.y-f.y)<R+t.r),
     O=fields.filter(o=>o!==f&&hyp(o.x-f.x,o.y-f.y)<R+(o.rad||Math.max(o.w,o.h))+10),
     X=extra||[];
-  const blocked=(x,y)=>{if(x<4||y<4||x>WW-4||y>HH-4||isWater(x,y,3)||isRock(x,y,4))return true;
+  return(x,y)=>{if(x<4||y<4||x>WW-4||y>HH-4||isWater(x,y,3)||isRock(x,y,4))return true;
     for(const e of E)if(nearestOn(e.pts,e.cum,x,y).d<HW[e.lv]+4)return true;
     if(rails&&nearestOn(rails.pts,rails.cum,x,y).d<14)return true;
     for(const b of Bd)if(hyp(b.x-x,b.y-y)<rad(b)+4)return true;
     for(const B of X)if(inBoxPt(B,x,y,3))return true;
     for(const t of T)if(hyp(t.x-x,t.y-y)<t.r*.6+1)return true;
-    for(const o of O)if(inField(o,x,y,2))return true;return false};
+    for(const o of O)if(inField(o,x,y,2))return true;return false}}
+/* Feld f (Mittelpunkt, Winkel, Wunschgrösse) neu wachsen lassen. extra = zusätzliche Hindernis-Boxen. false = kein Platz */
+function growField(f,extra,minArea=.25){
+  const tw=f.tw||f.w,th=f.th||f.h,R=hyp(tw,th)/2+10,sd=f.sd||(f.sd=Math.random()*100);
+  const old=f.poly,ox=f.x,oy=f.y,blocked=fieldBlocker(f,R,extra);
   if(blocked(f.x,f.y)){ // Mittelpunkt verdrängt: neuen Mittelpunkt aus dem alten Umriss suchen
     let ok=false;if(old)for(let i=0;i<old.length&&!ok;i+=4){const px=old[i][0]+(ox-old[i][0])*.3,py=old[i][1]+(oy-old[i][1])*.3;if(!blocked(px,py)){f.x=px;f.y=py;ok=true}}
     if(!ok){f.x=ox;f.y=oy;return false}}
@@ -58,3 +60,13 @@ function fieldsFix(pred,extra){let gone=false;
 /* Feld nahe an einer Linie (Strasse/Gleis, Halbbreite m) */
 function fieldNear(f,pts,cum,m){const r=f.rad||Math.max(f.w,f.h)/2;if(nearestOn(pts,cum,f.x,f.y).d>r+m)return false;
   return f.poly?(nearestOn(pts,cum,f.x,f.y).d<m||f.poly.some(p=>nearestOn(pts,cum,p[0],p[1]).d<m)):true}
+
+/* Dauerprüfung: ein Feld pro Aufruf prüfen (Umriss und Inneres im 6-px-Raster). Hat sich die Umgebung verändert
+   (Strasse ausgebaut/begradigt, Gebäude, Hof ...), wird das Feld neu geformt oder entfernt. */
+let fieldChk=0,fieldAcc=0;
+function fieldValid(f){if(!f.poly)return false; // alte Rechteck-Felder werden dabei zu Flächen umgeformt
+  const bl=fieldBlocker(f,(f.rad||60)+10);
+  for(const p of f.poly)if(bl(p[0],p[1]))return false;
+  for(let u=-f.rad;u<=f.rad;u+=6)for(let v=-f.rad;v<=f.rad;v+=6){const x=f.x+u,y=f.y+v;if(ptInPoly(f.poly,x,y)&&bl(x,y))return false}
+  return true}
+function fieldCheck(){if(!fields.length)return;const f=fields[fieldChk++%fields.length];if(!fieldValid(f))fieldsFix(o=>o===f)}

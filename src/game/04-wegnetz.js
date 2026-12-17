@@ -60,7 +60,7 @@ function planStroke(raw,lv){
   return out;
 }
 function commitStroke(plan,lv){
-  if(plan.kind==='up'){for(const e of plan.list)e.lv=lv;
+  if(plan.kind==='up'){for(const e of plan.list)e.lv=lv;fieldsFix(f=>plan.list.some(e=>fieldNear(f,e.pts,e.cum,HW[lv]+3)));
     const ids=new Set(plan.list.map(e=>e.id));
     for(const b of blds){if(!b.acc||!ids.has(b.acc.e)||b.t==='F'||b.t==='D')continue;const e=EM.get(b.acc.e),r=rad(b),q=nearestOn(e.pts,e.cum,b.x,b.y);
       if(q.d>=HW[lv]+r-1)continue;const p=at(e.pts,e.cum,q.s),side=Math.sign((b.x-p[0])*-p[3]+(b.y-p[1])*p[2])||1,off=HW[lv]+5+r;

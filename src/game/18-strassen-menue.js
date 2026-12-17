@@ -34,7 +34,7 @@ $('rmF').oninput=()=>rmUpdate();
 $('rmOk').onclick=()=>{const s=rmSel;if(!s||!s.pts||s.bl||money<s.cost)return;const e=s.e,old=e.len,c=cumOf(s.pts);
   blds=blds.filter(b=>{if(!'RCIBX'.includes(b.t)||b.sub)return true;if(nearestOn(s.pts,c,b.x,b.y).d<HW[e.lv]+rad(b)*.6){poof(b.x,b.y,0);cars=cars.filter(o=>o.dst!==b&&o.src!==b);return false}return true});
   const near=blds.filter(b=>b.acc&&b.acc.e===e.id&&!['D','S','F'].includes(b.t));
-  e.pts=s.pts;e.cum=c;e.len=c[c.length-1];money-=s.cost;
+  e.pts=s.pts;e.cum=c;e.len=c[c.length-1];money-=s.cost;fieldsFix(f=>fieldNear(f,e.pts,e.cum,HW[e.lv]+3));
   for(const b of near){const q=nearestOn(e.pts,e.cum,b.x,b.y),[bw,bd]=sz(b),r=bd/2,want=HW[e.lv]+(e.lv>=2?7:2)+r+(b.back||0);if(q.d<=want+8)continue;
     const p=at(e.pts,e.cum,q.s),side=Math.sign((b.x-p[0])*-p[3]+(b.y-p[1])*p[2])||1,nx=p[0]-p[3]*want*side,ny=p[1]+p[2]*want*side,na=Math.atan2(p[1]-ny,p[0]-nx);
     if(fitsBox({x:nx,y:ny,w:bw,d:bd,rot:(b.fixedA?b.a:na)+Math.PI/2},b)){b.x=nx;b.y=ny;if(!b.fixedA)b.a=na;clearTrees(nx,ny,r+3)}
