@@ -141,13 +141,13 @@ function placeCtrl(x,y){
   n=pickNode(x,y,8);if(n){money-=c;n.k=k;n.t=0;if(k==='R')ringClear(n,true);poof(n.x,n.y,1)}else toast('Die Kreuzung ist gebaut, das Element passte aber nicht. Klicke nochmals auf die Kreuzung.');calcNet();rerouteAll();dirty=true;
 }
 function demolishAt(x,y){
-  const b=pickB(x,y);if(b&&'RCIBX'.includes(b.t)&&!b.sub){if(b.cons&&b.cons.merge){const ids=new Set(b.cons.merge);for(const o of blds)if(ids.has(o.id))o.merging=false}blds=blds.filter(o=>o!==b);cars=cars.filter(c=>c.dst!==b&&c.src!==b);poof(b.x,b.y,0);snd('abriss');dirty=netDirty=true;return true}
+  const b=pickB(x,y);if(b&&'RCIBX'.includes(b.t)&&!b.sub){if(b.cons&&b.cons.merge){const ids=new Set(b.cons.merge);for(const o of blds)if(ids.has(o.id))o.merging=false}blds=blds.filter(o=>o!==b);cars=cars.filter(c=>c.dst!==b&&c.src!==b);poof(b.x,b.y,0);snd('abriss');netDirty=true;return true}
   const q=nearEdge(x,y,12);
   if(q){const e=q.e,w=waterLen(e.pts);money+=Math.floor(((e.len-w)+w*3)*PXCOST[e.lv]*.5);
     delEdge(e);cars=cars.filter(c=>{if(c.legs.some(L=>L.e===e.id)){poof(c.dx,c.dy,0);return false}return true});
     for(const id of [e.a,e.b]){const n=NM.get(id);if(n&&deg(n)===0){nodes=nodes.filter(o=>o!==n);NM.delete(id)}}
     for(let k=0;k<e.pts.length;k+=3)parts.push({x:e.pts[k][0],y:e.pts[k][1],t:-k*.003,k:0});
-    mergeDeg2();snd('abriss');dirty=netDirty=true;return true}
+    mergeDeg2();snd('abriss');netDirty=true;return true}
   const hit=trees.filter(t=>hyp(t.x-x,t.y-y)<t.r+4);if(hit.length){const hs=new Set(hit);trees=trees.filter(o=>!hs.has(o));for(const t of hit)poof(t.x,t.y,0);snd('abriss');markR(x,y,52);return true} // im Wald überlappen Bäume: alle unter dem Klick fällen
   const k=rockAt(x,y);if(k){const c=rockCost(k);if(money<c){snd('fehler');toast(`Für diesen Stein fehlen noch ${fr(c-money)}.`);return true}
     money-=c;rocks.splice(rocks.indexOf(k),1);poof(k.x,k.y,0);snd('abriss');floats.push({x:k.x,y:k.y-8,s:'-'+c,t:0});terrLocal(k.x,k.y,k.r+12);return true}
@@ -199,7 +199,9 @@ function netLocal(){const cur=new Map,ns=new Map;for(const e of edges)cur.set(e.
   for(const [id] of old.cur)if(!cur.has(id))R.push(old.box.get(id));
   for(const [id,k] of ns)if(old.ns.get(id)!==k){const [x,y]=netSnap.np.get(id);R.push([x-70,y-70,x+70,y+70])}
   for(const [id] of old.ns)if(!ns.has(id)){const [x,y]=old.np.get(id);R.push([x-70,y-70,x+70,y+70])}
-  for(const [id,k] of bs)if(old.bs.get(id)!==k){R.push(bb.get(id));const o=old.bb.get(id);if(o)R.push(o)}
+  for(const [id,k] of bs)if(old.bs.get(id)!==k){R.push(bb.get(id));const o=old.bb.get(id);if(o)R.push(o);
+    // Markt: Parzellen im Umkreis von 200 px hängen von seiner Lage ab
+    if(id===G.market){for(const q of[bb.get(id),o])if(q){const cx=(q[0]+q[2])/2,cy=(q[1]+q[3])/2;R.push([cx-240,cy-240,cx+240,cy+240])}}}
   for(const [id] of old.bs)if(!bs.has(id))R.push(old.bb.get(id));
   if(!R.length)return true;
   // zusammenfassen, damit es wenige Rechtecke bleiben
