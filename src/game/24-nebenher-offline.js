@@ -2,7 +2,7 @@
 const OFF_MAX=8*3600,OFF_SLOW=3;
 function fmtAway(s){const h=Math.floor(s/3600),m=Math.round(s%3600/60);return h?`${h} Std.${m?' '+m+' Min.':''}`:`${Math.max(1,m)} Min.`}
 function catchUp(sec){
-  if(sec<90)return;const eff=Math.min(sec,OFF_MAX)/OFF_SLOW,interval=G.tempo==='zuegig'?1:3,steps=Math.min(360,Math.floor(eff/interval));if(steps<1)return;
+  if(sec<90)return;const eff=Math.min(sec,OFF_MAX)/OFF_SLOW,interval=DEV&&G.tempo==='zuegig'?1:3,steps=Math.min(360,Math.floor(eff/interval));if(steps<1)return;
   calcNet();const pop0=popTotal(),n0=blds.length,m0=money,tax0=G.tax||0,types0=new Set(blds.map(b=>b.t));quiet=[];
   const T0=performance.now();let idle=0,lastSig='';
   for(let k=0;k<steps;k++){const st=interval;now+=st;
