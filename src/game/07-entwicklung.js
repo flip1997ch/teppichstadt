@@ -250,8 +250,8 @@ function placeMarketSite(HE,fs,typ='M'){
 /* Einmalig für ältere Spielstände: Häuser, die in den Gehweg ragen, ein Stück von der Strasse wegrücken (nur wenn Platz ist) */
 function swNudge(){let n=0;
   for(const b of blds){if(!'RCIBKEATPG'.includes(b.t)||b.cons||b.poly||b.merging||!b.acc)continue;const e=EM.get(b.acc.e);if(!e||e.lv<2)continue;
-    const [bw,bd]=sz(b),q=nearestOn(e.pts,e.cum,b.x,b.y),def=HW[e.lv]+SWGAP-(q.d-bd/2);if(def<.8||def>14)continue;
+    const [bw,bd]=sz(b),q=nearestOn(e.pts,e.cum,b.x,b.y),def=HW[e.lv]+SWGAP-(q.d-bd/2);if(def<.8||def>18)continue;
     const p=at(e.pts,e.cum,q.s),side=Math.sign((b.x-p[0])*-p[3]+(b.y-p[1])*p[2])||1,bx=boxOf(b);
-    for(const k of [1,.7,.4]){const x=b.x-p[3]*def*k*side,y=b.y+p[2]*def*k*side,nb={x,y,w:bx.w,d:bx.d,rot:bx.rot};
+    for(const k of [1,.8,.6,.4]){const x=b.x-p[3]*def*k*side,y=b.y+p[2]*def*k*side,nb={x,y,w:bx.w,d:bx.d,rot:bx.rot};
       if(fitsBox(nb,b)){b.x=x;b.y=y;n++;markB(b);break}}}
   if(n)netDirty=true}

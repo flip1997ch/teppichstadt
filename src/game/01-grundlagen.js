@@ -2,7 +2,7 @@
 const MOB=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
 let VW=Math.max(MOB?320:640,innerWidth||1280),VH=Math.max(MOB?240:400,innerHeight||832);let WW=1280,HH=832;
 const HW=[0,6,10,14];               // halbe Wegbreite je Stufe
-const SWGAP=11;                       // Abstand Strassenmitte-Rand zu Hausvorderkante: hinter dem Gehweg (Gehweg reicht bis ~HW+10)
+const SWGAP=13;                       // Abstand Strassenmitte-Rand zu Hausvorderkante: hinter dem Gehweg samt Rand (reicht bis ~HW+11)
 const SPEED=[0,42,72,96];           // px/s
 const PXCOST=[0,.18,.5,1];          // Fr. pro px
 const LANE=[[0],[3],[5],[4,11]];    // Spurversatz rechts

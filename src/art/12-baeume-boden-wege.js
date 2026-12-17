@@ -70,6 +70,8 @@ const s0=r=>r*.28;
 const GROUND={town:{pave:'#cdc3ad',pave2:'#c2b7a0',yard:'#a9c47c'},village:{pave:'#c9b27f',yard:'#a3c477'}};
 function lots(g,list){g.save();
   const shape=(L,fb,bb,sb)=>{g.save();g.translate(L.x,L.y);g.rotate(L.a||0);g.beginPath();g.roundRect(-L.w/2-sb,-L.h/2-fb,L.w+2*sb,L.h+fb+bb,3);g.restore()};
+  // 0) grauer Rand ringsum (vorn nur schmal, damit er am Gehweg endet); verschmilzt mit Nachbarparzellen
+  g.fillStyle='#bab5a6';for(const L of list){shape(L,L.kind==='village'?2:3,L.kind==='village'?9:11,L.kind==='village'?6:4.5);g.fill()}
   // 1) Grundfläche (verschmilzt)
   g.fillStyle=GROUND.town.pave;for(const L of list)if(L.kind!=='village'){shape(L,2,9,2.5);g.fill()}
   g.fillStyle=lighten(PAL.grass,.1);for(const L of list)if(L.kind==='village'){shape(L,1,7,4);g.fill()}
