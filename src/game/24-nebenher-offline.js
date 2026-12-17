@@ -3,21 +3,21 @@ const OFF_MAX=8*3600,OFF_SLOW=3;
 function fmtAway(s){const h=Math.floor(s/3600),m=Math.round(s%3600/60);return h?`${h} Std.${m?' '+m+' Min.':''}`:`${Math.max(1,m)} Min.`}
 function catchUp(sec){
   if(sec<90)return;const eff=Math.min(sec,OFF_MAX)/OFF_SLOW,interval=G.tempo==='zuegig'?1:3,steps=Math.min(360,Math.floor(eff/interval));if(steps<1)return;
-  calcNet();const pop0=popTotal(),n0=blds.length,m0=money,types0=new Set(blds.map(b=>b.t));quiet=[];
+  calcNet();const pop0=popTotal(),n0=blds.length,m0=money,tax0=G.tax||0,types0=new Set(blds.map(b=>b.t));quiet=[];
   const T0=performance.now();let idle=0,lastSig='';
   for(let k=0;k<steps;k++){const st=interval;now+=st;
     if(performance.now()-T0>350)break;
     const lf=farms().filter(linked).length,shops=G.market&&linked(byId(G.market));
     if(G.market&&shops){G.res.food+=lf*.14*st*.6*2;const hf=blds.filter(b=>b.t==='HF'&&linked(b)).length,sa=blds.some(b=>b.t==='SA'&&linked(b));let ff=0;for(const h of blds)if(h.t==='HF'&&linked(h))ff+=forestF(h);G.res.wood+=ff*.2*st*(sa?3:2)}
-    money+=st*(.3+lf*.14*12*.5+popTotal()*.004);if(lf&&!G.firstDel)G.firstDel=true;
+    if(G.civic)taxStep(st);else money+=st*(.3+lf*.14*12*.5+popTotal()*.004);if(lf&&!G.firstDel)G.firstDel=true;
     {const cap=80+popTotal()*.6;G.res.food=Math.min(G.res.food,cap);G.res.wood=Math.min(G.res.wood,cap)}
     develop();if(netDirty)calcNet();
     for(const b of blds){const c=b.cons;if(!c||c.fin)continue;const need=c.need-c.got;if(G.res.wood>=need*WOOD_DEL){G.res.wood-=need*WOOD_DEL;c.got=c.need;c.sent=c.need;c.fin=now-10}}
     finishSites();if(netDirty)calcNet();
     const sig=blds.length+':'+popTotal()+':'+blds.filter(b=>b.cons).length;if(sig===lastSig){if(++idle>25)break}else{idle=0;lastSig=sig}}
   const msgs=quiet;quiet=null;cars=[];for(const b of blds)b.born=-9;dirty=netDirty=true;calcNet();save();
-  const dp=popTotal()-pop0,nb=blds.length-n0,dm=Math.floor(money-m0),newT=[...new Set(blds.map(b=>b.t))].filter(t=>!types0.has(t)).map(t=>TYPEN[t]?TYPEN[t][0]:t);
-  const lines=[];if(dp>0)lines.push(`<b>+${dp}</b> Einwohner`);if(nb>0)lines.push(`<b>${nb}</b> neue Gebäude`);if(dm>0)lines.push(`<b>+${fr(dm)}</b> in der Kasse`);
+  const dp=popTotal()-pop0,nb=blds.length-n0,dm=Math.floor(money-m0),dtx=Math.floor((G.tax||0)-tax0),newT=[...new Set(blds.map(b=>b.t))].filter(t=>!types0.has(t)).map(t=>TYPEN[t]?TYPEN[t][0]:t);
+  const lines=[];if(dp>0)lines.push(`<b>+${dp}</b> Einwohner`);if(nb>0)lines.push(`<b>${nb}</b> neue Gebäude`);if(dm>0)lines.push(`<b>+${fr(dm)}</b> in der Kasse`);if(dtx>0)lines.push(`<b>${fr(dtx)}</b> Steuern warten im Gemeindehaus`);
   if(newT.length)lines.push('Neu: '+newT.join(', '));
   const hint=msgs.filter(s=>/Verbinde|fehlt|kein Platz/i.test(s)).slice(-1)[0];
   $('awT').textContent=`Während du weg warst · ${fmtAway(sec)}`+(sec>OFF_MAX?' (gezählt: 8 Std.)':'');

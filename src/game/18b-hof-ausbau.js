@@ -8,7 +8,7 @@ const HOF_T=20,HOF_UP=[
   {id:'scheune',p:900,w:'+25 % Ernte'},
   {id:'maschinen',p:1200,w:'Grosser Anhänger: doppelte Ladung'},
   {id:'stall',p:1600,w:'+25 % Ernte'},
-  {id:'hofladen',p:2000,w:'Verkauft einen Teil direkt: Fr. 4 pro Ernte'},
+  {id:'hofladen',p:2000,w:'Mehr Steuern: +10 % im Gemeindehaus'},
   {id:'garten',p:2600,w:'+25 % Ernte'},
   {id:'windrad',p:3500,w:'+25 % Ernte'}];
 const HOF_N={silo:'Silo',scheune:'Scheune',stall:'Kuhstall',maschinen:'Maschinenhalle',garten:'Gewächshaus',hofladen:'Hofladen',windrad:'Windrad'};
@@ -37,7 +37,6 @@ function hofRoadFree(b){const B=farmBox(b),c=Math.cos(B.rot),sn=Math.sin(B.rot),
   return true}
 /* Ernte ins Lager; Fahrzeug losschicken, wenn es zu Hause ist */
 function hofTick(b){const cap=hofCap(b);b.store=Math.min(cap*2,(b.store||0)+1);
-  if(hofHas(b,'hofladen')&&linked(b)){money+=4;if(now-(b._hl||-9)>6){b._hl=now;floats.push({x:b.x,y:b.y-20,s:'+4',t:0})}}
   hofSend(b)}
 function hofSend(b){if(!linked(b)||(b.store||0)<1||hofCar(b)||cars.length>240)return false;
   const [dst,kind0]=chooseTrip(b);if(!dst||dst===b||!dst.acc)return false;

@@ -1,0 +1,22 @@
+/* ================= Steuern (Philipp 17.12.) =================
+   Geld kommt nur noch aus dem Gemeindehaus (Typ A, Stufen 1-5, siehe MS 'A'..'A5'). Es sammelt Steuern in G.tax bis zu einem Lager
+   (je höher die Stufe, desto grösser) und wird mit Klick/Tippen aufs Gemeindehaus oder die Münzen darüber eingesammelt.
+   Bis das Gemeindehaus steht (G.civic leer), gilt die Starthilfe: Lieferungen und ein kleines Grundeinkommen bringen Geld. */
+const TAX_MIN=[10,15,25,40,60]; // Lager reicht für so viele Minuten Einnahmen
+const civic=()=>{const b=G.civic&&byId(G.civic);return b&&!b.cons?b:null};
+function taxRate(){const b=civic();if(!b)return 0;let k=1+.3*(b.lv-1);for(const h of blds)if(h.t==='F'&&hofHas(h,'hofladen'))k+=.1;return(.25+popTotal()*.012)*k}
+const taxCap=()=>{const b=civic();return b?taxRate()*60*TAX_MIN[Math.min(4,b.lv-1)]:0};
+function taxStep(dt){if(!civic())return;const t=G.tax||0;G.tax=Math.max(t,Math.min(taxCap(),t+taxRate()*dt))}
+function taxHit(x,y){const b=civic();if(!b)return null;if(pickB(x,y)===b)return b;
+  if((G.tax||0)>=1){const p=taxPos(b);if(hyp(x-p[0],y-p[1])<18/Math.max(.55,cam.z))return b}return null}
+const taxPos=b=>{const[w,d]=sz(b);return[b.x,b.y-Math.max(w,d)/2-12/Math.max(.55,cam.z)]};
+function taxCollect(){const b=civic();if(!b)return false;const n=Math.floor(G.tax||0);
+  if(n<1){toast('Im Gemeindehaus liegen noch keine Steuern.');return true}
+  G.tax-=n;money+=n;floats.push({x:b.x,y:b.y-24,s:'+'+n,t:0});poof(b.x,b.y-8,1);snd('lieferung',{x:b.x,y:b.y});toast(`Steuern eingesammelt: ${fr(n)}.`);save();return true}
+function taxDraw(){const b=civic(),n=Math.floor(G.tax||0);if(!b||n<1)return;
+  const cap=taxCap(),f=cap>0?Math.min(1,n/cap):0,k=1/Math.max(.55,cam.z),[w,d]=sz(b),pul=f>.5?1+.06*Math.sin(now*4):1;
+  const t=fr(n),y=b.y-Math.max(w,d)/2-12*k;
+  ctx.save();ctx.translate(b.x,y);ctx.scale(k*pul,k*pul);ctx.font='600 11px Inter,system-ui,sans-serif';const tw=ctx.measureText(t).width+30;
+  ctx.fillStyle='rgba(13,16,18,.86)';ctx.beginPath();ctx.roundRect(-tw/2,-11,tw,22,11);ctx.fill();
+  ctx.fillStyle=f>=.98?'#4ade80':'#e0a63a';ctx.beginPath();ctx.arc(-tw/2+11,0,6,0,6.283);ctx.fill();ctx.fillStyle='rgba(13,16,18,.7)';ctx.fillRect(-tw/2+10,-3,2,6);
+  ctx.fillStyle='#f2f0ea';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(t,-tw/2+22,0);ctx.restore()}

@@ -3,15 +3,19 @@
    Solange ein Meilenstein ansteht, entstehen neue Häuser nur mit 1/3 Tempo (Ausbauten laufen normal). */
 const MS=[
   {id:'M',pop:0,wood:8,dur:60,name:'Dorfmarkt'},
+  {id:'A',pop:20,wood:20,dur:60,name:'Gemeindehaus',unl:'Steuern als Einnahme',info:'Ab jetzt kommt das Geld aus den Steuern. Klicke aufs Gemeindehaus, um sie einzusammeln.'},
   {id:'K',pop:60,wood:40,dur:120,name:'Kirche',unl:'Kreisel und Ampeln'},
   {id:'H2',pop:100,wood:30,dur:90,name:'Steg mit Lagerhaus',info:'Wird Holz oder Nahrung knapp, bringen Boote Nachschub.'},
+  {id:'A2',pop:80,wood:40,dur:90,name:'Grösseres Gemeindehaus',after:'A',unl:'Mehr Steuern, grösseres Lager'},
   {id:'E',pop:120,wood:60,dur:180,name:'Schule',unl:'Familienhäuser wachsen schneller'},
   {id:'S1',pop:200,wood:100,dur:240,name:'Bahnhaltestelle',unl:'Hauptstrasse',info:'Personenzüge halten hier, es ziehen mehr Leute zu.'},
   {id:'H3',pop:300,wood:80,dur:180,name:'Hafen',info:'Frachtschiffe bringen mehr Nachschub.'},
-  {id:'A',pop:350,wood:150,dur:300,name:'Rathaus',unl:'Stadtblöcke',info:'Nachbarhäuser im Zentrum verschmelzen zu Stadtblöcken.'},
+  {id:'A3',pop:350,wood:150,dur:300,name:'Rathaus',after:'A2',unl:'Stadtblöcke, mehr Steuern',info:'Nachbarhäuser im Zentrum verschmelzen zu Stadtblöcken.'},
   {id:'S2',pop:450,wood:140,dur:240,name:'Bahnhof',after:'S1',info:'Längere Personenzüge, mehr Zuzug.'},
   {id:'S1b',pop:550,wood:80,dur:180,name:'zweite Haltestelle',soft:true,after:'S2'},
+  {id:'A4',pop:600,wood:180,dur:300,name:'Rathaus mit Turm',after:'A3',unl:'Mehr Steuern, grösseres Lager'},
   {id:'S3',pop:750,wood:240,dur:360,name:'Hauptbahnhof',after:'S2'},
+  {id:'A5',pop:900,wood:240,dur:360,name:'Stadthaus',after:'A4',unl:'Höchste Steuern, grösstes Lager'},
 ];
 const MSD=Object.fromEntries(MS.map(m=>[m.id,m]));
 const msSite=()=>blds.find(b=>b.cons&&b.cons.ms);
@@ -38,6 +42,7 @@ function dropHouses(B,self){const gone=blds.filter(o=>o!==self&&'RCIBX'.includes
 function msStart(m,mkt,HE){
   const c=consFor(m);let b=null,msg='';
   if(m.id==='M'){b=placeMarketSite(HE,farms());if(!b)return false;G.res.wood=Math.max(G.res.wood,c.need*c.per);msg='Wo die Wege zusammenlaufen, entsteht ein Dorfmarkt. Die Bretter kommen von der Anlegestelle.'}
+  else if(/^A\d$/.test(m.id)){b=byId(G.civic);if(!b)return false;c.up=true;msg=`Das Gemeindehaus wird ausgebaut: ${m.name}.`}
   else if(m.id==='K'||m.id==='E'||m.id==='A'){const L=findLot(m.id,HE,mkt);if(!L)return false;b=mkB(m.id,L.x,L.y);b.seed=L.seed;b.a=Math.atan2(L.ay-L.y,L.ax-L.x);blds.push(b);clearTrees(L.x,L.y,L.r+4);msg=`Bei ${m.pop} Einwohnern beginnt der Bau: ${m.name}.`}
   else if(m.id[0]==='H'){b=byId(G.dock);if(!b)return false;c.up=true;msg=`Am Fluss wird gebaut: ${m.name}.`}
   else if(m.id==='S1'||m.id==='S1b'){
@@ -54,6 +59,8 @@ function msStart(m,mkt,HE){
   b.cons=c;snd('baustelle',{x:b.x,y:b.y});poof(b.x,b.y,0);toast(msg);netDirty=true;return true}
 function msDone(b,c){const m=MSD[c.ms]||{name:'Bau'};msJust={id:c.ms,t:now};if(!G.ms.includes(c.ms))G.ms.push(c.ms);b.cons=null;b.born=now;b.needW=0;let msg=`${m.name} ist fertig.`;
   if(c.ms==='M'){G.market=b.id;G.mSite=0;G.res.food=Math.max(G.res.food,20);G.res.wood=Math.max(G.res.wood,20);msg='Der Dorfmarkt ist fertig. Neu: Strasse und Bäume. Häuser brauchen ab jetzt Nahrung von den Höfen.'}
+  else if(c.ms==='A'){G.civic=b.id;G.tax=0}
+  else if(/^A\d$/.test(c.ms)){b.lv=+c.ms[1];dropHouses(boxOf(b),b)}
   else if(c.ms[0]==='H'){b.lv=+c.ms[1];dropHouses(boxOf(b),b)}
   else if(c.ms==='S1'){G.station=b.id;msg='Die Bahnhaltestelle ist fertig.'}
   else if(c.ms==='S1b'){G.station2=b.id}
