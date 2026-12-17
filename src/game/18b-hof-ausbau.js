@@ -35,9 +35,16 @@ function hofRoadFree(b){const B=farmBox(b),c=Math.cos(B.rot),sn=Math.sin(B.rot),
     for(const e of E)if(nearestOn(e.pts,e.cum,x,y).d<HW[e.lv]+1)return false;if(rails&&nearestOn(rails.pts,rails.cum,x,y).d<10)return false}
   return true}
 /* Ernte ins Lager; Fahrzeug losschicken, wenn es zu Hause ist */
-function hofTick(b){const cap=hofCap(b);b.store=Math.min(cap*2,(b.store||0)+1);
-  hofSend(b)}
-function hofSend(b){if(!linked(b)||(b.store||0)<1||hofCar(b)||cars.length>240)return false;
+function hofTick(b){const cap=hofCap(b);b.store=Math.min(cap*2,(b.store||0)+1)}
+/* Traktoren fahren allein, aber langsam los (Philipp 17.12.): Wartezeit nach der Heimkehr, ab dem 3. Ausbau nur noch kurz.
+   Ein Klick auf den Hof schickt ihn sofort los. */
+const HOF_WAIT=75,HOF_WAIT_FIX=6,HOF_FIX_AB=3;
+const hofWait=b=>hofUps(b).length>=HOF_FIX_AB?HOF_WAIT_FIX:HOF_WAIT;
+const hofHome=b=>{b.rdy=now};
+const hofReady=b=>linked(b)&&(b.store||0)>=1&&!hofCar(b);
+let hofAcc=0;
+function hofAutoTick(dt){hofAcc+=dt;if(hofAcc<.5)return;hofAcc=0;for(const b of blds)if(b.t==='F'&&!b.cons&&hofReady(b)){if(b.rdy==null)b.rdy=now-hofWait(b)/2;if(now-b.rdy>=hofWait(b))hofSend(b)}}
+function hofSend(b,manual){if(!linked(b)||(b.store||0)<1||hofCar(b)||cars.length>240)return false;
   const [dst,kind0]=chooseTrip(b);if(!dst||dst===b||!dst.acc)return false;
   const legs=plan({e:b.acc.e,s:b.acc.s},{e:dst.acc.e,s:dst.acc.s});if(!legs)return false;
   const L0=legs[0],big=hofHas(b,'maschinen'),kind='tractor';if(!laneFree(L0.e,L0.dir,0,L0.p0,GAP[kind]+(big?14:4)))return false;
@@ -59,15 +66,22 @@ function hofBuy(b,id){const u=HOF_UP.find(q=>q.id===id);if(!u||hofHas(b,id))retu
   toast(`${HOF_N[id]} gebaut: ${u.w}.`);save();hmUpdate()}
 /* Menü am Hof */
 let hmSel=null;const hmEl=$('hm');
-function openFarmMenu(b,cx,cy){closeRoadMenu();hmSel=b;hmUpdate();hmEl.style.display='block';
+function openFarmMenu(b,cx,cy){closeRoadMenu();if(hofReady(b)&&hofSend(b,true))snd('klick');hmSel=b;hmUpdate();hmEl.style.display='block';
   const w=hmEl.offsetWidth,h=hmEl.offsetHeight;hmEl.style.left=Math.max(8,Math.min(innerWidth-w-8,cx+14))+'px';hmEl.style.top=Math.max(8,Math.min(innerHeight-h-8,cy+14))+'px';tip.style.display='none';snd('klick')}
 function closeFarmMenu(){hmSel=null;hmEl.style.display='none'}
 function hmUpdate(){const b=hmSel;if(!b)return;if(!blds.includes(b)){closeFarmMenu();return}
-  const per=1/hofRate(b),c=hofCar(b);
+  const per=1/hofRate(b),c=hofCar(b),rest=Math.max(0,Math.ceil(hofWait(b)-(now-(b.rdy==null?now:b.rdy))));
   $('hmT').textContent='Bauernhof';
-  $('hmI').innerHTML=`Ernte: 1 Nahrung alle ${per.toFixed(per<10?1:0)} s · Lager ${Math.floor(b.store||0)} von ${hofCap(b)*2}<br>Traktor: ${hofCap(b)} pro Fahrt · ${!linked(b)?'nicht mit dem Markt verbunden':c?(c.ret?'fährt zurück':'unterwegs'):'wartet auf Ernte'}`;
+  $('hmI').innerHTML=`Ernte: 1 Nahrung alle ${per.toFixed(per<10?1:0)} s · Lager ${Math.floor(b.store||0)} von ${hofCap(b)*2}<br>Traktor: ${hofCap(b)} pro Fahrt · ${!linked(b)?'nicht mit dem Markt verbunden':c?(c.ret?'fährt zurück':'unterwegs'):hofReady(b)?(hofUps(b).length>=HOF_FIX_AB?'fährt gleich los':`fährt in ${rest} s los (Klick auf den Hof: sofort)`):'wartet auf Ernte'}`;
   const L=$('hmL');L.innerHTML='';
   for(const u of HOF_UP){const has=hofHas(b,u.id),bt=document.createElement('button');bt.className='rmB';
     bt.innerHTML=has?`<span>✓ ${HOF_N[u.id]}<small>${u.w}</small></span>`:`<span>${HOF_N[u.id]}<small>${u.w}</small></span><em>${fr(u.p)}</em>`;
     bt.disabled=has||money<u.p;if(!has)bt.onclick=()=>hofBuy(b,u.id);L.appendChild(bt)}}
 $('hmX').onclick=closeFarmMenu;
+
+/* Hinweis über dem Hof, wenn Ernte bereitliegt und der Traktor noch wartet */
+function hofDraw(){const k=1/Math.max(.55,cam.z);for(const b of blds){if(b.t!=='F'||b.cons||!hofReady(b)||hofUps(b).length>=HOF_FIX_AB)continue;
+  const[w,d]=sz(b),y=b.y-Math.max(w,d)/2-8*k,f=Math.min(1,(now-(b.rdy==null?now:b.rdy))/HOF_WAIT);
+  ctx.save();ctx.translate(b.x,y);ctx.scale(k,k);ctx.fillStyle='rgba(13,16,18,.86)';ctx.beginPath();ctx.roundRect(-30,-9,60,18,9);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(-22,4,44,2);ctx.fillStyle='#e0a63a';ctx.fillRect(-22,4,44*f,2);
+  ctx.font='600 10px Inter,system-ui,sans-serif';ctx.fillStyle='#f2f0ea';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('Ernte bereit',0,-2);ctx.restore()}}

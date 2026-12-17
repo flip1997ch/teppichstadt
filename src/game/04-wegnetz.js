@@ -181,7 +181,7 @@ function calcNet(){
   }
   for(const n of nodes){const es=adj.get(n.id);if(es.length<3&&n.k==='L')n.k=null;if(es.length<2&&n.k==='R')n.k=null;
     if(n.k==='L'){n.grp=new Map;const a0=edgeAng(n,es[0]);for(const e of es)n.grp.set(e.id,Math.abs(Math.sin(edgeAng(n,e)-a0))<.5?0:1)}}
-  hub=new Set;for(const k of ['dock','market','station','station2','mSite']){const b=byId(G[k]);if(b&&b.acc)hub.add(compOf.get(EM.get(b.acc.e).a))}
+  hub=new Set;for(const k of ['dock','market','station','station2','mSite','civic']){const b=byId(G[k]);if(b&&b.acc)hub.add(compOf.get(EM.get(b.acc.e).a))}
   calcXings();netDirty=false;
   const sig=edges.map(e=>e.id+':'+e.lv+':'+e.pts.length).join()+'|'+nodes.map(n=>n.k||'').join('')+'|'+(rails?rails.len|0:0);
   if(sig!==lastSig)lastSig=sig;if(!netLocal())dirty=true;
