@@ -118,6 +118,19 @@ function roadside(g,segs,skip){g.save();g.lineCap='butt';g.lineJoin='round';
       }
       g.restore()}}
   g.restore()}
+// roadwear(g,segs): Pfützen (Feldweg, Strasse) und Löcher im Grasstreifen des Feldwegs. Nach den Fahrbahnlinien zeichnen.
+function roadwear(g,segs){g.save();
+  for(const s of segs){if(s.lv>2||s.pts.length<2)continue;const L=lens0(s.pts),tot=L[L.length-1];if(tot<30)continue;const R=ROAD[s.lv],q=rng(((s.id|0)+5)*7919+s.lv*13);
+    for(let d=14+q()*20;d<tot-14;d+=34+q()*50){const k=q(),sd=q()<.5?-1:1,[px,py,an]=at0(s.pts,L,d);
+      const hole=s.lv===1&&k<.45,o=hole?0:sd*(q()*R.w*.28+(s.lv===1?3:1.5));
+      const x=px-Math.sin(an)*o,y=py+Math.cos(an)*o;g.save();g.translate(x,y);g.rotate(an);
+      if(hole){ // Loch im Gras: dunkle Mulde mit Erdrand
+        g.fillStyle=PAL.path2;g.beginPath();g.ellipse(0,0,3.4,2.1,0,0,7);g.fill();g.fillStyle='#5e4a36';g.beginPath();g.ellipse(.3,.3,2.5,1.4,0,0,7);g.fill();g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(.6,.6,1.5,.8,0,0,7);g.fill()}
+      else if(k<.9){ // Pfütze mit Spiegelung
+        const w=(s.lv===1?3.2:3.8)+q()*3,h=w*.5;g.fillStyle=s.lv===1?'rgba(110,86,56,.55)':'rgba(40,50,60,.35)';g.beginPath();g.ellipse(0,0,w+.9,h+.7,0,0,7);g.fill();
+        g.fillStyle='#8fb6cc';g.beginPath();g.ellipse(0,0,w,h,0,0,7);g.fill();g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.ellipse(-w*.25,-h*.3,w*.45,h*.25,0,0,7);g.fill()}
+      g.restore()}}
+  g.restore()}
 // ---------- Wege ----------
 function strokeRoads(g,segs){g.save();g.lineCap='round';g.lineJoin='round';
   const by=l=>segs.filter(s=>s.lv===l);
