@@ -58,6 +58,7 @@ addEventListener('keydown',e=>{try{window.SND&&SND.start()}catch(_){}
   if(dlg.style.display==='flex'){if(e.key==='Escape')dlg.style.display='none';return}
   if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;
   const k=e.key.toLowerCase();
+  if(k==='escape'&&$('menu').style.display==='flex'){$('mnX').click();return}
   if(k==='escape'){stroke=null;closeRoadMenu();closePop();$('help').style.display='none'}
   else if(k==='1')setTool(1);else if(k==='2')setTool(2);else if(k==='3')setTool(3);else if(k==='4')setTool(5);else if(k==='5')setTool(6);else if(k==='6')setTool(7);else if(k==='x')setTool(0);
   else if(k==='v')ovB.onclick();
