@@ -8,7 +8,7 @@ const HOF_T=20,HOF_UP=[
   {id:'scheune',p:900,w:'+25 % Ernte'},
   {id:'maschinen',p:1200,w:'Grosser Anhänger: doppelte Ladung'},
   {id:'stall',p:1600,w:'+25 % Ernte'},
-  {id:'hofladen',p:2000,w:'Verkauft einen Teil direkt: Fr. 4 pro Ernte'},
+  {id:'hofladen',p:2000,w:'Mehr Steuern: +10 % im Gemeindehaus'},
   {id:'garten',p:2600,w:'+25 % Ernte'},
   {id:'windrad',p:3500,w:'+25 % Ernte'}];
 const HOF_N={silo:'Silo',scheune:'Scheune',stall:'Kuhstall',maschinen:'Maschinenhalle',garten:'Gewächshaus',hofladen:'Hofladen',windrad:'Windrad'};
@@ -24,11 +24,10 @@ function hofMigrate(b){if(b.ups)return;b.ups=b.lv>=3?['silo','scheune','maschine
 function hofFit(b){if(!A||!A.farmUp)return false;if(b.fu)return true;
   // Platz suchen: am Ort, sonst etwas von der Strasse weg (lokal +y) und seitlich verschoben
   const x0=b.x,y0=b.y,rot=b.a+Math.PI/2,c=Math.cos(rot),sn=Math.sin(rot);let ok=false;
-  out:for(const back of[0,6,12,18,24,30,36,42,48])for(const side of[0,-8,8,-16,16,-24,24,-32,32]){b.x=x0+side*c-back*sn;b.y=y0+side*sn+back*c;if(nearEdge(b.x,b.y,54)&&farmRoom(b)&&hofRoadFree(b)&&!fields.some(f=>f.f!==b.id&&boxHit(farmBox(b),{x:f.x,y:f.y,w:f.w,d:f.h,rot:f.a},1))){ok=true;break out}}
+  out:for(const back of[0,6,12,18,24,30,36,42,48])for(const side of[0,-8,8,-16,16,-24,24,-32,32]){b.x=x0+side*c-back*sn;b.y=y0+side*sn+back*c;if(nearEdge(b.x,b.y,54)&&farmRoom(b)&&hofRoadFree(b)){ok=true;break out}}
   if(!ok){b.x=x0;b.y=y0;return false}
   const B=farmBox(b);if(b.x!==x0||b.y!==y0){markR(x0,y0,70);b.acc=null}
-  fields=fields.filter(f=>f.f!==b.id||!boxHit(B,{x:f.x,y:f.y,w:f.w,d:f.h,rot:f.a},2));cows=cows.filter(c=>fields.includes(c.fl));
-  if(fields.some(f=>boxHit(B,{x:f.x,y:f.y,w:f.w,d:f.h,rot:f.a},1)))return false;
+  fieldsFix(f=>fieldHitBox(f,B,6),[B]); // Felder (auch fremde) weichen: eindellen oder neu ansetzen
   markB(b);b.fu=1;clearTrees(b.x,b.y,Math.max(B.w,B.d)/2);markB(b);netDirty=true;return true}
 /* keine Strasse und keine Schiene im Inneren des Hofplatzes (Raster 10 px) */
 function hofRoadFree(b){const B=farmBox(b),c=Math.cos(B.rot),sn=Math.sin(B.rot),R=hyp(B.w,B.d)/2+30,E=edges.filter(e=>e.pts.some(p=>hyp(p[0]-B.x,p[1]-B.y)<R+e.len));
@@ -37,7 +36,6 @@ function hofRoadFree(b){const B=farmBox(b),c=Math.cos(B.rot),sn=Math.sin(B.rot),
   return true}
 /* Ernte ins Lager; Fahrzeug losschicken, wenn es zu Hause ist */
 function hofTick(b){const cap=hofCap(b);b.store=Math.min(cap*2,(b.store||0)+1);
-  if(hofHas(b,'hofladen')&&linked(b)){money+=4;if(now-(b._hl||-9)>6){b._hl=now;floats.push({x:b.x,y:b.y-20,s:'+4',t:0})}}
   hofSend(b)}
 function hofSend(b){if(!linked(b)||(b.store||0)<1||hofCar(b)||cars.length>240)return false;
   const [dst,kind0]=chooseTrip(b);if(!dst||dst===b||!dst.acc)return false;

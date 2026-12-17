@@ -47,7 +47,7 @@ function planStroke(raw,lv){
   const up=upgradeTargets(raw,lv);
   if(up){const out={kind:'up',list:up,cost:upgradeCost(up,lv)},ids=new Set(up.map(e=>e.id));
     for(const b of blds){if(!b.acc||!ids.has(b.acc.e)||'RCIBFD'.includes(b.t)&&!b.sub)continue;const e=EM.get(b.acc.e),q=nearestOn(e.pts,e.cum,b.x,b.y);
-      if(q.d<HW[lv]+rad(b)-1){if(b.t!=='S'){const p=at(e.pts,e.cum,q.s),side=Math.sign((b.x-p[0])*-p[3]+(b.y-p[1])*p[2])||1,off=HW[lv]+5+rad(b),nx=p[0]-p[3]*off*side,ny=p[1]+p[2]*off*side;if(fits(nx,ny,rad(b)*.8,b))continue}out.blocked=`Für die breitere Strasse fehlt hier der Platz neben ${b.t==='S'?'dem Bahnhof':b.t==='M'?'dem Marktplatz':b.t==='K'?'der Kirche':b.t==='E'?'der Schule':b.t==='A'?'dem Rathaus':'diesem Gebäude'}.`;break}}
+      if(q.d<HW[lv]+rad(b)-1){if(b.t!=='S'){const p=at(e.pts,e.cum,q.s),side=Math.sign((b.x-p[0])*-p[3]+(b.y-p[1])*p[2])||1,off=HW[lv]+5+rad(b),nx=p[0]-p[3]*off*side,ny=p[1]+p[2]*off*side;if(fits(nx,ny,rad(b)*.8,b))continue}out.blocked=`Für die breitere Strasse fehlt hier der Platz neben ${b.t==='S'?'dem Bahnhof':b.t==='M'?'dem Marktplatz':b.t==='K'?'der Kirche':b.t==='E'?'der Schule':b.t==='A'?'dem Gemeindehaus':'diesem Gebäude'}.`;break}}
     return out}
   let pts=smooth(raw.map(p=>[clamp(p[0],6,WW-6),clamp(p[1],6,HH-6)]));const snap=snapEnds(pts);
   const c=cumOf(pts);if(c[c.length-1]<14)return null;
@@ -106,8 +106,7 @@ function commitStroke(plan,lv){
   // Bäume und Felder weichen
   const hw=HW[lv];
   trees=trees.filter(t=>nearestOn(pts,c0,t.x,t.y).d>hw+t.r*.4);
-  fields=fields.filter(f=>{const k=nearestOn(pts,c0,f.x,f.y).d>hw+Math.min(f.w,f.h)*.45;if(!k)markR(f.x,f.y,Math.max(f.w,f.h)/2+12);return k});
-  cows=cows.filter(c=>fields.includes(c.fl));
+  fieldsFix(f=>fieldNear(f,pts,c0,hw+3)); // Felder schmiegen sich an die neue Strasse an
   for(let k=0;k<pts.length;k+=4)if(Math.random()<.5)parts.push({x:pts[k][0],y:pts[k][1],t:-k*.004,k:2});
   snd('weg',{stufe:lv,laenge:Ltot});
   netDirty=true;

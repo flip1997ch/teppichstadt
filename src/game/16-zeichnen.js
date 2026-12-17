@@ -190,9 +190,9 @@ function railClip(segs,V){const out=[];for(const q of segs){let run=null;const P
   for(let k=0;k<P.length;k++){const inn=V(P[k][0],P[k][1],60);if(inn){if(!run){run=[];if(k>0)run.push(P[k-1])}run.push(P[k])}else if(run){run.push(P[k]);if(run.length>=2)out.push({...q,pts:run});run=null}}
   if(run&&run.length>=2)out.push({...q,pts:run})}return out}
 function staticInner(g,R,V){const DBG=window.__sjDbg&&R,pc0=DBG?pcSnap():null,tt=DBG?[performance.now()]:null,mk=k=>{if(DBG){try{g.getImageData(0,0,1,1)}catch(e){}tt.push(k,performance.now())}};if(DBG)try{g.getImageData(0,0,1,1);tt[0]=performance.now()}catch(e){}
-  if(A){for(const f of fields)if(V(f.x,f.y,Math.max(f.w,f.h)*.75))A.fieldRect(g,f.x,f.y,f.w,f.h,f.a,f.c,(f.x*7|0))} // Klammern: sonst gehörte das else zum inneren if (alte Felder wurden übermalt -> Flackern)
+  if(A){for(const f of fields)if(V(f.x,f.y,f.rad?f.rad+6:Math.max(f.w,f.h)*.75)){if(f.poly)A.field(g,f.poly,f.c,(f.x*7|0),f.a);else A.fieldRect(g,f.x,f.y,f.w,f.h,f.a,f.c,(f.x*7|0))}} // Klammern: sonst gehörte das else zum inneren if (alte Felder wurden übermalt -> Flackern)
   else{
-  for(const f of fields){g.save();g.translate(f.x,f.y);g.rotate(f.a);g.fillStyle='#0001';g.fillRect(-f.w/2+2,-f.h/2+2,f.w,f.h);g.fillStyle='#b98d58';g.beginPath();g.roundRect(-f.w/2,-f.h/2,f.w,f.h,3);g.fill();
+  for(const f of fields){if(f.poly){g.fillStyle=CROP[f.c];g.beginPath();f.poly.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.fill();continue}g.save();g.translate(f.x,f.y);g.rotate(f.a);g.fillStyle='#0001';g.fillRect(-f.w/2+2,-f.h/2+2,f.w,f.h);g.fillStyle='#b98d58';g.beginPath();g.roundRect(-f.w/2,-f.h/2,f.w,f.h,3);g.fill();
     g.fillStyle=CROP[f.c];for(let k=-f.h/2+3;k<f.h/2-2;k+=6)g.fillRect(-f.w/2+2,k,f.w-4,3);g.restore()}
   }
 mk('felder');  // Schienen
@@ -316,7 +316,7 @@ function render(){
   else for(const c of cows){ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a);ctx.fillStyle='#0002';ctx.fillRect(-3,-1.5,8,5);ctx.fillStyle='#fafafa';ctx.fillRect(-4,-2.5,8,5);ctx.fillStyle='#333';ctx.fillRect(-2,-2.5,2.5,2);ctx.fillRect(1,.5,2,2);ctx.fillStyle='#f0c8b8';ctx.fillRect(4,-1.5,2,3);ctx.restore()}
   if(!A)for(const p of peds){ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,1.8,0,7);ctx.fill()}
   for(const b of blds)if((b.t==='F'||b.t==='I'||(b.t==='R'&&b.lv<3&&b.rt<.45))&&(b.seed%97)/97<Math.min(1,.5*SMF)){const ph=(now*.35+b.seed%100/100)%1;
-    const chs=A?(b.t==='F'&&b.fu&&A.farmUp?[[-14,-30]]:A.chimney(artT(b),artL(b),b.seed)):null,ch=chs&&chs.length?chs[0]:null;if(A&&!ch)continue;
+    const chs=A?(b.t==='F'&&b.fu&&A.farmUp?[A.farmChimney?A.farmChimney(b.seed):[-14,-30]]:A.chimney(artT(b),artL(b),b.seed)):null,ch=chs&&chs.length?chs[0]:null;if(A&&!ch)continue;
     const [w,d]=sz(b),lx=ch?ch[0]:w*.2,ly=ch?ch[1]:-d*.35,rot=b.a+Math.PI/2,x=b.x+lx*Math.cos(rot)-ly*Math.sin(rot),y=b.y+lx*Math.sin(rot)+ly*Math.cos(rot);
     if(A){ctx.save();ctx.translate(x,y);A.smoke(ctx,ph);ctx.restore()}else{ctx.fillStyle=`rgba(255,255,255,${.42*(1-ph)})`;ctx.beginPath();ctx.arc(x+ph*7,y-ph*13,2+ph*3.5,0,7);ctx.fill()}}
   if(boat&&A){const r=at(river,river.cum,boat.s),a=Math.atan2(r[3],r[2]),dk=byId(G.dock),sd=dk?(Math.sign((dk.x-r[0])*-r[3]+(dk.y-r[1])*r[2])||1):1;ctx.save();ctx.translate(r[0]-r[3]*8*sd,r[1]+r[2]*8*sd);/* auf der Stegseite */ctx.rotate(a);A.vehicle(ctx,boat.big?'freighter':'boat',{load:boat.sup?(boat.done?0:boat.big?8:4):boat.stop>0||boat.done?Math.min(boat.big?10:4,boat.load||0):0,a,cargo:boat.sup||'food',t:now,wake:!(boat.stop>0)});ctx.restore()}
@@ -344,7 +344,7 @@ function render(){
   if(rails&&rails.xs&&A)for(const x of rails.xs)if(x.lv<3&&x.cl>.02)A.crossing(ctx,x.x,x.y,x.a,x.lv,{closed:x.cl,t:now});
   if(rails)drawTrain(ctx);
   nightPass();
-  msDraw();
+  msDraw();taxDraw();
   if(life)try{life.draw(ctx,'air')}catch(e){}
   try{window.ANIM&&ANIM.fx&&ANIM.fx.draw(ctx)}catch(e){}
   const pulse=(now*1.2)%1,anyF=farms().some(linked);

@@ -28,7 +28,7 @@ function mktPoly(cx,cy,lv,self,weich){
   const blocked=(x,y)=>{if(x<6||y<6||x>WW-6||y>HH-6||isWater(x,y,3)||isRock(x,y,3))return true;
     for(const e of E)if(nearestOn(e.pts,e.cum,x,y).d<HW[e.lv]+3)return true;
     for(const h of H)if(!h.soft&&inBoxPt(h.B,x,y,2))return true;
-    for(const f of F){const c=Math.cos(-f.a),s=Math.sin(-f.a),dx=x-f.x,dy=y-f.y;if(Math.abs(dx*c-dy*s)<f.w/2+2&&Math.abs(dx*s+dy*c)<f.h/2+2)return true}
+    for(const f of F)if(inField(f,x,y,2))return true
     for(const n of RN)if(hyp(x-n.x,y-n.y)<RR(n)+6)return true;
     if(rl&&nearestOn(rails.pts,rails.cum,x,y).d<12)return true;return false};
   if(blocked(cx,cy))return null;
