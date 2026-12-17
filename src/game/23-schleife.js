@@ -34,7 +34,7 @@ function frame(ts){
       now+=dt;
       for(const b of blds){const r=rate(b);if(r){b.rt+=r*dt;if(b.rt>=1){b.rt-=1;spawnFrom(b)}}}
       stepCars(dt);
-      if(G.civic)taxStep(dt);else money+=dt*.3;
+      if(G.civic)taxStep(dt);if(!G.market||!civic())money+=dt*.3;hofAutoTick(dt);
       stepLife(dt);
       fieldAcc+=dt;if(fieldAcc>.8){fieldAcc=0;fieldCheck()}
       devAcc+=dt;if(devAcc>(DEV&&G.tempo==='zuegig'?1:3)){devAcc=0;develop();if(netDirty){calcNet();rerouteAll()}}

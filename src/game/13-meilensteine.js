@@ -2,8 +2,8 @@
    Einwohnerschwelle -> Baustelle -> Holz -> Timer (ab letzter Lieferung) -> fertig.
    Solange ein Meilenstein ansteht, entstehen neue Häuser nur mit 1/3 Tempo (Ausbauten laufen normal). */
 const MS=[
-  {id:'M',pop:0,wood:8,dur:60,name:'Dorfmarkt'},
-  {id:'A',pop:20,wood:20,dur:60,name:'Gemeindehaus',unl:'Steuern als Einnahme',info:'Ab jetzt kommt das Geld aus den Steuern. Klicke aufs Gemeindehaus, um sie einzusammeln.'},
+  {id:'A',pop:20,wood:20,dur:60,name:'Gemeindehaus',unl:'Steuern, Dorfmarkt kaufen',info:'Klicke aufs Gemeindehaus, um Steuern einzusammeln. Jetzt kannst du den Dorfmarkt kaufen.'},
+  {id:'M',pop:0,wood:8,dur:60,name:'Dorfmarkt',buy:true},
   {id:'K',pop:60,wood:40,dur:120,name:'Kirche',unl:'Kreisel und Ampeln'},
   {id:'H2',pop:100,wood:30,dur:90,name:'Steg mit Lagerhaus',info:'Wird Holz oder Nahrung knapp, bringen Boote Nachschub.'},
   {id:'A2',pop:80,wood:40,dur:90,name:'Grösseres Gemeindehaus',after:'A',unl:'Mehr Steuern, grösseres Lager'},
@@ -17,10 +17,16 @@ const MS=[
   {id:'S3',pop:750,wood:240,dur:360,name:'Hauptbahnhof',after:'S2'},
   {id:'A5',pop:900,wood:240,dur:360,name:'Stadthaus',after:'A4',unl:'Höchste Steuern, grösstes Lager'},
 ];
+/* Philipp 17.12.: Zuerst entsteht das Gemeindehaus (bei 3 verbundenen Höfen), den Dorfmarkt kauft man danach (Preis MKT_PREIS, Vorschlag). */
+const MKT_PREIS=200;
 const MSD=Object.fromEntries(MS.map(m=>[m.id,m]));
 const msSite=()=>blds.find(b=>b.cons&&b.cons.ms);
 const msNext=()=>MS.find(m=>!m.soft&&!(G.ms||[]).includes(m.id));
-function msCap(){const m=msNext();return !!m&&m.id!=='M'&&popTotal()>=m.pop}
+function msCap(){const m=msNext();return !!m&&m.id!=='M'&&!(m.id==='A'&&!G.market)&&popTotal()>=m.pop}
+/* Dorfmarkt kaufen */
+function mktBuy(){if(G.market||G.mBuy||msSite()||!(G.ms||[]).includes('A'))return;
+  if(money<MKT_PREIS){snd('fehler');toast(`Dafür fehlen noch ${fr(MKT_PREIS-money)}.`);return}
+  money-=MKT_PREIS;G.mBuy=1;snd('upgrade');toast('Der Dorfmarkt wird gekauft. Gleich beginnt der Bau.');save()}
 function consFor(m){const per=Math.max(4,Math.round(m.wood/10)),need=Math.max(1,Math.ceil(m.wood/per));return{ms:m.id,need,per,sent:0,got:0,t0:now,dur:m.dur,fin:0}}
 const fmtT=r=>`${Math.floor(r/60)}:${String(Math.floor(r%60)).padStart(2,'0')}`;
 let msFail=0;
@@ -30,7 +36,7 @@ function msTick(pop,lf,HE,mkt){
   const sm=MS.find(q=>q.soft&&!G.ms.includes(q.id)&&pop>=q.pop&&okAfter(q));
   if(sm&&(!m||pop<m.pop||m.id==='M')&&msStart(sm,mkt,HE))return;
   if(!m)return;
-  const ready=m.id==='M'?lf>=3&&HE.length>0:pop>=m.pop&&okAfter(m)&&!!mkt;
+  const ready=m.id==='M'?!!G.mBuy&&HE.length>0:m.id==='A'&&!mkt?lf>=3&&HE.length>0:pop>=m.pop&&okAfter(m)&&!!mkt;
   if(!ready)return;
   if(msStart(m,mkt,HE)){msFail=0;return}
   // findet sich dauerhaft kein Platz, blockiert der Meilenstein das Wachstum nicht ewig
@@ -42,6 +48,7 @@ function dropHouses(B,self){const gone=blds.filter(o=>o!==self&&'RCIBX'.includes
 function msStart(m,mkt,HE){
   const c=consFor(m);let b=null,msg='';
   if(m.id==='M'){b=placeMarketSite(HE,farms());if(!b)return false;G.res.wood=Math.max(G.res.wood,c.need*c.per);msg='Wo die Wege zusammenlaufen, entsteht ein Dorfmarkt. Die Bretter kommen von der Anlegestelle.'}
+  else if(m.id==='A'&&!mkt){b=placeMarketSite(HE,farms(),'A');if(!b)return false;G.civic=b.id;G.res.wood=Math.max(G.res.wood,c.need*c.per);msg='Wo die Wege zusammenlaufen, entsteht das Gemeindehaus. Die Bretter kommen von der Anlegestelle.'}
   else if(/^A\d$/.test(m.id)){b=byId(G.civic);if(!b)return false;c.up=true;msg=`Das Gemeindehaus wird ausgebaut: ${m.name}.`}
   else if(m.id==='K'||m.id==='E'||m.id==='A'){const L=findLot(m.id,HE,mkt);if(!L)return false;b=mkB(m.id,L.x,L.y);b.seed=L.seed;b.a=Math.atan2(L.ay-L.y,L.ax-L.x);blds.push(b);clearTrees(L.x,L.y,L.r+4);msg=`Bei ${m.pop} Einwohnern beginnt der Bau: ${m.name}.`}
   else if(m.id[0]==='H'){b=byId(G.dock);if(!b)return false;c.up=true;msg=`Am Fluss wird gebaut: ${m.name}.`}
@@ -58,14 +65,14 @@ function msStart(m,mkt,HE){
   if(!b)return false;
   b.cons=c;snd('baustelle',{x:b.x,y:b.y});poof(b.x,b.y,0);toast(msg);netDirty=true;return true}
 function msDone(b,c){const m=MSD[c.ms]||{name:'Bau'};msJust={id:c.ms,t:now};if(!G.ms.includes(c.ms))G.ms.push(c.ms);b.cons=null;b.born=now;b.needW=0;let msg=`${m.name} ist fertig.`;
-  if(c.ms==='M'){G.market=b.id;G.mSite=0;G.res.food=Math.max(G.res.food,20);G.res.wood=Math.max(G.res.wood,20);msg='Der Dorfmarkt ist fertig. Neu: Strasse und Bäume. Häuser brauchen ab jetzt Nahrung von den Höfen.'}
-  else if(c.ms==='A'){G.civic=b.id;G.tax=0}
+  if(c.ms==='M'){G.market=b.id;G.mSite=0;G.mBuy=0;G.res.food=Math.max(G.res.food,20);G.res.wood=Math.max(G.res.wood,20);msg='Der Dorfmarkt ist fertig. Neu: Strasse und Bäume. Häuser brauchen ab jetzt Nahrung von den Höfen.'}
+  else if(c.ms==='A'){G.civic=b.id;G.tax=0;if(!G.market)msg=`${m.name} ist fertig. Klicke darauf, um Steuern einzusammeln. Neu: Dorfmarkt kaufen (${MKT_PREIS}).`}
   else if(/^A\d$/.test(c.ms)){b.lv=+c.ms[1];dropHouses(boxOf(b),b)}
   else if(c.ms[0]==='H'){b.lv=+c.ms[1];dropHouses(boxOf(b),b)}
   else if(c.ms==='S1'){G.station=b.id;msg='Die Bahnhaltestelle ist fertig.'}
   else if(c.ms==='S1b'){G.station2=b.id}
   else if(/^S[23]$/.test(c.ms)){if(c.to){b.x=c.to.x;b.y=c.to.y;b.rs=c.to.rs}b.lv=+c.ms[1];dropHouses(boxOf(b),b)}
-  if(m.unl)msg+=` Neu: ${m.unl}.`;if(m.info)msg+=' '+m.info;
+  if(c.ms==='A'&&!G.market){}else{if(m.unl)msg+=` Neu: ${m.unl}.`;if(m.info)msg+=' '+m.info}
   toast(msg);poof(b.x,b.y,1);snd('freischaltung');snd('gebaeude',{typ:b.t,x:b.x,y:b.y});dirty=netDirty=true}
 function msDraw(){const L=msLabel();if(!L)return;const b=L.b,[w,d]=sz(b),k=1/Math.max(.55,cam.z);
   ctx.save();ctx.translate(b.x,b.y-Math.max(w,d)/2-10);ctx.scale(k,k);ctx.font='600 11px Inter,system-ui,sans-serif';const tw=ctx.measureText(L.t).width+16;

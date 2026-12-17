@@ -19,12 +19,13 @@ function goalUI(pop,lf,ep){
     return goalSet('Baustelle',c.ms,m.name+' wird gebaut',c.got/c.need,`<b>${c.got*c.per}</b> / ${c.need*c.per} Holz geliefert`,'wood',MSUNL[c.ms]||'',1,0)}
   const nm=msNext();
   if(!nm)return goalSet(EPN[ep],'S3','Alle Meilensteine erreicht',1,`<b>${pop.toLocaleString('de-CH')}</b> Einwohner`,'ok','',0,0);
-  if(nm.id==='M')return goalSet('Nächstes Ziel','M',nm.name,Math.min(lf,3)/3,`<b>${Math.min(lf,3)}</b> / 3 Höfe`,'farm',MSUNL.M,0,0);
+  if(nm.id==='A'&&!G.market)return goalSet('Nächstes Ziel','A',nm.name,Math.min(lf,3)/3,`<b>${Math.min(lf,3)}</b> / 3 Höfe`,'farm',MSUNL.A,0,0);
+  if(nm.id==='M')return goalSet('Nächstes Ziel','M',nm.name+' kaufen',Math.min(1,money/MKT_PREIS),`<b>${fr(Math.floor(money))}</b> / ${fr(MKT_PREIS)}`,'farm',MSUNL.M,0,money>=MKT_PREIS);
   if(pop>=nm.pop&&(!nm.after||(G.ms||[]).includes(nm.after)))return goalSet('Nächstes Ziel',nm.id,nm.name,1,'Sucht einen Bauplatz','pop',MSUNL[nm.id]||nm.unl||'',0,0);
   goalSet('Nächstes Ziel',nm.id,nm.name,pop/nm.pop,`<b>${pop.toLocaleString('de-CH')}</b> / ${nm.pop} Einwohner`,'pop',MSUNL[nm.id]||nm.unl||'',0,0)}
 function goalList(){const cur=msNext(),site=msSite(),cid=site?site.cons.ms:cur&&cur.id,pop=popTotal(),done=G.ms||[];
   $('tlist').innerHTML=MS.filter(m=>!m.soft).map(m=>{const d=done.includes(m.id),c=!d&&m.id===cid;
-    const sub=d?'Gebaut':c?(site?'Wird gebaut':m.id==='M'?'Wenn 3 Höfe verbunden sind':`${pop} von ${m.pop} Einwohnern`):(m.id==='M'?'Bei 3 verbundenen Höfen':`ab ${m.pop} Einwohnern · ${m.wood} Holz`);
+    const sub=d?'Gebaut':c?(site?'Wird gebaut':m.id==='A'&&!G.market?'Wenn 3 Höfe verbunden sind':m.id==='M'?`Kaufen für ${fr(MKT_PREIS)}`:`${pop} von ${m.pop} Einwohnern`):(m.id==='M'?`Kaufen für ${fr(MKT_PREIS)}`:m.id==='A'&&!G.market?'Bei 3 verbundenen Höfen':`ab ${m.pop} Einwohnern · ${m.wood} Holz`);
     return `<div class="st ${d?'done':c?'cur':'lock'}"><span class="dot"></span><canvas width="88" height="88" data-id="${m.id}"></canvas><span><b>${m.name}</b><small>${sub}${!d&&MSUNL[m.id]?` · <span class="un">${MSUNL[m.id]}</span>`:''}</small></span></div>`}).join('');
   for(const c of $('tlist').querySelectorAll('canvas'))msPic(c,c.dataset.id)}
 function goalToggle(on){const t=$('gtl'),g=$('goal');if(on===undefined)on=!t.classList.contains('on');if(on){const r=g.getBoundingClientRect();t.style.top=(r.bottom+8)+'px';t.style.left=r.left+'px';goalList();setTimeout(()=>{const c=t.querySelector('.st.cur');c&&c.scrollIntoView({block:'nearest'})},30)}
@@ -38,19 +39,22 @@ const tipLast={},tipN={},TIPGAP=[0,180,600];
 function tipOnce(k,txt,every){if(now<1.5)return;const n=tipN[k]||0;if(n>=3)return;const t=tipLast[k];if(t!==undefined&&now-t<(n===1?(every||45):TIPGAP[n]))return;tipLast[k]=now;tipN[k]=n+1;toast(txt)}
 function tipsUI(pop,lf){
   if(!G.firstDel){if(!lf)tipOnce('first',(MOB?'Tippe unten auf «Feldweg» und zieh mit dem Finger':'Zieh mit gedrückter Maus')+' einen Feldweg vom Bauernhof zur Anlegestelle am Fluss. Jede Lieferung bringt Geld, bis dein Gemeindehaus steht.',45);return}
-  if(!G.market&&!msSite()&&lf<3)tipOnce('farms',`Verbinde weitere Höfe. Bei 3 verbundenen Höfen entsteht ein Dorfmarkt (${Math.min(lf,3)} von 3).`,90);
+  if(!G.market&&!G.civic&&!msSite()&&lf<3)tipOnce('farms',`Verbinde weitere Höfe. Bei 3 verbundenen Höfen entsteht das Gemeindehaus (${Math.min(lf,3)} von 3).`,90);
+  if(G.civic&&!G.market&&!G.mBuy&&!msSite()&&(G.ms||[]).includes('A'))tipOnce('mbuy',`Das Gemeindehaus steht. Kaufe jetzt den Dorfmarkt (${MKT_PREIS}): Tippe auf die Schaltfläche unter dem Ziel. Steuern sammelst du mit einem Klick aufs Gemeindehaus.`,120);
   {const b=msSite();if(b&&!b.acc)tipOnce('siteRoad','Verbinde die Baustelle mit einer Strasse, damit Bretter geliefert werden.',60)}
   if(G.civic&&civic()){const cp=taxCap();if(cp>0&&(G.tax||0)>=cp*.98)tipOnce('taxfull','Das Gemeindehaus ist voll. Klicke darauf, um die Steuern einzusammeln.',120);else if((G.tax||0)>=40)tipOnce('tax','Im Gemeindehaus liegen Steuern bereit. Ein Klick sammelt sie ein.',180)}
   if(G.noLot>6)tipOnce('nolot','Rund um den Ort ist kein Platz mehr für neue Häuser. Zeichne neue Wege beim Ort.',120);
   if(G.market){const sf=now-(G.short.food||-99)<5,sw=now-(G.short.wood||-99)<5,hf=blds.filter(b=>b.t==='HF');
     if(sf)tipOnce('food','Es fehlt Nahrung für neue Häuser. Verbinde mehr Höfe mit dem Markt oder den Läden.',90);
     if(sw)tipOnce('wood',hf.length&&!hf.some(linked)?'Es fehlt Holz. Verbinde den Holzfäller am Waldrand.':'Es fehlt Holz. Mehr Holzfäller oder eine Sägerei helfen.',90)}}
+$('mkBuy').addEventListener('click',e=>{e.stopPropagation();mktBuy()});
 function ui(){
   const pop=popTotal(),fs=farms(),lf=fs.filter(linked).length,ep=epoch(pop,lf);
   $('sMon').textContent=fr(money);$('sPop').textContent=pop.toLocaleString('de-CH');
   hudPills(pop,lf,fs);
   if(ep!==lastEp){if(lastEp>=0&&ep>lastEp&&ep===1)toast('Aus dem Einzelhof wird ein Weiler.');if(lastEp>=0&&ep===4)toast('Dein Ort ist jetzt eine Stadt.');lastEp=ep;try{window.SND&&SND.setEpoche(ep)}catch(e){}}
   goalUI(pop,lf,ep);tipsUI(pop,lf);
+  {const mb=$('mkBuy'),show=!G.market&&!G.mBuy&&!msSite()&&(G.ms||[]).includes('A');mb.hidden=!show;if(show){mb.textContent=`Dorfmarkt kaufen · ${fr(MKT_PREIS)}`;mb.disabled=money<MKT_PREIS}}
   toolBtns.forEach(b=>{const t=+b.dataset.t,o=isOpen(t);b.classList.toggle('lock',!o);b.setAttribute('aria-disabled',String(!o));const tx=b.querySelector('.tipx');if(tx)tx.textContent=o?TOOLTIP[t]:lockWhy(t)});
   if(A&&!window.__icDone){window.__icDone=1;hudIcons()}
 }

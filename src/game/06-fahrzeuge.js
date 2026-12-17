@@ -28,9 +28,9 @@ function spawnFrom(b){if(b.t==='F'){hofTick(b);return}
   placeCar(c,true);cars.push(c);
 }
 const PAY={tractor:12,truck:10,van:4,car:3,bus:6};
-function arrive(c){if(c.ret){if(c.farm)hofSend(c.farm);return}
+function arrive(c){if(c.ret){if(c.farm)hofHome(c.farm);return}
   trips++;let len=0;for(const L of c.legs)len+=L.p1-L.p0;
-  const fm=c.src.t==='F';let pay=c.site?2:fm?(c.load!=null?Math.round((6+Math.floor(len*.005))*c.load):Math.round((12+Math.floor(len*.01))*(c.mult||1)*.9)):PAY[c.kind]+Math.floor(len*.01);if(G.civic)pay=0;money+=pay;
+  const fm=c.src.t==='F';let pay=c.site?2:fm?(c.load!=null?Math.round((6+Math.floor(len*.005))*c.load):Math.round((12+Math.floor(len*.01))*(c.mult||1)*.9)):PAY[c.kind]+Math.floor(len*.01);if(G.civic&&G.market)pay=0;money+=pay;
   const d=c.dst;if(pay)floats.push({x:d.x,y:d.y-14,s:'+'+pay,t:0});if(now-(window.__lfT||-9)>.8){window.__lfT=now;snd('lieferung',{x:d.x,y:d.y})}
   if(fm){c.src.del+=c.load??(c.mult||1);if(d.t==='D')d.cargo+=c.load??(c.mult||1);if(c.farm)hofReturn(c);if(!G.firstDel){G.firstDel=true;toast('Erste Lieferung! Mit dem Geld baust du weiter.')}}
   else if(c.kind==='truck'&&d.t==='D')d.cargo++;

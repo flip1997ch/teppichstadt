@@ -71,7 +71,7 @@ function develop(){
         if(back){let touch=false;for(const o of blds)if(hyp(o.x-x,o.y-y)<bd+hyp(...sz(o))/2+2){touch=true;break}if(!touch)continue}let w=t==='I'?Math.max(.2,d/R):t==='C'||t==='B'?(1-d/R)**4+.02:(1-d/R)**2+.05;w*=1-e.jam*.7;if(trees.some(tr=>hyp(tr.x-x,tr.y-y)<50))w*=1.5;
         if(back)w*=1.3;cand.push([[x,y,ax,ay,seed,back],w])}
       G.noLot=cand.length?0:(G.noLot||0)+1;
-      const c=pickW(cand);if(!c||Math.random()>.6)continue;
+      const c=pickW(cand);if(!c||Math.random()>.3)continue; // seltener als früher (Philipp 17.12.: Häuser nicht so schnell)
       if(sitesActive()>=maxSites())continue;
       if(t==='R'){if(G.res.food<FOOD_R){G.short.food=now;continue}G.res.food-=FOOD_R}
       const b=mkB(t,c[0],c[1]);b.seed=c[4];b.back=c[5]||0;b.fam=famAt(c[0],c[1]);b.a=Math.atan2(c[3]-c[1],c[2]-c[0]);b.cons={need:t==='R'?1:2,sent:0,got:0,t0:now};blds.push(b);snd('baustelle',{x:b.x,y:b.y});clearTrees(b.x,b.y,rad(b)+4);poof(b.x,b.y,0);netDirty=true;
@@ -95,7 +95,7 @@ function develop(){
     const e=EM.get(b.acc.e),cored=mkt?hyp(b.x-mkt.x,b.y-mkt.y):999,maxL=b.t==='X'?(G.station&&e.lv===3&&cored<260?2:1):b.t==='R'&&G.station&&e.lv===3&&cored<220?4:Math.min(3,e.lv+(nearS(b)?1:0));if(b.lv>=maxL)continue; // Schule: Häuser in ihrer Nähe wachsen eine Stufe über die Strasse hinaus
     if(b.t==='R'&&b.lv===2&&mkt&&hyp(b.x-mkt.x,b.y-mkt.y)>200&&!nearS(b))continue;
     const core=mkt?clamp(1.3-hyp(b.x-mkt.x,b.y-mkt.y)/220,.15,1):.5;
-    {let ch=.35*core*(b.g<.4?.3:1);if(sch&&b.t==='R')ch=Math.max(.35,ch)*1.6;if(Math.random()>ch)continue} // Schule: Familienhäuser wachsen schneller (auch am Rand)
+    {let ch=.25*core*(b.g<.4?.3:1);if(sch&&b.t==='R')ch=Math.max(.35,ch)*1.6;if(Math.random()>ch)continue} // Schule: Familienhäuser wachsen schneller (auch am Rand)
     if(sitesActive()>=maxSites())continue;
     b.lv++;const okU=!!upSpot(b,!!sch&&b.t==='R');b.lv--;if(okU){b.cons={up:true,need:b.lv,sent:0,got:0,t0:now};snd('klick')}
   }
@@ -233,9 +233,9 @@ function placeStation(){
   poof(s.x,s.y,1);netDirty=true;toast('Die Eisenbahn ist da. Neu: Hauptstrasse');snd('freischaltung');snd('gebaeude',{typ:'S'});
 }
 
-function placeMarketSite(HE,fs){
+function placeMarketSite(HE,fs,typ='M'){
     let best=null,bs=-1;
-    const [mw,md]=sz({t:'M',lv:1,seed:1});
+    const [mw,md]=sz({t:typ,lv:1,seed:1});
     const fl0=fields;fields=[];
     for(let k=0;k<300;k++){const e=HE[ri(HE.length)];if(e.len<30)continue;const s=e.len<mw?e.len/2:rnd(mw/2,e.len-mw/2),side=Math.random()<.5?1:-1,r=19;
       const [x,y,ax,ay]=lot(e,s,side,md/2);if(!fitsBox({x,y,w:mw,d:md,rot:Math.atan2(ay-y,ax-x)+Math.PI/2}))continue;
@@ -244,6 +244,6 @@ function placeMarketSite(HE,fs){
       for(const f of fs)if(linked(f))sc+=200/(hyp(f.x-x,f.y-y)+100);
       if(sc>bs){bs=sc;best=[x,y,ax,ay]}}
     fields=fl0;
-    if(best){const m=mkB('M',best[0],best[1]);m.seed=1;m.a=Math.atan2(best[3]-best[1],best[2]-best[0]);m.fixedA=true;blds.push(m);{const B=boxOf(m);fieldsFix(f=>fieldHitBox(f,B,2),[B])}G.mSite=m.id;clearTrees(m.x,m.y,52);poof(m.x,m.y,1);netDirty=true;return m}
+    if(best){const m=mkB(typ,best[0],best[1]);m.seed=1;m.a=Math.atan2(best[3]-best[1],best[2]-best[0]);m.fixedA=true;blds.push(m);{const B=boxOf(m);fieldsFix(f=>fieldHitBox(f,B,2),[B])}if(typ==='M')G.mSite=m.id;clearTrees(m.x,m.y,52);poof(m.x,m.y,1);netDirty=true;return m}
     return null
   }
