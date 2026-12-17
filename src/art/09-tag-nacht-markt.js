@@ -183,7 +183,7 @@ Object.assign(VAR,{
    const cs=SCOL.slice().sort(()=>r()-.5);let i=0;
    for(const[sx,sy] of[[x+5,y+9],[x+20,y+9],[x+35,y+9],[x+50,y+9],[x+28,y+30],[x+43,y+30]])stall(g,sx,sy,12,7,cs[i++%cs.length],a,r);
    cart(g,x+6,y+26,'#e0a63a',a);hay(g,x+6,y+H-5,a);crate(g,x+56,y+22,'#c89a5c',a);crate(g,x+62,y+24,'#b5854a',a);
-   for(const[px,py,c] of[[x+12,y+6],[x+30,y+5,'#c8553d'],[x+44,y+21],[x+24,y+22,'#3d74c8'],[x+38,y+45],[x+50,y+40,'#e8c240']])person(g,c||'#3a3f44',px,py);
+   
    stitch(g,x+2.5,y+2.5,W-5,H-5,6)}})],
  M2:[r=>({w:100,h:84,chim:[],draw:(g,a)=>{const W=100,H=84,x=-W/2,y=-H/2;paving(g,x,y,W,H,1,r);
    g.strokeStyle='#b0a58c';g.lineWidth=1.6;g.beginPath();g.arc(0,4,20,0,7);g.stroke();
@@ -195,7 +195,7 @@ Object.assign(VAR,{
    for(let k=0;k<3;k++)umbrella(g,x+28+k*22,y+H-12,cs[i++%6],a);
    cart(g,x+20,y+H-18,'#6fae4a',a);crate(g,x+W-28,y+H-20,'#c89a5c',a);
    for(const[lx,ly] of[[x+3,y+40],[x+W-3,y+40],[x+40,y+3],[x+60,y+3]])marketLamp(g,lx,ly,a);
-   for(const[px,py,c] of[[-20,-16],[-6,-18,'#c8553d'],[14,-15],[30,-14,'#3d74c8'],[-28,2],[24,10,'#e8c240'],[-14,24],[8,28,'#4f9c8f'],[-34,20],[36,22]])person(g,c||'#3a3f44',px,py);
+   
    stitch(g,x+2.5,y+2.5,W-5,H-5,3)}})],
  M3:[r=>({w:132,h:108,chim:[],draw:(g,a)=>{const W=132,H=108,x=-W/2,y=-H/2;paving(g,x,y,W,H,2,r);
    // Markthalle hinten: Tonnendach mit Oberlicht, Seitenschiffe
@@ -215,6 +215,6 @@ Object.assign(VAR,{
    for(let k=0;k<4;k++)stall(g,x+28+k*12,y+12,10,6,cs[i++%6],a,r);for(let k=0;k<3;k++)stall(g,x+W-56+k*12,y+12,10,6,cs[i++%6],a,r);
    for(const[ux,uy] of[[x+28,y+H-44],[x+36,y+H-48],[x+W-34,y+H-44],[x+W-42,y+H-48]]){umbrella(g,ux,uy,'#2f5d8a',a)}
    bollards(g,x+18,W-36,y+2,a);for(const[lx,ly] of[[x+22,y+28],[x+W-22,y+28],[x+22,y+H-40],[x+W-22,y+H-40]])marketLamp(g,lx,ly,a);
-   for(const[px,py,c] of[[-30,-28],[-12,-30,'#c8553d'],[10,-28],[34,-27,'#3d74c8'],[-24,-4],[24,0,'#e8c240'],[-36,14],[16,18,'#4f9c8f'],[0,22],[-8,10,'#8a6aa8'],[30,16],[-44,-10]])person(g,c||'#3a3f44',px,py);
+   
    }})],
 });

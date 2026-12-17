@@ -46,13 +46,13 @@ function mktCands(m,lv){const cand=[[m.x,m.y]];const Bx=mktBox(m,lv);if(Bx)cand.
   return cand}
 function mktScore(m,lv,[x,y],weich){const o=mktPoly(x,y,lv,m,weich);if(!o)return null;o.score=o.area-o.soft.length*400+(A.plazaFit&&o.area>=MKT_A[lv]&&A.plazaFit(o.P,lv).ok?1e6:0);return o}
 function mktBest(m,lv,weich){let best=null;for(const c of mktCands(m,lv)){const o=mktScore(m,lv,c,weich);if(o&&(!best||o.score>best.score))best=o}return best}
-function mktApply(m,o){markB(m);m.poly=o.P.map(p=>[Math.round(p[0]*10)/10,Math.round(p[1]*10)/10]);m.x=o.cx;m.y=o.cy;m.pr=o.pr;mktDims(m);markB(m);clearTrees(m.x,m.y,MKT_R[m.lv]);dirty=true}
+function mktApply(m,o){markB(m);m.poly=o.P.map(p=>[Math.round(p[0]*10)/10,Math.round(p[1]*10)/10]);m.x=o.cx;m.y=o.cy;m.pr=o.pr;mktDims(m);markB(m);clearTrees(m.x,m.y,MKT_R[m.lv]);netDirty=true}
 function mktDims(m){if(!m.poly)return;const c=Math.cos(m.a+Math.PI/2),s=Math.sin(m.a+Math.PI/2);let w=0,d=0;for(const [x,y] of m.poly){const dx=x-m.x,dy=y-m.y;w=Math.max(w,Math.abs(dx*c+dy*s));d=Math.max(d,Math.abs(-dx*s+dy*c))}m.pw=w*2;m.pd=d*2}
 /* Altes Rechteck als Polygon (Rückfall für alte Spielstände ohne Platz) */
 function mktRectPoly(m){const B=boxOf(m),c=Math.cos(B.rot),s=Math.sin(B.rot),P=[];for(const [u,v] of[[-1,-1],[1,-1],[1,1],[-1,1]])P.push([B.x+u*B.w/2*c-v*B.d/2*s,B.y+u*B.w/2*s+v*B.d/2*c]);return P}
 /* Beim Laden und nach dem Dorfmarkt-Meilenstein: Form bestimmen, ohne Häuser zu verdrängen */
 function mktEnsure(){const m=byId(G.market);if(!m||m.t!=='M'||m.poly||isSite(m))return;
-  const o=mktPoly(m.x,m.y,m.lv,m,false);if(o&&o.area>=MKT_A[m.lv]*.6)mktApply(m,o);else{m.poly=mktRectPoly(m);m.pr=Math.min(...sz(m))/2;mktDims(m);dirty=true}}
+  const o=mktPoly(m.x,m.y,m.lv,m,false);if(o&&o.area>=MKT_A[m.lv]*.6)mktApply(m,o);else{m.poly=mktRectPoly(m);m.pr=Math.min(...sz(m))/2;mktDims(m);netDirty=true}}
 let mktMsgT={};
 function mktNoRoom(lv,why){const k=lv;if(now-(mktMsgT[k]??-1e9)<600)return;mktMsgT[k]=now;
   toast(`Für den ${lv===2?'Marktplatz':'Stadtplatz'} ist am Markt zu wenig Platz${why?' ('+why+')':''}. Halte die Fläche neben dem Markt frei oder verlege eine Strasse.`)}

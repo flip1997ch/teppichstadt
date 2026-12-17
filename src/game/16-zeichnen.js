@@ -171,11 +171,12 @@ let dRects=[],lastSig='';
 function markR(x,y,r){dRects.push({x0:x-r,y0:y-r,x1:x+r,y1:y+r})}
 function markB(b){let r;if(b.t==='D'){r=Math.max(...sz(b))+river.w/2+20}else if(b.t==='X'){r=hyp(b.w||60,b.d||36)/2+12}else{const [w,d]=sz(b);r=hyp(w,d)/2+12}
   const R={x0:b.x-r,y0:b.y-r,x1:b.x+r,y1:b.y+r};if(b.acc){R.x0=Math.min(R.x0,b.acc.x-8);R.y0=Math.min(R.y0,b.acc.y-8);R.x1=Math.max(R.x1,b.acc.x+8);R.y1=Math.max(R.y1,b.acc.y+8)}dRects.push(R)}
-function incrOne(g,R,xf,src){src=src||tc;const W=R.x1-R.x0,H=R.y1-R.y0;g.save();xf();g.beginPath();g.rect(R.x0,R.y0,W,H);g.clip();g.clearRect(R.x0,R.y0,W,H);
+function incrOne(g,R0,xf,src,k=SS,ox=0,oy=0){src=src||tc;// Rechteck auf ganze Gerätepixel runden, sonst bleiben an den Clip-Kanten feine Linien
+  const R={x0:(Math.floor(R0.x0*k+ox)-ox)/k,y0:(Math.floor(R0.y0*k+oy)-oy)/k,x1:(Math.ceil(R0.x1*k+ox)-ox)/k,y1:(Math.ceil(R0.y1*k+oy)-oy)/k},W=R.x1-R.x0,H=R.y1-R.y0;g.save();xf();g.beginPath();g.rect(R.x0,R.y0,W,H);g.clip();g.clearRect(R.x0,R.y0,W,H);
   g.drawImage(src,R.x0*TS,R.y0*TS,W*TS,H*TS,R.x0,R.y0,W,H);staticBody(g,R);g.restore()}
 function drawIncr(){if(terrDirty||dRects.length>16){drawStatic();return}const bs=bridgeSegs;
   for(const r of dRects){const R={x0:Math.max(0,Math.floor(r.x0)),y0:Math.max(0,Math.floor(r.y0)),x1:Math.min(WW,Math.ceil(r.x1)),y1:Math.min(HH,Math.ceil(r.y1))};if(R.x1<=R.x0||R.y1<=R.y0)continue;
-    incrOne(sx,R,()=>sx.setTransform(SS,0,0,SS,0,0));if(svOK)incrOne(svx,R,()=>{svx.setTransform(1,0,0,1,0,0);camXf(svx,camR)})}
+    incrOne(sx,R,()=>sx.setTransform(SS,0,0,SS,0,0));if(svOK){const k=dpr*camR.z;incrOne(svx,R,()=>{svx.setTransform(1,0,0,1,0,0);camXf(svx,camR)},tc,k,-camR.x*k,-camR.y*k)}}
   bridgeSegs=bs}
 function drawStatic(){if(terrDirty)drawTerrain();sx.setTransform(1,0,0,1,0,0);sx.clearRect(0,0,st.width,st.height);sx.drawImage(tc,0,0,st.width,st.height);sx.setTransform(SS,0,0,SS,0,0);staticBody(sx);svOK=false}
 function drawSharp(){if(terrDirty)drawTerrain();camR.z=cam.z;camR.x=cam.x;camR.y=cam.y;svx.setTransform(1,0,0,1,0,0);svx.clearRect(0,0,sv.width,sv.height);camXf(svx,camR);svx.drawImage(tc,0,0,WW,HH);const vz=Math.max(cam.z,1e-3);staticBody(svx,{x0:cam.x-40,y0:cam.y-40,x1:cam.x+VW/vz+40,y1:cam.y+VH/vz+40});svOK=true}

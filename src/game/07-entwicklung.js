@@ -80,11 +80,11 @@ function develop(){
   if(mkt&&HE.length){const want=[['SA',60,'Eine Sägerei ist entstanden. Holzfäller liefern ihr doppelt so viel Holz wie dem Markt.'],].concat(G.station?[['G',280,'Ein Park ist entstanden.'],['T',320,'An der Hauptstrasse steht jetzt eine Tankstelle.'],['P',450,'Die Stadt baut ein Parkhaus.']]:[]);
     for(const [t,need,msg] of want){if(pop<need||blds.some(b=>b.t===t))continue;
       const L=findLot(t,HE,mkt);
-      if(L){const b=mkB(t,L.x,L.y);b.seed=L.seed;b.a=Math.atan2(L.ay-L.y,L.ax-L.x);blds.push(b);clearTrees(L.x,L.y,L.r+4);poof(L.x,L.y,1);snd('gebaeude',{typ:t,x:L.x,y:L.y});toast(msg);netDirty=dirty=true;break}}}
+      if(L){const b=mkB(t,L.x,L.y);b.seed=L.seed;b.a=Math.atan2(L.ay-L.y,L.ax-L.x);blds.push(b);clearTrees(L.x,L.y,L.r+4);poof(L.x,L.y,1);snd('gebaeude',{typ:t,x:L.x,y:L.y});toast(msg);netDirty=true;break}}}
   if(mkt&&pop>=60)for(const f of farms()){let n=0;for(const o of blds)if('RCIBX'.includes(o.t)&&hyp(o.x-f.x,o.y-f.y)<105)n++;
     if(n>=5){const have=new Set(blds.filter(o=>o.sub).map(o=>o.sub));const sub=pop>=250&&!have.has('supermarkt')?'supermarkt':!have.has('baeckerei')?'baeckerei':!have.has('metzgerei')?'metzgerei':['baeckerei','metzgerei'][ri(2)];
       f.t='C';f.lv=sub==='supermarkt'?3:2;f.sub=sub;f.fam=famAt(f.x,f.y);fields=fields.filter(x=>x.f!==f.id);cows=cows.filter(c=>c.f!==f.id);f.born=now;poof(f.x,f.y,1);snd('upgrade',{x:f.x,y:f.y});
-      toast(`Der Hof ist von der Stadt umgeben und wird zur ${SUBN[sub]}.`);netDirty=dirty=true;break}}
+      toast(`Der Hof ist von der Stadt umgeben und wird zur ${SUBN[sub]}.`);netDirty=true;break}}
   const list=blds.filter(b=>'RCIFBX'.includes(b.t)&&linked(b));
   const sch=G.ms&&G.ms.includes('E')?blds.find(o=>o.t==='E'&&!o.cons):null,nearS=b=>!!sch&&b.t==='R';
   const rList=sch?list.filter(b=>b.t==='R'):[];
@@ -135,7 +135,7 @@ function tryMerge(mkt){
   blds=keep;if(!ok)return 'fit';
   const pop=grp.reduce((a,i)=>a+POP[i.o.lv],0);
   const nb=mkB('X',x,y);nb.w=W;nb.d=D;nb.a=rot-Math.PI/2;nb.fixedA=true;nb.pop=Math.max(90,Math.round(pop*1.6/10)*10);nb.fam=b.fam??famAt(x,y);nb.cons={need:3+grp.length,sent:0,got:0,t0:now,merge:[...ids]};
-  for(const i of grp)i.o.merging=true;blds.push(nb);snd('baustelle',{x:nb.x,y:nb.y});netDirty=dirty=true;return 'ok'
+  for(const i of grp)i.o.merging=true;blds.push(nb);snd('baustelle',{x:nb.x,y:nb.y});netDirty=true;return 'ok'
 }
 /* Der Markt wächst in Stufen: Dorfmarkt, Marktplatz, Stadtplatz */
 function mktBox(m,lv){
@@ -158,7 +158,7 @@ function growMarket(m){if(m.lv>=3)return;
     if(o.soft.length>8||o.soft.some(b=>b.t==='X'||b.cons||b.merging)){mktNoRoom(lv,'zu viele Häuser im Weg');return}
     for(const b of o.soft)b.merging=true;m.npoly={P:o.P,cx:o.cx,cy:o.cy,pr:o.pr};
     m.cons={up:true,need:m.lv===1?4:6,sent:0,got:0,t0:now,merge:o.soft.map(b=>b.id),mk:1};snd('baustelle',{x:m.x,y:m.y});
-    toast(m.lv===1?'Der Dorfmarkt wird zum Marktplatz ausgebaut.':'Der Marktplatz wird zum Stadtplatz ausgebaut.');dirty=true;return}
+    toast(m.lv===1?'Der Dorfmarkt wird zum Marktplatz ausgebaut.':'Der Marktplatz wird zum Stadtplatz ausgebaut.');netDirty=true;return}
   const Bx=mktBox(m,m.lv+1);if(!Bx)return;
   // kleine Häuser dürfen dem neuen Platz weichen (Ersatz entsteht anderswo)
   const clear=blds.filter(o=>o!==m&&'RCIBX'.includes(o.t)&&!o.sub&&boxHit(Bx,boxOf(o),1));
@@ -166,7 +166,7 @@ function growMarket(m){if(m.lv>=3)return;
   const keep=blds;blds=blds.filter(o=>o===m||!clear.includes(o));const ok=fitsBox(Bx,m);blds=keep;if(!ok)return;
   for(const o of clear)o.merging=true;
   m.cons={up:true,need:m.lv===1?4:6,sent:0,got:0,t0:now,merge:clear.map(o=>o.id),mk:1};snd('baustelle',{x:m.x,y:m.y});
-  toast(m.lv===1?'Der Dorfmarkt wird zum Marktplatz ausgebaut.':'Der Marktplatz wird zum Stadtplatz ausgebaut.');dirty=true;
+  toast(m.lv===1?'Der Dorfmarkt wird zum Marktplatz ausgebaut.':'Der Marktplatz wird zum Stadtplatz ausgebaut.');netDirty=true;
 }
 function placeWoodcutter(mkt,first){
   let best=null;
@@ -175,7 +175,7 @@ function placeWoodcutter(mkt,first){
     for(const off of[48,62,76]){const x=cx+Math.cos(a)*off,y=cy+Math.sin(a)*off;if(!fits(x,y,17)||isWater(x,y,24)||blds.some(b=>b.t==='HF'&&hyp(b.x-x,b.y-y)<200))continue;
       const sc=n-dm/60;if(!best||sc>best.sc)best={x,y,a,sc};break}}
   if(!best)return;
-  const b=mkB('HF',best.x,best.y);b.a=best.a;b.fixedA=true;blds.push(b);clearTrees(b.x,b.y,18);poof(b.x,b.y,1);snd('gebaeude',{typ:'HF',x:b.x,y:b.y});netDirty=dirty=true;
+  const b=mkB('HF',best.x,best.y);b.a=best.a;b.fixedA=true;blds.push(b);clearTrees(b.x,b.y,18);poof(b.x,b.y,1);snd('gebaeude',{typ:'HF',x:b.x,y:b.y});netDirty=true;
   toast(first?'Am Waldrand steht ein Holzfäller. Verbinde ihn mit dem Dorf: Grössere Häuser brauchen Holz.':'Ein weiterer Holzfäller ist entstanden. Verbinde ihn mit deinem Wegnetz.');
 }
 const FOOD_R=3,WOOD_UP=2,WOOD_DEL=2;
@@ -193,6 +193,9 @@ function supplySites(){
   const mkt=byId(G.market),dock=byId(G.dock);
   const srcs=blds.filter(o=>o.t==='SA'&&linked(o));if(!srcs.length&&mkt&&linked(mkt))srcs.push(mkt);if(!srcs.length&&dock&&linked(dock))srcs.push(dock);if(!srcs.length)return;
   let sent=0;const list=blds.filter(b=>b.cons).sort((a,b)=>(b.cons.ms?1:0)-(a.cons.ms?1:0));
+  // unterwegs = lebende Bretter-Fahrzeuge; verschwundene Fahrzeuge (Stau, Neuladen, Umbau) werden so automatisch neu geschickt
+  const fly=new Map;for(const c of cars)if(c.cargo==='planks'&&c.dst&&c.dst.cons)fly.set(c.dst.id,(fly.get(c.dst.id)||0)+1);
+  for(const b of list)if(b.cons)b.cons.sent=Math.min(b.cons.need,b.cons.got+(fly.get(b.id)||0));
   for(const b of list){if(!b.cons||b.cons.sent>=b.cons.need||!linked(b)||srcs.includes(b))continue;if(sent>=3)break;const per=b.cons.per||WOOD_DEL;
     if(G.res.wood<per){G.short.wood=now;b.needW=now;continue}
     let s=srcs[0],bd=1e9;for(const o of srcs){const d=hyp(o.x-b.x,o.y-b.y);if(d<bd){bd=d;s=o}}
@@ -200,7 +203,7 @@ function supplySites(){
 }
 function finishSites(){
   for(const b of blds){const c=b.cons;if(c&&!c.up&&!c.got&&!b.acc&&!c.ms){c.noAcc=(c.noAcc||now);if(now-c.noAcc>30){b.dead=true;if(c.merge){const ids=new Set(c.merge);for(const o of blds)if(ids.has(o.id))o.merging=false}}}else if(c)c.noAcc=0}
-  if(blds.some(b=>b.dead)){blds=blds.filter(b=>!b.dead);dirty=netDirty=true}
+  if(blds.some(b=>b.dead)){blds=blds.filter(b=>!b.dead);netDirty=true}
   for(const b of blds){const c=b.cons;if(c&&c.up&&!b.acc&&!c.got&&!c.ms){if(c.merge){const ids=new Set(c.merge);for(const o of blds)if(ids.has(o.id))o.merging=false}b.cons=null;continue}if(!c||!c.fin||now-c.fin<(c.dur||2.2))continue;
     if(c.ms){msDone(b,c);continue}
     if(c.merge){const ids=new Set(c.merge);for(const o of blds)if(ids.has(o.id)){poof(o.x,o.y,0);markB(o)}blds=blds.filter(o=>!ids.has(o.id));cars=cars.filter(o=>!ids.has(o.src.id)&&!ids.has(o.dst.id));clearTrees(b.x,b.y,rad(b));if(b.t==='X')toast(b.lv>1?'Ein Hochhaus ist fertig.':'Aus mehreren Häusern ist ein Stadtblock geworden.')}
@@ -227,7 +230,7 @@ function placeStation(){
   rails={pts:best.pts,cum:cumOf(best.pts)};rails.len=rails.cum[rails.cum.length-1];
   trees=trees.filter(t=>nearestOn(rails.pts,rails.cum,t.x,t.y).d>12+t.r*.4);
   fields=fields.filter(f=>nearestOn(rails.pts,rails.cum,f.x,f.y).d>14+Math.min(f.w,f.h)*.4);
-  poof(s.x,s.y,1);netDirty=dirty=true;toast('Die Eisenbahn ist da. Neu: Hauptstrasse');snd('freischaltung');snd('gebaeude',{typ:'S'});
+  poof(s.x,s.y,1);netDirty=true;toast('Die Eisenbahn ist da. Neu: Hauptstrasse');snd('freischaltung');snd('gebaeude',{typ:'S'});
 }
 
 function placeMarketSite(HE,fs){
@@ -241,6 +244,6 @@ function placeMarketSite(HE,fs){
       for(const f of fs)if(linked(f))sc+=200/(hyp(f.x-x,f.y-y)+100);
       if(sc>bs){bs=sc;best=[x,y,ax,ay]}}
     fields=fl0;
-    if(best){const m=mkB('M',best[0],best[1]);m.seed=1;m.a=Math.atan2(best[3]-best[1],best[2]-best[0]);m.fixedA=true;blds.push(m);{const B=boxOf(m),n0=fields.length;fields=fields.filter(f=>!boxHit(B,{x:f.x,y:f.y,w:f.w,d:f.h,rot:f.a},2));if(fields.length!==n0)cows=cows.filter(c=>fields.includes(c.fl))}G.mSite=m.id;clearTrees(m.x,m.y,52);poof(m.x,m.y,1);netDirty=dirty=true;return m}
+    if(best){const m=mkB('M',best[0],best[1]);m.seed=1;m.a=Math.atan2(best[3]-best[1],best[2]-best[0]);m.fixedA=true;blds.push(m);{const B=boxOf(m),n0=fields.length;fields=fields.filter(f=>!boxHit(B,{x:f.x,y:f.y,w:f.w,d:f.h,rot:f.a},2));if(fields.length!==n0)cows=cows.filter(c=>fields.includes(c.fl))}G.mSite=m.id;clearTrees(m.x,m.y,52);poof(m.x,m.y,1);netDirty=true;return m}
     return null
   }

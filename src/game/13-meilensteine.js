@@ -30,11 +30,11 @@ function msTick(pop,lf,HE,mkt){
   if(!ready)return;
   if(msStart(m,mkt,HE)){msFail=0;return}
   // findet sich dauerhaft kein Platz, blockiert der Meilenstein das Wachstum nicht ewig
-  if(/^[SH]/.test(m.id)){if(++msFail%40===1&&msFail>1)toast(`Für ${m.name==='Hafen'||m.name.startsWith('Steg')?'den '+m.name:'die '+m.name} fehlt gerade Platz. Räume Wege in der Nähe frei, dann geht es weiter.`);return}
+  if(/^[SH]/.test(m.id)){if(++msFail%40===1&&msFail>1)toast(/^S[23]$/.test(m.id)?`Für den ${m.name} fehlt an der Bahn Platz: Strassen liegen zu nah an den Gleisen. Verlege oder lösche eine Strasse neben der Haltestelle, dann wird weitergebaut.`:`Für ${m.name==='Hafen'||m.name.startsWith('Steg')?'den '+m.name:'die '+m.name} fehlt gerade Platz. Räume Wege in der Nähe frei, dann geht es weiter.`);return}
   if(++msFail>25){msFail=0;G.ms.push(m.id);toast(`Für ${m.name} fand sich kein Platz. Das Dorf wächst ohne weiter.`)}
 }
 function dropHouses(B,self){const gone=blds.filter(o=>o!==self&&'RCIBX'.includes(o.t)&&!o.sub&&!o.cons&&boxHit(B,boxOf(o),0));if(!gone.length)return;
-  const ids=new Set(gone.map(o=>o.id));for(const o of gone)poof(o.x,o.y,0);blds=blds.filter(o=>!ids.has(o.id));cars=cars.filter(c=>!ids.has(c.src.id)&&!ids.has(c.dst.id));netDirty=dirty=true}
+  const ids=new Set(gone.map(o=>o.id));for(const o of gone)poof(o.x,o.y,0);blds=blds.filter(o=>!ids.has(o.id));cars=cars.filter(c=>!ids.has(c.src.id)&&!ids.has(c.dst.id));netDirty=true}
 function msStart(m,mkt,HE){
   const c=consFor(m);let b=null,msg='';
   if(m.id==='M'){b=placeMarketSite(HE,farms());if(!b)return false;G.res.wood=Math.max(G.res.wood,c.need*c.per);msg='Wo die Wege zusammenlaufen, entsteht ein Dorfmarkt. Die Bretter kommen von der Anlegestelle.'}
@@ -47,10 +47,11 @@ function msStart(m,mkt,HE){
     b=mkB('S',f.x,f.y);b.a=f.a;b.fixedA=true;b.rs=f.rs;b.side=f.side;b.seed=1;blds.push(b);clearTrees(f.x,f.y,Math.max(f.w,f.d)/2+4);
     msg=m.id==='S1'?'An der Bahnlinie entsteht eine Haltestelle. Verbinde die Baustelle mit einer Strasse.':'Ein zweiter Halt an der Bahnlinie wird gebaut. Verbinde die Baustelle mit einer Strasse.'}
   else if(/^S[23]$/.test(m.id)){b=byId(G.station);if(!b||b.rs==null||!rails)return false;const lv=+m.id[1];let to=null;
-    for(const ds of[0,-16,16,-32,32,-48,48]){const rs=clamp(b.rs+ds,30,rails.len-30),f=stationFit(rs,b.side,lv);if(stationOk(f,b)){to={x:f.x,y:f.y,rs};break}}
+    // erst nahe beim alten Halt, dann weiter entlang der Bahn suchen (bis 240 px), damit Strassen den Ausbau nicht dauerhaft blockieren
+    for(let k=0;k<=30&&!to;k++){const ds=(k%2?1:-1)*Math.ceil(k/2)*16,rs=clamp(b.rs+ds,30,rails.len-30),f=stationFit(rs,b.side,lv);if(stationOk(f,b))to={x:f.x,y:f.y,rs}}
     if(!to)return false;c.up=true;c.to=to;msg=`Der Bahnhof wird ausgebaut: ${m.name}.`}
   if(!b)return false;
-  b.cons=c;snd('baustelle',{x:b.x,y:b.y});poof(b.x,b.y,0);toast(msg);netDirty=dirty=true;return true}
+  b.cons=c;snd('baustelle',{x:b.x,y:b.y});poof(b.x,b.y,0);toast(msg);netDirty=true;return true}
 function msDone(b,c){const m=MSD[c.ms]||{name:'Bau'};msJust={id:c.ms,t:now};if(!G.ms.includes(c.ms))G.ms.push(c.ms);b.cons=null;b.born=now;b.needW=0;let msg=`${m.name} ist fertig.`;
   if(c.ms==='M'){G.market=b.id;G.mSite=0;G.res.food=Math.max(G.res.food,20);G.res.wood=Math.max(G.res.wood,20);msg='Der Dorfmarkt ist fertig. Neu: Strasse und Bäume. Häuser brauchen ab jetzt Nahrung von den Höfen.'}
   else if(c.ms[0]==='H'){b.lv=+c.ms[1];dropHouses(boxOf(b),b)}
