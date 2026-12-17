@@ -70,3 +70,18 @@ function fieldValid(f){if(!f.poly)return false; // alte Rechteck-Felder werden d
   for(let u=-f.rad;u<=f.rad;u+=6)for(let v=-f.rad;v<=f.rad;v+=6){const x=f.x+u,y=f.y+v;if(ptInPoly(f.poly,x,y)&&bl(x,y))return false}
   return true}
 function fieldCheck(){if(!fields.length)return;const f=fields[fieldChk++%fields.length];if(!fieldValid(f))fieldsFix(o=>o===f)}
+
+/* Zeichen-Umriss: ART.field rundet mit arcTo (Radius 7). Liegen Punkte dicht beieinander oder bilden spitze Ecken,
+   schiesst arcTo weit über die Kante hinaus (gestreifte Strahlen). Darum: Ecken abschneiden (Chaikin), gleichmässig
+   alle 14 px neu abtasten und Punkte mit spitzem Winkel (unter 100 Grad) weglassen. Ergebnis wird je Umriss gemerkt. */
+const fdCache=new WeakMap();
+function chaikin(P){const o=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];o.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75])}return o}
+function resamplePoly(P,S){const n=P.length,L=[0];for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n];L.push(L[i]+hyp(b[0]-a[0],b[1]-a[1]))}
+  const tot=L[n],m=Math.max(5,Math.round(tot/S)),o=[];let j=0;
+  for(let k=0;k<m;k++){const d=tot*k/m;while(L[j+1]<d)j++;const a=P[j],b=P[(j+1)%n],t=(d-L[j])/((L[j+1]-L[j])||1);o.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}return o}
+function dropSharp(P,minDeg){let o=P;for(let it=0;it<8&&o.length>6;it++){const n=o.length,keep=[];let cut=0;
+    for(let i=0;i<n;i++){const a=o[(i+n-1)%n],b=o[i],c=o[(i+1)%n],u=[a[0]-b[0],a[1]-b[1]],v=[c[0]-b[0],c[1]-b[1]],
+      ang=Math.acos(Math.max(-1,Math.min(1,(u[0]*v[0]+u[1]*v[1])/((hyp(u[0],u[1])*hyp(v[0],v[1]))||1))))*180/Math.PI;
+      if(ang<minDeg&&n-cut>6){cut++;i++;if(i<n)keep.push(o[i])}else keep.push(b)}
+    if(!cut)break;o=keep}return o}
+function fieldDrawPoly(f){let d=fdCache.get(f.poly);if(!d){d=dropSharp(resamplePoly(chaikin(chaikin(f.poly)),14),100);fdCache.set(f.poly,d)}return d}
