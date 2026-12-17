@@ -5,6 +5,8 @@ function drawRoadsArt(g){
     for(const e of edges){if(e.lv<2)continue;const ck=e.id+':'+e.lv+':'+Math.round(e.len);let on=swCache.m.get(ck);
       if(on===undefined){const m=at(e.pts,e.cum,e.len/2),lim=e.len/2+60;let n=0;for(const b of blds){if(!'RCIBKEATPGM'.includes(b.t)||Math.abs(b.x-m[0])>lim||Math.abs(b.y-m[1])>lim)continue;if(nearestOn(e.pts,e.cum,b.x,b.y).d<50&&++n>=2)break}on=n>=2;swCache.m.set(ck,on)}
       if(on)sw.push({lv:e.lv,pts:e.pts})}if(sw.length)A.sidewalks(g,sw)}
+  if(A.roadside){const rs=[];for(const e of edges)rs.push({id:e.id,lv:e.lv,pts:e.pts});
+    A.roadside(g,rs,(x,y)=>{for(const b of blds)if(Math.abs(b.x-x)<30&&Math.abs(b.y-y)<30)return true;for(const n of nodes)if(Math.abs(n.x-x)<26&&Math.abs(n.y-y)<26)return true;return false})}
   g.save();g.lineCap='round';g.lineJoin='round';
   for(const lv of [1,2,3])for(const e of edges)if(e.lv===lv){const R=A.ROAD[lv];polyPath(g,e.pts);g.strokeStyle=R.edge;g.lineWidth=R.w+R.ew*2;g.stroke()}
   for(const lv of [1,2,3])for(const e of edges)if(e.lv===lv){const R=A.ROAD[lv];polyPath(g,e.pts);g.strokeStyle=R.body;g.lineWidth=R.w;g.stroke()}
@@ -13,6 +15,7 @@ function drawRoadsArt(g){
   for(const e of edges){const p=trimmed(e,big(e.a)?HW[3]+4:0,big(e.b)?HW[3]+4:0);if(p.length<2)continue;
     for(const ln of A.ROAD[e.lv].lines){polyPath(g,A.offset(p,ln.off));g.setLineDash(ln.dash||[]);g.strokeStyle=ln.col;g.lineWidth=ln.lw;g.stroke()}g.setLineDash([])}
   g.restore();
+  if(A.roadwear){const rw=[];for(const e of edges)if(e.lv===1)rw.push({id:e.id,lv:e.lv,pts:trimmed(e,big(e.a)?HW[3]+8:0,big(e.b)?HW[3]+8:0)});A.roadwear(g,rw)}
   for(const n of nodes){const es=adj.get(n.id)||[];if(n.k==='R'){let m=1;for(const e of es)m=Math.max(m,e.lv);A.roundabout(g,n.x,n.y,Math.max(2,m),RR(n));continue}
     if(es.length<3)continue;
     for(const e of es){if(e.lv<2||e.len<30)continue;const s=e.a===n.id?HW[3]+2:e.len-HW[3]-2,r=at(e.pts,e.cum,s);A.zebra(g,r[0],r[1],Math.atan2(r[3],r[2]),e.lv);
