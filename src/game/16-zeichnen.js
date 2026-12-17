@@ -246,6 +246,7 @@ function drawB(g,b,sc){
   const [w,d]=sz(b),lv=b.lv,rot=b.a+Math.PI/2;
   if(A){
     if(b.t==='M'&&b.poly){drawPlaza(g,b,sc);return}
+    if(b.t==='F'&&b.fu&&A.farmUp){g.save();g.translate(b.x,b.y);g.rotate(rot);g.scale(sc,sc);A.farmUp(g,{ups:hofUps(b),seed:b.seed,a:rot});g.restore();return}
     if(b.t==='D'&&b.lv>=2){const q=nearestOn(river,river.cum,b.x,b.y),pa=Math.atan2(q.y-b.y,q.x-b.x),k=Math.max(0,q.d-river.w/2),bx=b.x+Math.cos(pa)*k,by=b.y+Math.sin(pa)*k;
       g.save();g.translate(bx,by);g.rotate(pa-Math.PI/2);g.scale(sc,sc);A.building(g,'H',b.lv,b.seed,pa-Math.PI/2);g.restore();return}
     if(b.t==='D'){const q=nearestOn(river,river.cum,b.x,b.y),pa=Math.atan2(q.y-b.y,q.x-b.x),bx=b.x+Math.cos(pa)*(d/2),by=b.y+Math.sin(pa)*(d/2);
@@ -315,7 +316,7 @@ function render(){
   else for(const c of cows){ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a);ctx.fillStyle='#0002';ctx.fillRect(-3,-1.5,8,5);ctx.fillStyle='#fafafa';ctx.fillRect(-4,-2.5,8,5);ctx.fillStyle='#333';ctx.fillRect(-2,-2.5,2.5,2);ctx.fillRect(1,.5,2,2);ctx.fillStyle='#f0c8b8';ctx.fillRect(4,-1.5,2,3);ctx.restore()}
   if(!A)for(const p of peds){ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,1.8,0,7);ctx.fill()}
   for(const b of blds)if((b.t==='F'||b.t==='I'||(b.t==='R'&&b.lv<3&&b.rt<.45))&&(b.seed%97)/97<Math.min(1,.5*SMF)){const ph=(now*.35+b.seed%100/100)%1;
-    const chs=A?A.chimney(artT(b),artL(b),b.seed):null,ch=chs&&chs.length?chs[0]:null;if(A&&!ch)continue;
+    const chs=A?(b.t==='F'&&b.fu&&A.farmUp?[[-14,-30]]:A.chimney(artT(b),artL(b),b.seed)):null,ch=chs&&chs.length?chs[0]:null;if(A&&!ch)continue;
     const [w,d]=sz(b),lx=ch?ch[0]:w*.2,ly=ch?ch[1]:-d*.35,rot=b.a+Math.PI/2,x=b.x+lx*Math.cos(rot)-ly*Math.sin(rot),y=b.y+lx*Math.sin(rot)+ly*Math.cos(rot);
     if(A){ctx.save();ctx.translate(x,y);A.smoke(ctx,ph);ctx.restore()}else{ctx.fillStyle=`rgba(255,255,255,${.42*(1-ph)})`;ctx.beginPath();ctx.arc(x+ph*7,y-ph*13,2+ph*3.5,0,7);ctx.fill()}}
   if(boat&&A){const r=at(river,river.cum,boat.s),a=Math.atan2(r[3],r[2]),dk=byId(G.dock),sd=dk?(Math.sign((dk.x-r[0])*-r[3]+(dk.y-r[1])*r[2])||1):1;ctx.save();ctx.translate(r[0]-r[3]*8*sd,r[1]+r[2]*8*sd);/* auf der Stegseite */ctx.rotate(a);A.vehicle(ctx,boat.big?'freighter':'boat',{load:boat.sup?(boat.done?0:boat.big?8:4):boat.stop>0||boat.done?Math.min(boat.big?10:4,boat.load||0):0,a,cargo:boat.sup||'food',t:now,wake:!(boat.stop>0)});ctx.restore()}

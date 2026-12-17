@@ -1,6 +1,6 @@
 /* ================= Fahrzeuge ================= */
 function pickW(list){let s=0;for(const [,w] of list)s+=w;let r=Math.random()*s;for(const [b,w] of list){r-=w;if(r<=0)return b}return list.length?list[list.length-1][0]:null}
-function rate(b){return isSite(b)?0:b.t==='X'?popOf(b)*.012:b.t==='HF'?.2:b.t==='F'?[0,.14,.1,.065][Math.min(3,b.lv)]:b.t==='R'?POP[b.lv]*.02:b.t==='C'?.07*b.lv:b.t==='I'?.1*b.lv:b.t==='B'?.06*b.lv:0}
+function rate(b){return isSite(b)?0:b.t==='X'?popOf(b)*.012:b.t==='HF'?.2:b.t==='F'?hofRate(b):b.t==='R'?POP[b.lv]*.02:b.t==='C'?.07*b.lv:b.t==='I'?.1*b.lv:b.t==='B'?.06*b.lv:0}
 function chooseTrip(b){
   const L=[],dock=byId(G.dock),mkt=byId(G.market),sta=byId(G.station);
   if(b.t==='HF'){for(const o of blds)if(o.t==='SA'&&(linked(o)&&!isSite(o)))L.push([o,3]);if(!L.length&&linked(mkt))L.push([mkt,1]);return[pickW(L),'truck']}
@@ -15,7 +15,7 @@ function chooseTrip(b){
 const GAP={car:15,van:17,truck:22,tractor:26,bus:30};
 const gapOf=c=>c.kind==='tractor'&&c.mult>=2?34:GAP[c.kind]; // grosser Anhänger ((7.5 + 25) x 0.72 + Front des Folgenden + Rand)
 function laneFree(e,dir,lane,p,gap){for(const c of cars){if(c.rb)continue;const L=c.legs[c.li];if(L.e===e&&L.dir===dir&&c.lane===lane&&Math.abs(c.p-p)<(c.p>p?Math.max(gap,gapOf(c)+2):gap))return false}return true} // vor einem grossen Anhänger dessen Länge abwarten
-function spawnFrom(b){
+function spawnFrom(b){if(b.t==='F'){hofTick(b);return}
   if(!linked(b)||cars.length>240)return;
   {const ae=EM.get(b.acc.e);if(ae&&ae.jam>.55&&Math.random()<.8)return}
   const [dst,kind]=chooseTrip(b);if(!dst||dst===b||!dst.acc)return;
@@ -28,15 +28,15 @@ function spawnFrom(b){
   placeCar(c,true);cars.push(c);
 }
 const PAY={tractor:12,truck:10,van:4,car:3,bus:6};
-function arrive(c){
+function arrive(c){if(c.ret){if(c.farm)hofSend(c.farm);return}
   trips++;let len=0;for(const L of c.legs)len+=L.p1-L.p0;
-  const fm=c.src.t==='F',pay=c.site?2:fm?Math.round((12+Math.floor(len*.01))*(c.mult||1)*.9):PAY[c.kind]+Math.floor(len*.01);money+=pay;
+  const fm=c.src.t==='F',pay=c.site?2:fm?(c.load!=null?Math.round((6+Math.floor(len*.005))*c.load):Math.round((12+Math.floor(len*.01))*(c.mult||1)*.9)):PAY[c.kind]+Math.floor(len*.01);money+=pay;
   const d=c.dst;floats.push({x:d.x,y:d.y-14,s:'+'+pay,t:0});if(now-(window.__lfT||-9)>.8){window.__lfT=now;snd('lieferung',{x:d.x,y:d.y})}
-  if(fm){c.src.del+=c.mult||1;if(d.t==='D')d.cargo+=c.mult||1;if(!G.firstDel){G.firstDel=true;toast('Erste Lieferung! Mit dem Geld baust du weiter.')}}
+  if(fm){c.src.del+=c.load??(c.mult||1);if(d.t==='D')d.cargo+=c.load??(c.mult||1);if(c.farm)hofReturn(c);if(!G.firstDel){G.firstDel=true;toast('Erste Lieferung! Mit dem Geld baust du weiter.')}}
   else if(c.kind==='truck'&&d.t==='D')d.cargo++;
   if(c.cargo==='planks'&&d.cons){d.cons.got++;if(d.cons.got>=d.cons.need&&!d.cons.fin)d.cons.fin=now}
   if(G.market&&G.res){let gain=null;
-    if(fm&&(d.t==='M'||d.sub)){const n=2*(c.mult||1);G.res.food+=n;gain=['food',n]}
+    if(fm&&(d.t==='M'||d.sub)){const n=c.load??2*(c.mult||1);G.res.food+=n;gain=['food',n]}
     else if(c.src.t==='HF'){const n=Math.max(1,Math.round((d.t==='SA'?3:2)*forestF(c.src)));G.res.wood+=n;gain=['wood',n];fellTree(c.src);snd(d.t==='SA'?'saege':'holzfaellen',{x:d.t==='SA'?d.x:c.src.x,y:d.t==='SA'?d.y:c.src.y})}
     if(gain)floats.push({x:d.x+16,y:d.y-4,s:'+'+gain[1],t:0,res:gain[0]})}
   const q=clamp(1.8-c.time/c.ideal*.8,0,1);for(const b of [c.src,d])b.g=b.g*.8+.2*q;

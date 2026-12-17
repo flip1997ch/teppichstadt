@@ -91,7 +91,7 @@ function develop(){
   for(let k=0;k<(sch?12:4)&&list.length;k++){
     const b=k>=8&&rList.length?rList[ri(rList.length)]:list[ri(list.length)];
     if(b.sub||b.cons||b.merging)continue;
-    if(b.t==='F'){const ae=EM.get(b.acc.e);if(b.lv===2&&b.del>=160&&ae&&ae.lv>=2&&!farmRoom(b))continue;if(b.lv<2&&b.del>=40||b.lv===2&&b.del>=160&&ae&&ae.lv>=2){if(b.lv===2){const B=farmBox(b);fields=fields.filter(f=>f.f!==b.id||!boxHit(B,{x:f.x,y:f.y,w:f.w,d:f.h,rot:f.a},2));cows=cows.filter(c=>fields.includes(c.fl));clearTrees(b.x,b.y,Math.max(B.w,B.d)/2)}markB(b);b.lv++;poof(b.x,b.y,1);snd('upgrade',{x:b.x,y:b.y});markB(b);toast(b.lv===2?'Ein Hof ist gewachsen. Sein Traktor fährt jetzt mit grossem Anhänger und bringt doppelt so viel.':'Ein Hof ist zum Grosshof geworden. Ein Lastwagen bringt jetzt viermal so viel pro Fahrt.')}continue}
+    if(b.t==='F')continue; // Höfe wachsen nur noch durch gekaufte Ausbauten (18b-hof-ausbau)
     const e=EM.get(b.acc.e),cored=mkt?hyp(b.x-mkt.x,b.y-mkt.y):999,maxL=b.t==='X'?(G.station&&e.lv===3&&cored<260?2:1):b.t==='R'&&G.station&&e.lv===3&&cored<220?4:Math.min(3,e.lv+(nearS(b)?1:0));if(b.lv>=maxL)continue; // Schule: Häuser in ihrer Nähe wachsen eine Stufe über die Strasse hinaus
     if(b.t==='R'&&b.lv===2&&mkt&&hyp(b.x-mkt.x,b.y-mkt.y)>200&&!nearS(b))continue;
     const core=mkt?clamp(1.3-hyp(b.x-mkt.x,b.y-mkt.y)/220,.15,1):.5;

@@ -4,9 +4,9 @@
 #tip b{font-weight:600}
 #aw{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:8}#aw>div{background:var(--pan);border:1px solid var(--line);padding:22px 24px;border-radius:14px;width:340px}
 #awT{margin:0 0 12px;font-weight:600;font-size:15px}#awL{margin:0 0 12px;padding:0;list-style:none;line-height:1.9}#awL b{font-variant-numeric:tabular-nums}#awH{color:var(--mute);font-size:13px;margin:0 0 16px;line-height:1.45}#awH:empty{display:none}#awOk{background:var(--ink);color:#111417;border:0;padding:9px 18px;border-radius:9px;font:inherit;font-weight:600;cursor:pointer}
-#rm{position:fixed;display:none;z-index:6;width:250px;background:#0d1012f5;border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 12px 32px #0006;color:var(--ink);font-size:13px}
+#rm,#hm{position:fixed;display:none;z-index:6;width:250px;background:#0d1012f5;border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 12px 32px #0006;color:var(--ink);font-size:13px}
 .rmH{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px}.rmH b{font-weight:600}
-#rmX{background:none;border:0;color:var(--mute);font-size:18px;line-height:1;padding:2px 6px;cursor:pointer;border-radius:6px}#rmX:hover{color:var(--ink);background:#ffffff12}
+#rmX,#hmX{background:none;border:0;color:var(--mute);font-size:18px;line-height:1;padding:2px 6px;cursor:pointer;border-radius:6px}#rmX:hover,#hmX:hover{color:var(--ink);background:#ffffff12}
 .rmB{display:flex;justify-content:space-between;align-items:center;width:100%;margin:0 0 6px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#ffffff08;color:var(--ink);font:inherit;cursor:pointer;text-align:left}
 .rmB:hover:not(:disabled){background:#ffffff14}.rmB:disabled{opacity:.45;cursor:default}.rmB em{font-style:normal;color:var(--mute);font-variant-numeric:tabular-nums}
 .rmB.pri{justify-content:center;margin-top:6px}.rmB.del{margin:8px 0 0}.rmB.del:hover{border-color:#ef444466}
@@ -219,3 +219,4 @@ body.menu .glass,body.menu #toasts{visibility:hidden}
   #start .foot{left:24px;bottom:8px}#load .lwrap{gap:16px}
 }
 @media (prefers-reduced-motion:reduce){#start .btn,#start,#load{transition:none}}
+#hm{width:270px}#hmI{margin:0 2px 10px;color:var(--mute);line-height:1.45}#hm .rmB span{display:flex;flex-direction:column}#hm .rmB small{color:var(--mute);font-size:11.5px;margin-top:1px}
