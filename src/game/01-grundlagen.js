@@ -26,7 +26,8 @@ ctx.setTransform(dpr,0,0,dpr,0,0);sx.setTransform(dpr,0,0,dpr,0,0);tx.setTransfo
 const cam={z:1,x:0,y:0},camR={z:1,x:0,y:0};let camT=0;
 const ZMAX=3;
 const zMin=()=>Math.max(VW/WW,VH/HH);
-function camClamp(){cam.z=clamp(cam.z,zMin(),ZMAX);cam.x=clamp(cam.x,0,Math.max(0,WW-VW/cam.z));cam.y=clamp(cam.y,0,Math.max(0,HH-VH/cam.z))}
+/* Rand oben/unten darf unter der Oberfläche hervorgeschoben werden, damit Objekte am Kartenrand erreichbar bleiben (Ziel-Anzeige oben, Dock unten) */
+function camClamp(){cam.z=clamp(cam.z,zMin(),ZMAX);const pt=(VH<520?64:96)/cam.z,pb=(VH<520?60:84)/cam.z;cam.x=clamp(cam.x,0,Math.max(0,WW-VW/cam.z));cam.y=clamp(cam.y,-pt,Math.max(0,HH-VH/cam.z)+pb)}
 function camMoved(){camClamp();camT=.25;const tp=document.getElementById('tip');if(tp)tp.style.display='none'}
 const camXf=(c,o)=>c.setTransform(dpr*o.z,0,0,dpr*o.z,-o.x*o.z*dpr,-o.y*o.z*dpr);
 /* statische Ebene (gerendert mit camR) in die aktuelle Kamera einblenden */

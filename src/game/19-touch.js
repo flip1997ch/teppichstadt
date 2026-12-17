@@ -44,7 +44,7 @@ if(MOB)toolBtns.forEach(b=>b.classList.toggle('on',+b.dataset.t===tool));
 const ovB=$('ov'),spB=$('sp'),ffB=$('ff'),dlg=$('dlg');
 ovB.onclick=()=>{overlay=!overlay;ovB.classList.toggle('on',overlay)};
 spB.onclick=()=>{paused=!paused;spB.classList.toggle('on',paused);spB.title=paused?'Weiter (Leertaste)':'Pause (Leertaste)';try{window.SND&&SND.setPause(paused)}catch(e){}};
-ffB.onclick=()=>{fast=!fast;ffB.classList.toggle('on',fast)};
+ffB.onclick=()=>{if(!DEV)return;fast=!fast;ffB.classList.toggle('on',fast)};
 const sndB=$('snd');let muted=false;try{muted=localStorage.getItem('teppichstadt-ton')==='aus'}catch(e){}
 const setMute=m=>{muted=m;sndB.classList.toggle('on',!m);sndB.title=m?'Ton ist aus':'Ton ist an';$('sndw').style.display=m?'none':'';try{window.SND&&SND.setStumm(m)}catch(e){}try{localStorage.setItem('teppichstadt-ton',m?'aus':'an')}catch(e){}};
 sndB.onclick=()=>{try{window.SND&&SND.start()}catch(e){}setMute(!muted)};setMute(muted);

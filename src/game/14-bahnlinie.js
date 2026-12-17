@@ -68,7 +68,7 @@ function newTrain(){
   const sts=blds.filter(b=>b.t==='S'&&!b.cons&&b.rs!=null),pass=sts.length>0&&Math.random()<.55,st=byId(G.station);
   const n=pass?3+(st&&st.lv>=3?2:st&&st.lv>=2?1:0):4+ri(4),dir=Math.random()<.5?1:-1,CG=['logs','planks','container','tank','container','logs'];
   const cs=[];for(let k=0;k<n;k++)cs.push(pass?{col:['#3d6a8a','#3d6a8a','#c8553d'][k%3]}:{cargo:CG[ri(CG.length)],col:A&&A.PAL.wagon?A.PAL.wagon[k%A.PAL.wagon.length]:undefined});
-  const L=(n+1)*28;return{s:dir>0?-30:rails.len+30,dir,pass,cs,L,v:pass?78:66,stop:0,wait:rnd(18,40)*(G.tempo==='zuegig'?.5:1),done:[]}}
+  const L=(n+1)*28;return{s:dir>0?-30:rails.len+30,dir,pass,cs,L,v:pass?78:66,stop:0,wait:rnd(18,40)*(DEV&&G.tempo==='zuegig'?.5:1),done:[]}}
 function stepTrain(dt){
   if(!rails||rails.len<100)return;
   if(!train){train=newTrain();train.horn=false}

@@ -1,6 +1,8 @@
 /* ================= Zustand ================= */
 let nodes,edges,blds,trees,fields,rails,money,trips,G,river,rivers=[],lakes=[],rocks=[],hills=[];
 let cars=[],parts=[],floats=[],cows=[],peds=[],boat=null,train=null,tnoise=[],nid=1,eid=1,bid=1;
+/* Tempo-Schalter nur für Entwickler: Adresse mit ?dev=1 */
+const DEV=/[?&]dev=1/.test(location.search);if(DEV)document.body.classList.add('dev');
 let tool=1,overlay=false,paused=false,fast=false,dirty=true,netDirty=true,now=0,stroke=null,hoverP=null;
 const nodeMap=()=>{const m=new Map;for(const n of nodes)m.set(n.id,n);return m};
 let NM=new Map,EM=new Map;

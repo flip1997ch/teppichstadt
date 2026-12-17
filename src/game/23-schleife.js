@@ -36,7 +36,7 @@ function frame(ts){
       stepCars(dt);
       money+=dt*.3;
       stepLife(dt);
-      devAcc+=dt;if(devAcc>(G.tempo==='zuegig'?1:3)){devAcc=0;develop();if(netDirty){calcNet();rerouteAll()}}
+      devAcc+=dt;if(devAcc>(DEV&&G.tempo==='zuegig'?1:3)){devAcc=0;develop();if(netDirty){calcNet();rerouteAll()}}
     }
     saveAcc+=dt;if(saveAcc>8){saveAcc=0;save()}
   }
