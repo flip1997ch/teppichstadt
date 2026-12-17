@@ -62,7 +62,7 @@
     weiter() { if (ctx) until = ctx.currentTime; },
     status() {
       const t = ctx ? ctx.currentTime : 0;
-      return { tageszeit: { ...tz }, jahreszeit: { ...jz }, laeuft: !!ctx && ctx.state === 'running', phase: mode, rest: Math.max(0, until - t), akkord: chord, epoche, umgebung: { ...env } };
+      return { tageszeit: { ...tz }, jahreszeit: { ...jz }, laeuft: !!ctx && ctx.state === 'running', phase: mode, rest: Math.max(0, until - t), akkord: chord, epoche, umgebung: { ...env }, master: S.master };
     }
   };
   global.SND = SND;

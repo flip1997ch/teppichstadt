@@ -32,7 +32,7 @@ const pickTempo=t=>{if(G.tempo===t)return;G.tempo=t;setTempo();save();toast(t===
 $('tpR').onclick=()=>pickTempo('ruhig');$('tpZ').onclick=()=>pickTempo('zuegig');setTempo();
 let hlTaps=[];$('hl').onclick=()=>{$('help').style.display='flex'};
 /* 5x schnell auf «?» (Position, auch wenn die Hilfe schon offen ist) schaltet die Touch-Prüfung um */
-document.addEventListener('pointerdown',e=>{const r=$('hl').getBoundingClientRect();if(e.clientX<r.left-4||e.clientX>r.right+4||e.clientY<r.top-4||e.clientY>r.bottom+4)return;
+document.addEventListener('pointerdown',e=>{const r=$('hl').getBoundingClientRect();if(!r.width||e.clientX<r.left-4||e.clientX>r.right+4||e.clientY<r.top-4||e.clientY>r.bottom+4)return;
   const t=performance.now();hlTaps=hlTaps.filter(x=>t-x<2000);hlTaps.push(t);
   if(hlTaps.length>=5){hlTaps=[];DBGT=!DBGT;try{localStorage.setItem('teppichstadt-debug',DBGT?'touch':'')}catch(_){}setTimeout(()=>{$('help').style.display='none'},50);toast(DBGT?'Touch-Prüfung an: rotes Kreuz zeigt, wo das Spiel den Finger sieht.':'Touch-Prüfung aus.')}},true);$('helpX').onclick=()=>{$('help').style.display='none'};$('help').onclick=e=>{if(e.target.id==='help')$('help').style.display='none'};
 function layoutHud(){const dk=$('tools'),tm=document.querySelector('.h-time');if(!dk||!tm)return;dk.classList.remove('compact');dk.style.left='';dk.style.transform='';
