@@ -42,7 +42,7 @@ function growField(f,extra,minArea=.25){
   for(let i=0;i<FN;i++){const th0=i/FN*Math.PI*2,lc=Math.cos(th0),ls=Math.sin(th0),
       lim=Math.min(tw/2/Math.max(.001,Math.abs(lc)),th/2/Math.max(.001,Math.abs(ls)))*(1+.07*Math.sin(i*2.3+sd)),
       a=th0+f.a,c=Math.cos(a),s=Math.sin(a);let d=0;while(d<lim&&!blocked(cx+c*(d+2),cy+s*(d+2)))d+=2;r.push(Math.max(2,Math.min(d,lim)-1))}
-  for(let k=0;k<2;k++)for(let i=0;i<FN;i++)r[i]=Math.min(r[i],(r[(i+FN-1)%FN]+r[(i+1)%FN])/2+7); // Spitzen glätten
+  for(let k=0;k<7;k++)for(let i=0;i<FN;i++)r[i]=Math.min(r[i],(r[(i+FN-1)%FN]+r[(i+1)%FN])/2+2); // Spitzen und schmale Zungen abtragen (zwischen Hindernissen)
   const P=r.map((v,i)=>{const a=i/FN*Math.PI*2+f.a;return[Math.round((cx+Math.cos(a)*v)*10)/10,Math.round((cy+Math.sin(a)*v)*10)/10]});
   let A2=0;for(let i=0;i<FN;i++){const p=P[i],q=P[(i+1)%FN];A2+=(p[0]-cx)*(q[1]-cy)-(q[0]-cx)*(p[1]-cy)}
   if(Math.abs(A2)/2<tw*th*minArea){f.x=ox;f.y=oy;return false}
