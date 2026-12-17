@@ -12,7 +12,7 @@ function forestTick(){const dt=Math.max(0,Math.min(600,now-(lastForest||now)));l
   for(const h of blds){if(h.t!=='HF')continue;
     if(h.lv<2&&pop>=150&&linked(h)){h.lv=2;poof(h.x,h.y,1);snd('upgrade',{x:h.x,y:h.y});toast('Der Holzfäller ist jetzt ein Forsthaus und pflanzt junge Bäume nach.');markB(h)}
     if(h.lv>=2&&treesNear(h)<16&&Math.random()<.35){for(let k=0;k<8;k++){const a=rnd(0,6.28),r=rnd(30,FOREST_R-6),x=h.x+Math.cos(a)*r,y=h.y+Math.sin(a)*r;
-      if(isWater(x,y,10)||isRock(x,y,8)||nearEdge(x,y,12)||blds.some(b=>hyp(b.x-x,b.y-y)<rad(b)+8)||fields.some(f=>hyp(f.x-x,f.y-y)<Math.max(f.w,f.h)/2+6)||(rails&&nearestOn(rails.pts,rails.cum,x,y).d<16)||G.stumps.some(s=>hyp(s.x-x,s.y-y)<10))continue;
+      if(isWater(x,y,10)||isRock(x,y,8)||nearEdge(x,y,12)||blds.some(b=>hyp(b.x-x,b.y-y)<rad(b)+8)||fields.some(f=>inField(f,x,y,6))||(rails&&nearestOn(rails.pts,rails.cum,x,y).d<16)||G.stumps.some(s=>hyp(s.x-x,s.y-y)<10))continue;
       G.stumps.push({x,y,r:rnd(9,12),n:1+ri(3),left:rnd(60,120),keep:true,young:1});break}}}
   if(ch)dirty=true}
 function woodCap(){const dock=byId(G.dock);return 150+100*blds.filter(b=>b.t==='SA').length+50*Math.max(0,(dock?dock.lv:1)-1)}

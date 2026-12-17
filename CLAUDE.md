@@ -33,6 +33,7 @@ Projektsprache Deutsch (Code-Kommentare, Commits, UI-Texte).
 - Headless-Test: `dist/index.html` kopieren und vor `addEventListener('beforeunload',save);` den Haken `window.__ev=s=>eval(s);` einfügen, dann mit Playwright + `/usr/bin/google-chrome` laden und per `__ev('...')` Spielzustand lesen. Test-Spielstände (localStorage `teppichstadt-v3`): `/mnt/project-files/tests/saves/`.
 - Neuzeichnen: Änderungen am Netz/an Gebäuden nur mit `netDirty=true` melden; `netLocal()` (04-wegnetz.js) zeichnet dann nur betroffene Rechtecke. `dirty=true` nur, wenn wirklich alles neu muss.
 - Leistung: `dpr` sinkt automatisch bei Ruckeln (`perfTick`, 23-schleife.js), Taste F zeigt Messwerte.
+- Felder: `src/game/03b-felder.js` (Polygon-Felder `f.poly`, `growField`/`fieldsFix` formen sie um Strassen, Wasser, Wald, Gebäude; ältere Rechteck-Felder werden beim Anfassen umgeformt).
 - Hof-Ausbau: `src/game/18b-hof-ausbau.js` (Preise `HOF_UP`, Ernte/Fahrzeug, Menü `#hm`). Markt: `07b-marktplatz.js` (Polygon, `ART.plaza`).
 - Grafik kommt vom Visuals-Thread (`/mnt/project-files/visuals/art.js`) und wird in `src/art/` übernommen; neue ART-Funktionen im `return{...}` von `src/art/15-deko-menschen.js` eintragen.
 - Artifact nach jedem Merge aus `dist/index.html` per publish_files aktualisieren (slug 1a643345-b367-4d16-81b9-f4685c57e8df).

@@ -29,7 +29,7 @@ function railSegs(R){const P=R.pts,w=P.map(p=>isWater(p[0],p[1],0)),wb=w.map((v,
   if(cur.length>1)segs.push({pts:cur,bridge:br});
   const out=[];for(const q of segs){if(q.pts.length<3&&out.length){out[out.length-1].pts.push(...q.pts.slice(1));continue}out.push(q)}return out.filter(q=>q.pts.length>=2)}
 function railsAdopt(){trees=trees.filter(t=>nearestOn(rails.pts,rails.cum,t.x,t.y).d>13+t.r*.5);
-  fields=fields.filter(f=>nearestOn(rails.pts,rails.cum,f.x,f.y).d>14+Math.min(f.w,f.h)*.45);cows=cows.filter(c=>fields.includes(c.fl));dirty=terrDirty=true}
+  fieldsFix(f=>fieldNear(f,rails.pts,rails.cum,16));dirty=terrDirty=true}
 function loadRails(){
   if(!G.ms){G.ms=[];if(G.market)G.ms.push('M');for(const t of['K','E','A'])if(blds.some(b=>b.t===t))G.ms.push(t);if(G.station)G.ms.push('S1')}
   if(!rails&&!G.station){rails=genRails(blds);if(rails){G.railV=2;railsAdopt()}}
