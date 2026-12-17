@@ -2,15 +2,15 @@
 const TP=new Map();let tst=null,tipHide=0,dbgT=null,DBGT=/debug=touch/.test(location.search);try{if(localStorage.getItem('teppichstadt-debug')==='touch')DBGT=true}catch(e){}
 function buzz(){try{if(navigator.vibrate&&(!navigator.userActivation||navigator.userActivation.hasBeenActive))navigator.vibrate(12)}catch(_){}}const TOFF=0; // kein Versatz: Strich direkt unter dem Finger (Philipp: Versatz irritiert)
 const tEv=(x,y,id,off)=>({clientX:x,clientY:y-(off?TOFF:0),pointerId:id,button:0,type:'pointer'});
-function tInfo(x,y){const ev=tEv(x,y,0,false),[wx,wy]=worldAt(ev);if(mv&&mv.armed){mvHandle(wx,wy);return}if(mvTryOpen(wx,wy,x,y))return;if(taxHit(wx,wy)){taxCollect();return}{const fb=pickB(wx,wy);if(fb&&fb.t==='F'){openFarmMenu(fb,x,y);return}}if(!pickB(wx,wy)){const q=nearEdge(wx,wy,14);if(q){openRoadMenu(q.e,x,y);return}}
+function tInfo(x,y,lang){const ev=tEv(x,y,0,false),[wx,wy]=worldAt(ev);if(mv&&mv.armed){mvHandle(wx,wy);return}if(mvTryOpen(wx,wy,x,y))return;if(taxHit(wx,wy)){taxCollect();return}{const fb=pickB(wx,wy);if(fb&&fb.t==='F'){if(lang)openFarmMenu(fb,x,y);else hofClick(fb);return}}if(!pickB(wx,wy)){const q=nearEdge(wx,wy,14);if(q){openRoadMenu(q.e,x,y);return}}
   const s=tipText(wx,wy);if(s){tip.innerHTML=s;tip.style.display='block';const w=Math.min(300,innerWidth-16);tip.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+'px';tip.style.top=Math.max(8,y-90)+'px';clearTimeout(tipHide);tipHide=setTimeout(()=>tip.style.display='none',3500)}else tip.style.display='none'}
 function tPinch(){const [a,b]=[...TP.values()],r=cv.getBoundingClientRect(),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;return{d:Math.max(20,hyp(a.x-b.x,a.y-b.y)),fx:(mx-r.left)/r.width,fy:(my-r.top)/r.height}}
 cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;e.preventDefault();e.stopImmediatePropagation();try{window.SND&&SND.start()}catch(_){}
   closePop();dbgT=[e.clientX,e.clientY];TP.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId)}catch(_){}
   if(TP.size===1){tst={mode:'pend',x0:e.clientX,y0:e.clientY,cx:cam.x,cy:cam.y,id:e.pointerId,lp:0};
     if(tool>=1&&tool<=3&&isOpen(tool)){tst.mode='draw';primDown(tEv(e.clientX,e.clientY,e.pointerId,true));
-      tst.lp=setTimeout(()=>{if(tst&&tst.mode==='draw'){if((tst.mv||0)<10){stroke=null;ptrC=null;tst.mode='done';tInfo(tst.x0,tst.y0);buzz()}}},480)}
-    else tst.lp=setTimeout(()=>{if(tst&&tst.mode==='pend'){tst.mode='done';tInfo(tst.x0,tst.y0);buzz()}},480)}
+      tst.lp=setTimeout(()=>{if(tst&&tst.mode==='draw'){if((tst.mv||0)<10){stroke=null;ptrC=null;tst.mode='done';tInfo(tst.x0,tst.y0,true);buzz()}}},480)}
+    else tst.lp=setTimeout(()=>{if(tst&&tst.mode==='pend'){tst.mode='done';tInfo(tst.x0,tst.y0,true);buzz()}},480)}
   else if(TP.size===2&&tst){clearTimeout(tst.lp);stroke=null;tip.style.display='none';const p=tPinch(),[wx,wy]=worldAt({clientX:cv.getBoundingClientRect().left+p.fx*cv.getBoundingClientRect().width,clientY:cv.getBoundingClientRect().top+p.fy*cv.getBoundingClientRect().height});
     tst.mode='pinch';tst.d0=p.d;tst.z0=cam.z;tst.wx=wx;tst.wy=wy}},{capture:true,passive:false});
 cv.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')return;e.preventDefault();e.stopImmediatePropagation();dbgT=[e.clientX,e.clientY];const P=TP.get(e.pointerId);if(!P||!tst)return;P.x=e.clientX;P.y=e.clientY;
