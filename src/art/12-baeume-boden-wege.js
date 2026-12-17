@@ -120,15 +120,22 @@ function roadside(g,segs,skip){g.save();g.lineCap='butt';g.lineJoin='round';
   g.restore()}
 // roadwear(g,segs): Pfützen (Feldweg, Strasse) und Löcher im Grasstreifen des Feldwegs. Nach den Fahrbahnlinien zeichnen.
 function roadwear(g,segs){g.save();
-  for(const s of segs){if(s.lv>2||s.pts.length<2)continue;const L=lens0(s.pts),tot=L[L.length-1];if(tot<30)continue;const R=ROAD[s.lv],q=rng(((s.id|0)+5)*7919+s.lv*13);
+  const blob=(w,h,q,n=14)=>{const ph=[q()*6.3,q()*6.3],am=[.16+q()*.1,.08+q()*.08];g.beginPath();
+    for(let i=0;i<=n;i++){const t=i/n*6.2832,r=1+am[0]*Math.sin(t*2+ph[0])+am[1]*Math.sin(t*3+ph[1]),x=Math.cos(t)*w*r,y=Math.sin(t)*h*r;i?g.lineTo(x,y):g.moveTo(x,y)}g.closePath()};
+  for(const s of segs){if(s.lv!==1||s.pts.length<2)continue;const L=lens0(s.pts),tot=L[L.length-1];if(tot<30)continue;const R=ROAD[1],q=rng(((s.id|0)+5)*7919+13);
     for(let d=14+q()*20;d<tot-14;d+=34+q()*50){const k=q(),sd=q()<.5?-1:1,[px,py,an]=at0(s.pts,L,d);
-      const hole=s.lv===1&&k<.45,o=hole?0:sd*(q()*R.w*.28+(s.lv===1?3:1.5));
+      const hole=k<.4,o=hole?0:sd*(q()*R.w*.2+2.2);
       const x=px-Math.sin(an)*o,y=py+Math.cos(an)*o;g.save();g.translate(x,y);g.rotate(an);
       if(hole){ // Loch im Gras: dunkle Mulde mit Erdrand
         g.fillStyle=PAL.path2;g.beginPath();g.ellipse(0,0,3.4,2.1,0,0,7);g.fill();g.fillStyle='#5e4a36';g.beginPath();g.ellipse(.3,.3,2.5,1.4,0,0,7);g.fill();g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(.6,.6,1.5,.8,0,0,7);g.fill()}
-      else if(k<.9){ // Pfütze mit Spiegelung
-        const w=(s.lv===1?3.2:3.8)+q()*3,h=w*.5;g.fillStyle=s.lv===1?'rgba(110,86,56,.55)':'rgba(40,50,60,.35)';g.beginPath();g.ellipse(0,0,w+.9,h+.7,0,0,7);g.fill();
-        g.fillStyle='#8fb6cc';g.beginPath();g.ellipse(0,0,w,h,0,0,7);g.fill();g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.ellipse(-w*.25,-h*.3,w*.45,h*.25,0,0,7);g.fill()}
+      else{ // Pfütze: nasser Rand, lehmig-brauner Grund, Himmelsspiegelung, Glanzlicht, Wellenring
+        const w=3.6+q()*3.4,h=w*(.42+q()*.12);
+        g.fillStyle='rgba(90,64,38,.5)';blob(w+1.6,h+1.2,q);g.fill();
+        const gr=g.createLinearGradient(0,-h,0,h);gr.addColorStop(0,'#a9cbdc');gr.addColorStop(.55,'#86aabd');gr.addColorStop(1,'#7a8f8c');
+        g.fillStyle=gr;blob(w,h,q);g.fill();
+        g.save();blob(w,h,q);g.clip();g.fillStyle='rgba(120,92,60,.28)';g.beginPath();g.ellipse(w*.35,h*.55,w*.7,h*.45,0,0,7);g.fill();
+        g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.ellipse(-w*.3,-h*.4,w*.4,h*.2,-.1,0,7);g.fill();g.restore();
+        g.strokeStyle='rgba(255,255,255,.4)';g.lineWidth=.5;g.beginPath();g.ellipse(w*.2,h*.1,w*.28,h*.22,0,0,7);g.stroke()}
       g.restore()}}
   g.restore()}
 // ---------- Wege ----------
