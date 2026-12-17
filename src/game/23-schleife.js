@@ -36,6 +36,7 @@ function frame(ts){
       stepCars(dt);
       if(G.civic)taxStep(dt);else money+=dt*.3;
       stepLife(dt);
+      fieldAcc+=dt;if(fieldAcc>.8){fieldAcc=0;fieldCheck()}
       devAcc+=dt;if(devAcc>(DEV&&G.tempo==='zuegig'?1:3)){devAcc=0;develop();if(netDirty){calcNet();rerouteAll()}}
     }
     saveAcc+=dt;if(saveAcc>8){saveAcc=0;save()}
