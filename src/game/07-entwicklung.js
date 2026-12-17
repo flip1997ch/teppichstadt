@@ -247,11 +247,23 @@ function placeMarketSite(HE,fs,typ='M'){
     if(best){const m=mkB(typ,best[0],best[1]);m.seed=1;m.a=Math.atan2(best[3]-best[1],best[2]-best[0]);m.fixedA=true;blds.push(m);{const B=boxOf(m);fieldsFix(f=>fieldHitBox(f,B,2),[B])}if(typ==='M')G.mSite=m.id;clearTrees(m.x,m.y,52);poof(m.x,m.y,1);netDirty=true;return m}
     return null
   }
-/* Einmalig für ältere Spielstände: Häuser, die in den Gehweg ragen, ein Stück von der Strasse wegrücken (nur wenn Platz ist) */
-function swNudge(){let n=0;
-  for(const b of blds){if(!'RCIBKEATPG'.includes(b.t)||b.cons||b.poly||b.merging||!b.acc)continue;const e=EM.get(b.acc.e);if(!e||e.lv<2)continue;
-    const [bw,bd]=sz(b),q=nearestOn(e.pts,e.cum,b.x,b.y),def=HW[e.lv]+SWGAP-(q.d-bd/2);if(def<.8||def>18)continue;
-    const p=at(e.pts,e.cum,q.s),side=Math.sign((b.x-p[0])*-p[3]+(b.y-p[1])*p[2])||1,bx=boxOf(b);
-    for(const k of [1,.8,.6,.4]){const x=b.x-p[3]*def*k*side,y=b.y+p[2]*def*k*side,nb={x,y,w:bx.w,d:bx.d,rot:bx.rot};
-      if(fitsBox(nb,b)){b.x=x;b.y=y;n++;markB(b);break}}}
+/* Einmalig für ältere Spielstände: Häuser, die in den Gehweg ragen, von der Strasse wegrücken; stehen dahinter Häuser im Weg, rücken diese mit (bis 3 Reihen) */
+const SWT='RCIBKEATPG';
+function swMove(b,dx,dy,depth,log){
+  const bx=boxOf(b),nb={x:b.x+dx,y:b.y+dy,w:bx.w,d:bx.d,rot:bx.rot};
+  if(fitsBox(nb,b)){log.push([b,b.x,b.y]);b.x=nb.x;b.y=nb.y;return true}
+  if(depth<=0)return false;
+  const blk=blds.filter(o=>o!==b&&SWT.includes(o.t)&&!o.cons&&!o.poly&&!o.merging&&hyp(o.x-nb.x,o.y-nb.y)<60&&boxHit(nb,boxOf(o),2));
+  if(!blk.length||blk.length>3)return false;
+  const mark=log.length;
+  for(const o of blk)if(!swMove(o,dx,dy,depth-1,log)){while(log.length>mark){const [q,x,y]=log.pop();q.x=x;q.y=y}return false}
+  if(fitsBox(nb,b)){log.push([b,b.x,b.y]);b.x=nb.x;b.y=nb.y;return true}
+  while(log.length>mark){const [q,x,y]=log.pop();q.x=x;q.y=y}return false}
+function swNudge(){let n=0;const todo=[];
+  for(const b of blds){if(!SWT.includes(b.t)||b.cons||b.poly||b.merging||!b.acc)continue;const e=EM.get(b.acc.e);if(!e||e.lv<2)continue;
+    const [bw,bd]=sz(b),q=nearestOn(e.pts,e.cum,b.x,b.y),def=HW[e.lv]+SWGAP-(q.d-bd/2);if(def<.8||def>18)continue;todo.push([q.d,b,e,q,def])}
+  todo.sort((a,c)=>a[0]-c[0]);
+  for(const [,b,e,q,def] of todo){const p=at(e.pts,e.cum,q.s),side=Math.sign((b.x-p[0])*-p[3]+(b.y-p[1])*p[2])||1,sd=Math.sign(q.d)||1;
+    const q2=nearestOn(e.pts,e.cum,b.x,b.y),d2=HW[e.lv]+SWGAP-(q2.d-sz(b)[1]/2);if(d2<.8)continue;
+    for(const k of [1,.8,.6,.4,.25,.12]){const log=[];if(swMove(b,-p[3]*d2*k*side,p[2]*d2*k*side,3,log)){for(const [o] of log){markB(o);n++}break}}}
   if(n)netDirty=true}
