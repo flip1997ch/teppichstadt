@@ -5,6 +5,8 @@ function drawRoadsArt(g){
     for(const e of edges){if(e.lv<2)continue;const ck=e.id+':'+e.lv+':'+Math.round(e.len);let on=swCache.m.get(ck);
       if(on===undefined){const m=at(e.pts,e.cum,e.len/2),lim=e.len/2+60;let n=0;for(const b of blds){if(!'RCIBKEATPGM'.includes(b.t)||Math.abs(b.x-m[0])>lim||Math.abs(b.y-m[1])>lim)continue;if(nearestOn(e.pts,e.cum,b.x,b.y).d<50&&++n>=2)break}on=n>=2;swCache.m.set(ck,on)}
       if(on)sw.push({lv:e.lv,pts:e.pts})}if(sw.length)A.sidewalks(g,sw)}
+  if(A.roadside){const rs=[];for(const e of edges)rs.push({id:e.id,lv:e.lv,pts:e.pts});
+    A.roadside(g,rs,(x,y)=>{for(const b of blds)if(Math.abs(b.x-x)<30&&Math.abs(b.y-y)<30)return true;for(const n of nodes)if(Math.abs(n.x-x)<26&&Math.abs(n.y-y)<26)return true;return false})}
   g.save();g.lineCap='round';g.lineJoin='round';
   for(const lv of [1,2,3])for(const e of edges)if(e.lv===lv){const R=A.ROAD[lv];polyPath(g,e.pts);g.strokeStyle=R.edge;g.lineWidth=R.w+R.ew*2;g.stroke()}
   for(const lv of [1,2,3])for(const e of edges)if(e.lv===lv){const R=A.ROAD[lv];polyPath(g,e.pts);g.strokeStyle=R.body;g.lineWidth=R.w;g.stroke()}

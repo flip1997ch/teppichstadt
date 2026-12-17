@@ -86,6 +86,38 @@ function sidewalks(g,segs,col='#d6cdb9'){g.save();g.lineCap='round';g.lineJoin='
   for(const s of segs){const R=ROAD[s.lv];polyline(g,s.pts);g.strokeStyle=col;g.lineWidth=R.w+R.ew*2+12;g.stroke()}
   g.lineCap='butt';for(const s of segs){const R=ROAD[s.lv];for(const o of[-(R.w/2+R.ew+3.5),R.w/2+R.ew+3.5]){polyline(g,offset(s.pts,o));g.setLineDash([.8,5]);g.strokeStyle='rgba(0,0,0,.12)';g.lineWidth=5;g.stroke()}}
   g.restore()}
+// ---------- Strassenrand-Details ----------
+// roadside(g,segs,skip) segs=[{lv,pts,id}], skip(x,y)->true wenn Platz belegt. Rein dekorativ, deterministisch (id+Position), einmal ins Netz-Bild gezeichnet.
+function roadside(g,segs,skip){g.save();g.lineCap='butt';g.lineJoin='round';
+  // 1) Steppnaht (Teppich-Look) beidseits der Strasse
+  for(const s of segs){if(s.lv<2||s.pts.length<2)continue;const R=ROAD[s.lv],o=R.w/2+R.ew+1.8;
+    for(const sd of[-1,1]){polyline(g,offset(s.pts,o*sd));g.setLineDash([3.2,2.4]);g.strokeStyle=s.lv===3?'rgba(250,240,200,.55)':'rgba(250,244,220,.4)';g.lineWidth=1;g.stroke()}}
+  g.setLineDash([]);
+  // 2) Randstreifen mit Kleinkram
+  for(const s of segs){const L=lens0(s.pts),tot=L[L.length-1];if(tot<24)continue;const R=ROAD[s.lv],hw=R.w/2+R.ew,q=rng(((s.id|0)+1)*9301+s.lv*77);
+    for(let d=10+q()*14;d<tot-10;d+=22+q()*30){const[px,py,an]=at0(s.pts,L,d),sd=q()<.5?-1:1,k=q(),nx=-Math.sin(an)*sd,ny=Math.cos(an)*sd;
+      const o=hw+(s.lv===1?2+q()*3:s.lv===2?7+q()*3:8+q()*3),x=px+nx*o,y=py+ny*o;if(skip&&skip(x,y))continue;
+      g.save();g.translate(x,y);
+      if(s.lv===1){ // Feldweg: Grasbüschel, Steine, Blümchen
+        if(k<.5){g.strokeStyle=darken(PAL.grass,.2);g.lineWidth=1;g.lineCap='round';for(let i=-2;i<=2;i++){g.beginPath();g.moveTo(i*1.2,1.5);g.lineTo(i*1.7,-2.5-q()*2);g.stroke()}}
+        else if(k<.8){circ(g,0,0,1.4+q(),'#a39d8c');circ(g,-.4,-.4,.7,'#c4beac')}
+        else{for(let i=0;i<3;i++)circ(g,(q()-.5)*5,(q()-.5)*4,1.1,['#fff','#f6d24a','#f6b6c8'][i])}
+      }else if(s.lv===2){
+        if(k<.4){g.fillStyle='rgba(0,0,0,.14)';g.beginPath();g.ellipse(1,1.6,4.2,2.6,0,0,7);g.fill();circ(g,0,0,3.6,darken(PAL.grass,.3));circ(g,-.7,-.8,2.6,darken(PAL.grass,.12));circ(g,-1.2,-1.3,1.2,PAL.speck)}
+        else if(k<.62){ // Briefkasten
+          g.fillStyle='rgba(0,0,0,.18)';g.fillRect(-1.2,.2,3.4,2);g.fillStyle='#7a5a3c';g.fillRect(-.5,-1,1,2.4);g.fillStyle='#d9534a';g.fillRect(-2,-3.2,4,2.6);g.fillStyle='#f4a39c';g.fillRect(-2,-3.2,4,.8)}
+        else if(k<.82){ // Zaunstück
+          g.rotate(an);g.strokeStyle='#e9dfc8';g.lineWidth=1.1;g.lineCap='round';g.beginPath();g.moveTo(-7,0);g.lineTo(7,0);g.stroke();
+          g.fillStyle='#cdbf9c';for(let i=-7;i<=7;i+=3.5)g.fillRect(i-.6,-1.6,1.2,3.2)}
+        else{circ(g,0,0,2,'#b6b0a0');circ(g,-.5,-.6,1,'#dad4c4')} // Poller/Stein
+      }else{ // Hauptstrasse: Alleebaum, Strauch
+        if(k<.45&&tot>60){g.fillStyle='rgba(0,0,0,.16)';g.beginPath();g.ellipse(1.5,2,5,3,0,0,7);g.fill();tree(g,4.2,((s.id|0)*31+(d|0)),0,{kind:'leaf'})}
+        else if(k<.75){circ(g,0,0,3,darken(PAL.grass,.28));circ(g,-.6,-.7,2.1,darken(PAL.grass,.1));circ(g,-1,-1,.9,PAL.speck)}
+        else{ // Blumenbeet
+          g.fillStyle=darken(PAL.grass,.18);g.beginPath();g.ellipse(0,0,4.5,2.6,an,0,7);g.fill();for(let i=0;i<5;i++)circ(g,(q()-.5)*7,(q()-.5)*3.6,.9,['#fff','#f6d24a','#f6b6c8','#b8a8e8'][i%4])}
+      }
+      g.restore()}}
+  g.restore()}
 // ---------- Wege ----------
 function strokeRoads(g,segs){g.save();g.lineCap='round';g.lineJoin='round';
   const by=l=>segs.filter(s=>s.lv===l);
