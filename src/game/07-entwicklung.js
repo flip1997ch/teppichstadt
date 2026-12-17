@@ -21,7 +21,7 @@ function fitsBox(Bx,self){
   for(const [px,py] of cs)if(isWater(px,py,2)||isRock(px,py,3))return false;
   if(onHill(Bx.x,Bx.y)&&!(mk&&hyp(mk.x-Bx.x,mk.y-Bx.y)<260))return false;
   for(const b of blds){if(b===self)continue;const o=boxOf(b);if(hyp(o.x-Bx.x,o.y-Bx.y)>r+hyp(o.w,o.d)/2+gap)continue;if(b.poly){if(polyBoxHit(b.poly,Bx,gap))return false;continue}if(boxHit(Bx,o,gap))return false}
-  for(const e of edges){const lim=HW[e.lv]+(e.lv>=2?6:1);if(roadInBox(e,Bx,lim))return false}
+  for(const e of edges){const lim=HW[e.lv]+(e.lv>=2?SWGAP-1:1);if(roadInBox(e,Bx,lim))return false}
   if(rails)for(const [px,py] of cs)if(nearestOn(rails.pts,rails.cum,px,py).d<11)return false;
   for(const n of nodes)if(n.k==='R'&&hyp(n.x-Bx.x,n.y-Bx.y)<r+RR(n)+40){const R=RR(n)+5;for(const [px,py] of cs)if(hyp(px-n.x,py-n.y)<R)return false;if(hyp(Bx.x-n.x,Bx.y-n.y)<R+4)return false}
   for(const f of fields)if(hyp(f.x-Bx.x,f.y-Bx.y)<Math.max(f.w,f.h)*.5+r*.8)return false;
@@ -39,11 +39,11 @@ function fits(x,y,r,self){
   for(const f of fields)if(hyp(f.x-x,f.y-y)<Math.max(f.w,f.h)*.5+r)return false;
   return true;
 }
-function lot(e,s,side,r,extra=0){const p=at(e.pts,e.cum,s),off=HW[e.lv]+(e.lv>=2?7:2)+r+extra;return[p[0]-p[3]*off*side,p[1]+p[2]*off*side,p[0],p[1]]}
+function lot(e,s,side,r,extra=0){const p=at(e.pts,e.cum,s),off=HW[e.lv]+(e.lv>=2?SWGAP:2)+r+extra;return[p[0]-p[3]*off*side,p[1]+p[2]*off*side,p[0],p[1]]}
 function hubEdges(){return edges.filter(e=>hub.has(compOf.get(e.a)))}
 function findLot(t,HE,mkt){let bestL=null;
   for(let k=0;k<200;k++){const e=HE[ri(HE.length)];if(e.len<30)continue;const s=rnd(12,e.len-12),side=Math.random()<.5?1:-1,seed=Math.random()*1e4|0,r=rad({t,lv:1,seed});
-    if(t==='T'&&e.lv<3)continue;const [bw,bd]=sz({t,lv:1,seed}),[x,y,ax,ay]=lot(e,s,side,bd/2,HW[3]+7-HW[e.lv]-(e.lv>=2?7:2)),dd=hyp(x-mkt.x,y-mkt.y);if(dd>(t==='T'||t==='SA'?400:t==='E'||t==='G'||t==='P'?260:t==='A'?220+msFail*25:170)||(t==='SA'&&dd<140)||!fitsBox({x,y,w:bw,d:bd,rot:Math.atan2(ay-y,ax-x)+Math.PI/2}))continue;
+    if(t==='T'&&e.lv<3)continue;const [bw,bd]=sz({t,lv:1,seed}),[x,y,ax,ay]=lot(e,s,side,bd/2,HW[3]+7-HW[e.lv]-(e.lv>=2?SWGAP:2)),dd=hyp(x-mkt.x,y-mkt.y);if(dd>(t==='T'||t==='SA'?400:t==='E'||t==='G'||t==='P'?260:t==='A'?220+msFail*25:170)||(t==='SA'&&dd<140)||!fitsBox({x,y,w:bw,d:bd,rot:Math.atan2(ay-y,ax-x)+Math.PI/2}))continue;
     if(!bestL||dd<bestL.dd)bestL={x,y,ax,ay,seed,r,dd}}
   return bestL}
 function develop(){
@@ -110,7 +110,7 @@ function develop(){
 }
 /* Nachbarhäuser im Zentrum verschmelzen zu einem Stadtblock */
 /* Platz für einen Ausbau (b.lv schon erhöht): erst normal, dann tiefer, dann ±12 px entlang der Strasse; mit Schule darf ein angrenzendes kleines Haus übernommen werden */
-function upSpot(b,eat){const e=b.acc&&EM.get(b.acc.e);if(!e)return null;const [bw,bd]=sz(b),r=bd/2,q=nearestOn(e.pts,e.cum,b.x,b.y),base=HW[e.lv]+(e.lv>=2?7:2)+r+(b.back?Math.max(0,q.d-HW[e.lv]-(e.lv>=2?7:2)-r):0);
+function upSpot(b,eat){const e=b.acc&&EM.get(b.acc.e);if(!e)return null;const [bw,bd]=sz(b),r=bd/2,q=nearestOn(e.pts,e.cum,b.x,b.y),base=HW[e.lv]+(e.lv>=2?SWGAP:2)+r+(b.back?Math.max(0,q.d-HW[e.lv]-(e.lv>=2?SWGAP:2)-r):0);
   const p0=at(e.pts,e.cum,q.s),side=Math.sign((b.x-p0[0])*-p0[3]+(b.y-p0[1])*p0[2])||1;
   const spot=(ds,db)=>{const p=at(e.pts,e.cum,clamp(q.s+ds,0,e.len)),off=base+db;return{x:p[0]-p[3]*off*side,y:p[1]+p[2]*off*side}};
   const box=o=>({x:o.x,y:o.y,w:bw,d:bd,rot:b.a+Math.PI/2});
@@ -130,7 +130,7 @@ function tryMerge(mkt){
   const s0=grp[0].s-grp[0].w/2,s1=grp[grp.length-1].s+grp[grp.length-1].w/2;if(s0<10||s1>e.len-10)return 'end';
   const W=Math.min(150,s1-s0-2),sm=(s0+s1)/2,p=at(e.pts,e.cum,sm),side=me.side,md=Math.max(...grp.map(i=>i.d));
   const ids=new Set(grp.map(i=>i.o.id)),keep=blds;blds=blds.filter(o=>!ids.has(o.id));let ok=false,x,y,rot,D;
-  for(const dd of [md+2,md,Math.min(...grp.map(i=>i.d)),26]){D=clamp(dd,24,46);const off=HW[e.lv]+(e.lv>=2?7:2)+D/2;x=p[0]-p[3]*off*side;y=p[1]+p[2]*off*side;rot=Math.atan2(p[1]-y,p[0]-x)+Math.PI/2;
+  for(const dd of [md+2,md,Math.min(...grp.map(i=>i.d)),26]){D=clamp(dd,24,46);const off=HW[e.lv]+(e.lv>=2?SWGAP:2)+D/2;x=p[0]-p[3]*off*side;y=p[1]+p[2]*off*side;rot=Math.atan2(p[1]-y,p[0]-x)+Math.PI/2;
     if(fitsBox({x,y,w:W,d:D,rot})){ok=true;break}if(fitsBox({x,y,w:W-6,d:D,rot})){ok=true;break}}
   blds=keep;if(!ok)return 'fit';
   const pop=grp.reduce((a,i)=>a+POP[i.o.lv],0);
@@ -140,7 +140,7 @@ function tryMerge(mkt){
 /* Der Markt wächst in Stufen: Dorfmarkt, Marktplatz, Stadtplatz */
 function mktBox(m,lv){
   const e=m.acc&&EM.get(m.acc.e);if(!e)return null;const [w,d]=sz({t:'M',lv,seed:m.seed}),q=nearestOn(e.pts,e.cum,m.x,m.y),p=at(e.pts,e.cum,q.s),side=Math.sign((m.x-p[0])*-p[3]+(m.y-p[1])*p[2])||1;
-  const off=HW[e.lv]+(e.lv>=2?7:2)+d/2;return {x:p[0]-p[3]*off*side,y:p[1]+p[2]*off*side,w,d,rot:m.a+Math.PI/2}}
+  const off=HW[e.lv]+(e.lv>=2?SWGAP:2)+d/2;return {x:p[0]-p[3]*off*side,y:p[1]+p[2]*off*side,w,d,rot:m.a+Math.PI/2}}
 /* Reservefläche für den künftigen Stadtplatz: Häuser bauen dort nicht */
 function mktReserve(){const m=byId(G.market);if(!m||m.lv>=3||!m.acc)return null;const k=m.acc.e+':'+Math.round(m.acc.s)+':'+m.lv;if(m._rk!==k){m._rk=k;m._rb=mktBox(m,3)}return m._rb}
 function growMarket(m){if(m.lv>=3)return;
@@ -247,3 +247,11 @@ function placeMarketSite(HE,fs,typ='M'){
     if(best){const m=mkB(typ,best[0],best[1]);m.seed=1;m.a=Math.atan2(best[3]-best[1],best[2]-best[0]);m.fixedA=true;blds.push(m);{const B=boxOf(m);fieldsFix(f=>fieldHitBox(f,B,2),[B])}if(typ==='M')G.mSite=m.id;clearTrees(m.x,m.y,52);poof(m.x,m.y,1);netDirty=true;return m}
     return null
   }
+/* Einmalig für ältere Spielstände: Häuser, die in den Gehweg ragen, ein Stück von der Strasse wegrücken (nur wenn Platz ist) */
+function swNudge(){let n=0;
+  for(const b of blds){if(!'RCIBKEATPG'.includes(b.t)||b.cons||b.poly||b.merging||!b.acc)continue;const e=EM.get(b.acc.e);if(!e||e.lv<2)continue;
+    const [bw,bd]=sz(b),q=nearestOn(e.pts,e.cum,b.x,b.y),def=HW[e.lv]+SWGAP-(q.d-bd/2);if(def<.8||def>14)continue;
+    const p=at(e.pts,e.cum,q.s),side=Math.sign((b.x-p[0])*-p[3]+(b.y-p[1])*p[2])||1,bx=boxOf(b);
+    for(const k of [1,.7,.4]){const x=b.x-p[3]*def*k*side,y=b.y+p[2]*def*k*side,nb={x,y,w:bx.w,d:bx.d,rot:bx.rot};
+      if(fitsBox(nb,b)){b.x=x;b.y=y;n++;markB(b);break}}}
+  if(n)netDirty=true}
