@@ -64,9 +64,14 @@ function hofBuy(b,id){const u=HOF_UP.find(q=>q.id===id);if(!u||hofHas(b,id))retu
   if(!hofFit(b)){snd('fehler');toast('Rund um den Hof ist zu wenig Platz für den Ausbau. Verlege Wege oder Häuser direkt am Hof, dann klappt es.');return}
   money-=u.p;markB(b);hofUps(b).push(id);b.lv=hofLv(b);markB(b);netDirty=true;poof(b.x,b.y,1);snd('upgrade',{x:b.x,y:b.y,spieler:true});
   toast(`${HOF_N[id]} gebaut: ${u.w}.`);save();hmUpdate()}
+/* Linksklick/Tippen: Traktor sofort losschicken. Das Menü öffnet sich per Rechtsklick, auf Touch durch langes Drücken. */
+function hofClick(b){if(hofReady(b)&&hofSend(b,true)){snd('klick');return}
+  if(hofCar(b))return;
+  if(!linked(b))toast('Dieser Hof ist noch nicht mit der Anlegestelle oder dem Markt verbunden.');
+  else tipOnce('hofmenu',MOB?'Noch keine Ernte bereit. Halte den Hof gedrückt, um das Hof-Menü zu öffnen.':'Noch keine Ernte bereit. Rechtsklick auf den Hof öffnet das Hof-Menü.',30)}
 /* Menü am Hof */
 let hmSel=null;const hmEl=$('hm');
-function openFarmMenu(b,cx,cy){closeRoadMenu();if(hofReady(b)&&hofSend(b,true))snd('klick');hmSel=b;hmUpdate();hmEl.style.display='block';
+function openFarmMenu(b,cx,cy){closeRoadMenu();hmSel=b;hmUpdate();hmEl.style.display='block';
   const w=hmEl.offsetWidth,h=hmEl.offsetHeight;hmEl.style.left=Math.max(8,Math.min(innerWidth-w-8,cx+14))+'px';hmEl.style.top=Math.max(8,Math.min(innerHeight-h-8,cy+14))+'px';tip.style.display='none';snd('klick')}
 function closeFarmMenu(){hmSel=null;hmEl.style.display='none'}
 function hmUpdate(){const b=hmSel;if(!b)return;if(!blds.includes(b)){closeFarmMenu();return}
