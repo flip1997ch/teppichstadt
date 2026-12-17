@@ -243,3 +243,11 @@ body.menu .glass,body.menu #toasts{visibility:hidden}
 #menu .mrow label{font-size:13px;color:var(--mute)}
 #menu .mrow input{flex:1;min-width:0;accent-color:var(--acc)}
 #menu .go{justify-content:center;margin-top:4px;background:rgba(255,255,255,.14)!important;color:var(--ink)!important}
+/* Tutorial */
+#tut{position:fixed;right:16px;bottom:96px;width:300px;padding:14px 16px;display:none;gap:4px;z-index:4;font-size:13.5px;line-height:1.45;color:#c9ced3}
+#tut.on{display:grid}#tut small{color:var(--mute);font-size:11.5px}#tut b#tutT{color:var(--ink);font-size:15px}#tut p{margin:2px 0 6px}#tut p b{color:var(--ink)}
+#tut .tb{display:flex;justify-content:space-between;align-items:center;gap:8px}#tut .tb button:not(.go){background:none;border:0;color:var(--mute);font-size:12.5px;cursor:pointer;padding:8px 4px}#tut .tb .go{margin-left:auto;min-height:36px}
+#help .go#tutHelp{justify-self:start;background:#f0b429!important;color:#1d1606!important}
+.tutHi{animation:tutP 1.6s ease-in-out infinite}@keyframes tutP{50%{box-shadow:0 0 0 4px rgba(240,180,41,.55)}}
+@media (prefers-reduced-motion:reduce){.tutHi{animation:none;box-shadow:0 0 0 3px rgba(240,180,41,.7)}}
+@media (max-height:520px){#tut{right:10px;bottom:68px;width:min(280px,42vw);padding:10px 12px;font-size:12.5px}}

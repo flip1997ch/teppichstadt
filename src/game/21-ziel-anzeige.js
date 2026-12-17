@@ -38,6 +38,7 @@ const tipLast={},tipN={},TIPGAP=[0,180,600];
 /* jeder Tipp höchstens 3x pro Sitzung, Abstand wächst (erster Abstand = every, dann 3 und 10 min) */
 function tipOnce(k,txt,every){if(now<1.5)return;const n=tipN[k]||0;if(n>=3)return;const t=tipLast[k];if(t!==undefined&&now-t<(n===1?(every||45):TIPGAP[n]))return;tipLast[k]=now;tipN[k]=n+1;toast(txt)}
 function tipsUI(pop,lf){
+  if(G.tut>=0&&tutEl&&tutEl.classList.contains('on'))return;
   if(!G.firstDel){if(!lf)tipOnce('first',(MOB?'Tippe unten auf «Feldweg» und zieh mit dem Finger':'Zieh mit gedrückter Maus')+' einen Feldweg vom Bauernhof zur Anlegestelle am Fluss. Jede Lieferung bringt Geld, bis dein Gemeindehaus steht.',45);return}
   if(!G.market&&!G.civic&&!msSite()&&lf<3)tipOnce('farms',`Verbinde weitere Höfe. Bei 3 verbundenen Höfen entsteht das Gemeindehaus (${Math.min(lf,3)} von 3).`,90);
   if(G.civic&&!G.market&&!G.mBuy&&!msSite()&&(G.ms||[]).includes('A'))tipOnce('mbuy',`Das Gemeindehaus steht. Kaufe jetzt den Dorfmarkt (${MKT_PREIS}): Tippe auf die Schaltfläche unter dem Ziel. Steuern sammelst du mit einem Klick aufs Gemeindehaus.`,120);
@@ -53,7 +54,7 @@ function ui(){
   $('sMon').textContent=fr(money);$('sPop').textContent=pop.toLocaleString('de-CH');
   hudPills(pop,lf,fs);
   if(ep!==lastEp){if(lastEp>=0&&ep>lastEp&&ep===1)toast('Aus dem Einzelhof wird ein Weiler.');if(lastEp>=0&&ep===4)toast('Dein Ort ist jetzt eine Stadt.');lastEp=ep;try{window.SND&&SND.setEpoche(ep)}catch(e){}}
-  goalUI(pop,lf,ep);tipsUI(pop,lf);
+  goalUI(pop,lf,ep);tutUI(pop,lf);tipsUI(pop,lf);
   {const mb=$('mkBuy'),show=!G.market&&!G.mBuy&&!msSite()&&(G.ms||[]).includes('A');mb.hidden=!show;if(show){mb.textContent=`Dorfmarkt kaufen · ${fr(MKT_PREIS)}`;mb.disabled=money<MKT_PREIS}}
   toolBtns.forEach(b=>{const t=+b.dataset.t,o=isOpen(t);b.classList.toggle('lock',!o);b.setAttribute('aria-disabled',String(!o));const tx=b.querySelector('.tipx');if(tx)tx.textContent=o?TOOLTIP[t]:lockWhy(t)});
   if(A&&!window.__icDone){window.__icDone=1;hudIcons()}
