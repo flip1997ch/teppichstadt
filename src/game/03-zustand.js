@@ -99,7 +99,7 @@ function newMap(seed,size){
 function mkB(t,x,y){return{id:bid++,t,lv:1,x,y,a:0,col:ri(6),del:0,born:now,rt:RNG(),cargo:0,acc:null,g:.7,seed:RNG()*1e4|0}}
 const SUBT={baeckerei:'BA',metzgerei:'ME',supermarkt:'UH'};
 const SL=[0,1,3,4],artT=b=>b.sub&&A?SUBT[b.sub]:b.t==='D'&&b.lv>=2&&A?'H':b.t,artL=b=>b.sub&&A?1:b.t==='F'&&A?Math.min(b.lv,A.variants&&A.variants('F',3)?3:2):b.t==='S'&&A?SL[Math.min(3,b.lv)]:b.t==='HF'&&A?(A.variants&&A.variants('HF',2)?Math.min(2,b.lv):1):b.lv;
-const sz=b=>{if(b.t==='X')return[b.w||60,b.d||36];if(b.poly&&b.pw)return[b.pw,b.pd];if(A&&A.size)try{return A.size(artT(b),artL(b),b.seed)}catch(e){}return SIZE[b.t][Math.min(b.lv,SIZE[b.t].length)-1]};
+const sz=b=>{if(b.t==='X')return[b.w||60,b.d||36];if(b.t==='F'&&b.fu&&A&&A.FARM_UP)return[A.FARM_UP.w,A.FARM_UP.h];if(b.poly&&b.pw)return[b.pw,b.pd];if(A&&A.size)try{return A.size(artT(b),artL(b),b.seed)}catch(e){}return SIZE[b.t][Math.min(b.lv,SIZE[b.t].length)-1]};
 const rad=b=>{const [w,d]=sz(b);return hyp(w,d)/2*.85};
 function clearTrees(x,y,r){const n=trees.length;trees=trees.filter(t=>hyp(t.x-x,t.y-y)>r+t.r*.5);if(trees.length!==n)markR(x,y,r+20)}
 function farmOk(x,y){if(x<60||y<60||x>WW-60||y>HH-60||isWater(x,y,60)||isRock(x,y,70)||onHill(x,y))return false;

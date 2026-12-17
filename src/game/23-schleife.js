@@ -5,7 +5,7 @@ calcNet();for(const n of nodes)if(n.k==='R')ringClear(n,true);calcNet();resolveO
 let prevT=performance.now(),devAcc=0,saveAcc=0,uiAcc=0,ambAcc=0;
 /* Leistung: Bildzeiten messen, bei Ruckeln Auflösung stufenweise senken, Taste F zeigt Messwerte */
 let pfL=0,pfF=[],pfR=[],pfAcc=0,pfShow=false,pfMsg=false,pfGpu=null;const DPRMIN=Math.max(.75,DPR0*.5);
-function setDpr(v){v=Math.round(v*100)/100;if(v===dpr)return;dpr=v;onResize();dirty=true}
+function setDpr(v){v=Math.round(v*100)/100;if(v===dpr)return;dpr=v;onResize()}
 function perfTick(ts,rms){const d=pfL?ts-pfL:16;pfL=ts;if(document.hidden||d>250)return;pfF.push(d);pfR.push(rms);if(pfF.length>150){pfF.shift();pfR.shift()}
   pfAcc+=d;if(pfAcc<2000)return;pfAcc=0;const f=pfF.slice().sort((a,b)=>a-b),med=f[f.length>>1];
   if(f.length>=60&&med>26&&dpr>DPRMIN+.01&&!sJob){setDpr(Math.max(DPRMIN,dpr-.25));pfF=[];pfR=[];
@@ -40,7 +40,7 @@ function frame(ts){
     }
     saveAcc+=dt;if(saveAcc>8){saveAcc=0;save()}
   }
-  uiAcc+=dt;if(uiAcc>.25){uiAcc=0;ui()}
+  uiAcc+=dt;if(uiAcc>.25){uiAcc=0;ui();hmUpdate();for(const b of blds)if(b._fitLater&&!netDirty){delete b._fitLater;hofFit(b)}}
   ambAcc+=dt;if(ambAcc>.5){ambAcc=0;ambience()}
   {const t0=performance.now();render();perfTick(ts,performance.now()-t0)}if(DBGT&&dbgT)dbgDraw();requestAnimationFrame(frame);
 }

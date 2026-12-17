@@ -64,7 +64,7 @@ function commitStroke(plan,lv){
     const ids=new Set(plan.list.map(e=>e.id));
     for(const b of blds){if(!b.acc||!ids.has(b.acc.e)||b.t==='F'||b.t==='D')continue;const e=EM.get(b.acc.e),r=rad(b),q=nearestOn(e.pts,e.cum,b.x,b.y);
       if(q.d>=HW[lv]+r-1)continue;const p=at(e.pts,e.cum,q.s),side=Math.sign((b.x-p[0])*-p[3]+(b.y-p[1])*p[2])||1,off=HW[lv]+5+r;
-      const nx=p[0]-p[3]*off*side,ny=p[1]+p[2]*off*side;if(fits(nx,ny,r*.8,b)){b.x=nx;b.y=ny;b.acc=null}else if('RCIBX'.includes(b.t)&&!b.sub){blds=blds.filter(o=>o!==b);poof(b.x,b.y,0)}}money-=plan.cost;snd('upgrade',{spieler:true});for(const e of plan.list){const m=at(e.pts,e.cum,e.len/2);poof(m[0],m[1],1)}dirty=netDirty=true;return}
+      const nx=p[0]-p[3]*off*side,ny=p[1]+p[2]*off*side;if(fits(nx,ny,r*.8,b)){b.x=nx;b.y=ny;b.acc=null}else if('RCIBX'.includes(b.t)&&!b.sub){blds=blds.filter(o=>o!==b);poof(b.x,b.y,0)}}money-=plan.cost;snd('upgrade',{spieler:true});for(const e of plan.list){const m=at(e.pts,e.cum,e.len/2);poof(m[0],m[1],1)}netDirty=true;return}
   let pts=plan.pts;
   // Anfang und Ende andocken
   const ends=[];
@@ -106,11 +106,11 @@ function commitStroke(plan,lv){
   // Bäume und Felder weichen
   const hw=HW[lv];
   trees=trees.filter(t=>nearestOn(pts,c0,t.x,t.y).d>hw+t.r*.4);
-  fields=fields.filter(f=>nearestOn(pts,c0,f.x,f.y).d>hw+Math.min(f.w,f.h)*.45);
+  fields=fields.filter(f=>{const k=nearestOn(pts,c0,f.x,f.y).d>hw+Math.min(f.w,f.h)*.45;if(!k)markR(f.x,f.y,Math.max(f.w,f.h)/2+12);return k});
   cows=cows.filter(c=>fields.includes(c.fl));
   for(let k=0;k<pts.length;k+=4)if(Math.random()<.5)parts.push({x:pts[k][0],y:pts[k][1],t:-k*.004,k:2});
   snd('weg',{stufe:lv,laenge:Ltot});
-  dirty=netDirty=true;
+  netDirty=true;
 }
 /* Gebäude, die ein Kreisel überdecken würde, rücken nach aussen oder weichen */
 function ringClear(n,apply){
@@ -141,13 +141,13 @@ function placeCtrl(x,y){
   n=pickNode(x,y,8);if(n){money-=c;n.k=k;n.t=0;if(k==='R')ringClear(n,true);poof(n.x,n.y,1)}else toast('Die Kreuzung ist gebaut, das Element passte aber nicht. Klicke nochmals auf die Kreuzung.');calcNet();rerouteAll();dirty=true;
 }
 function demolishAt(x,y){
-  const b=pickB(x,y);if(b&&'RCIBX'.includes(b.t)&&!b.sub){if(b.cons&&b.cons.merge){const ids=new Set(b.cons.merge);for(const o of blds)if(ids.has(o.id))o.merging=false}blds=blds.filter(o=>o!==b);cars=cars.filter(c=>c.dst!==b&&c.src!==b);poof(b.x,b.y,0);snd('abriss');dirty=netDirty=true;return true}
+  const b=pickB(x,y);if(b&&'RCIBX'.includes(b.t)&&!b.sub){if(b.cons&&b.cons.merge){const ids=new Set(b.cons.merge);for(const o of blds)if(ids.has(o.id))o.merging=false}blds=blds.filter(o=>o!==b);cars=cars.filter(c=>c.dst!==b&&c.src!==b);poof(b.x,b.y,0);snd('abriss');netDirty=true;return true}
   const q=nearEdge(x,y,12);
   if(q){const e=q.e,w=waterLen(e.pts);money+=Math.floor(((e.len-w)+w*3)*PXCOST[e.lv]*.5);
     delEdge(e);cars=cars.filter(c=>{if(c.legs.some(L=>L.e===e.id)){poof(c.dx,c.dy,0);return false}return true});
     for(const id of [e.a,e.b]){const n=NM.get(id);if(n&&deg(n)===0){nodes=nodes.filter(o=>o!==n);NM.delete(id)}}
     for(let k=0;k<e.pts.length;k+=3)parts.push({x:e.pts[k][0],y:e.pts[k][1],t:-k*.003,k:0});
-    mergeDeg2();snd('abriss');dirty=netDirty=true;return true}
+    mergeDeg2();snd('abriss');netDirty=true;return true}
   const hit=trees.filter(t=>hyp(t.x-x,t.y-y)<t.r+4);if(hit.length){const hs=new Set(hit);trees=trees.filter(o=>!hs.has(o));for(const t of hit)poof(t.x,t.y,0);snd('abriss');markR(x,y,52);return true} // im Wald überlappen Bäume: alle unter dem Klick fällen
   const k=rockAt(x,y);if(k){const c=rockCost(k);if(money<c){snd('fehler');toast(`Für diesen Stein fehlen noch ${fr(c-money)}.`);return true}
     money-=c;rocks.splice(rocks.indexOf(k),1);poof(k.x,k.y,0);snd('abriss');floats.push({x:k.x,y:k.y-8,s:'-'+c,t:0});terrLocal(k.x,k.y,k.r+12);return true}
@@ -185,8 +185,31 @@ function calcNet(){
   hub=new Set;for(const k of ['dock','market','station','station2','mSite']){const b=byId(G[k]);if(b&&b.acc)hub.add(compOf.get(EM.get(b.acc.e).a))}
   calcXings();netDirty=false;
   const sig=edges.map(e=>e.id+':'+e.lv+':'+e.pts.length).join()+'|'+nodes.map(n=>n.k||'').join('')+'|'+(rails?rails.len|0:0);
-  if(sig!==lastSig){lastSig=sig;dirty=true}else for(const b of blds){const k=b.acc?b.acc.x+','+b.acc.y:'';if(oldAcc.get(b.id)!==k){markB(b);if(oldAcc.get(b.id)){const [ox,oy]=oldAcc.get(b.id).split(',').map(Number);markR(ox,oy,10)}}}
+  if(sig!==lastSig)lastSig=sig;if(!netLocal())dirty=true;
+  for(const b of blds){const k=b.acc?b.acc.x+','+b.acc.y:'';if(oldAcc.get(b.id)!==k){markB(b);if(oldAcc.get(b.id)){const [ox,oy]=oldAcc.get(b.id).split(',').map(Number);markR(ox,oy,10)}}}
 }
+/* Nach Wegänderungen nur die betroffenen Bereiche neu zeichnen statt der ganzen Karte (Ruckler beim Fertigbauen) */
+let netSnap=null;
+function netLocal(){const cur=new Map,ns=new Map;for(const e of edges)cur.set(e.id,e.lv+':'+e.pts.length+':'+Math.round(e.len)+':'+Math.round(e.pts[0][0])+','+Math.round(e.pts[0][1]));
+  for(const n of nodes)ns.set(n.id,(n.k||'')+':'+(adj.get(n.id)||[]).length);
+  const bs=new Map,bb=new Map;for(const b of blds){bs.set(b.id,b.t+b.lv+(b.sub||'')+':'+Math.round(b.x)+','+Math.round(b.y)+':'+(b.poly?b.poly.length:0)+(b.cons?'c':'')+(b.merging?'m':''));bb.set(b.id,bbox(b))}
+  const old=netSnap;netSnap={cur,ns,bs,bb,box:new Map(edges.map(e=>[e.id,ebox(e)])),np:new Map(nodes.map(n=>[n.id,[n.x,n.y]]))};
+  if(!old||dirty||terrDirty)return false;const R=[];
+  for(const [id,k] of cur)if(old.cur.get(id)!==k){R.push(netSnap.box.get(id));const b=old.box.get(id);if(b)R.push(b)}
+  for(const [id] of old.cur)if(!cur.has(id))R.push(old.box.get(id));
+  for(const [id,k] of ns)if(old.ns.get(id)!==k){const [x,y]=netSnap.np.get(id);R.push([x-70,y-70,x+70,y+70])}
+  for(const [id] of old.ns)if(!ns.has(id)){const [x,y]=old.np.get(id);R.push([x-70,y-70,x+70,y+70])}
+  for(const [id,k] of bs)if(old.bs.get(id)!==k){R.push(bb.get(id));const o=old.bb.get(id);if(o)R.push(o);
+    // Markt: Parzellen im Umkreis von 200 px hängen von seiner Lage ab
+    if(id===G.market){for(const q of[bb.get(id),o])if(q){const cx=(q[0]+q[2])/2,cy=(q[1]+q[3])/2;R.push([cx-240,cy-240,cx+240,cy+240])}}}
+  for(const [id] of old.bs)if(!bs.has(id))R.push(old.bb.get(id));
+  if(!R.length)return true;
+  // zusammenfassen, damit es wenige Rechtecke bleiben
+  const M=[];for(const r of R){let m=M.find(q=>q[0]<r[2]+40&&r[0]<q[2]+40&&q[1]<r[3]+40&&r[1]<q[3]+40);if(m){m[0]=Math.min(m[0],r[0]);m[1]=Math.min(m[1],r[1]);m[2]=Math.max(m[2],r[2]);m[3]=Math.max(m[3],r[3])}else M.push(r.slice())}
+  let area=0;for(const m of M)area+=(m[2]-m[0])*(m[3]-m[1]);if(M.length>12||area>WW*HH*.35)return false;
+  for(const m of M)dRects.push({x0:m[0],y0:m[1],x1:m[2],y1:m[3]});return true}
+function bbox(b){let r;if(b.poly){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of b.poly){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}return[x0-14,y0-14,x1+14,y1+14]}const [w,d]=sz(b);r=hyp(w,d)/2+(b.t==='D'?river.w/2+20:14);return[b.x-r,b.y-r,b.x+r,b.y+r]}
+function ebox(e){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of e.pts){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}const m=HW[3]+34;return[x0-m,y0-m,x1+m,y1+m]}
 const byId=id=>id?blds.find(b=>b.id===id):null;
 const linked=b=>!!(b&&b.acc&&EM.get(b.acc.e)&&hub.has(compOf.get(EM.get(b.acc.e).a)));
 const farms=()=>blds.filter(b=>b.t==='F');

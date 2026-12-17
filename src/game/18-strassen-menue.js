@@ -44,7 +44,7 @@ $('rmOk').onclick=()=>{const s=rmSel;if(!s||!s.pts||s.bl||money<s.cost)return;co
 $('rmX').onclick=closeRoadMenu;
 function endStroke(){if(!stroke)return;const pl=stroke.plan;
   {const r=stroke.raw,a=r[0],b=r[r.length-1];let span=0;for(const p of r)span=Math.max(span,hyp(p[0]-a[0],p[1]-a[1]));
-   if(span<6){const q=nearEdge(a[0],a[1],12);stroke=null;if(q&&stroke===null){openRoadMenu(q.e,lastPtr[0],lastPtr[1]);return}closeRoadMenu();return}}
+   if(span<6){const fb=pickB(a[0],a[1]);if(fb&&fb.t==='F'){stroke=null;openFarmMenu(fb,lastPtr[0],lastPtr[1]);return}const q=nearEdge(a[0],a[1],12);stroke=null;if(q&&stroke===null){openRoadMenu(q.e,lastPtr[0],lastPtr[1]);return}closeRoadMenu();return}}
   if(pl&&(pl.kind==='new'||pl.list.length)){if(pl.blocked){snd('fehler');toast(pl.blocked)}else if(money>=pl.cost){snapCars();commitStroke(pl,tool);if(netDirty)calcNet();remapSplits();rerouteAll();save()}else{snd('fehler');toast(`Dafür fehlen noch ${fr(pl.cost-money)}.`)}}
   stroke=null;tip.style.display='none'}
 cv.addEventListener('pointerup',e=>{if(e.button===0)endStroke()});

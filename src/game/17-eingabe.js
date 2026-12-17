@@ -19,7 +19,7 @@ function tipText(x,y){
     if(b.merging)s+='<br>Wird mit den Nachbarhäusern zu einem Stadtblock umgebaut.';
     if(b.t==='X'&&b.lv<2)s+=G.station?'<br>An einer Hauptstrasse nahe dem Zentrum wird daraus ein Hochhaus.':'<br>Mit der Eisenbahn kann daraus ein Hochhaus werden.';
     if(b.cons)s+=`<br>${b.cons.up?'Wird ausgebaut':'Baustelle'}: ${b.cons.got} von ${b.cons.need} Brett-Lieferungen.`+(b.needW&&now-b.needW<6?' Es fehlt Holz.':'')+(linked(b)?'':' Nicht mit dem Markt verbunden.');
-    if(b.t==='F')s+=linked(b)?`<br>Liefert Ernte, bisher ${b.del} Ladungen (${[0,'Traktor, 1','Traktor mit grossem Anhänger, 2','Lastwagen, 4'][Math.min(3,b.lv)]} pro Fahrt).`+(b.lv<2?` Ab 40 Ladungen wächst der Hof (${b.del} von 40).`:b.lv===2?` Ab 160 Ladungen und an einer Strasse wird er zum Grosshof (${b.del} von 160).`:''):'<br>Noch nicht verbunden. Zieh einen Weg bis nah an den Hof.';
+    if(b.t==='F')s+=linked(b)?`<br>1 Nahrung alle ${(1/hofRate(b)).toFixed(0)} s · ${hofUps(b).length} von ${HOF_UP.length} Ausbauten.<br>${MOB?'Antippen':'Klicken'} für Ausbauten.`:'<br>Verbinde den Hof mit einem Weg zum Markt.';
     if(b.t==='D')s+=b.acc?'<br>Schiffe holen hier die Ernte ab.':'<br>Zieh einen Weg bis nah an die Anlegestelle.';
     if(b.t==='M')s+='<br>Das Herz des Dorfes. Rundherum wachsen Häuser.';
     if(b.t==='S')s+='<br>Hier kommen Züge an. Werkstätten liefern hierher.';

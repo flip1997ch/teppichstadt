@@ -171,11 +171,12 @@ let dRects=[],lastSig='';
 function markR(x,y,r){dRects.push({x0:x-r,y0:y-r,x1:x+r,y1:y+r})}
 function markB(b){let r;if(b.t==='D'){r=Math.max(...sz(b))+river.w/2+20}else if(b.t==='X'){r=hyp(b.w||60,b.d||36)/2+12}else{const [w,d]=sz(b);r=hyp(w,d)/2+12}
   const R={x0:b.x-r,y0:b.y-r,x1:b.x+r,y1:b.y+r};if(b.acc){R.x0=Math.min(R.x0,b.acc.x-8);R.y0=Math.min(R.y0,b.acc.y-8);R.x1=Math.max(R.x1,b.acc.x+8);R.y1=Math.max(R.y1,b.acc.y+8)}dRects.push(R)}
-function incrOne(g,R,xf,src){src=src||tc;const W=R.x1-R.x0,H=R.y1-R.y0;g.save();xf();g.beginPath();g.rect(R.x0,R.y0,W,H);g.clip();g.clearRect(R.x0,R.y0,W,H);
+function incrOne(g,R0,xf,src,k=SS,ox=0,oy=0){src=src||tc;// Rechteck auf ganze Gerätepixel runden, sonst bleiben an den Clip-Kanten feine Linien
+  const R={x0:(Math.floor(R0.x0*k+ox)-ox)/k,y0:(Math.floor(R0.y0*k+oy)-oy)/k,x1:(Math.ceil(R0.x1*k+ox)-ox)/k,y1:(Math.ceil(R0.y1*k+oy)-oy)/k},W=R.x1-R.x0,H=R.y1-R.y0;g.save();xf();g.beginPath();g.rect(R.x0,R.y0,W,H);g.clip();g.clearRect(R.x0,R.y0,W,H);
   g.drawImage(src,R.x0*TS,R.y0*TS,W*TS,H*TS,R.x0,R.y0,W,H);staticBody(g,R);g.restore()}
 function drawIncr(){if(terrDirty||dRects.length>16){drawStatic();return}const bs=bridgeSegs;
   for(const r of dRects){const R={x0:Math.max(0,Math.floor(r.x0)),y0:Math.max(0,Math.floor(r.y0)),x1:Math.min(WW,Math.ceil(r.x1)),y1:Math.min(HH,Math.ceil(r.y1))};if(R.x1<=R.x0||R.y1<=R.y0)continue;
-    incrOne(sx,R,()=>sx.setTransform(SS,0,0,SS,0,0));if(svOK)incrOne(svx,R,()=>{svx.setTransform(1,0,0,1,0,0);camXf(svx,camR)})}
+    incrOne(sx,R,()=>sx.setTransform(SS,0,0,SS,0,0));if(svOK){const k=dpr*camR.z;incrOne(svx,R,()=>{svx.setTransform(1,0,0,1,0,0);camXf(svx,camR)},tc,k,-camR.x*k,-camR.y*k)}}
   bridgeSegs=bs}
 function drawStatic(){if(terrDirty)drawTerrain();sx.setTransform(1,0,0,1,0,0);sx.clearRect(0,0,st.width,st.height);sx.drawImage(tc,0,0,st.width,st.height);sx.setTransform(SS,0,0,SS,0,0);staticBody(sx);svOK=false}
 function drawSharp(){if(terrDirty)drawTerrain();camR.z=cam.z;camR.x=cam.x;camR.y=cam.y;svx.setTransform(1,0,0,1,0,0);svx.clearRect(0,0,sv.width,sv.height);camXf(svx,camR);svx.drawImage(tc,0,0,WW,HH);const vz=Math.max(cam.z,1e-3);staticBody(svx,{x0:cam.x-40,y0:cam.y-40,x1:cam.x+VW/vz+40,y1:cam.y+VH/vz+40});svOK=true}
@@ -245,6 +246,7 @@ function drawB(g,b,sc){
   const [w,d]=sz(b),lv=b.lv,rot=b.a+Math.PI/2;
   if(A){
     if(b.t==='M'&&b.poly){drawPlaza(g,b,sc);return}
+    if(b.t==='F'&&b.fu&&A.farmUp){g.save();g.translate(b.x,b.y);g.rotate(rot);g.scale(sc,sc);A.farmUp(g,{ups:hofUps(b),seed:b.seed,a:rot});g.restore();return}
     if(b.t==='D'&&b.lv>=2){const q=nearestOn(river,river.cum,b.x,b.y),pa=Math.atan2(q.y-b.y,q.x-b.x),k=Math.max(0,q.d-river.w/2),bx=b.x+Math.cos(pa)*k,by=b.y+Math.sin(pa)*k;
       g.save();g.translate(bx,by);g.rotate(pa-Math.PI/2);g.scale(sc,sc);A.building(g,'H',b.lv,b.seed,pa-Math.PI/2);g.restore();return}
     if(b.t==='D'){const q=nearestOn(river,river.cum,b.x,b.y),pa=Math.atan2(q.y-b.y,q.x-b.x),bx=b.x+Math.cos(pa)*(d/2),by=b.y+Math.sin(pa)*(d/2);
@@ -314,7 +316,7 @@ function render(){
   else for(const c of cows){ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a);ctx.fillStyle='#0002';ctx.fillRect(-3,-1.5,8,5);ctx.fillStyle='#fafafa';ctx.fillRect(-4,-2.5,8,5);ctx.fillStyle='#333';ctx.fillRect(-2,-2.5,2.5,2);ctx.fillRect(1,.5,2,2);ctx.fillStyle='#f0c8b8';ctx.fillRect(4,-1.5,2,3);ctx.restore()}
   if(!A)for(const p of peds){ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,1.8,0,7);ctx.fill()}
   for(const b of blds)if((b.t==='F'||b.t==='I'||(b.t==='R'&&b.lv<3&&b.rt<.45))&&(b.seed%97)/97<Math.min(1,.5*SMF)){const ph=(now*.35+b.seed%100/100)%1;
-    const chs=A?A.chimney(artT(b),artL(b),b.seed):null,ch=chs&&chs.length?chs[0]:null;if(A&&!ch)continue;
+    const chs=A?(b.t==='F'&&b.fu&&A.farmUp?[[-14,-30]]:A.chimney(artT(b),artL(b),b.seed)):null,ch=chs&&chs.length?chs[0]:null;if(A&&!ch)continue;
     const [w,d]=sz(b),lx=ch?ch[0]:w*.2,ly=ch?ch[1]:-d*.35,rot=b.a+Math.PI/2,x=b.x+lx*Math.cos(rot)-ly*Math.sin(rot),y=b.y+lx*Math.sin(rot)+ly*Math.cos(rot);
     if(A){ctx.save();ctx.translate(x,y);A.smoke(ctx,ph);ctx.restore()}else{ctx.fillStyle=`rgba(255,255,255,${.42*(1-ph)})`;ctx.beginPath();ctx.arc(x+ph*7,y-ph*13,2+ph*3.5,0,7);ctx.fill()}}
   if(boat&&A){const r=at(river,river.cum,boat.s),a=Math.atan2(r[3],r[2]),dk=byId(G.dock),sd=dk?(Math.sign((dk.x-r[0])*-r[3]+(dk.y-r[1])*r[2])||1):1;ctx.save();ctx.translate(r[0]-r[3]*8*sd,r[1]+r[2]*8*sd);/* auf der Stegseite */ctx.rotate(a);A.vehicle(ctx,boat.big?'freighter':'boat',{load:boat.sup?(boat.done?0:boat.big?8:4):boat.stop>0||boat.done?Math.min(boat.big?10:4,boat.load||0):0,a,cargo:boat.sup||'food',t:now,wake:!(boat.stop>0)});ctx.restore()}

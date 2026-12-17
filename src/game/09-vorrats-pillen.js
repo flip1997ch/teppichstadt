@@ -60,6 +60,6 @@ function closePop(){popOpen=null;const p=$('pop');if(p)p.hidden=true}
 function jumpTo(x,y){cam.z=Math.max(cam.z,Math.min(ZMAX,1.4));cam.x=x-VW/cam.z/2;cam.y=y-VH/cam.z/2;camMoved()}
 for(const b of document.querySelectorAll('.pill'))b.addEventListener('click',e=>{e.stopPropagation();openPop(b.dataset.k,b)});
 $('popX').onclick=closePop;$('popGo').onclick=()=>{if(popTarget){jumpTo(popTarget.x,popTarget.y);closePop()}};
-function farmBox(b){const [w,d]=A&&A.size?A.size('F',3,b.seed):[100,74];return{x:b.x,y:b.y,w,d,rot:b.a+Math.PI/2}}
+function farmBox(b){const [w,d]=A&&A.FARM_UP?[A.FARM_UP.w,A.FARM_UP.h]:A&&A.size?A.size('F',3,b.seed):[100,74];return{x:b.x,y:b.y,w,d,rot:b.a+Math.PI/2}}
 function farmRoom(b){const B=farmBox(b),cs=corners(B);for(const [px,py] of cs){if(px<4||py<4||px>WW-4||py>HH-4||isWater(px,py,2)||isRock(px,py,3))return false;for(const e of edges)if(nearestOn(e.pts,e.cum,px,py).d<HW[e.lv]+1)return false;if(rails&&nearestOn(rails.pts,rails.cum,px,py).d<12)return false}
   for(const o of blds)if(o!==b&&hyp(o.x-b.x,o.y-b.y)<rad(o)+hyp(B.w,B.d)/2&&boxHit(B,boxOf(o),2))return false;return true}
