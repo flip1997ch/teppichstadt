@@ -1,8 +1,8 @@
 /* ================= Ziel-Anzeige: Karte zeigt nur den nächsten Meilenstein; Tipps und Mangel als kurze Meldungen ================= */
 const GIC={pop:'<svg viewBox="0 0 12 12"><circle cx="6" cy="4" r="2"/><path d="M2.5 10.5a3.5 3.5 0 017 0"/></svg>',farm:'<svg viewBox="0 0 12 12"><path d="M2 10V5.5L6 2.5l4 3V10zM5 10V7.5h2V10"/></svg>',wood:'<svg viewBox="0 0 12 12"><path d="M2 8.5l8-5M2 5l5-3"/></svg>',time:'<svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.2"/><path d="M6 3.6V6l1.6 1"/></svg>',ok:'<svg viewBox="0 0 12 12"><path d="M3 6.2l2 2 4-4.4"/></svg>',key:'<svg viewBox="0 0 12 12"><path d="M3.5 7.5l5-5M7 2.5h1.5V4"/></svg>',road:'<svg viewBox="0 0 12 12"><path d="M4 11l1-10M8 11L7 1M6 2.5v1.5M6 6v1.5M6 9.5V11"/></svg>'};
-const MSUNL={M:'Strasse, Bäume, erste Häuser',K:'Kreisel und Ampeln',H2:'Boote bringen Nachschub',E:'Familienhäuser wachsen schneller',S1:'Hauptstrasse und Personenzüge',H3:'Frachtschiffe, mehr Nachschub',A:'Stadtblöcke und Verschmelzen',S2:'Längere Züge, mehr Zuzug',S3:'Noch längere Züge'};
+const MSUNL={M:'Strasse, Bäume, erste Häuser',K:'Kreisel und Ampeln',H2:'Boote bringen Nachschub',E:'Familienhäuser wachsen schneller',S1:'Hauptstrasse und Personenzüge',H3:'Frachtschiffe, mehr Nachschub',A:'Steuern: Geld aus dem Gemeindehaus',A2:'Mehr Steuern, grösseres Lager',A3:'Stadtblöcke, mehr Steuern',A4:'Mehr Steuern, grösseres Lager',A5:'Höchste Steuern',S2:'Längere Züge, mehr Zuzug',S3:'Noch längere Züge'};
 let msJust=null,gPicId='',gKey='';
-function msArt(id){const t=id[0],n=+(id.match(/\d/)||[1])[0];if(t==='S')return['S',[0,1,3,4][n]||1];if(t==='H')return['H',n];return[t,1]}
+function msArt(id){const t=id[0],n=+(id.match(/\d/)||[1])[0];if(t==='S')return['S',[0,1,3,4][n]||1];if(t==='H')return['H',n];if(t==='A')return['A',n];return[t,1]}
 function msPic(c,id){if(!A)return;const g=c.getContext('2d'),W=c.width,[t,l]=msArt(id);let w=60,h=60;try{[w,h]=A.size(t,l,3)}catch(e){}const s=Math.min(W*.82/w,W*.82/h,W/30);
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,W);try{A.ground(g,W,W,id.length*5)}catch(e){g.fillStyle='#93b866';g.fillRect(0,0,W,W)}if(t==='H'){g.fillStyle=(A.PAL&&A.PAL.water)||'#5aaee0';g.fillRect(0,W*.62,W,W)}
   g.save();g.translate(W/2,t==='H'?W*.62:W/2);g.scale(s,s);try{A.building(g,t,l,3,0)}catch(e){}g.restore()}
@@ -37,9 +37,10 @@ const tipLast={},tipN={},TIPGAP=[0,180,600];
 /* jeder Tipp höchstens 3x pro Sitzung, Abstand wächst (erster Abstand = every, dann 3 und 10 min) */
 function tipOnce(k,txt,every){if(now<1.5)return;const n=tipN[k]||0;if(n>=3)return;const t=tipLast[k];if(t!==undefined&&now-t<(n===1?(every||45):TIPGAP[n]))return;tipLast[k]=now;tipN[k]=n+1;toast(txt)}
 function tipsUI(pop,lf){
-  if(!G.firstDel){if(!lf)tipOnce('first',(MOB?'Tippe unten auf «Feldweg» und zieh mit dem Finger':'Zieh mit gedrückter Maus')+' einen Feldweg vom Bauernhof zur Anlegestelle am Fluss. Jede Lieferung bringt Geld.',45);return}
+  if(!G.firstDel){if(!lf)tipOnce('first',(MOB?'Tippe unten auf «Feldweg» und zieh mit dem Finger':'Zieh mit gedrückter Maus')+' einen Feldweg vom Bauernhof zur Anlegestelle am Fluss. Jede Lieferung bringt Geld, bis dein Gemeindehaus steht.',45);return}
   if(!G.market&&!msSite()&&lf<3)tipOnce('farms',`Verbinde weitere Höfe. Bei 3 verbundenen Höfen entsteht ein Dorfmarkt (${Math.min(lf,3)} von 3).`,90);
   {const b=msSite();if(b&&!b.acc)tipOnce('siteRoad','Verbinde die Baustelle mit einer Strasse, damit Bretter geliefert werden.',60)}
+  if(G.civic&&civic()){const cp=taxCap();if(cp>0&&(G.tax||0)>=cp*.98)tipOnce('taxfull','Das Gemeindehaus ist voll. Klicke darauf, um die Steuern einzusammeln.',120);else if((G.tax||0)>=40)tipOnce('tax','Im Gemeindehaus liegen Steuern bereit. Ein Klick sammelt sie ein.',180)}
   if(G.noLot>6)tipOnce('nolot','Rund um den Ort ist kein Platz mehr für neue Häuser. Zeichne neue Wege beim Ort.',120);
   if(G.market){const sf=now-(G.short.food||-99)<5,sw=now-(G.short.wood||-99)<5,hf=blds.filter(b=>b.t==='HF');
     if(sf)tipOnce('food','Es fehlt Nahrung für neue Häuser. Verbinde mehr Höfe mit dem Markt oder den Läden.',90);

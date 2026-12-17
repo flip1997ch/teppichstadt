@@ -45,7 +45,7 @@ function chainFor(k){const L=[];let fix='',tgt=null,sub='';const pop=popTotal();
     sub='Jedes neue Haus braucht Nahrung von den Höfen.'}
   else if(k==='people'){const nm=msNext(),L2=msLabel();L.push(['ok','Einwohner',String(pop)]);if(L2){L.push(['bad','Baustelle',L2.t]);fix=L2.long;tgt=L2.b}else if(nm){L.push(['idle',`Nächster Meilenstein`,`${nm.name} bei ${nm.pop}`])}
     sub=msCap()?'Bis der Meilenstein fertig ist, wächst die Stadt langsamer.':'Die Stadt wächst entlang deiner Wege.'}
-  else{L.push(['ok','Kasse',fr(money)]);L.push(['idle','Lieferungen',trips.toLocaleString('de-CH')]);sub='Jede Lieferung bringt Geld. Damit baust du Wege.'}
+  else{L.push(['ok','Kasse',fr(money)]);L.push(['idle','Lieferungen',trips.toLocaleString('de-CH')]);if(civic()){L.push(['idle','Steuern',`${fr(Math.round(taxRate()*60))} / Min.`]);L.push(['idle','Im Gemeindehaus',fr(Math.floor(G.tax||0))]);sub='Klicke aufs Gemeindehaus, um die Steuern einzusammeln.'}else sub=G.civic?'Das Gemeindehaus wird ausgebaut.':'Jede Lieferung bringt Geld, bis dein Gemeindehaus steht.'}
   return{L,fix,tgt,sub}}
 const lcount=a=>a.filter(linked).length;
 const POPN={people:'Einwohner',food:'Nahrung',wood:'Holz',money:'Geld'};

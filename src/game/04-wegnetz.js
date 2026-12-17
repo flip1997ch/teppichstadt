@@ -47,7 +47,7 @@ function planStroke(raw,lv){
   const up=upgradeTargets(raw,lv);
   if(up){const out={kind:'up',list:up,cost:upgradeCost(up,lv)},ids=new Set(up.map(e=>e.id));
     for(const b of blds){if(!b.acc||!ids.has(b.acc.e)||'RCIBFD'.includes(b.t)&&!b.sub)continue;const e=EM.get(b.acc.e),q=nearestOn(e.pts,e.cum,b.x,b.y);
-      if(q.d<HW[lv]+rad(b)-1){if(b.t!=='S'){const p=at(e.pts,e.cum,q.s),side=Math.sign((b.x-p[0])*-p[3]+(b.y-p[1])*p[2])||1,off=HW[lv]+5+rad(b),nx=p[0]-p[3]*off*side,ny=p[1]+p[2]*off*side;if(fits(nx,ny,rad(b)*.8,b))continue}out.blocked=`Für die breitere Strasse fehlt hier der Platz neben ${b.t==='S'?'dem Bahnhof':b.t==='M'?'dem Marktplatz':b.t==='K'?'der Kirche':b.t==='E'?'der Schule':b.t==='A'?'dem Rathaus':'diesem Gebäude'}.`;break}}
+      if(q.d<HW[lv]+rad(b)-1){if(b.t!=='S'){const p=at(e.pts,e.cum,q.s),side=Math.sign((b.x-p[0])*-p[3]+(b.y-p[1])*p[2])||1,off=HW[lv]+5+rad(b),nx=p[0]-p[3]*off*side,ny=p[1]+p[2]*off*side;if(fits(nx,ny,rad(b)*.8,b))continue}out.blocked=`Für die breitere Strasse fehlt hier der Platz neben ${b.t==='S'?'dem Bahnhof':b.t==='M'?'dem Marktplatz':b.t==='K'?'der Kirche':b.t==='E'?'der Schule':b.t==='A'?'dem Gemeindehaus':'diesem Gebäude'}.`;break}}
     return out}
   let pts=smooth(raw.map(p=>[clamp(p[0],6,WW-6),clamp(p[1],6,HH-6)]));const snap=snapEnds(pts);
   const c=cumOf(pts);if(c[c.length-1]<14)return null;

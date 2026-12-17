@@ -9,7 +9,7 @@ function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(!s||s.v!==3
   {const m=blds.find(b=>b.id===G.market&&b.t==='M');if(m){const B=boxOf(m);blds=blds.filter(o=>o===m||!'RCIBX'.includes(o.t)||o.sub||!boxHit(B,boxOf(o),-2))}}
   trees=s.trees;fields=s.fields;rails=s.rails?{pts:s.rails,cum:cumOf(s.rails)}:null;if(rails)rails.len=rails.cum[rails.cum.length-1];
   money=s.money;trips=s.trips;nid=s.nid;eid=s.eid;bid=s.bid;awayMs=s.savedAt?Date.now()-s.savedAt:0;
-  buildWater();loadRails();if(!G.fv){for(const b of blds)if(b.t==='F'&&b.lv>2)b.lv=2;G.fv=1}if(!G.hofv){for(const b of blds)if(b.t==='F'){const lv0=b.lv;hofMigrate(b);if(lv0>=2)b._fitLater=1}G.hofv=1}if(!G.res)G.res={food:G.market?20:0,wood:G.market?20:0};G.short={};
+  buildWater();loadRails();if(!G.fv){for(const b of blds)if(b.t==='F'&&b.lv>2)b.lv=2;G.fv=1}if(!G.hofv){for(const b of blds)if(b.t==='F'){const lv0=b.lv;hofMigrate(b);if(lv0>=2)b._fitLater=1}G.hofv=1}if(!G.civicV){G.civicV=1;const ah=blds.find(b=>b.t==='A');if(!G.ms)G.ms=[];if(ah&&!G.civic){G.civic=ah.id;G.tax=0;if(!ah.cons){for(const i of['A','A2','A3'])if(!G.ms.includes(i))G.ms.push(i);ah.lv=Math.max(ah.lv,3)}}else if(!ah)G.ms=G.ms.filter(i=>!/^A\d?$/.test(i))}if(!G.res)G.res={food:G.market?20:0,wood:G.market?20:0};G.short={};
   cows=[];for(const f of fields)if(Math.random()<.5)cows.push({f:f.f,fl:f,x:f.x,y:f.y,a:rnd(0,6),t:0});
   makeNoise();resetDyn();dirty=netDirty=true;return true}catch(e){console.warn(e);return false}}
 
