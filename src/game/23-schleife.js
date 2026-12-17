@@ -41,7 +41,7 @@ function frame(ts){
     }
     saveAcc+=dt;if(saveAcc>8){saveAcc=0;save()}
   }
-  uiAcc+=dt;if(uiAcc>.25){uiAcc=0;ui();hmUpdate();for(const b of blds)if(b._fitLater&&!netDirty){delete b._fitLater;hofFit(b)}if(G.swv!==2&&!netDirty&&edges.length){G.swv=2;swNudge()}}
+  uiAcc+=dt;if(uiAcc>.25){uiAcc=0;ui();hmUpdate();for(const b of blds)if(b._fitLater&&!netDirty){delete b._fitLater;hofFit(b)}if(G.swv!==4&&!netDirty&&edges.length){G.swv=4;swNudge()}}
   ambAcc+=dt;if(ambAcc>.5){ambAcc=0;ambience()}
   {const t0=performance.now();render();perfTick(ts,performance.now()-t0)}if(DBGT&&dbgT)dbgDraw();requestAnimationFrame(frame);
 }

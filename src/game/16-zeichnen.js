@@ -213,8 +213,8 @@ mk('uebergaenge');  // Zufahrten
 mk('zufahrten');  /* Betonstreifen: Lücke zwischen Gehweg-Rand und Hausfront wird grau gepflastert, folgt der Strassenkurve */
   g.fillStyle=g.strokeStyle='#cdc6b4';g.lineJoin='round';g.lineWidth=2;
   for(const b of blds){if(!'RCIBKEATPG'.includes(b.t)||b.poly||!b.acc||!V(b.x,b.y,rad(b)+30))continue;const e=EM.get(b.acc.e);if(!e||e.lv<2)continue;
-    const q=nearestOn(e.pts,e.cum,b.x,b.y),[bw,bd]=sz(b),io=HW[e.lv]+10,oo=q.d-bd/2+2;if(oo-io<.8)continue;
-    const p0=at(e.pts,e.cum,q.s),side=Math.sign((b.x-p0[0])*-p0[3]+(b.y-p0[1])*p0[2])||1,hw=bw/2+2,s0=Math.max(0,q.s-hw),s1=Math.min(e.len,q.s+hw),n=Math.max(2,Math.ceil((s1-s0)/4)),A1=[],B1=[];
+    const q=nearestOn(e.pts,e.cum,b.x,b.y),[bw,bd]=sz(b),io=HW[e.lv]+10,oo=q.d-bd/2+2;if(oo-io<.8||oo-io>40)continue;
+    const p0=at(e.pts,e.cum,q.s),side=Math.sign((b.x-p0[0])*-p0[3]+(b.y-p0[1])*p0[2])||1,hw=bw/2+7,s0=Math.max(0,q.s-hw),s1=Math.min(e.len,q.s+hw),n=Math.max(2,Math.ceil((s1-s0)/4)),A1=[],B1=[];
     for(let k=0;k<=n;k++){const p=at(e.pts,e.cum,s0+(s1-s0)*k/n);A1.push([p[0]-p[3]*io*side,p[1]+p[2]*io*side]);B1.push([p[0]-p[3]*(oo+bd/2)*side,p[1]+p[2]*(oo+bd/2)*side])}
     g.beginPath();A1.forEach((c,i)=>i?g.lineTo(c[0],c[1]):g.moveTo(c[0],c[1]));for(let k=B1.length-1;k>=0;k--)g.lineTo(B1[k][0],B1[k][1]);g.closePath();g.fill();g.stroke()}
   if(A&&A.lots){const mk=byId(G.market);A.lots(g,blds.filter(b=>'RCIBXKEATPG'.includes(b.t)&&V(b.x,b.y,rad(b)+40)).map(b=>{const [w,d]=sz(b);const la=b.a+Math.PI/2,bk=[-Math.sin(la),Math.cos(la)],sd=[Math.cos(la),Math.sin(la)],wet=[-1,0,1].some(u=>isWater(b.x+bk[0]*(d/2+14)+sd[0]*u*w/2,b.y+bk[1]*(d/2+14)+sd[1]*u*w/2,3));return{x:b.x,y:b.y,w,h:d,a:la,wet,kind:mk&&hyp(b.x-mk.x,b.y-mk.y)<200||b.lv>=3?'town':'village',seed:b.seed}}))}

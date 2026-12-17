@@ -21,7 +21,7 @@ function fitsBox(Bx,self){
   for(const [px,py] of cs)if(isWater(px,py,2)||isRock(px,py,3))return false;
   if(onHill(Bx.x,Bx.y)&&!(mk&&hyp(mk.x-Bx.x,mk.y-Bx.y)<260))return false;
   for(const b of blds){if(b===self)continue;const o=boxOf(b);if(hyp(o.x-Bx.x,o.y-Bx.y)>r+hyp(o.w,o.d)/2+gap)continue;if(b.poly){if(polyBoxHit(b.poly,Bx,gap))return false;continue}if(boxHit(Bx,o,gap))return false}
-  for(const e of edges){const lim=HW[e.lv]+(e.lv>=2?SWGAP-1:1);if(roadInBox(e,Bx,lim))return false}
+  for(const e of edges){const lim=HW[e.lv]+(e.lv>=2?(swRG===null?SWGAP-1:swRG):1);if(roadInBox(e,Bx,lim))return false}
   if(rails)for(const [px,py] of cs)if(nearestOn(rails.pts,rails.cum,px,py).d<11)return false;
   for(const n of nodes)if(n.k==='R'&&hyp(n.x-Bx.x,n.y-Bx.y)<r+RR(n)+40){const R=RR(n)+5;for(const [px,py] of cs)if(hyp(px-n.x,py-n.y)<R)return false;if(hyp(Bx.x-n.x,Bx.y-n.y)<R+4)return false}
   for(const f of fields)if(hyp(f.x-Bx.x,f.y-Bx.y)<Math.max(f.w,f.h)*.5+r*.8)return false;
@@ -248,7 +248,7 @@ function placeMarketSite(HE,fs,typ='M'){
     return null
   }
 /* Einmalig für ältere Spielstände: Häuser, die in den Gehweg ragen, von der Strasse wegrücken; stehen dahinter Häuser im Weg, rücken diese mit (bis 3 Reihen) */
-const SWT='RCIBKEATPG';
+const SWT='RCIBKEATPG';let swRG=null; // swRG: gelockerter Strassenabstand (Gehweg-Rand+0.5) für das Nachrücken an Kreuzungen
 function swMove(b,dx,dy,depth,log){
   const bx=boxOf(b),nb={x:b.x+dx,y:b.y+dy,w:bx.w,d:bx.d,rot:bx.rot};
   if(fitsBox(nb,b)){log.push([b,b.x,b.y]);b.x=nb.x;b.y=nb.y;return true}
@@ -259,11 +259,18 @@ function swMove(b,dx,dy,depth,log){
   for(const o of blk)if(!swMove(o,dx,dy,depth-1,log)){while(log.length>mark){const [q,x,y]=log.pop();q.x=x;q.y=y}return false}
   if(fitsBox(nb,b)){log.push([b,b.x,b.y]);b.x=nb.x;b.y=nb.y;return true}
   while(log.length>mark){const [q,x,y]=log.pop();q.x=x;q.y=y}return false}
+/* Wie weit ragt das Haus (Ecken und Kantenmitten) über den Gehweg-Rand + 1 px hinaus? */
+function swDef(b,e){const bx=boxOf(b),c=Math.cos(bx.rot),s=Math.sin(bx.rot);let m=1e9;
+  for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,1],[0,-1],[0,1],[-1,0],[1,0]]){const x=bx.x+u*bx.w/2*c-v*bx.d/2*s,y=bx.y+u*bx.w/2*s+v*bx.d/2*c;m=Math.min(m,nearestOn(e.pts,e.cum,x,y).d)}
+  return HW[e.lv]+12.5-m}
 function swNudge(){let n=0;const todo=[];
   for(const b of blds){if(!SWT.includes(b.t)||b.cons||b.poly||b.merging||!b.acc)continue;const e=EM.get(b.acc.e);if(!e||e.lv<2)continue;
-    const [bw,bd]=sz(b),q=nearestOn(e.pts,e.cum,b.x,b.y),def=HW[e.lv]+SWGAP-(q.d-bd/2);if(def<.8||def>18)continue;todo.push([q.d,b,e,q,def])}
+    const q=nearestOn(e.pts,e.cum,b.x,b.y),def=swDef(b,e);if(def<.8||def>22)continue;todo.push([q.d,b,e,q,def])}
   todo.sort((a,c)=>a[0]-c[0]);
   for(const [,b,e,q,def] of todo){const p=at(e.pts,e.cum,q.s),side=Math.sign((b.x-p[0])*-p[3]+(b.y-p[1])*p[2])||1,sd=Math.sign(q.d)||1;
-    const q2=nearestOn(e.pts,e.cum,b.x,b.y),d2=HW[e.lv]+SWGAP-(q2.d-sz(b)[1]/2);if(d2<.8)continue;
-    for(const k of [1,.8,.6,.4,.25,.12]){const log=[];if(swMove(b,-p[3]*d2*k*side,p[2]*d2*k*side,3,log)){for(const [o] of log){markB(o);n++}break}}}
+    const d2=swDef(b,e);if(d2<.8)continue;
+    let ok=false;
+    for(const rg of [null,10]){swRG=rg;const dd=rg===null?d2:d2-2;if(dd<.8)break;
+      for(const k of [1,.8,.6,.4,.25,.12]){const log=[];if(swMove(b,-p[3]*dd*k*side,p[2]*dd*k*side,3,log)){for(const [o] of log){markB(o);n++}ok=true;break}}if(ok)break}
+    swRG=null}
   if(n)netDirty=true}

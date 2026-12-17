@@ -26,7 +26,7 @@ function mktPoly(cx,cy,lv,self,weich){
     F=fields.filter(f=>hyp(f.x-cx,f.y-cy)<R+Math.max(f.w,f.h)),RN=nodes.filter(n=>n.k==='R'&&hyp(n.x-cx,n.y-cy)<R+RR(n)+10),
     rl=rails&&rails.pts.some(p=>Math.abs(p[0]-cx)<R+20&&Math.abs(p[1]-cy)<R+20);
   const blocked=(x,y)=>{if(x<6||y<6||x>WW-6||y>HH-6||isWater(x,y,3)||isRock(x,y,3))return true;
-    for(const e of E)if(nearestOn(e.pts,e.cum,x,y).d<HW[e.lv]+3)return true;
+    for(const e of E)if(nearestOn(e.pts,e.cum,x,y).d<HW[e.lv]+(e.lv>=2?SWGAP-1:3))return true;
     for(const h of H)if(!h.soft&&inBoxPt(h.B,x,y,2))return true;
     for(const f of F)if(inField(f,x,y,2))return true
     for(const n of RN)if(hyp(x-n.x,y-n.y)<RR(n)+6)return true;
