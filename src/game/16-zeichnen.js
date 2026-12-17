@@ -251,7 +251,7 @@ function drawB(g,b,sc){
       g.save();g.translate(bx,by);g.rotate(pa-Math.PI/2);g.scale(sc,sc);A.building(g,'H',b.lv,b.seed,pa-Math.PI/2);g.restore();return}
     if(b.t==='D'){const q=nearestOn(river,river.cum,b.x,b.y),pa=Math.atan2(q.y-b.y,q.x-b.x),bx=b.x+Math.cos(pa)*(d/2),by=b.y+Math.sin(pa)*(d/2);
       g.save();g.translate(bx,by);g.rotate(pa+Math.PI/2);A.pier(g,Math.max(20,q.d-d/2+14),pa+Math.PI/2);g.restore()}
-    g.save();g.translate(b.x,b.y);g.rotate(rot);g.scale(sc,sc);if(b.t==='X')drawBlock(g,w,d,b.lv,b.seed,rot,b.fam??null);else A.building(g,artT(b),artL(b),b.seed,rot,b.fam??null);g.restore();return}
+    g.save();g.translate(b.x,b.y);g.rotate(rot);g.scale(sc,sc);if(b.t==='X')drawBlock(g,w,d,b.lv,b.seed,rot,b.fam??null);else A.building(g,artT(b),artL(b),b.seed,rot,b.fam??null,b.t==='A'?{dyn:false}:undefined);g.restore();return}
   const sh='RCI'.includes(b.t)?[0,3,4,6][lv]:3;
   g.save();g.translate(b.x+sh,b.y+sh);g.rotate(rot);g.scale(sc,sc);g.fillStyle='#0003';g.fillRect(-w/2,-d/2,w,d);g.restore();
   g.save();g.translate(b.x,b.y);g.rotate(rot);g.scale(sc,sc);

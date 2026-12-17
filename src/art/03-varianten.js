@@ -33,19 +33,43 @@ function rcol(r,list){if(curFam&&curFam.roof&&(list===PAL.roof||list.length>=3&&
 function balconies(g,x,y,w,step=5){g.fillStyle='rgba(255,255,255,.6)';for(let k=x+2;k<x+w-3;k+=step)g.fillRect(k,y-1.4,3,1.4)}
 function stair(g,x,y,col,a){box(g,x,y,5,5,darken(col,.15),a,1)}
 
-// Gemeindehaus-Details: Pflaster-Vorplatz, Fahne, Uhr, Münzschild, Brunnen, Laterne
+// Gemeindehaus-Details: Pflaster-Vorplatz, Fahne, Uhr, Münzschild, Brunnen, Laterne, Kuppel
 function civic_paving(g,x,y,w,h,a){g.fillStyle='#d9cfb6';rr(g,x,y,w,h,3);g.fill();g.strokeStyle='rgba(120,105,80,.35)';g.lineWidth=.7;
   for(let k=x+6;k<x+w-3;k+=6){g.beginPath();g.moveTo(k,y+1);g.lineTo(k,y+h-1);g.stroke()}
   g.strokeStyle='#b9ad92';g.lineWidth=1;g.setLineDash([2,2.2]);rr(g,x+1.8,y+1.8,w-3.6,h-3.6,2);g.stroke();g.setLineDash([])}
-function flagPole(g,x,y,h,a,col){const[sx,sy]=sv(a,2);g.strokeStyle=PAL.shadow;g.lineWidth=1;g.beginPath();g.moveTo(x+sx,y+sy);g.lineTo(x+sx+h*.1,y+sy+2);g.stroke();
-  circ(g,x,y,1.3,'#8a8f94');g.fillStyle=col;g.beginPath();g.moveTo(x,y);g.lineTo(x+h*.35,y+1.5);g.lineTo(x+h*.3,y+4.5);g.lineTo(x,y+4);g.fill();
-  g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=.6;g.beginPath();g.moveTo(x+.5,y+2);g.lineTo(x+h*.3,y+3);g.stroke()}
+function civic_beds(g,x,y,w,h,a){g.fillStyle='#7da05c';rr(g,x,y,w,h,2);g.fill();const cs=['#d8453a','#e8c240','#f4efe2','#c86ab0'];
+  for(let i=0;i<w*h/9;i++){const px=x+1.5+((i*37)%100)/100*(w-3),py=y+1.5+((i*61)%100)/100*(h-3);circ(g,px,py,.8,cs[i%4])}}
+function civic_dome(g,x,y,R,col,a){shadowCirc(g,x,y,R,a,4);const N=8;for(let k=0;k<N;k++){const a0=k/N*Math.PI*2+.39,a1=(k+1)/N*Math.PI*2+.39,m=(a0+a1)/2;
+  poly(g,[[x,y],[x+Math.cos(a0)*R,y+Math.sin(a0)*R],[x+Math.cos(a1)*R,y+Math.sin(a1)*R]]);g.closePath();g.fillStyle=lit(col,Math.cos(m),Math.sin(m),a);g.fill()}
+  g.strokeStyle=darken(col,.3);g.lineWidth=.8;for(let k=0;k<N;k++){const a0=k/N*Math.PI*2+.39;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a0)*R,y+Math.sin(a0)*R);g.stroke()}
+  circ(g,x,y,R*.16,'#e8c240')}
+function gold(g,x,y,a){circ(g,x,y,1.2,'#e8c240')}
+function civic_fountain(g,x,y,r,a){shadowCirc(g,x,y,r+1,a,2);circ(g,x,y,r+1,'#bdb29a');circ(g,x,y,r,'#6fb0c8');circ(g,x,y,r*.55,'#8cc7d9');
+  g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=.7;g.beginPath();g.arc(x,y,r*.78,0,7);g.stroke()}
+function civic_lamp(g,x,y,a){shadowCirc(g,x,y,1,a,2);circ(g,x,y,1,'#4a4f55');circ(g,x-.2,y-.2,.5,'#f2d680')}
 function clockFace(g,x,y,r){circ(g,x,y,r,'#f4efe2');g.strokeStyle='#5a5348';g.lineWidth=.6;g.beginPath();g.arc(x,y,r,0,7);g.stroke();
   g.beginPath();g.moveTo(x,y);g.lineTo(x,y-r*.7);g.moveTo(x,y);g.lineTo(x+r*.5,y+r*.2);g.stroke()}
 function coinBadge(g,x,y,r){circ(g,x,y,r+.6,'#b8923a');circ(g,x,y,r,'#e8c240');g.strokeStyle='#b8923a';g.lineWidth=.6;g.beginPath();g.arc(x,y,r*.65,0,7);g.stroke();circ(g,x-r*.3,y-r*.3,r*.25,'#fff3b8')}
-function civic_fountain(g,x,y,r,a){shadowCirc(g,x,y,r+1,a,2);circ(g,x,y,r+1,'#bdb29a');circ(g,x,y,r,'#6fb0c8');circ(g,x,y,r*.55,'#8cc7d9');
-  g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=.7;g.beginPath();g.arc(x,y,r*.78,0,7);g.stroke();circ(g,x,y,r*.22,'#cfc5b0');circ(g,x,y,r*.1,'#fff')}
-function civic_lamp(g,x,y,a){shadowCirc(g,x,y,1,a,2);circ(g,x,y,1,'#4a4f55');circ(g,x-.2,y-.2,.5,'#f2d680')}
+// Bewegte Teile je Stufe: f = Fahne (x,y,h,col), j = Springbrunnen-Strahlen (x,y,R,n)
+const CIVIC={2:[{k:'f',x:19,y:-15,h:15,c:'#d8453a'}],
+ 3:[{k:'f',x:-22,y:-12,h:16,c:'#d8453a'},{k:'f',x:22,y:-12,h:16,c:'#e8c240'},{k:'j',x:0,y:-19,R:5,n:6}],
+ 4:[{k:'f',x:-37,y:-15,h:18,c:'#d8453a'},{k:'f',x:37,y:-15,h:18,c:'#e8c240'},{k:'f',x:0,y:6,h:20,c:'#d8453a'},{k:'j',x:0,y:-25,R:5.6,n:9},{k:'j',x:-14,y:-22,R:2.8,n:4},{k:'j',x:14,y:-22,R:2.8,n:4}],
+ 5:[{k:'f',x:-43,y:-27,h:20,c:'#d8453a'},{k:'f',x:43,y:-27,h:20,c:'#e8c240'},{k:'f',x:-30,y:20,h:18,c:'#e8c240'},{k:'f',x:30,y:20,h:18,c:'#d8453a'},{k:'f',x:0,y:24,h:24,c:'#d8453a'},{k:'j',x:0,y:-9,R:10,n:14}]};
+function civicFlag(g,p,t,a){const L=p.h*.5,n=6;const pts=[],sh=[];for(let i=0;i<=n;i++){const u=i/n,w=Math.sin(t*3.2-u*3.4)*1.7*u;pts.push([p.x+u*L,p.y+w])}
+  g.save();g.translate(p.x,p.y);g.rotate(-a);g.translate(-p.x,-p.y);
+  const[sx,sy]=[1.4,1.8];g.fillStyle=PAL.shadow;poly(g,[...pts.map(q=>[q[0]+sx,q[1]+sy]),...pts.slice().reverse().map(q=>[q[0]+sx,q[1]+sy+4.2])]);g.fill();
+  g.fillStyle=p.c;poly(g,[...pts,...pts.slice().reverse().map(q=>[q[0],q[1]+4.2])]);g.closePath();g.fill();
+  g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=.7;g.beginPath();pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]+2.1):g.moveTo(q[0],q[1]+2.1));g.stroke();g.restore()}
+function civicJet(g,p,t,a){const{x,y,R,n}=p;g.save();g.translate(x,y);g.rotate(-a);
+  for(let k=0;k<2;k++){const ph=((t*.6+k*.5)%1);g.strokeStyle=`rgba(255,255,255,${.7*(1-ph)})`;g.lineWidth=.7;g.beginPath();g.arc(0,0,R*(.25+ph*.6),0,7);g.stroke()}
+  const hc=R*(.9+.25*Math.sin(t*2.4));g.fillStyle='rgba(235,248,255,.9)';g.beginPath();g.moveTo(-R*.09,0);g.lineTo(0,-hc*.7);g.lineTo(R*.09,0);g.fill();circ(g,0,-hc*.7,R*.1,'#fff');
+  for(let i=0;i<n;i++){const an=i/n*Math.PI*2,ph=((t*.8+i*.37)%1),rr0=R*.12+ph*R*.72,hh=Math.sin(ph*Math.PI)*R*.85,px=Math.cos(an)*rr0,py=Math.sin(an)*rr0;
+    circ(g,px,py,.55,'rgba(40,90,120,.35)');circ(g,px,py-hh*.8,.85,i%2?'#e9f7ff':'#bfe6f5')}
+  g.restore()}
+function civicLive(g,lv,t,a){const L=CIVIC[Math.max(2,Math.min(5,lv|0))];if(!L)return;for(const p of L)if(p.k==='j')civicJet(g,p,t,a);for(const p of L)if(p.k==='f')civicFlag(g,p,t,a)}
+// statisch: Fahnenmasten (und im Ruhezustand Fahne/Strahl, wenn dyn)
+function civicParts(lv,g,a){const L=CIVIC[lv];if(!L)return;for(const p of L)if(p.k==='f'){const[sx,sy]=sv(a,2);g.strokeStyle=PAL.shadow;g.lineWidth=1;g.beginPath();g.moveTo(p.x+sx,p.y+sy);g.lineTo(p.x+sx+p.h*.12,p.y+sy+2.5);g.stroke();circ(g,p.x,p.y,1.4,'#8a8f94');circ(g,p.x-.3,p.y-.3,.5,'#e8c240')}
+  if(curDyn){const t=.4;for(const p of L)if(p.k==='j')civicJet(g,p,t,a);for(const p of L)if(p.k==='f')civicFlag(g,p,t,a)}}
 
 // Variantentabelle: jede Variante gibt {w,h,chim,draw}. Ursprung Mitte, Front -y.
 const VAR={
@@ -133,50 +157,59 @@ const VAR={
   r=>{const c=rcol(r,['#6b7a86','#a8483a']);return{w:32,h:24,chim:[],draw:(g,a)=>{hip(g,-16,-9,32,18,c,a,5);shadowRect(g,-4,-4,8,8,a,8);hip(g,-4,-4,8,8,'#4f9c8f',a,0);circ(g,0,0,1,'#e8c240');
     g.fillStyle=PAL.stone;g.fillRect(-10,-13,20,4);g.fillStyle='#d8453a';g.fillRect(-1,-13,2,4)}}},
  ],
- A2:[ // Gemeindehaus Stufe 2: Walmdach, Eingangsgiebel, Fahne, Münzschild
-  r=>{const c=rcol(r,['#6b7a86','#a8483a']);return{w:44,h:36,chim:[[-10,2]],draw:(g,a)=>{
-    civic_paving(g,-18,-17,36,7,a);bush(g,-17,-13,2.6,a);bush(g,17,-13,2.6,a);
-    hip(g,-17,-9,34,20,c,a,5);gable(g,-6,-12,12,10,lighten(c,.06),a,'y',0);
-    box(g,-1.5,-13,3,2.2,'#7a5230',a,.5);coinBadge(g,0,-5,2.2);
-    dormer(g,-11,1,c,a);dormer(g,11,1,c,a);chimneyDraw(g,-10,3,a);
-    flagPole(g,20,-9,15,a,'#d8453a')}}},
+ A2:[ // Gemeindehaus: gemütliches Langhaus mit Lehmhof, Zaun, Briefkasten, Fahne
+  r=>{const c='#c98a5a';return{w:50,h:40,chim:[[-10,2]],draw:(g,a)=>{
+    g.fillStyle='#cdbd92';rr(g,-24,-20,48,13,4);g.fill();g.strokeStyle='#b6a272';g.lineWidth=.8;g.setLineDash([1.5,2.5]);rr(g,-22,-18,44,9,3);g.stroke();g.setLineDash([]);
+    for(let x=-22;x<=22;x+=4.4)box(g,x-.5,-20.5,1.4,2.4,PAL.wood,a,.6);
+    g.strokeStyle=PAL.wood2;g.lineWidth=.9;g.beginPath();g.moveTo(-22,-19.6);g.lineTo(22,-19.6);g.stroke();
+    box(g,-16,-15,3,4,'#d8453a',a,1);bush(g,17,-13,2.8,a);bush(g,-21,-11,2.2,a);
+    gable(g,-17,-7,34,19,c,a,'x');gable(g,-5,-12,10,12,lighten(c,.08),a,'y',0);
+    g.fillStyle=PAL.wood;g.fillRect(-1.6,-12,3.2,3);coinBadge(g,0,-6.5,2.4);
+    dormer(g,-11,3,c,a);dormer(g,11,3,c,a);chimneyDraw(g,-10,4,a);
+    civicParts(2,g,a)}}},
  ],
- A3:[ // Rathaus: Flügel, Uhrturm, Münzgiebel, Vorplatz mit Brunnen
-  r=>{const c=rcol(r,['#a8483a','#8e5240']),tw='#d6cdb8';return{w:62,h:50,chim:[[-18,4]],draw:(g,a)=>{
-    civic_paving(g,-26,-25,52,12,a);civic_fountain(g,0,-19,4.4,a);bush(g,-23,-19,2.8,a);bush(g,23,-19,2.8,a);
-    shadowRect(g,-24,-11,48,22,a,5);hip(g,-24,-11,16,22,c,a,0);hip(g,8,-11,16,22,c,a,0);hip(g,-10,-9,20,18,darken(c,.04),a,0);
-    gable(g,-8,-14,16,11,lighten(c,.05),a,'y',0);coinBadge(g,0,-8,2.8);
-    box(g,-3,-14.6,6,2,PAL.stone2,a,.5);
-    box(g,-5,2,10,10,tw,a,3);hip(g,-6,1,12,12,'#4f9c8f',a,0);clockFace(g,0,7,3.2);circ(g,0,7,.5,'#333');
+ A3:[ // Rathaus: rot, zwei Flügel, Uhrturm, Pflasterplatz mit Brunnen und Blumenbeeten
+  r=>{const c='#a8483a';return{w:64,h:52,chim:[[-18,4]],draw:(g,a)=>{
+    civic_paving(g,-30,-26,60,15,a);civic_beds(g,-23,-22,9,6,a);civic_beds(g,14,-22,9,6,a);civic_fountain(g,0,-19,5,a);civic_lamp(g,-10,-14,a);civic_lamp(g,10,-14,a);
+    shadowRect(g,-25,-11,50,22,a,5);hip(g,-25,-11,16,22,c,a,0);hip(g,9,-11,16,22,c,a,0);hip(g,-11,-9,22,18,darken(c,.05),a,0);
+    gable(g,-8,-14,16,11,lighten(c,.06),a,'y',0);coinBadge(g,0,-8,2.8);
+    box(g,-5,2,10,10,'#d6cdb8',a,3);hip(g,-6,1,12,12,'#4f9c8f',a,0);clockFace(g,0,7,3.2);
     dormer(g,-17,0,c,a);dormer(g,17,0,c,a);chimneyDraw(g,-18,5,a);chimneyDraw(g,18,5,a);
-    flagPole(g,-21,-12,16,a,'#d8453a');flagPole(g,21,-12,16,a,'#e8c240')}}},
+    civicParts(3,g,a)}}},
  ],
- A4:[ // Rathaus mit hohem Turm, Seitenflügel, Hof
-  r=>{const c=rcol(r,['#a8483a','#8e5240']),tw='#d6cdb8';return{w:74,h:60,chim:[[-24,5]],draw:(g,a)=>{
-    civic_paving(g,-32,-30,64,16,a);civic_fountain(g,0,-22,5.5,a);
-    for(const x of[-27,27])bush(g,x,-24,3,a);for(const x of[-14,14])civic_lamp(g,x,-20,a);
-    shadowRect(g,-30,-12,60,28,a,5);hip(g,-30,-12,20,28,c,a,0);hip(g,10,-12,20,28,c,a,0);hip(g,-12,-10,24,24,darken(c,.04),a,0);
-    gable(g,-10,-15,20,12,lighten(c,.05),a,'y',0);coinBadge(g,0,-9,3.2);
-    for(const x of[-5,5])box(g,x-1,-15.6,2,1.6,PAL.stone2,a,.3);
-    box(g,-7,2,14,14,tw,a,4);hip(g,-8,1,16,16,'#4f9c8f',a,0);clockFace(g,0,9,4.6);
-    dormer(g,-22,0,c,a);dormer(g,22,0,c,a);dormer(g,-16,8,c,a);dormer(g,16,8,c,a);chimneyDraw(g,-24,6,a);chimneyDraw(g,24,6,a);
-    flagPole(g,-27,-13,18,a,'#d8453a');flagPole(g,27,-13,18,a,'#e8c240');flagPole(g,6,3,20,a,'#d8453a')}}},
+ A4:[ // Grosses Rathaus: Schiefer, Säulenportal, Achteckturm mit Kupferdach, Prunkplatz mit drei Brunnen
+  r=>{const c='#5e6b75',cu='#4f9c8f';return{w:82,h:68,chim:[[-26,6]],draw:(g,a)=>{
+    civic_paving(g,-40,-34,80,20,a);
+    g.fillStyle='#8fb06a';rr(g,-38,-32,16,16,3);g.fill();rr(g,22,-32,16,16,3);g.fill();civic_beds(g,-35,-29,10,10,a);civic_beds(g,25,-29,10,10,a);
+    g.fillStyle='#c8553d';g.fillRect(-2.5,-34,5,20);g.strokeStyle='#e8c240';g.lineWidth=.6;g.strokeRect(-2.5,-34,5,20);
+    civic_fountain(g,0,-25,5.6,a);civic_fountain(g,-14,-22,2.8,a);civic_fountain(g,14,-22,2.8,a);for(const x of[-30,-8,8,30])civic_lamp(g,x,-15.5,a);
+    shadowRect(g,-38,-14,76,38,a,5);hip(g,-38,-14,24,38,c,a,0);hip(g,14,-14,24,38,c,a,0);hip(g,-15,-12,30,34,darken(c,.05),a,0);
+    gable(g,-11,-18,22,12,lighten(c,.1),a,'y',0);coinBadge(g,0,-12,3.4);
+    for(let x=-9;x<=9;x+=3.6){shadowCirc(g,x,-18.5,1.1,a,2);circ(g,x,-18.5,1.1,'#f2ede0')}
+    box(g,-8,-21,16,2.4,PAL.stone,a,1);
+    box(g,-8,3,16,16,'#d6cdb8',a,4);civic_dome(g,0,11,10.5,cu,a);clockFace(g,0,11,3.6);circ(g,0,11,.6,'#333');
+    dormer(g,-30,-2,c,a);dormer(g,30,-2,c,a);dormer(g,-30,10,c,a);dormer(g,30,10,c,a);chimneyDraw(g,-26,16,a);chimneyDraw(g,26,16,a);
+    civicParts(4,g,a)}}},
  ],
- A5:[ // Stadthaus: Haupthaus, Flügel, Kuppelturm, Innenhof mit Brunnen
-  r=>{const c=rcol(r,['#8e5240','#6b7a86']),tw='#e0d8c4';return{w:90,h:74,chim:[[-34,8]],draw:(g,a)=>{
-    civic_paving(g,-42,-37,84,20,a);civic_fountain(g,0,-26,7,a);
-    for(const x of[-36,36])bush(g,x,-30,3.2,a);for(const x of[-18,18,-30,30])civic_lamp(g,x,-24,a);
-    // Seitenflügel, vorgezogen
-    for(const s of[-1,1]){shadowRect(g,s<0?-42:26,-16,16,40,a,5);hip(g,s<0?-42:26,-16,16,40,c,a,0);dormer(g,s*34,-6,c,a);dormer(g,s*34,8,c,a);chimneyDraw(g,s*34,16,a);flagPole(g,s*34,-18,16,a,s<0?'#d8453a':'#e8c240')}
-    shadowRect(g,-26,-14,52,34,a,5);hip(g,-26,-14,52,34,darken(c,.04),a,0);
-    gable(g,-13,-18,26,14,lighten(c,.05),a,'y',0);coinBadge(g,0,-11,4);
-    for(const x of[-9,-4.5,0,4.5,9])box(g,x-1,-18.8,2,2,PAL.stone2,a,.3);
-    // Kuppelturm
-    box(g,-9,0,18,18,tw,a,4);hip(g,-10,-1,20,20,'#4f9c8f',a,0);circ(g,0,9,6.5,'#c9bfa8');circ(g,-.8,8.2,5,'#f4efe2');
-    g.strokeStyle='#e8c240';g.lineWidth=.9;for(let k=0;k<4;k++){g.beginPath();g.moveTo(0,9);g.lineTo(Math.cos(k*Math.PI/2+.4)*6.2,9+Math.sin(k*Math.PI/2+.4)*6.2);g.stroke()}
-    circ(g,0,9,1.6,'#e8c240');
-    dormer(g,-20,-2,c,a);dormer(g,20,-2,c,a);dormer(g,-20,10,c,a);dormer(g,20,10,c,a);chimneyDraw(g,-22,14,a);chimneyDraw(g,22,14,a);
-    flagPole(g,0,9,18,a,'#d8453a')}}},
+ A5:[ // Stadthaus: Hufeisen-Palast, Kupferdächer, goldene Kuppel, Ehrenhof mit Prunkbrunnen
+  r=>{const c='#4f9c8f',base='#e6dcc4';return{w:104,h:80,chim:[[-40,24]],draw:(g,a)=>{
+    civic_paving(g,-47,-40,94,15,a);
+    g.fillStyle='#b04a3a';g.fillRect(-3,-40,6,31);g.strokeStyle='#e8c240';g.lineWidth=.7;g.strokeRect(-3,-40,6,31);
+    for(const s of[-1,1]){civic_beds(g,s*36-6,-38,12,8,a);for(const x of[10,22,34])civic_lamp(g,s*x,-27.5,a)}
+    // Ehrenhof
+    g.fillStyle='#d9cfb6';rr(g,-33,-26,66,36,3);g.fill();g.fillStyle='#8fb06a';for(const s of[-1,1]){rr(g,s<0?-31:9,-24,22,32,3);g.fill()}
+    for(const s of[-1,1]){hedge(g,s<0?-30:10,-23,20,30,a);civic_beds(g,s<0?-27:13,-18,14,6,a);civic_beds(g,s<0?-27:13,-4,14,6,a)}
+    g.strokeStyle='#e8c240';g.lineWidth=.9;g.setLineDash([1.6,2.2]);g.beginPath();g.arc(0,-9,15,0,7);g.stroke();g.setLineDash([]);
+    civic_fountain(g,0,-9,10,a);circ(g,0,-9,3.2,'#cfc5b0');coinBadge(g,0,-9,2.2);
+    // Flügel + Haupthaus
+    for(const s of[-1,1]){const x=s<0?-52:34;shadowRect(g,x,-26,18,62,a,5);hip(g,x,-26,18,62,c,a,0);for(const y of[-18,-4,10,24])dormer(g,x+9,y,c,a);gold(g,x+9,-26,a)}
+    shadowRect(g,-52,10,104,26,a,5);hip(g,-52,10,104,26,darken(c,.05),a,0);
+    gable(g,-14,6,28,13,lighten(c,.1),a,'x',0);
+    for(const x of[-30,30]){box(g,x-6,14,12,12,base,a,3);civic_dome(g,x,20,6.6,'#e8c240',a)}
+    box(g,-10,16,20,20,base,a,4);civic_dome(g,0,24,13.5,c,a);circ(g,0,24,3.4,'#e8c240');circ(g,0,24,1.4,'#fff3b8');
+    for(const[dx,dy]of[[0,-9],[0,9],[-9,0],[9,0]])clockFace(g,dx*.97,24+dy*.97,1.9);
+    chimneyDraw(g,-40,30,a);chimneyDraw(g,40,30,a);
+    civicParts(5,g,a)}}},
  ],
 };
 VAR.K=VAR.K1;

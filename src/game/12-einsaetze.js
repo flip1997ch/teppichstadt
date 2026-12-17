@@ -81,5 +81,6 @@ function initLife(){life=null;szE=null;crowdE=null;crowdSig='';sleds=[];lampE=nu
   if(ANIM.flock)life.add(ANIM.flock({W:WW,H:HH}));
   if(river&&ANIM.ducks)life.add(ANIM.ducks(river,{breite:river.w||40}));
   if(river&&ANIM.glints)life.add(ANIM.glints(river,{breite:river.w||40}));
+  life.add({layer:'over',kind:'civic',t:0,step(dt){this.t+=ANIM.reduced?0:dt},draw(g){const b=civic();if(!b||!ART.civicLive)return;const rot=b.a+Math.PI/2;g.save();g.translate(b.x,b.y);g.rotate(rot);ART.civicLive(g,b.lv,this.t,rot);g.restore()}});
   ANIM.setSeason&&ANIM.setSeason(SEASON.get())}catch(e){console.warn('anim',e);life=null}}
 
