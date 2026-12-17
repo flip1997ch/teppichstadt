@@ -1,0 +1,32 @@
+/* ================= Tutorial (Schritt für Schritt, jederzeit überspringbar) =================
+   Karte unten rechts. Schritte schalten selbst weiter, sobald das Ziel erreicht ist; Infoschritte mit «Weiter».
+   Fortschritt in G.tut (Schrittnummer, -1 = fertig). Wurde das Tutorial einmal beendet oder übersprungen,
+   startet es nie wieder von selbst (localStorage teppichstadt-tut), nur über Hilfe -> «Tutorial starten». */
+var TUT_KEY='teppichstadt-tut',tutEl=$('tut');
+var TUT=[
+  {t:'Willkommen in Teppichstadt',x:()=>`Das ist dein Bauernhof. Zieh ${MOB?'mit dem Finger':'mit gedrückter Maus'} einen <b>Feldweg</b> vom Hof zur Anlegestelle am Fluss. Jede Lieferung bringt Geld.`,hi:'#tools [data-t="1"]',ok:(p,lf)=>lf>=1||G.firstDel},
+  {t:'Der Traktor',x:()=>MOB?'Tippe auf den Hof: Der Traktor fährt los und liefert die Ernte. <b>Lange drücken</b> öffnet das Hof-Menü mit Ausbauten wie Silo oder Scheune.':'<b>Linksklick</b> auf den Hof schickt den Traktor los. <b>Rechtsklick</b> öffnet das Hof-Menü mit Ausbauten wie Silo oder Scheune.',weiter:1,skip:(p,lf)=>lf>=3||!!G.civic},
+  {t:'Mehr Höfe verbinden',x:()=>'Verbinde weitere Höfe mit einem Weg zur Anlegestelle oder zu anderen Wegen. Bei <b>3 verbundenen Höfen</b> entsteht das Gemeindehaus.',ok:(p,lf)=>lf>=3||!!G.civic},
+  {t:'Das Gemeindehaus',x:()=>`Das Gemeindehaus kommt <b>zuerst</b>. Verbinde die Baustelle mit einer Strasse, damit Bretter geliefert werden. Ist es fertig, sammelt ${MOB?'ein Tipp':'ein Klick'} darauf die Steuern ein.`,ok:()=>(G.ms||[]).includes('A')||G.market||G.mBuy},
+  {t:'Dorfmarkt kaufen',x:()=>`Jetzt kannst du den <b>Dorfmarkt kaufen</b> (${fr(MKT_PREIS)}): Die Schaltfläche steht unter dem Ziel oben links. Danach brauchen Häuser Nahrung von deinen Höfen.`,hi:'#mkBuy',ok:()=>!!(G.market||G.mBuy)},
+  {t:'Verschieben und Pause',x:()=>`Markt, Gemeindehaus, Kirche und Schule lassen sich <b>kostenlos verschieben</b>: ${MOB?'antippen':'anklicken'}, «Verschieben» wählen, neuen Platz am Weg bestimmen. Das <b>Menü</b> (${MOB?'Knopf oben rechts':'Knopf oben rechts oder Esc'}) hält das Spiel an und bietet Ton, Verkehrsansicht und Hilfe.`,hi:'#mn',weiter:1,fertig:1}];
+let tutHi=null;
+function tutDone(){try{localStorage.setItem(TUT_KEY,'1')}catch(_){}G.tut=-1;tutShow(false);try{save()}catch(_){}}
+function tutStart(){G.tut=0;tutShow(true)}
+function tutShow(on){tutEl.classList.toggle('on',on);if(tutHi){tutHi.classList.remove('tutHi');tutHi=null}if(!on)return;tutRender()}
+function tutRender(){const s=TUT[G.tut];if(!s)return;$('tutN').textContent=`Schritt ${G.tut+1} von ${TUT.length}`;$('tutT').textContent=s.t;$('tutX').innerHTML=s.x();
+  $('tutNext').hidden=!s.weiter;$('tutNext').textContent=s.fertig?'Fertig':'Weiter';
+  if(tutHi){tutHi.classList.remove('tutHi');tutHi=null}if(s.hi){tutHi=document.querySelector(s.hi);if(tutHi)tutHi.classList.add('tutHi')}}
+function tutStep(n){G.tut=n;if(n>=TUT.length){tutDone();return}tutRender();snd('klick')}
+function tutUI(pop,lf){
+  if(!TUT||!tutEl)return;
+  if(G.tut===undefined){let seen=0;try{seen=+localStorage.getItem(TUT_KEY)||0}catch(_){}
+    if(seen||G.firstDel||pop>0){G.tut=-1;return}G.tut=0}
+  if(G.tut<0){if(tutEl.classList.contains('on'))tutShow(false);return}
+  if(document.body.classList.contains('menu'))return;
+  if(!tutEl.classList.contains('on'))tutShow(true);
+  let s=TUT[G.tut];
+  while(s&&(s.skip&&s.skip(pop,lf)||s.ok&&s.ok(pop,lf))){const n=G.tut+1;if(n>=TUT.length){tutDone();return}G.tut=n;s=TUT[n];tutRender();if(!(s.skip&&s.skip(pop,lf)||s.ok&&s.ok(pop,lf)))snd('klick')}}
+$('tutNext').onclick=()=>tutStep(G.tut+1);
+$('tutSkip').onclick=tutDone;
+$('tutHelp').onclick=()=>{$('help').style.display='none';tutStart()};
