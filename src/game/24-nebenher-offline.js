@@ -9,7 +9,7 @@ function catchUp(sec){
     if(performance.now()-T0>350)break;
     const lf=farms().filter(linked).length,shops=G.market&&linked(byId(G.market));
     if(G.market&&shops){G.res.food+=lf*.14*st*.6*2;const hf=blds.filter(b=>b.t==='HF'&&linked(b)).length,sa=blds.some(b=>b.t==='SA'&&linked(b));let ff=0;for(const h of blds)if(h.t==='HF'&&linked(h))ff+=forestF(h);G.res.wood+=ff*.1*st*(sa?3:2)}
-    if(G.civic)taxStep(st);{const dk=byId(G.dock);if(dk&&linked(dk))money+=st*lf*.14*EXP_PREIS*.5}if(lf&&!G.firstDel)G.firstDel=true;
+    taxStep(st);{const dk=byId(G.dock);if(dk&&linked(dk))money+=st*lf*.14*EXP_PREIS*.5}if(lf&&!G.firstDel)G.firstDel=true;
     {const cap=80+popTotal()*.6;G.res.food=Math.min(G.res.food,cap);G.res.wood=Math.min(G.res.wood,cap)}
     develop();if(netDirty)calcNet();
     for(const b of blds){const c=b.cons;if(!c||c.fin)continue;const need=c.need-c.got;if(G.res.wood>=need*WOOD_DEL){G.res.wood-=need*WOOD_DEL;c.got=c.need;c.sent=c.need;c.fin=now-10}}
