@@ -36,3 +36,4 @@ Projektsprache Deutsch (Code-Kommentare, Commits, UI-Texte).
 - Hof-Ausbau: `src/game/18b-hof-ausbau.js` (Preise `HOF_UP`, Ernte/Fahrzeug, Menü `#hm`). Markt: `07b-marktplatz.js` (Polygon, `ART.plaza`).
 - Grafik kommt vom Visuals-Thread (`/mnt/project-files/visuals/art.js`) und wird in `src/art/` übernommen; neue ART-Funktionen im `return{...}` von `src/art/15-deko-menschen.js` eintragen.
 - Artifact (slug 1a643345-b367-4d16-81b9-f4685c57e8df) NICHT mehr nach Merges aktualisieren: Philipp nutzt es nie (18.12.). Nur auf ausdrücklichen Wunsch.
+- Kreisel (18.12.): feste Fläche `RFOOT(n)` (06-fahrzeuge.js) = Mittellinie `RR` + Fahrbahn + Gehweg; Häuser/Markt/Blockrand fragen sie ab. `ringPlan/ringApply/placeCtrl` in 04-wegnetz.js (Radius je nach Platz, `n.rr` gespeichert; Häuser weichen nur nach Vorschau+Bestätigung), Vorschau `ringGhost` in 16-zeichnen.js.

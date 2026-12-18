@@ -24,7 +24,7 @@ function fitsBox(Bx,self){
   for(const b of blds){if(b===self)continue;if(b.kh&&polyBoxHit(b.kh,Bx,gap))return false;const o=boxOf(b);if(hyp(o.x-Bx.x,o.y-Bx.y)>r+hyp(o.w,o.d)/2+gap)continue;if(b.poly){if(polyBoxHit(b.poly,Bx,gap))return false;continue}if(boxHit(Bx,o,gap))return false}
   for(const e of edges){const lim=HW[e.lv]+(e.lv>=2?(swRG===null?SWGAP-1:swRG):1);if(roadInBox(e,Bx,lim))return false}
   if(rails)for(const [px,py] of cs)if(nearestOn(rails.pts,rails.cum,px,py).d<11)return false;
-  for(const n of nodes)if(n.k==='R'&&hyp(n.x-Bx.x,n.y-Bx.y)<r+RR(n)+40){const R=RR(n)+5;for(const [px,py] of cs)if(hyp(px-n.x,py-n.y)<R)return false;if(hyp(Bx.x-n.x,Bx.y-n.y)<R+4)return false}
+  for(const n of nodes)if(n.k==='R'&&hyp(n.x-Bx.x,n.y-Bx.y)<r+RFOOT(n)+40){const R=RFOOT(n)+1;for(const [px,py] of cs)if(hyp(px-n.x,py-n.y)<R)return false;if(hyp(Bx.x-n.x,Bx.y-n.y)<R+4)return false}
   if(!fbSkipFields)for(const f of fields)if(hyp(f.x-Bx.x,f.y-Bx.y)<Math.max(f.w,f.h)*.5+r*.8)return false;
   if(!self||self.t!=='M'){const rp=mktReservePoly();if(rp&&hyp(Bx.x-rp[0][0],Bx.y-rp[0][1])<r+160&&polyBoxHit(rp,Bx,0))return false}
   if(!self||(self.t!=='M'&&self.t!=='S'))for(const rb of reserves())if(hyp(rb.x-Bx.x,rb.y-Bx.y)<r+hyp(rb.w,rb.d)/2&&boxHit(Bx,rb,0))return false;
