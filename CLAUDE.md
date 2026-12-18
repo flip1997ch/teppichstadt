@@ -26,7 +26,6 @@ Projektsprache Deutsch (Code-Kommentare, Commits, UI-Texte).
 ## Veröffentlichen
 - Push/Merge auf `main` → GitHub Action `Pages` baut und veröffentlicht automatisch:
   https://flip1997ch.github.io/teppichstadt/
-- Das bestehende Claude-Artifact wird aus `dist/index.html` veröffentlicht (publish_files, as `index.html`).
 
 ## Wichtig für neue Threads (Stand 17.12.2026)
 - Arbeitsweise: Branch `claude/<thema>` ab `main`, PR, Philipp mergt. Tests nur auf Abruf (Test-Thread nicht automatisch anstossen), eigene Kurzchecks: `node tools/build.mjs`, `node tools/smoke.cjs dist/index.html`.
@@ -36,4 +35,4 @@ Projektsprache Deutsch (Code-Kommentare, Commits, UI-Texte).
 - Felder: `src/game/03b-felder.js` (Polygon-Felder `f.poly`, `growField`/`fieldsFix` formen sie um Strassen, Wasser, Wald, Gebäude; ältere Rechteck-Felder werden beim Anfassen umgeformt).
 - Hof-Ausbau: `src/game/18b-hof-ausbau.js` (Preise `HOF_UP`, Ernte/Fahrzeug, Menü `#hm`). Markt: `07b-marktplatz.js` (Polygon, `ART.plaza`).
 - Grafik kommt vom Visuals-Thread (`/mnt/project-files/visuals/art.js`) und wird in `src/art/` übernommen; neue ART-Funktionen im `return{...}` von `src/art/15-deko-menschen.js` eintragen.
-- Artifact nach jedem Merge aus `dist/index.html` per publish_files aktualisieren (slug 1a643345-b367-4d16-81b9-f4685c57e8df).
+- Artifact (slug 1a643345-b367-4d16-81b9-f4685c57e8df) NICHT mehr nach Merges aktualisieren: Philipp nutzt es nie (18.12.). Nur auf ausdrücklichen Wunsch.
