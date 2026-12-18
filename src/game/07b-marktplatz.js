@@ -4,7 +4,7 @@
    oder Kartenrand kommen. Kleine Häuser (R/C/I/B) dürfen dem Platz weichen (höchstens 8).
    Reicht die Fläche nicht für die nächste Stufe, kommt eine Meldung statt Wachstum.
    Gespeichert: b.poly (Weltpunkte), b.pr (Innenradius), b.pw/b.pd (Ausdehnung in Blickrichtung). */
-const MKT_R=[0,38,52,68],MKT_A=[0,2200,5000,9000],MKT_N=48,MKT_X=2; // MKT_X: bis zu dieser Reichweite (Filterradius mal Radius; Anfüge-Reichweite 1.6 x Grundform) fügt sich der Platz an eine Strasse an
+const MKT_R=[0,38,52,68],MKT_A=[0,2200,5000,9000],MKT_N=48,MKT_GAP=9,MKT_X=2; // MKT_X: bis zu dieser Reichweite (Filterradius mal Radius; Anfüge-Reichweite 1.6 x Grundform) fügt sich der Platz an eine Strasse an
 function polyArea(P){let a=0;for(let i=0,j=P.length-1;i<P.length;j=i++)a+=(P[j][0]+P[i][0])*(P[j][1]-P[i][1]);return Math.abs(a)/2}
 function pip(P,x,y){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
 function inBoxPt(B,x,y,m){const c=Math.cos(B.rot),s=Math.sin(B.rot),dx=x-B.x,dy=y-B.y;return Math.abs(dx*c+dy*s)<B.w/2+m&&Math.abs(-dx*s+dy*c)<B.d/2+m}
@@ -25,9 +25,9 @@ function mktPoly(cx,cy,lv,self,weich){
     H=blds.filter(b=>b!==self&&hyp(b.x-cx,b.y-cy)<R+rad(b)/.85+4).map(b=>({b,B:boxOf(b),soft:weich&&'RCIB'.includes(b.t)&&!b.sub&&!b.cons})),
     F=fields.filter(f=>hyp(f.x-cx,f.y-cy)<R+Math.max(f.w,f.h)),RN=nodes.filter(n=>n.k==='R'&&hyp(n.x-cx,n.y-cy)<R+RR(n)+10),
     rl=rails&&rails.pts.some(p=>Math.abs(p[0]-cx)<R+20&&Math.abs(p[1]-cy)<R+20);
-  const roadAt=(x,y)=>{for(const e of E)if(nearestOn(e.pts,e.cum,x,y).d<HW[e.lv]+(e.lv>=2?SWGAP-1:3))return true;return false};
+  const roadAt=(x,y)=>{for(const e of E)if(nearestOn(e.pts,e.cum,x,y).d<HW[e.lv]+(e.lv>=2?MKT_GAP:3))return true;return false};
   const blocked=(x,y)=>{if(x<6||y<6||x>WW-6||y>HH-6||isWater(x,y,3)||isRock(x,y,3))return true;
-    for(const e of E)if(nearestOn(e.pts,e.cum,x,y).d<HW[e.lv]+(e.lv>=2?SWGAP-1:3))return true;
+    for(const e of E)if(nearestOn(e.pts,e.cum,x,y).d<HW[e.lv]+(e.lv>=2?MKT_GAP:3))return true;
     for(const h of H)if(!h.soft&&inBoxPt(h.B,x,y,2))return true;
     for(const f of F)if(inField(f,x,y,2))return true
     for(const n of RN)if(hyp(x-n.x,y-n.y)<RR(n)+6)return true;
@@ -50,7 +50,7 @@ function mktCands(m,lv){const cand=[[m.x,m.y]];const Bx=mktBox(m,lv);if(Bx)cand.
   return cand}
 function mktScore(m,lv,[x,y],weich){const o=mktPoly(x,y,lv,m,weich);if(!o)return null;o.score=o.area-o.soft.length*400+(A.plazaFit&&o.area>=MKT_A[lv]&&A.plazaFit(o.P,lv).ok?1e6:0);return o}
 function mktBest(m,lv,weich){let best=null;for(const c of mktCands(m,lv)){const o=mktScore(m,lv,c,weich);if(o&&(!best||o.score>best.score))best=o}return best}
-function mktApply(m,o){markB(m);m.poly=o.P.map(p=>[Math.round(p[0]*10)/10,Math.round(p[1]*10)/10]);m.x=o.cx;m.y=o.cy;m.pr=o.pr;mktDims(m);markB(m);clearTrees(m.x,m.y,MKT_R[m.lv]);netDirty=true}
+function mktApply(m,o){markB(m);m.poly=o.P.map(p=>[Math.round(p[0]*10)/10,Math.round(p[1]*10)/10]);m.x=o.cx;m.y=o.cy;m.pr=o.pr;mktDims(m);markB(m);clearTrees(m.x,m.y,MKT_R[m.lv]);{const n0=trees.length;trees=trees.filter(t=>!pip(m.poly,t.x,t.y));if(trees.length!==n0)markR(m.x,m.y,(m.pw||200)+20)}netDirty=true}
 function mktDims(m){if(!m.poly)return;const c=Math.cos(m.a+Math.PI/2),s=Math.sin(m.a+Math.PI/2);let w=0,d=0;for(const [x,y] of m.poly){const dx=x-m.x,dy=y-m.y;w=Math.max(w,Math.abs(dx*c+dy*s));d=Math.max(d,Math.abs(-dx*s+dy*c))}m.pw=w*2;m.pd=d*2}
 /* Altes Rechteck als Polygon (Rückfall für alte Spielstände ohne Platz) */
 function mktRectPoly(m){const B=boxOf(m),c=Math.cos(B.rot),s=Math.sin(B.rot),P=[];for(const [u,v] of[[-1,-1],[1,-1],[1,1],[-1,1]])P.push([B.x+u*B.w/2*c-v*B.d/2*s,B.y+u*B.w/2*s+v*B.d/2*c]);return P}
@@ -63,8 +63,13 @@ function mktNoRoom(lv,why){const k=lv;if(now-(mktMsgT[k]??-1e9)<600)return;mktMs
 /* Vorbehalt für die grösste Stufe: dort bauen keine neuen Häuser (wird bei Wegänderungen neu berechnet) */
 function mktReservePoly(){const m=byId(G.market);if(!m||m.lv>=3||!m.acc||isSite(m))return null;const k=lastSig+':'+m.lv+':'+edges.length;if(m._rpk!==k){m._rpk=k;const o=mktBest(m,3,true);m._rp=o&&o.area>=MKT_A[3]*.8?o.P:null}return m._rp}
 
-/* Philipp 18.12.: Der Markt fügt sich an neue Strassen in Reichweite an (nur Wachstum, keine Häuser weichen) */
+/* Philipp 18.12.: Der Markt fügt sich an neue Strassen in Reichweite an und weicht breiteren Strassen (keine Häuser weichen) */
 function mktRegrow(){const m=byId(G.market);if(!m||m.t!=='M'||!m.poly||isSite(m)||m.cons||m.npoly)return;
-  const k=lastSig+':'+edges.length+':'+blds.length+':'+m.lv;if(m._gk===k)return;m._gk=k;
+  let lk=0;for(const e of edges)lk+=e.lv*(e.id%997+1);const k=lastSig+':'+edges.length+':'+lk+':'+blds.length+':'+m.lv;if(m._gk===k)return;m._gk=k;
   const o=mktPoly(m.x,m.y,m.lv,m,false);if(!o||o.area<MKT_A[m.lv]*.6)return;
-  if(o.area>polyArea(m.poly)*1.06){const ox=m.x,oy=m.y;mktApply(m,{P:o.P,cx:ox,cy:oy,pr:o.pr})}}
+  const a0=polyArea(m.poly);if(o.area>a0*1.03||o.area<a0*.97){const ox=m.x,oy=m.y;mktApply(m,{P:o.P,cx:ox,cy:oy,pr:o.pr})}}
+
+/* Steine unter Strassen entfernen (kostenlos, Philipp 18.12.) */
+function rocksFix(){const k=lastSig+':'+edges.length+':'+rocks.length;if(rocksFix.k===k)return;rocksFix.k=k;
+  const gone=rocks.filter(r=>edges.some(e=>nearestOn(e.pts,e.cum,r.x,r.y).d<HW[e.lv]+r.r*.9+2));
+  if(gone.length){rocks=rocks.filter(r=>!gone.includes(r));G.rocks=rocks;for(const r of gone){poof(r.x,r.y,0);terrLocal(r.x,r.y,r.r+12)}}rocksFix.k=lastSig+':'+edges.length+':'+rocks.length}
