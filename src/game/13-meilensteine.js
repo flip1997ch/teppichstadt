@@ -67,8 +67,8 @@ function msStart(m,mkt,HE){
 function msDone(b,c){const m=MSD[c.ms]||{name:'Bau'};msJust={id:c.ms,t:now};if(!G.ms.includes(c.ms))G.ms.push(c.ms);b.cons=null;b.born=now;b.needW=0;let msg=`${m.name} ist fertig.`;
   if(c.ms==='M'){G.market=b.id;G.mSite=0;G.mBuy=0;G.res.food=Math.max(G.res.food,20);G.res.wood=Math.max(G.res.wood,20);msg='Der Dorfmarkt ist fertig. Neu: Strasse und Bäume. Häuser brauchen ab jetzt Nahrung von den Höfen.'}
   else if(c.ms==='A'){G.civic=b.id;G.tax=0;if(!G.market)msg=`${m.name} ist fertig. Klicke darauf, um Steuern einzusammeln. Neu: Dorfmarkt kaufen (${MKT_PREIS}).`}
-  else if(/^A\d$/.test(c.ms)){b.lv=+c.ms[1];dropHouses(boxOf(b),b)}
-  else if(c.ms[0]==='H'){b.lv=+c.ms[1];dropHouses(boxOf(b),b)}
+  else if(/^A\d$/.test(c.ms)){b.lv=+c.ms[1];msGrowFit(b);dropHouses(boxOf(b),b)}
+  else if(c.ms[0]==='H'){b.lv=+c.ms[1];msGrowFit(b);dropHouses(boxOf(b),b)}
   else if(c.ms==='S1'){G.station=b.id;msg='Die Bahnhaltestelle ist fertig.'}
   else if(c.ms==='S1b'){G.station2=b.id}
   else if(/^S[23]$/.test(c.ms)){if(c.to){b.x=c.to.x;b.y=c.to.y;b.rs=c.to.rs}b.lv=+c.ms[1];dropHouses(boxOf(b),b)}

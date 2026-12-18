@@ -14,6 +14,7 @@ function roadInBox(e,Bx,lim){const c=Math.cos(Bx.rot),s=Math.sin(Bx.rot),hw=Bx.w
   for(let k=1;k<e.pts.length;k++){const [ax,ay]=e.pts[k-1],[bx,by]=e.pts[k];if(Math.min(ax,bx)>Bx.x+R||Math.max(ax,bx)<Bx.x-R||Math.min(ay,by)>Bx.y+R||Math.max(ay,by)<Bx.y-R)continue;
     const L=hyp(bx-ax,by-ay),n=Math.max(1,Math.ceil(L/4));for(let j=0;j<=n;j++){const dx=ax+(bx-ax)*j/n-Bx.x,dy=ay+(by-ay)*j/n-Bx.y;if(Math.abs(dx*c+dy*s)<hw&&Math.abs(-dx*s+dy*c)<hd)return true}}
   return false}
+let fbSkipFields=false; // Felder weichen aus (fieldsFix), darum beim Ausbau von Sondergebäuden nicht als Hindernis zählen
 function fitsBox(Bx,self){
   const mk=byId(G.market),core=mk&&hyp(mk.x-Bx.x,mk.y-Bx.y)<170,gap=core?0:2.5,r=hyp(Bx.w,Bx.d)/2;
   if(Bx.x<r+6||Bx.y<r+6||Bx.x>WW-r-6||Bx.y>HH-r-6)return false;
@@ -24,7 +25,7 @@ function fitsBox(Bx,self){
   for(const e of edges){const lim=HW[e.lv]+(e.lv>=2?(swRG===null?SWGAP-1:swRG):1);if(roadInBox(e,Bx,lim))return false}
   if(rails)for(const [px,py] of cs)if(nearestOn(rails.pts,rails.cum,px,py).d<11)return false;
   for(const n of nodes)if(n.k==='R'&&hyp(n.x-Bx.x,n.y-Bx.y)<r+RR(n)+40){const R=RR(n)+5;for(const [px,py] of cs)if(hyp(px-n.x,py-n.y)<R)return false;if(hyp(Bx.x-n.x,Bx.y-n.y)<R+4)return false}
-  for(const f of fields)if(hyp(f.x-Bx.x,f.y-Bx.y)<Math.max(f.w,f.h)*.5+r*.8)return false;
+  if(!fbSkipFields)for(const f of fields)if(hyp(f.x-Bx.x,f.y-Bx.y)<Math.max(f.w,f.h)*.5+r*.8)return false;
   if(!self||self.t!=='M'){const rp=mktReservePoly();if(rp&&hyp(Bx.x-rp[0][0],Bx.y-rp[0][1])<r+160&&polyBoxHit(rp,Bx,0))return false}
   if(!self||(self.t!=='M'&&self.t!=='S'))for(const rb of reserves())if(hyp(rb.x-Bx.x,rb.y-Bx.y)<r+hyp(rb.w,rb.d)/2&&boxHit(Bx,rb,0))return false;
   return true;
@@ -270,3 +271,14 @@ function swNudge(){let n=0;const todo=[];
       for(const k of [1,.8,.6,.4,.25,.12]){const log=[];if(swMove(b,-p[3]*dd*k*side,p[2]*dd*k*side,3,log)){for(const [o] of log){markB(o);n++}ok=true;break}}if(ok)break}
     swRG=null}
   if(n)netDirty=true}
+
+/* Philipp 18.12.: Sondergebäude (Gemeindehaus-Stufen, Hafen, Bahnhof) wachsen nie über Strassen: Gebäude (lv schon erhöht) rückt
+   von der Strasse weg nach hinten bzw. seitlich, Felder passen sich an. Ohne freien Platz bleibt es am alten Ort. */
+function msGrowFit(b){const e=b.acc&&EM.get(b.acc.e);if(!e)return;const [bw,bd]=sz(b),r=bd/2,q=nearestOn(e.pts,e.cum,b.x,b.y),p0=at(e.pts,e.cum,q.s),
+    side=Math.sign((b.x-p0[0])*-p0[3]+(b.y-p0[1])*p0[2])||1,base=HW[e.lv]+(e.lv>=2?SWGAP:2)+r;
+  const box=(x,y)=>({x,y,w:bw,d:bd,rot:b.a+Math.PI/2});let pick=null;fbSkipFields=true;
+  try{if(fitsBox(box(b.x,b.y),b)&&q.d>=base-3)pick={x:b.x,y:b.y};
+    for(const db of[0,8,16,26,38,52])for(const ds of[0,14,-14,28,-28,45,-45]){if(pick)break;const p=at(e.pts,e.cum,clamp(q.s+ds,0,e.len)),x=p[0]-p[3]*(base+db)*side,y=p[1]+p[2]*(base+db)*side;if(fitsBox(box(x,y),b))pick={x,y}}}
+  finally{fbSkipFields=false}
+  if(!pick)return;if(pick.x!==b.x||pick.y!==b.y){markB(b);b.x=pick.x;b.y=pick.y;markB(b)}clearTrees(b.x,b.y,Math.max(bw,bd)/2+3);
+  fieldsFix(f=>hyp(f.x-b.x,f.y-b.y)<Math.max(f.w,f.h)*.5+Math.max(bw,bd)/2+20);netDirty=true}
