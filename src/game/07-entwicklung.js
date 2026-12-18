@@ -1,5 +1,5 @@
 /* ================= Entwicklung ================= */
-const popOf=b=>b.t==='R'?POP[b.lv]:b.t==='X'?(b.pop||100)*(b.lv>1?2:1):0;
+const popOf=b=>b.t==='R'?POP[b.lv]:b.t==='X'?(b.pop||100)*(b.poly?[0,1,1.7,2.4][b.lv]:b.lv>1?2:1):0;
 function popTotal(){let p=0;for(const b of blds)if(!isSite(b))p+=popOf(b);return p}
 function boxOf(b){const [w,d]=sz(b);return{x:b.x,y:b.y,w,d,rot:b.a+Math.PI/2}}
 function boxHit(A1,B1,m){
@@ -86,7 +86,7 @@ function develop(){
   for(let k=0;k<(sch?12:4)&&list.length;k++){
     const b=k>=8&&rList.length?rList[ri(rList.length)]:list[ri(list.length)];
     if(b.sub||b.cons||b.merging)continue;
-    if(b.t==='F')continue; // Höfe wachsen nur noch durch gekaufte Ausbauten (18b-hof-ausbau)
+    if(b.t==='F'||b.t==='X'&&b.poly)continue; // Höfe wachsen nur noch durch gekaufte Ausbauten (18b-hof-ausbau)
     const e=EM.get(b.acc.e),cored=mkt?hyp(b.x-mkt.x,b.y-mkt.y):999,maxL=b.t==='X'?(G.station&&e.lv===3&&cored<260?2:1):b.t==='R'&&G.station&&e.lv===3&&cored<220?4:Math.min(3,e.lv+(nearS(b)?1:0));if(b.lv>=maxL)continue; // Schule: Häuser in ihrer Nähe wachsen eine Stufe über die Strasse hinaus
     if(b.t==='R'&&b.lv===2&&mkt&&hyp(b.x-mkt.x,b.y-mkt.y)>200&&!nearS(b))continue;
     const core=mkt?clamp(1.3-hyp(b.x-mkt.x,b.y-mkt.y)/220,.15,1):.5;
@@ -99,7 +99,7 @@ function develop(){
   mktEnsure();mktRegrow();rocksFix();
   if(mkt&&!mkt.poly&&!mkt.cons&&mkt.lv>=2&&now-(mkt._rc||-99)>5){mkt._rc=now;const B=boxOf(mkt);if(edges.some(e=>e.id!==(mkt.acc&&mkt.acc.e)&&roadInBox(e,B,HW[e.lv]-2))){const nb=mktBox(mkt,mkt.lv);if(nb&&fitsBox(nb,mkt)){markB(mkt);mkt.x=nb.x;mkt.y=nb.y;markB(mkt)}else{markB(mkt);mkt.lv--;markB(mkt);toast('Der Marktplatz war über eine Strasse gewachsen und ist wieder kleiner. Mit mehr Platz wächst er erneut.')}dirty=true}}
   if(mkt&&!mkt.cons){const want=G.station&&pop>=400?3:pop>=120&&blds.some(b=>b.sub)?2:1;if(mkt.lv<want)growMarket(mkt)}
-  if(mkt&&pop>=160&&G.ms&&G.ms.includes('A3')&&Math.random()<(G.station?.35:.2)&&sitesActive()<maxSites())tryMerge(mkt);
+  if(mkt&&pop>=160&&G.ms&&G.ms.includes('A3')&&(A&&A.blockPoly?brTick(mkt,pop):Math.random()<(G.station?.35:.2)&&sitesActive()<maxSites()&&tryMerge(mkt)));
   supplySites();
   msTick(pop,lf,HE,mkt);forestTick();if(G.res.wood>woodCap())G.res.wood=woodCap();
 }
@@ -203,9 +203,10 @@ function finishSites(){
   if(blds.some(b=>b.dead)){blds=blds.filter(b=>!b.dead);netDirty=true}
   for(const b of blds){const c=b.cons;if(c&&c.up&&!b.acc&&!c.got&&!c.ms){if(c.merge){const ids=new Set(c.merge);for(const o of blds)if(ids.has(o.id))o.merging=false}b.cons=null;continue}if(!c||!c.fin||now-c.fin<(c.dur||2.2))continue;
     if(c.ms){msDone(b,c);continue}
-    if(c.merge){const ids=new Set(c.merge);for(const o of blds)if(ids.has(o.id)){poof(o.x,o.y,0);markB(o)}blds=blds.filter(o=>!ids.has(o.id));cars=cars.filter(o=>!ids.has(o.src.id)&&!ids.has(o.dst.id));clearTrees(b.x,b.y,rad(b));if(b.t==='X')toast(b.lv>1?'Ein Hochhaus ist fertig.':'Aus mehreren Häusern ist ein Stadtblock geworden.')}
+    if(c.merge){const ids=new Set(c.merge);for(const o of blds)if(ids.has(o.id)){poof(o.x,o.y,0);markB(o)}blds=blds.filter(o=>!ids.has(o.id));cars=cars.filter(o=>!ids.has(o.src.id)&&!ids.has(o.dst.id));clearTrees(b.x,b.y,rad(b));if(b.t==='X')toast(b.poly?'Ein Häuserblock ist fertig.':b.lv>1?'Ein Hochhaus ist fertig.':'Aus mehreren Häusern ist ein Stadtblock geworden.')}
     markB(b);
     if(c.up&&b.t==='M'&&b.npoly){b.lv++;const o=b.npoly;b.npoly=null;mktApply(b,{P:o.P,cx:o.cx,cy:o.cy,pr:o.pr})}
+    else if(c.up&&b.t==='X'&&b.poly){b.lv++;toast('Ein Häuserblock wurde höher ausgebaut.')}
     else if(c.up){const e=b.acc&&EM.get(b.acc.e);b.lv++;let ok=false;
       if(e){const o=upSpot(b,b.t==='R'&&G.ms&&G.ms.includes('E'));if(o){if(o.eat){const ids=new Set(o.eat);for(const v of blds)if(ids.has(v.id)){v.dead=true;poof(v.x,v.y,0);markB(v)}cars=cars.filter(c=>!ids.has(c.src.id)&&!ids.has(c.dst.id))}
           markB(b);b.x=o.x;b.y=o.y;ok=true;clearTrees(o.x,o.y,sz(b)[1]/2+3)}}

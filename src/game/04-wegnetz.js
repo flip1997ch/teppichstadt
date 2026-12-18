@@ -52,7 +52,7 @@ function planStroke(raw,lv){
   let pts=smooth(raw.map(p=>[clamp(p[0],6,WW-6),clamp(p[1],6,HH-6)]));const snap=snapEnds(pts);
   const c=cumOf(pts);if(c[c.length-1]<14)return null;
   const out={kind:'new',pts,snap,cost:strokeCost(pts,lv)};
-  for(const b of blds)if(!'RCIBX'.includes(b.t)&&(b.t==='M'&&b.poly?pts.some(p=>hyp(p[0]-b.x,p[1]-b.y)<MKT_R[b.lv]*.55):b.poly?pts.some(p=>pip(b.poly,p[0],p[1])||b.poly.some(q=>hyp(q[0]-p[0],q[1]-p[1])<HW[lv]+2)):nearestOn(pts,c,b.x,b.y).d<HW[lv]+rad(b)*.55)){out.blocked=`Der Weg kann nicht durch ${b.t==='M'?'den Marktplatz':b.t==='F'?'den Bauernhof':'dieses Gebäude'} führen.`;break}
+  for(const b of blds)if((!'RCIBX'.includes(b.t)||b.t==='X'&&b.poly)&&(b.t==='M'&&b.poly?pts.some(p=>hyp(p[0]-b.x,p[1]-b.y)<MKT_R[b.lv]*.55):b.poly?pts.some(p=>pip(b.poly,p[0],p[1])||b.poly.some(q=>hyp(q[0]-p[0],q[1]-p[1])<HW[lv]+2)):nearestOn(pts,c,b.x,b.y).d<HW[lv]+rad(b)*.55)){out.blocked=`Der Weg kann nicht durch ${b.t==='M'?'den Marktplatz':b.t==='F'?'den Bauernhof':'dieses Gebäude'} führen.`;break}
   // Meilenstein-Baustellen (Kirche, Schule ...) dürfen nie überbaut werden, sonst hängt der Meilenstein
   if(!out.blocked)for(const b of blds)if(b.cons&&b.cons.ms&&!b.poly){const Bx=boxOf(b),cs=Math.cos(Bx.rot),sn=Math.sin(Bx.rot),mg=HW[lv]+2;
     if(pts.some(p=>{const dx=p[0]-Bx.x,dy=p[1]-Bx.y;return Math.abs(dx*cs+dy*sn)<Bx.w/2+mg&&Math.abs(-dx*sn+dy*cs)<Bx.d/2+mg})){out.blocked='Der Weg kann nicht über die Baustelle führen. Führe ihn daran vorbei.';break}}
@@ -65,7 +65,7 @@ function planStroke(raw,lv){
 function commitStroke(plan,lv){
   if(plan.kind==='up'){for(const e of plan.list)e.lv=lv;fieldsFix(f=>plan.list.some(e=>fieldNear(f,e.pts,e.cum,HW[lv]+3)));
     const ids=new Set(plan.list.map(e=>e.id));
-    for(const b of blds){if(!b.acc||!ids.has(b.acc.e)||b.t==='F'||b.t==='D'||b.t==='M'&&b.poly)continue;const e=EM.get(b.acc.e),r=rad(b),q=nearestOn(e.pts,e.cum,b.x,b.y);
+    for(const b of blds){if(!b.acc||!ids.has(b.acc.e)||b.t==='F'||b.t==='D'||b.t==='M'&&b.poly||b.t==='X'&&b.poly)continue;const e=EM.get(b.acc.e),r=rad(b),q=nearestOn(e.pts,e.cum,b.x,b.y);
       if(q.d>=HW[lv]+r-1)continue;const p=at(e.pts,e.cum,q.s),side=Math.sign((b.x-p[0])*-p[3]+(b.y-p[1])*p[2])||1,off=HW[lv]+(lv>=2?SWGAP:5)+r;
       const nx=p[0]-p[3]*off*side,ny=p[1]+p[2]*off*side;if(fits(nx,ny,r*.8,b)){b.x=nx;b.y=ny;b.acc=null}else if('RCIBX'.includes(b.t)&&!b.sub){blds=blds.filter(o=>o!==b);poof(b.x,b.y,0)}}money-=plan.cost;snd('upgrade',{spieler:true});for(const e of plan.list){const m=at(e.pts,e.cum,e.len/2);poof(m[0],m[1],1)}netDirty=true;return}
   let pts=plan.pts;

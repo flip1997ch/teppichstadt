@@ -1,0 +1,63 @@
+/* ================= Blockrand auf freier Fläche zwischen Strassen =================
+   Philipp 18.12.: Das Zentrum soll städtisch wirken. Statt kleiner Rechtecke entstehen Blockränder:
+   Vom Mittelpunkt einer freien Stelle wird in BR_N Richtungen bis zur Strasse (mit Gehweg-Abstand) getastet.
+   Kommt jede Richtung vor BR_MAX an ein Hindernis, ist die Fläche ringsum umschlossen und ergibt ein Polygon.
+   Kleine Häuser darin weichen (Baustelle wie beim Markt). Der Block wächst später in Stufen 1..3 (Dichte).
+   Gespeichert wie ein Stadtblock (t 'X') mit b.poly, b.w/b.d (Ausdehnung), b.bo = {c:Eckenform}. */
+const BR_N=40,BR_MAX=130,BR_BACK=62,BR={scan:null,next:0,upT:0};
+function brGap(e){return HW[e.lv]+(e.lv>=2?SWGAP:4)}
+function brPoly(cx,cy,self){
+  const R=BR_MAX+24,E=edges.filter(e=>e.pts.some(p=>Math.abs(p[0]-cx)<R+60&&Math.abs(p[1]-cy)<R+60)),
+    H=blds.filter(b=>b!==self&&hyp(b.x-cx,b.y-cy)<R+rad(b)/.85+4).map(b=>({b,B:boxOf(b),soft:'RCIB'.includes(b.t)&&!b.sub&&!b.cons&&!b.merging})),
+    F=fields.filter(f=>hyp(f.x-cx,f.y-cy)<R+Math.max(f.w,f.h)),RN=nodes.filter(n=>n.k==='R'&&hyp(n.x-cx,n.y-cy)<R+RR(n)+10),
+    rl=rails&&rails.pts.some(p=>Math.abs(p[0]-cx)<R+20&&Math.abs(p[1]-cy)<R+20);
+  let roadHit=false;
+  const blocked=(x,y)=>{if(x<8||y<8||x>WW-8||y>HH-8||isWater(x,y,4)||isRock(x,y,3))return true;
+    for(const e of E)if(nearestOn(e.pts,e.cum,x,y).d<brGap(e)){roadHit=true;return true}
+    for(const h of H){if(h.soft)continue;if(h.b.poly){if(pip(h.b.poly,x,y))return true}else if(inBoxPt(h.B,x,y,2))return true}
+    for(const f of F)if(inField(f,x,y,2))return true;
+    for(const n of RN)if(hyp(x-n.x,y-n.y)<RR(n)+6)return true;
+    if(rl&&nearestOn(rails.pts,rails.cum,x,y).d<14)return true;return false};
+  if(blocked(cx,cy))return null;
+  // Voll umschlossene Flächen sind in frei gezeichneten Netzen selten: offene Richtungen (Wiese hinter der Häuserreihe)
+  // werden auf BR_BACK gekappt, der Block bekommt dort eine gerade Rückseite.
+  const r=[],op=[];let open=0,road=0;
+  for(let i=0;i<BR_N;i++){const a=i/BR_N*Math.PI*2,c=Math.cos(a),s=Math.sin(a);let d=0;roadHit=false;while(d<BR_MAX&&!blocked(cx+c*(d+3),cy+s*(d+3)))d+=3;
+    const o=d>=BR_MAX-3;if(o)open++;else if(roadHit)road++;op.push(o);r.push(o?BR_BACK:d)}
+  if(open>BR_N*.4||road<BR_N*.35)return null;
+  const rmax=Math.max(...r);
+  for(let k=0;k<2;k++)for(let i=0;i<BR_N;i++)r[i]=Math.min(r[i],(r[(i+BR_N-1)%BR_N]+r[(i+1)%BR_N])/2+10);
+  let pts=r.map((v,i)=>{const a=i/BR_N*Math.PI*2;return[cx+Math.cos(a)*Math.max(4,v),cy+Math.sin(a)*Math.max(4,v)]});
+  let P=null;for(const eps of[3,4.5,6.5,9]){const Q=mktCorners(mktSimplify(pts,eps));if(Q.length<=8){P=Q;break}}
+  if(!P||P.length<4)return null;
+  const soft=H.filter(h=>h.soft&&polyBoxHit(P,h.B,1)).map(h=>h.b);
+  const ar=polyArea(P);if(ar<.4*Math.PI*rmax*rmax)return null; // keine schmale Zacken-Form
+  return{P,area:ar,soft}}
+function brDims(b){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of b.poly){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}
+  b.x=(x0+x1)/2;b.y=(y0+y1)/2;b.w=x1-x0;b.d=y1-y0;b.pw=b.w;b.pd=b.d;b.a=-Math.PI/2;b.fixedA=true}
+const brOpt=b=>({lv:b.lv,seed:b.seed,fam:b.fam??undefined,cham:b.bo?b.bo.c:.5});
+/* Wunsch-Stufe nach Einwohnern und Lage (variabel: im Zentrum früher dicht) */
+function brWant(b,pop,mkt){const d=mkt?hyp(b.x-mkt.x,b.y-mkt.y):300,core=clamp(1.25-d/330,.2,1);return pop>=520*(1.6-core)&&core>.45?3:pop>=250*(1.5-core)?2:1}
+function brTick(mkt,pop){
+  if(!A||!A.blockPoly||!A.blockPolyFit)return false;
+  // Stufen-Ausbau bestehender Blöcke
+  if(now-BR.upT>12){BR.upT=now;
+    for(const b of blds){if(b.t!=='X'||!b.poly||b.cons||b.merging||!b.acc)continue;const w=brWant(b,pop,mkt);
+      if(b.lv<w&&b.lv<3&&sitesActive()<maxSites()&&A.blockPolyFit(b.poly,b.lv+1).ok){b.cons={up:true,need:b.lv===1?4:6,sent:0,got:0,t0:now};snd('klick');break}}}
+  if(!BR.scan){if(now<BR.next||sitesActive()>=maxSites())return false;
+    const c=[];for(let dx=-330;dx<=330;dx+=36)for(let dy=-330;dy<=330;dy+=36)if(hyp(dx,dy)<=330)c.push([mkt.x+dx,mkt.y+dy]);
+    c.sort((a,b)=>hyp(a[0]-mkt.x,a[1]-mkt.y)-hyp(b[0]-mkt.x,b[1]-mkt.y));BR.scan={c,i:0,seen:[],best:null}}
+  const S=BR.scan;let n=0;
+  while(S.i<S.c.length&&n<5){const [x,y]=S.c[S.i++];if(S.seen.some(P=>pip(P,x,y)))continue;n++;
+    const o=brPoly(x,y,null);if(!o)continue;S.seen.push(o.P);
+    const f=A.blockPolyFit(o.P,1);if(!f.ok||o.area>30000||o.soft.length>14)continue;
+    if(o.soft.some(b=>b.t==='X'))continue;
+    const d=hyp(x-mkt.x,y-mkt.y),sc=o.area*(1.4-d/330)-o.soft.length*40;if(!S.best||sc>S.best.sc)S.best={sc,x,y}}
+  if(S.i<S.c.length)return false;
+  BR.scan=null;BR.next=now+(S.best?90:240);if(!S.best)return false;
+  const o=brPoly(S.best.x,S.best.y,null);if(!o||!A.blockPolyFit(o.P,1).ok||sitesActive()>=maxSites())return false;
+  const nb=mkB('X',S.best.x,S.best.y);nb.poly=o.P.map(p=>[Math.round(p[0]*10)/10,Math.round(p[1]*10)/10]);brDims(nb);
+  nb.bo={c:[0,.45,1][ri(3)]};nb.fam=famAt(nb.x,nb.y);nb.pop=Math.max(60,Math.round(o.area/60/10)*10);
+  nb.cons={need:clamp(3+o.soft.length,4,9),sent:0,got:0,t0:now,merge:o.soft.map(b=>b.id)};
+  for(const b of o.soft)b.merging=true;blds.push(nb);{const P=nb.poly;trees=trees.filter(t=>!pip(P,t.x,t.y))}
+  snd('baustelle',{x:nb.x,y:nb.y});toast('Im Zentrum entsteht ein Häuserblock.');netDirty=true;return true}

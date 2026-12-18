@@ -224,7 +224,7 @@ mk('zufahrten');  /* Betonstreifen: Lücke zwischen Gehweg-Rand und Hausfront wi
     const p0=at(e.pts,e.cum,q.s),side=Math.sign((b.x-p0[0])*-p0[3]+(b.y-p0[1])*p0[2])||1,hw=bw/2+7,s0=Math.max(0,q.s-hw),s1=Math.min(e.len,q.s+hw),n=Math.max(2,Math.ceil((s1-s0)/4)),A1=[],B1=[];
     for(let k=0;k<=n;k++){const p=at(e.pts,e.cum,s0+(s1-s0)*k/n);A1.push([p[0]-p[3]*io*side,p[1]+p[2]*io*side]);B1.push([p[0]-p[3]*(oo+bd/2)*side,p[1]+p[2]*(oo+bd/2)*side])}
     g.beginPath();A1.forEach((c,i)=>i?g.lineTo(c[0],c[1]):g.moveTo(c[0],c[1]));for(let k=B1.length-1;k>=0;k--)g.lineTo(B1[k][0],B1[k][1]);g.closePath();g.fill();g.stroke()}
-  if(A&&A.lots){const mk=byId(G.market);A.lots(g,blds.filter(b=>'RCIBXKEATPG'.includes(b.t)&&V(b.x,b.y,rad(b)+40)).map(b=>{const [w,d]=sz(b);const la=b.a+Math.PI/2,bk=[-Math.sin(la),Math.cos(la)],sd=[Math.cos(la),Math.sin(la)],wet=[-1,0,1].some(u=>isWater(b.x+bk[0]*(d/2+14)+sd[0]*u*w/2,b.y+bk[1]*(d/2+14)+sd[1]*u*w/2,3));return{x:b.x,y:b.y,w,h:d,a:la,wet,kind:mk&&hyp(b.x-mk.x,b.y-mk.y)<200||b.lv>=3?'town':'village',seed:b.seed}}))}
+  if(A&&A.lots){const mk=byId(G.market);A.lots(g,blds.filter(b=>'RCIBXKEATPG'.includes(b.t)&&!(b.t==='X'&&b.poly)&&V(b.x,b.y,rad(b)+40)).map(b=>{const [w,d]=sz(b);const la=b.a+Math.PI/2,bk=[-Math.sin(la),Math.cos(la)],sd=[Math.cos(la),Math.sin(la)],wet=[-1,0,1].some(u=>isWater(b.x+bk[0]*(d/2+14)+sd[0]*u*w/2,b.y+bk[1]*(d/2+14)+sd[1]*u*w/2,3));return{x:b.x,y:b.y,w,h:d,a:la,wet,kind:mk&&hyp(b.x-mk.x,b.y-mk.y)<200||b.lv>=3?'town':'village',seed:b.seed}}))}
 mk('parzellen');  if(A){const m=g.getTransform();if(m.b===0&&m.c===0&&Math.abs(m.a-SS)<1e-3&&Math.abs(m.d-SS)<1e-3){g.setTransform(1,0,0,1,0,0);
       fSync();for(const T of fTiles.values())if(T.x1>(R?R.x0:0)&&T.x0<(R?R.x1:WW)&&T.y1>(R?R.y0:0)&&T.y0<(R?R.y1:HH)){if(!T.done&&(!sJob||!T.c))fBake(T,1e9);if(T.c)g.drawImage(T.c,T.X0+Math.round(m.e),T.Y0+Math.round(m.f))}
       g.setTransform(m)}else{if(DBG)tt.push('baumVektor',1,0);for(const t of trees)if(V(t.x,t.y,t.r+8))drawTree(g,t)}}
@@ -268,6 +268,7 @@ function drawB(g,b,sc){
   const [w,d]=sz(b),lv=b.lv,rot=b.a+Math.PI/2;
   if(A){
     if(b.t==='M'&&b.poly){drawPlaza(g,b,sc);return}
+    if(b.t==='X'&&b.poly&&A.blockPoly){g.save();if(sc!==1){g.translate(b.x,b.y);g.scale(sc,sc);g.translate(-b.x,-b.y)}try{A.blockPoly(g,b.poly,brOpt(b))}catch(e){}g.restore();return}
     if(b.t==='F'&&b.fu&&A.farmUp){g.save();g.translate(b.x,b.y);g.rotate(rot);g.scale(sc,sc);A.farmUp(g,{ups:hofUps(b),seed:b.seed,a:rot});g.restore();return}
     if(b.t==='D'&&b.lv>=2){const q=nearestOn(river,river.cum,b.x,b.y),pa=Math.atan2(q.y-b.y,q.x-b.x),k=Math.max(0,q.d-river.w/2),bx=b.x+Math.cos(pa)*k,by=b.y+Math.sin(pa)*k;
       g.save();g.translate(bx,by);g.rotate(pa-Math.PI/2);g.scale(sc,sc);A.building(g,'H',b.lv,b.seed,pa-Math.PI/2);g.restore();return}
@@ -355,7 +356,7 @@ function render(){
       ctx.clip('nonzero');blitStatic(ctx);ctx.restore()}}
   if(A)for(const b of blds){const c=b.cons;if(!c)continue;const [w,d]=sz(b),rot=b.a+Math.PI/2,fr0=c.fin?Math.min(1,(now-c.fin)/(c.dur||2.2)):0,pr=c.got?.35+.55*(c.got/c.need)+.1*fr0:.2;
     ctx.save();ctx.translate(b.x,b.y);ctx.rotate(rot);
-    if(!c.up&&c.got){ctx.globalAlpha=.25+.5*(c.got/c.need)+.25*fr0;if(b.t==='X')drawBlock(ctx,w,d,b.lv,b.seed,rot,b.fam??null);else A.building(ctx,artT(b),artL(b),b.seed,rot,b.fam??null);ctx.globalAlpha=1}
+    if(!c.up&&c.got){ctx.globalAlpha=.25+.5*(c.got/c.need)+.25*fr0;if(b.t==='X'&&b.poly&&A.blockPoly){ctx.rotate(-rot);ctx.translate(-b.x,-b.y);try{A.blockPoly(ctx,b.poly,brOpt(b))}catch(e){}ctx.translate(b.x,b.y);ctx.rotate(rot)}else if(b.t==='X')drawBlock(ctx,w,d,b.lv,b.seed,rot,b.fam??null);else A.building(ctx,artT(b),artL(b),b.seed,rot,b.fam??null);ctx.globalAlpha=1}
     A.construction(ctx,w,d,c.up?Math.max(.4,pr):pr,now+b.seed,rot);ctx.restore()}
   if(G.stumps)for(const s of G.stumps){if(s.young){const k=clamp(1-s.left/120,.15,1),r=2+s.r*.45*k;ctx.fillStyle='rgba(30,50,20,.25)';ctx.beginPath();ctx.arc(s.x+1.2,s.y+1.2,r,0,7);ctx.fill();ctx.fillStyle='#6f9a4a';ctx.beginPath();ctx.arc(s.x,s.y,r,0,7);ctx.fill();ctx.fillStyle='#86b35a';ctx.beginPath();ctx.arc(s.x-r*.3,s.y-r*.3,r*.5,0,7);ctx.fill()}
     else{ctx.fillStyle='rgba(30,40,20,.3)';ctx.beginPath();ctx.arc(s.x+.8,s.y+.8,2.6,0,7);ctx.fill();ctx.fillStyle='#8a5a32';ctx.beginPath();ctx.arc(s.x,s.y,2.6,0,7);ctx.fill();ctx.fillStyle='#e0c08a';ctx.beginPath();ctx.arc(s.x,s.y,1.6,0,7);ctx.fill()}}

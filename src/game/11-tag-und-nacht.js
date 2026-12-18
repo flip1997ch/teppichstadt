@@ -25,6 +25,7 @@ function winTick(){const D=A.DAY;if(D.lightsOn<=.02){wOK=false;wJob=null;return}
 function nightPass(){if(!A||!A.nightTint||!A.DAY)return;const D=A.DAY,x0=cam.x,y0=cam.y,w=VW/cam.z,h=VH/cam.z;
   if(D.dark>.01||D.dusk>.01)try{A.nightTint(ctx,x0,y0,w,h)}catch(e){}
   if(A.windows){winTick();if(wOK&&D.lightsOn>.02){ctx.save();ctx.globalCompositeOperation='lighter';{const sx=Math.max(0,x0),sy=Math.max(0,y0),ex=Math.min(WW,x0+w),ey=Math.min(HH,y0+h),K=wl.width/WW;if(ex>sx&&ey>sy)ctx.drawImage(wl,sx*K,sy*K,(ex-sx)*K,(ey-sy)*K,sx,sy,ex-sx,ey-sy)}ctx.restore()}}
+  if(A.blockPolyWindows&&D.lightsOn>.02)for(const b of blds)if(b.t==='X'&&b.poly&&!b.cons&&b.x+b.w/2>x0&&b.x-b.w/2<x0+w&&b.y+b.d/2>y0&&b.y-b.d/2<y0+h)try{A.blockPolyWindows(ctx,b.poly,{...brOpt(b),time:now})}catch(e){}
   if(lampE)lampE.layers=wOK&&wLamp===lampE&&D.lightsOn>.02?['over']:['over','light'];
   if(life)try{life.draw(ctx,'light')}catch(e){}
   let nL=0;if(D.lightsOn>.02&&window.ANIM&&ANIM.carLights)for(const c of cars){if(c.dx<x0-40||c.dy<y0-40||c.dx>x0+w+40||c.dy>y0+h+40)continue;if(++nL>60)break;if(c._ls==null)c._ls=Math.random()*997;
