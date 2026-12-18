@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
+import { execSync } from 'node:child_process';
 import vm from 'node:vm';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -13,7 +14,7 @@ const src = join(root, 'src');
 const rx = /^<!-- @include (\S+) -->$/;
 
 const used = new Set();
-const out = readFileSync(join(src, 'index.html'), 'utf8')
+let out = readFileSync(join(src, 'index.html'), 'utf8')
   .split('\n')
   .map(line => {
     const m = line.match(rx);
@@ -37,6 +38,11 @@ for (const [, code] of out.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
 }
 
 mkdirSync(join(root, 'dist'), { recursive: true });
+// Versionsstempel (Git-Stand + Zeit), im Spiel auf dem Startbildschirm und im Hilfe-Dialog sichtbar
+let sha = 'lokal';
+try { sha = execSync('git rev-parse --short HEAD', { cwd: root }).toString().trim(); } catch (e) {}
+const stamp = `${sha} · ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC`;
+out = out.replaceAll('@BUILD@', stamp);
 writeFileSync(join(root, 'dist', 'index.html'), out);
 const hash = createHash('sha1').update(out).digest('hex').slice(0, 8);
 console.log(`dist/index.html  ${(out.length / 1024).toFixed(0)} KB  ${n} Skripte ok  sha1 ${hash}`);

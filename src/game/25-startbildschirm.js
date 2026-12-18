@@ -16,7 +16,7 @@
     if(p<1)requestAnimationFrame(step);else setTimeout(showStart,250)})(t0);
   function showStart(){const pop=popTotal(),fresh=!G.firstDel&&pop===0;$('stGoT').textContent=fresh?'Spielen':'Weiterspielen';
     $('stGoS').textContent=fresh?'Dein erster Hof wartet am Fluss':`${EPN[epoch(pop,farms().filter(linked).length)]} · ${pop.toLocaleString('de-CH')} Einwohner`;
-    $('stFoot').textContent=(typeof SEASON!=='undefined'?SEASON.get().label+' · ':'')+Math.floor(DAYC.h())+' Uhr'+(G.seed?` · Karte Nr. ${G.seed}`:'');
+    $('stFoot').textContent=(typeof SEASON!=='undefined'?SEASON.get().label+' · ':'')+Math.floor(DAYC.h())+' Uhr'+(G.seed?` · Karte Nr. ${G.seed}`:'')+' · Version @BUILD@';
     L.classList.add('off');S.classList.add('on');setTimeout(()=>$('stGo').focus({preventScroll:true}),50)}
   function leave(jingle){try{window.SND&&SND.start();if(jingle)SND.play('start')}catch(e){}S.classList.remove('on');document.body.classList.remove('menu');setTimeout(layoutHud,30)}
   $('stGo').onclick=()=>leave(true);
