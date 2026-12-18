@@ -4,7 +4,8 @@
    Kommt jede Richtung vor BR_MAX an ein Hindernis, ist die Fläche ringsum umschlossen und ergibt ein Polygon.
    Kleine Häuser darin weichen (Baustelle wie beim Markt). Der Block wächst später in Stufen 1..3 (Dichte).
    Gespeichert wie ein Stadtblock (t 'X') mit b.poly, b.w/b.d (Ausdehnung), b.bo = {c:Eckenform}. */
-const BR_N=40,BR_MAX=130,BR_BACK=62,BR={scan:null,next:0,upT:0};
+const BR_N=40,BR_MAX=170,BR_BACK=62,BR={scan:null,next:0,upT:0,fail:{}};
+const brF=k=>{BR.fail[k]=(BR.fail[k]||0)+1;return null}; // Zähler, warum eine Fläche scheitert (Diagnose: BR.fail)
 function brGap(e){return HW[e.lv]+(e.lv>=2?SWGAP:4)}
 function brPoly(cx,cy,self){
   const R=BR_MAX+24,E=edges.filter(e=>e.pts.some(p=>Math.abs(p[0]-cx)<R+60&&Math.abs(p[1]-cy)<R+60)),
@@ -18,20 +19,20 @@ function brPoly(cx,cy,self){
     for(const f of F)if(inField(f,x,y,2))return true;
     for(const n of RN)if(hyp(x-n.x,y-n.y)<RR(n)+6)return true;
     if(rl&&nearestOn(rails.pts,rails.cum,x,y).d<14)return true;return false};
-  if(blocked(cx,cy))return null;
+  if(blocked(cx,cy))return brF('mitteBlockiert');
   // Voll umschlossene Flächen sind in frei gezeichneten Netzen selten: offene Richtungen (Wiese hinter der Häuserreihe)
   // werden auf BR_BACK gekappt, der Block bekommt dort eine gerade Rückseite.
   const r=[],op=[];let open=0,road=0;
   for(let i=0;i<BR_N;i++){const a=i/BR_N*Math.PI*2,c=Math.cos(a),s=Math.sin(a);let d=0;roadHit=false;while(d<BR_MAX&&!blocked(cx+c*(d+3),cy+s*(d+3)))d+=3;
     const o=d>=BR_MAX-3;if(o)open++;else if(roadHit)road++;op.push(o);r.push(o?BR_BACK:d)}
-  if(open>BR_N*.4||road<BR_N*.35)return null;
+  if(open>BR_N*.2)return brF('zuOffen');if(road<BR_N*.5)return brF('wenigStrasse');
   const rmax=Math.max(...r);
   for(let k=0;k<2;k++)for(let i=0;i<BR_N;i++)r[i]=Math.min(r[i],(r[(i+BR_N-1)%BR_N]+r[(i+1)%BR_N])/2+10);
   let pts=r.map((v,i)=>{const a=i/BR_N*Math.PI*2;return[cx+Math.cos(a)*Math.max(4,v),cy+Math.sin(a)*Math.max(4,v)]});
-  let P=null;for(const eps of[3,4.5,6.5,9]){const Q=mktCorners(mktSimplify(pts,eps));if(Q.length<=8){P=Q;break}}
-  if(!P||P.length<4)return null;
+  let P=null;for(const eps of[3,4.5,6.5,9,12,16,22]){const Q=mktCorners(mktSimplify(pts,eps));if(Q.length<=8){P=Q;break}}
+  if(!P||P.length<4)return brF('eckenZuViele');
   const soft=H.filter(h=>h.soft&&polyBoxHit(P,h.B,1)).map(h=>h.b);
-  const ar=polyArea(P);if(ar<.4*Math.PI*rmax*rmax)return null; // keine schmale Zacken-Form
+  const ar=polyArea(P);if(ar<.22*Math.PI*rmax*rmax)return brF('unkompakt'); // keine schmale Zacken-Form
   return{P,area:ar,soft}}
 function brDims(b){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of b.poly){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}
   b.x=(x0+x1)/2;b.y=(y0+y1)/2;b.w=x1-x0;b.d=y1-y0;b.pw=b.w;b.pd=b.d;b.a=-Math.PI/2;b.fixedA=true}
@@ -50,8 +51,8 @@ function brTick(mkt,pop){
   const S=BR.scan;let n=0;
   while(S.i<S.c.length&&n<5){const [x,y]=S.c[S.i++];if(S.seen.some(P=>pip(P,x,y)))continue;n++;
     const o=brPoly(x,y,null);if(!o)continue;S.seen.push(o.P);
-    const f=A.blockPolyFit(o.P,1);if(!f.ok||o.area>30000||o.soft.length>14)continue;
-    if(o.soft.some(b=>b.t==='X'))continue;
+    const f=A.blockPolyFit(o.P,1);if(!f.ok){brF('hofFit');continue}if(o.area>30000){brF('zuGross');continue}if(o.soft.length>14){brF('zuVieleHaeuser');continue}
+    if(o.soft.some(b=>b.t==='X')){brF('altBlock');continue}
     const d=hyp(x-mkt.x,y-mkt.y),sc=o.area*(1.4-d/330)-o.soft.length*40;if(!S.best||sc>S.best.sc)S.best={sc,x,y}}
   if(S.i<S.c.length)return false;
   BR.scan=null;BR.next=now+(S.best?90:240);if(!S.best)return false;
