@@ -2,7 +2,7 @@
 // Weltkoordinaten, kein Drehwinkel nötig (Licht fix von oben links). poly = Fläche zwischen den Strassen (Gehweg schon abgezogen).
 // o={lv 1..3, seed, fam, cham 0..1 (Anteil abgeschrägter Ecken), tower (Kantenindex, optional)}
 const bpMix=(a,b,f)=>{const A=hex(a),B=hex(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*f).toString(16).padStart(2,'0')).join('')};
-const BP_D={1:[18,22],2:[24,29],3:[30,36]},BP_FL={1:[2,3],2:[3,5],3:[5,6]},BP_MIN={1:18,2:24,3:30};
+const BP_D={1:[18,22],2:[24,29],3:[30,36]},BP_FL={1:[2,3],2:[3,5],3:[5,6]},BP_MIN={1:14,2:22,3:30};
 const bpArea=P=>{let s=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];s+=a[0]*b[1]-b[0]*a[1]}return s/2};
 const bpIn=(P,x,y)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
 const bpSegD=(x,y,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/l));return Math.hypot(x-a[0]-dx*t,y-a[1]-dy*t)};
@@ -22,10 +22,10 @@ function bpInset(P,D){const n=P.length,E=[];for(let i=0;i<n;i++){const a=P[i],b=
     Q.push(pt)}return Q}
 // Passt ein Blockrand der Stufe lv in die Fläche? -> {ok, fehlt, area, inner} (inner = Radius des Innenhofs)
 function blockPolyFit(poly,lv=1){lv=Math.max(1,Math.min(3,lv|0||1));const n=poly?poly.length:0;
-  if(n<4||n>8)return{ok:false,fehlt:'Der Block braucht 4 bis 8 Ecken',area:0,inner:0};
+  if(n<4||n>28)return{ok:false,fehlt:'Der Block braucht 4 bis 28 Ecken',area:0,inner:0};
   const P=bpNorm(poly),area=Math.abs(bpArea(P));
   if(!bpSimple(P))return{ok:false,fehlt:'Die Form überschneidet sich selbst',area,inner:0};
-  for(let i=0;i<n;i++)if(Math.hypot(P[(i+1)%n][0]-P[i][0],P[(i+1)%n][1]-P[i][1])<18)return{ok:false,fehlt:'Eine Seite ist zu kurz (unter 18 px)',area,inner:0};
+  for(let i=0;i<n;i++)if(Math.hypot(P[(i+1)%n][0]-P[i][0],P[(i+1)%n][1]-P[i][1])<6)return{ok:false,fehlt:'Eine Seite ist zu kurz (unter 6 px)',area,inner:0};
   const R=bpPole(P)[2],inner=R-BP_MIN[lv];
   if(inner<7)return{ok:false,fehlt:`Zu schmal: Hof bräuchte ${Math.ceil(BP_MIN[lv]+7)} px freien Radius, vorhanden ${Math.round(R)}`,area,inner:Math.max(0,inner)};
   const Q=bpInset(P,P.map(()=>BP_MIN[lv]));if(bpArea(Q)<=30||!bpSimple(Q))return{ok:false,fehlt:'Die Form ist zu verwinkelt für einen Innenhof',area,inner};
