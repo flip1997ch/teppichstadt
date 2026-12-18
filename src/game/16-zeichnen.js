@@ -359,7 +359,7 @@ function render(){
     A.construction(ctx,w,d,c.up?Math.max(.4,pr):pr,now+b.seed,rot);ctx.restore()}
   if(G.stumps)for(const s of G.stumps){if(s.young){const k=clamp(1-s.left/120,.15,1),r=2+s.r*.45*k;ctx.fillStyle='rgba(30,50,20,.25)';ctx.beginPath();ctx.arc(s.x+1.2,s.y+1.2,r,0,7);ctx.fill();ctx.fillStyle='#6f9a4a';ctx.beginPath();ctx.arc(s.x,s.y,r,0,7);ctx.fill();ctx.fillStyle='#86b35a';ctx.beginPath();ctx.arc(s.x-r*.3,s.y-r*.3,r*.5,0,7);ctx.fill()}
     else{ctx.fillStyle='rgba(30,40,20,.3)';ctx.beginPath();ctx.arc(s.x+.8,s.y+.8,2.6,0,7);ctx.fill();ctx.fillStyle='#8a5a32';ctx.beginPath();ctx.arc(s.x,s.y,2.6,0,7);ctx.fill();ctx.fillStyle='#e0c08a';ctx.beginPath();ctx.arc(s.x,s.y,1.6,0,7);ctx.fill()}}
-  if(crowdE){crowdE.c.detail=cam.z>=1.4;crowdE.c.lite=cam.z<2.5}
+  if(crowdE){crowdE.c.detail=true;crowdE.c.lite=cam.z<2.5;crowdE.c.k=cam.z<1.4?1+Math.min(.4,(1.4-cam.z)*.45):1}
   if(life)try{life.draw(ctx,'ground')}catch(e){}
   for(const c of cars){if(!paused)placeCar(c);drawCar(c)}
   if(life)try{life.draw(ctx,'over')}catch(e){}
