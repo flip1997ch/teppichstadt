@@ -1,7 +1,13 @@
 /* ================= Steuern (Philipp 17.12.) =================
    Geld kommt nur noch aus dem Gemeindehaus (Typ A, Stufen 1-5, siehe MS 'A'..'A5'). Es sammelt Steuern in G.tax bis zu einem Lager
    (je höher die Stufe, desto grösser) und wird mit Klick/Tippen aufs Gemeindehaus oder die Münzen darüber eingesammelt.
-   Bis das Gemeindehaus steht (G.civic leer), gilt die Starthilfe: Lieferungen und ein kleines Grundeinkommen bringen Geld. */
+   Zweite Einnahme (Philipp 18.12.): Export. Lieferungen an die Anlegestelle lagern dort (dock.cargo); alle EXP_T s kommt ein Boot und kauft
+   alles Gelagerte (EXP_PREIS je Einheit) sowie Nahrung aus dem Dorflager über G.keep (Regler im Menü der Anlegestelle). Preise/Takt sind Vorschläge. */
+const EXP_PREIS=6,EXP_FOOD=4,EXP_T=120;let expT=0;
+const expKeep=()=>G.keep==null?60:G.keep,expFood=()=>G.market&&G.res?Math.max(0,Math.floor(G.res.food-expKeep())):0;
+const expAvail=d=>(d.cargo||0)+(expKeep()>=200?0:expFood());
+function expSell(d){const c=Math.floor(d.cargo||0),f=expKeep()>=200?0:expFood(),n=c*EXP_PREIS+f*EXP_FOOD;d.cargo=0;if(f)G.res.food-=f;
+  if(n>0){money+=n;G.expSum=(G.expSum||0)+n;floats.push({x:d.x,y:d.y-14,s:'+'+n,t:0});snd('lieferung',{x:d.x,y:d.y});toast(`Boot beladen: ${fr(n)} Exporterlös.`)}}
 const TAX_MIN=[10,15,25,40,60]; // Lager reicht für so viele Minuten Einnahmen
 const civic=()=>{const b=G.civic&&byId(G.civic);return b&&!b.cons?b:null};
 function taxRate(){const b=civic();if(!b)return 0;let k=1+.3*(b.lv-1);for(const h of blds)if(h.t==='F'&&hofHas(h,'hofladen'))k+=.1;return(.25+popTotal()*.012)*k}

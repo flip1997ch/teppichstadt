@@ -2,7 +2,7 @@
 const TP=new Map();let tst=null,tipHide=0,dbgT=null,DBGT=/debug=touch/.test(location.search);try{if(localStorage.getItem('teppichstadt-debug')==='touch')DBGT=true}catch(e){}
 function buzz(){try{if(navigator.vibrate&&(!navigator.userActivation||navigator.userActivation.hasBeenActive))navigator.vibrate(12)}catch(_){}}const TOFF=0; // kein Versatz: Strich direkt unter dem Finger (Philipp: Versatz irritiert)
 const tEv=(x,y,id,off)=>({clientX:x,clientY:y-(off?TOFF:0),pointerId:id,button:0,type:'pointer'});
-function tInfo(x,y,lang){const ev=tEv(x,y,0,false),[wx,wy]=worldAt(ev);if(mv&&mv.armed){mvHandle(wx,wy);return}if(mvTryOpen(wx,wy,x,y))return;if(taxHit(wx,wy)){taxCollect();return}{const fb=pickB(wx,wy);if(fb&&fb.t==='F'){if(lang)openFarmMenu(fb,x,y);else hofClick(fb);return}}if(!pickB(wx,wy)){const q=nearEdge(wx,wy,14);if(q){openRoadMenu(q.e,x,y);return}}
+function tInfo(x,y,lang){const ev=tEv(x,y,0,false),[wx,wy]=worldAt(ev);if(mv&&mv.armed){mvHandle(wx,wy);return}if(mvTryOpen(wx,wy,x,y))return;if(taxHit(wx,wy)){taxCollect();return}{const fb=pickB(wx,wy);if(fb&&fb.t==='D'&&!fb.cons&&lang){openFarmMenu(fb,x,y);return}if(fb&&fb.t==='F'){if(lang)openFarmMenu(fb,x,y);else hofClick(fb);return}}if(!pickB(wx,wy)){const q=nearEdge(wx,wy,14);if(q){openRoadMenu(q.e,x,y);return}}
   const s=tipText(wx,wy);if(s){tip.innerHTML=s;tip.style.display='block';const w=Math.min(300,innerWidth-16);tip.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+'px';tip.style.top=Math.max(8,y-90)+'px';clearTimeout(tipHide);tipHide=setTimeout(()=>tip.style.display='none',3500)}else tip.style.display='none'}
 function tPinch(){const [a,b]=[...TP.values()],r=cv.getBoundingClientRect(),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;return{d:Math.max(20,hyp(a.x-b.x,a.y-b.y)),fx:(mx-r.left)/r.width,fy:(my-r.top)/r.height}}
 cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;e.preventDefault();e.stopImmediatePropagation();try{window.SND&&SND.start()}catch(_){}
@@ -38,7 +38,7 @@ if(MOB)tool=4;
 if(MOB)try{for(const p of document.querySelectorAll('#help p')){p.innerHTML=p.innerHTML.replace('Mit gedrückter Maus frei Wege zeichnen.','Wähle ein Weg-Werkzeug und zeichne mit dem Finger frei Wege.')
   .replace(/Mausrad zoomt, rechte Maustaste verschiebt\./,'Mit zwei Fingern zoomen, mit einem Finger im Werkzeug «Ansehen» verschieben. Lange drücken zeigt Infos.')}}catch(e){}
 const toolBtns=[...document.querySelectorAll('#tools [data-t]')];
-function setTool(t){if(!isOpen(t))return;if(MOB&&t===tool&&t!==4)t=4;tool=t;stroke=null;toolBtns.forEach(b=>b.classList.toggle('on',+b.dataset.t===t));snd('klick')}
+function setTool(t){if(!isOpen(t))return;if(t===tool&&t!==4)t=4;tool=t;stroke=null;toolBtns.forEach(b=>b.classList.toggle('on',+b.dataset.t===t));snd('klick')}
 toolBtns.forEach(b=>b.addEventListener('click',()=>setTool(+b.dataset.t)));
 if(MOB)toolBtns.forEach(b=>b.classList.toggle('on',+b.dataset.t===tool));
 const ovB=$('ov'),spB=$('sp'),ffB=$('ff'),dlg=$('dlg');
@@ -59,7 +59,7 @@ addEventListener('keydown',e=>{try{window.SND&&SND.start()}catch(_){}
   if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;
   const k=e.key.toLowerCase();
   if(k==='escape'&&$('menu').style.display==='flex'){$('mnX').click();return}
-  if(k==='escape'){stroke=null;closeVm();closeRoadMenu();closePop();$('help').style.display='none'}
+  if(k==='escape'){const hadP=stroke||$('help').style.display==='block';stroke=null;if(!hadP&&tool!==4)setTool(4);closeVm();closeRoadMenu();closePop();$('help').style.display='none'}
   else if(k==='1')setTool(1);else if(k==='2')setTool(2);else if(k==='3')setTool(3);else if(k==='4')setTool(6);else if(k==='5')setTool(7);else if(k==='x')setTool(0);
   else if(k==='v')ovB.onclick();
   else if(k==='f'){pfShow=!pfShow;perfShow(0)}

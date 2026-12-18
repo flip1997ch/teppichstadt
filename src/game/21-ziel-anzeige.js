@@ -39,7 +39,7 @@ const tipLast={},tipN={},TIPGAP=[0,180,600];
 function tipOnce(k,txt,every){if(now<1.5)return;const n=tipN[k]||0;if(n>=3)return;const t=tipLast[k];if(t!==undefined&&now-t<(n===1?(every||45):TIPGAP[n]))return;tipLast[k]=now;tipN[k]=n+1;toast(txt)}
 function tipsUI(pop,lf){
   if(G.tut>=0&&tutEl&&tutEl.classList.contains('on'))return;
-  if(!G.firstDel){if(!lf)tipOnce('first',(MOB?'Tippe unten auf «Feldweg» und zieh mit dem Finger':'Zieh mit gedrückter Maus')+' einen Feldweg vom Bauernhof zur Anlegestelle am Fluss. Jede Lieferung bringt Geld, bis dein Gemeindehaus steht.',45);return}
+  if(!G.firstDel){if(!lf)tipOnce('first',(MOB?'Tippe unten auf «Feldweg» und zieh mit dem Finger':'Zieh mit gedrückter Maus')+' einen Feldweg vom Bauernhof zur Anlegestelle am Fluss. Lieferungen lagern an der Anlegestelle, das Boot kauft sie.',45);return}
   if(!G.market&&!G.civic&&!msSite()&&lf<3)tipOnce('farms',`Verbinde weitere Höfe. Bei 3 verbundenen Höfen entsteht das Gemeindehaus (${Math.min(lf,3)} von 3).`,90);
   if(G.civic&&!G.market&&!G.mBuy&&!msSite()&&(G.ms||[]).includes('A'))tipOnce('mbuy',`Das Gemeindehaus steht. Kaufe jetzt den Dorfmarkt (${MKT_PREIS}): Tippe auf die Schaltfläche unter dem Ziel. Steuern sammelst du mit einem Klick aufs Gemeindehaus.`,120);
   {const b=msSite();if(b&&!b.acc)tipOnce('siteRoad','Verbinde die Baustelle mit einer Strasse, damit Bretter geliefert werden.',60)}
