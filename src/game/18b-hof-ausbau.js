@@ -65,7 +65,7 @@ function farmBuy(){const n=farms().length;
   const p=farmPrice();if(money<p){snd('fehler');toast(`Dafür fehlen noch ${fr(p-money)}.`);return}
   for(let k=0;k<400;k++){const x=rnd(60,WW-60),y=rnd(60,HH-60);if(!farmOk(x,y))continue;
     let md=1e9;for(const e of edges)md=Math.min(md,nearestOn(e.pts,e.cum,x,y).d);for(const b of blds)md=Math.min(md,hyp(b.x-x,b.y-y));
-    if(md>=170&&md<=400){money-=p;placeFarm(x,y);toast('Ein neuer Hof ist entstanden. Verbinde ihn mit deinem Wegnetz.');save();farmBtnUpdate();return}}
+    if(md>=170&&md<=400){money-=p;placeFarm(x,y);toast('Ein neuer Hof ist entstanden. Verbinde ihn mit deinem Wegnetz.',farms().slice(-1)[0]);save();farmBtnUpdate();return}}
   snd('fehler');toast('Gerade ist kein freier Platz für einen Hof zu finden. Versuche es später noch einmal.')}
 const fbEl=$('farmBuy');
 function farmBtnUpdate(){if(!fbEl)return;fbEl.style.display='';
@@ -80,7 +80,7 @@ function hofBuy(b,id){const u=HOF_UP.find(q=>q.id===id);if(!u||hofHas(b,id))retu
   if(money<u.p){snd('fehler');toast(`Dafür fehlen noch ${fr(u.p-money)}.`);return}
   if(!hofFit(b)){snd('fehler');toast('Rund um den Hof ist zu wenig Platz für den Ausbau. Verlege Wege oder Häuser direkt am Hof, dann klappt es.');return}
   money-=u.p;markB(b);hofUps(b).push(id);b.lv=hofLv(b);markB(b);netDirty=true;poof(b.x,b.y,1);snd('upgrade',{x:b.x,y:b.y,spieler:true});
-  if(id==='stall')hofWeide(b);toast(`${HOF_N[id]} gebaut: ${u.w}.`);save();hmUpdate()}
+  if(id==='stall')hofWeide(b);toast(`${HOF_N[id]} gebaut: ${u.w}.`,b);save();hmUpdate()}
 /* Linksklick/Tippen: Traktor sofort losschicken. Das Menü öffnet sich per Rechtsklick, auf Touch durch langes Drücken. */
 function hofClick(b){if(hofReady(b)&&hofSend(b,true)){snd('klick');return}
   if(hofCar(b))return;

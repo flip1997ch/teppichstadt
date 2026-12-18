@@ -78,7 +78,7 @@ function develop(){
   if(mkt&&pop>=60)for(const f of farms()){let n=0;for(const o of blds)if('RCIBX'.includes(o.t)&&hyp(o.x-f.x,o.y-f.y)<105)n++;
     if(n>=5){const have=new Set(blds.filter(o=>o.sub).map(o=>o.sub));const sub=pop>=250&&!have.has('supermarkt')?'supermarkt':!have.has('baeckerei')?'baeckerei':!have.has('metzgerei')?'metzgerei':['baeckerei','metzgerei'][ri(2)];
       f.t='C';f.lv=sub==='supermarkt'?3:2;f.sub=sub;f.fam=famAt(f.x,f.y);fields=fields.filter(x=>x.f!==f.id);cows=cows.filter(c=>c.f!==f.id);f.born=now;poof(f.x,f.y,1);snd('upgrade',{x:f.x,y:f.y});
-      toast(`Der Hof ist von der Stadt umgeben und wird zur ${SUBN[sub]}.`);netDirty=true;break}}
+      toast(`Der Hof ist von der Stadt umgeben und wird zur ${SUBN[sub]}.`,f);netDirty=true;break}}
   const list=blds.filter(b=>'RCIFBX'.includes(b.t)&&linked(b));
   const sch=G.ms&&G.ms.includes('E')?blds.find(o=>o.t==='E'&&!o.cons):null,nearS=b=>!!sch&&b.t==='R';
   const rList=sch?list.filter(b=>b.t==='R'):[];
@@ -170,7 +170,7 @@ function placeWoodcutter(mkt,first){
       const sc=n-dm/60;if(!best||sc>best.sc)best={x,y,a,sc};break}}
   if(!best)return;
   const b=mkB('HF',best.x,best.y);b.a=best.a;b.fixedA=true;blds.push(b);clearTrees(b.x,b.y,18);poof(b.x,b.y,1);snd('gebaeude',{typ:'HF',x:b.x,y:b.y});netDirty=true;
-  toast(first?'Am Waldrand steht ein Holzfäller. Verbinde ihn mit dem Dorf: Grössere Häuser brauchen Holz.':'Ein weiterer Holzfäller ist entstanden. Verbinde ihn mit deinem Wegnetz.');
+  toast(first?'Am Waldrand steht ein Holzfäller. Verbinde ihn mit dem Dorf: Grössere Häuser brauchen Holz.':'Ein weiterer Holzfäller ist entstanden. Verbinde ihn mit deinem Wegnetz.',b);
 }
 const FOOD_R=3,WOOD_UP=2,WOOD_DEL=2;
 const isSite=b=>!!(b&&b.cons&&!b.cons.up);
