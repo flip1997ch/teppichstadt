@@ -60,7 +60,7 @@ addEventListener('keydown',e=>{try{window.SND&&SND.start()}catch(_){}
   const k=e.key.toLowerCase();
   if(k==='escape'&&$('menu').style.display==='flex'){$('mnX').click();return}
   if(k==='escape'){stroke=null;closeVm();closeRoadMenu();closePop();$('help').style.display='none'}
-  else if(k==='1')setTool(1);else if(k==='2')setTool(2);else if(k==='3')setTool(3);else if(k==='4')setTool(5);else if(k==='5')setTool(6);else if(k==='6')setTool(7);else if(k==='x')setTool(0);
+  else if(k==='1')setTool(1);else if(k==='2')setTool(2);else if(k==='3')setTool(3);else if(k==='4')setTool(6);else if(k==='5')setTool(7);else if(k==='x')setTool(0);
   else if(k==='v')ovB.onclick();
   else if(k==='f'){pfShow=!pfShow;perfShow(0)}
   else if(k==='n'){const h=DAYC.skip();try{window.SND&&SND.setTageszeit&&SND.setTageszeit(h)}catch(_){}toast(`Tageszeit zum Testen: ${Math.floor(h)} Uhr. Taste N springt 3 Stunden weiter.`)}
