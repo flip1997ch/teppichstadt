@@ -211,7 +211,7 @@ function netLocal(){const cur=new Map,ns=new Map;for(const e of edges)cur.set(e.
   const M=[];for(const r of R){let m=M.find(q=>q[0]<r[2]+40&&r[0]<q[2]+40&&q[1]<r[3]+40&&r[1]<q[3]+40);if(m){m[0]=Math.min(m[0],r[0]);m[1]=Math.min(m[1],r[1]);m[2]=Math.max(m[2],r[2]);m[3]=Math.max(m[3],r[3])}else M.push(r.slice())}
   let area=0;for(const m of M)area+=(m[2]-m[0])*(m[3]-m[1]);if(M.length>12||area>WW*HH*.35)return false;
   for(const m of M)dRects.push({x0:m[0],y0:m[1],x1:m[2],y1:m[3]});return true}
-function bbox(b){let r;if(b.poly){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of b.poly){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}return[x0-14,y0-14,x1+14,y1+14]}const [w,d]=sz(b);r=hyp(w,d)/2+(b.t==='D'?river.w/2+20:14);return[b.x-r,b.y-r,b.x+r,b.y+r]}
+function bbox(b){let r;if(b.poly||b.kh){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of b.poly||b.kh){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}return[x0-14,y0-14,x1+14,y1+14]}const [w,d]=sz(b);r=hyp(w,d)/2+(b.t==='D'?river.w/2+20:14);return[b.x-r,b.y-r,b.x+r,b.y+r]}
 function ebox(e){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of e.pts){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}const m=HW[3]+34;return[x0-m,y0-m,x1+m,y1+m]}
 const byId=id=>id?blds.find(b=>b.id===id):null;
 const linked=b=>!!(b&&b.acc&&EM.get(b.acc.e)&&hub.has(compOf.get(EM.get(b.acc.e).a)));

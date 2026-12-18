@@ -9,11 +9,13 @@ const MS=[
   {id:'A2',pop:80,wood:40,dur:90,name:'Grösseres Gemeindehaus',after:'A',unl:'Mehr Steuern, grösseres Lager'},
   {id:'E',pop:120,wood:60,dur:180,name:'Schule',unl:'Familienhäuser wachsen schneller'},
   {id:'S1',pop:200,wood:100,dur:240,name:'Bahnhaltestelle',unl:'Hauptstrasse',info:'Personenzüge halten hier, es ziehen mehr Leute zu.'},
+  {id:'K2',pop:250,wood:80,dur:150,name:'Dorfkirche',after:'K',unl:'Kirchturm mit Spitze und grosser Kirchhof',info:'Die Kirche bekommt einen Turm, der Kirchhof wächst bis zu den Strassen.'},
   {id:'H3',pop:300,wood:80,dur:180,name:'Hafen',info:'Frachtschiffe bringen mehr Nachschub.'},
   {id:'A3',pop:350,wood:150,dur:300,name:'Rathaus',after:'A2',unl:'Stadtblöcke, mehr Steuern',info:'Nachbarhäuser im Zentrum verschmelzen zu Stadtblöcken.'},
   {id:'S2',pop:450,wood:140,dur:240,name:'Bahnhof',after:'S1',info:'Längere Personenzüge, mehr Zuzug.'},
   {id:'S1b',pop:550,wood:80,dur:180,name:'zweite Haltestelle',soft:true,after:'S2'},
   {id:'A4',pop:600,wood:180,dur:300,name:'Rathaus mit Turm',after:'A3',unl:'Mehr Steuern, grösseres Lager'},
+  {id:'K3',pop:700,wood:200,dur:300,name:'Stadtkirche',after:'K2',unl:'Zwillingstürme, Vorplatz und Kirchgarten',info:'Aus der Dorfkirche wird ein Münster mit Vorplatz.'},
   {id:'S3',pop:750,wood:240,dur:360,name:'Hauptbahnhof',after:'S2'},
   {id:'A5',pop:900,wood:240,dur:360,name:'Stadthaus',after:'A4',unl:'Höchste Steuern, grösstes Lager'},
   {id:'Z',pop:1200,wood:300,dur:420,name:'Zoo',after:'A5',unl:'Giraffen, Elefanten, Löwen und Pinguine',info:'Die Leute fahren gern in den Zoo.'},
@@ -63,6 +65,7 @@ function msStart(m,mkt,HE){
   else if(m.id==='A'&&!mkt){b=placeMarketSite(HE,farms(),'A');if(!b)return false;G.civic=b.id;G.res.wood=Math.max(G.res.wood,c.need*c.per);msg='Wo die Wege zusammenlaufen, entsteht das Gemeindehaus. Die Bretter kommen von der Anlegestelle.'}
   else if(/^A\d$/.test(m.id)){b=byId(G.civic);if(!b)return false;c.up=true;msg=`Das Gemeindehaus wird ausgebaut: ${m.name}.`}
   else if(m.id==='K'||m.id==='E'||m.id==='Z'||m.id==='FP'||m.id==='A'){const L=findLot(m.id,HE,mkt);if(!L)return false;b=mkB(m.id,L.x,L.y);b.seed=L.seed;b.a=Math.atan2(L.ay-L.y,L.ax-L.x);blds.push(b);clearTrees(L.x,L.y,L.r+4);msg=`Bei ${m.pop} Einwohnern beginnt der Bau: ${m.name}.`}
+  else if(/^K[23]$/.test(m.id)){b=blds.find(o=>o.t==='K'&&!o.cons);if(!b)return false;c.up=true;msg=`Die Kirche wird ausgebaut: ${m.name}.`}
   else if(m.id==='FP2'){b=blds.find(o=>o.t==='FP'&&!o.cons);if(!b)return false;c.up=true;msg=`Der Flugplatz wird ausgebaut: ${m.name}.`}
   else if(m.id[0]==='H'){b=byId(G.dock);if(!b)return false;c.up=true;msg=`Am Fluss wird gebaut: ${m.name}.`}
   else if(m.id==='S1'||m.id==='S1b'){
@@ -81,6 +84,7 @@ function msDone(b,c){const m=MSD[c.ms]||{name:'Bau'};msJust={id:c.ms,t:now};if(!
   if(c.ms==='M'){G.market=b.id;G.mSite=0;G.mBuy=0;G.res.food=Math.max(G.res.food,20);G.res.wood=Math.max(G.res.wood,20);msg='Der Dorfmarkt ist fertig. Neu: Strasse und Bäume. Häuser brauchen ab jetzt Nahrung von den Höfen.'}
   else if(c.ms==='A'){G.civic=b.id;G.tax=0;if(!G.market)msg=`${m.name} ist fertig. Klicke darauf, um Steuern einzusammeln. Neu: Dorfmarkt kaufen (${MKT_PREIS}).`}
   else if(/^A\d$/.test(c.ms)){b.lv=+c.ms[1];msGrowFit(b);dropHouses(boxOf(b),b)}
+  else if(/^K[23]$/.test(c.ms)){b.lv=+c.ms[1];msGrowFit(b);dropHouses(boxOf(b),b);b._gk=null}
   else if(c.ms==='FP2'){b.lv=2;msGrowFit(b);dropHouses(boxOf(b),b)}
   else if(c.ms[0]==='H'){b.lv=+c.ms[1];msGrowFit(b);dropHouses(boxOf(b),b)}
   else if(c.ms==='S1'){G.station=b.id;msg='Die Bahnhaltestelle ist fertig.'}
