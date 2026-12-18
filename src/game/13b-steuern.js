@@ -10,7 +10,7 @@ function expSell(d){const c=Math.floor(d.cargo||0),f=expKeep()>=200?0:expFood(),
   if(n>0){money+=n;G.expSum=(G.expSum||0)+n;floats.push({x:d.x,y:d.y-14,s:'+'+n,t:0});snd('lieferung',{x:d.x,y:d.y});toast(`Boot beladen: ${fr(n)} Exporterlös.`)}}
 const TAX_MIN=[10,15,25,40,60]; // Lager reicht für so viele Minuten Einnahmen
 const civic=()=>{const b=G.civic&&byId(G.civic);return b&&!b.cons?b:null};
-function taxRate(){const b=civic();if(!b)return 0;let k=1+.3*(b.lv-1);for(const h of blds)if(h.t==='F'&&hofHas(h,'hofladen'))k+=.1;return(.25+popTotal()*.012)*k}
+function taxRate(){const b=civic();if(!b)return 0;let k=1+.3*(b.lv-1);for(const h of blds)if(h.t==='F'&&hofHas(h,'hofladen'))k+=.1;return popTotal()*.015*k}// Philipp 18.12.: Steuern nur von Einwohnern (0 EW = 0), je EW etwas mehr als vorher
 const taxCap=()=>{const b=civic();return b?taxRate()*60*TAX_MIN[Math.min(4,b.lv-1)]:0};
 function taxStep(dt){if(!civic())return;const t=G.tax||0;G.tax=Math.max(t,Math.min(taxCap(),t+taxRate()*dt))}
 function taxHit(x,y){const b=civic();if(!b)return null;if(pickB(x,y)===b)return b;
