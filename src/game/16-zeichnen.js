@@ -21,6 +21,12 @@ function drawRoadsArt(g){
     for(const e of es){if(e.lv<2||e.len<30)continue;const s=e.a===n.id?HW[3]+2:e.len-HW[3]-2,r=at(e.pts,e.cum,s);A.zebra(g,r[0],r[1],Math.atan2(r[3],r[2]),e.lv);
       if(n.k==='L'){const s2=e.a===n.id?HW[3]+8:e.len-HW[3]-8,q=at(e.pts,e.cum,s2),dir=e.a===n.id?-1:1;A.stopLine(g,q[0],q[1],Math.atan2(q[3]*dir,q[2]*dir),e.lv)}}}
 }
+/* Strassen (ab Stufe 2), deren Gehweg-Rand (HW+10) ins Gebäude reicht; je Gebäude zwischengespeichert */
+function swOver(b){const k=b.x+','+b.y+','+lastSig+','+(b.poly?b.poly.length:0);if(b._swk===k)return b._swl;
+  const pts=[];if(b.poly){const P=b.poly;for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length],n=Math.max(1,Math.ceil(hyp(c[0]-a[0],c[1]-a[1])/8));for(let j=0;j<n;j++)pts.push([a[0]+(c[0]-a[0])*j/n,a[1]+(c[1]-a[1])*j/n])}}
+  else{const bx=boxOf(b),c=Math.cos(bx.rot),s=Math.sin(bx.rot);for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,1],[0,-1],[0,1],[-1,0],[1,0]])pts.push([bx.x+u*bx.w/2*c-v*bx.d/2*s,bx.y+u*bx.w/2*s+v*bx.d/2*c])}
+  const out=[];for(const e of edges){if(e.lv<2)continue;const lim=HW[e.lv]+10.3;for(const [x,y] of pts)if(nearestOn(e.pts,e.cum,x,y).d<lim){out.push(e);break}}
+  b._swk=k;b._swl=out;return out}
 function polyPath(g,pts){g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(let k=1;k<pts.length;k++)g.lineTo(pts[k][0],pts[k][1])}
 function offsetPts(pts,o){const out=[];for(let k=0;k<pts.length;k++){const a=pts[Math.max(0,k-1)],b=pts[Math.min(pts.length-1,k+1)],L=hyp(b[0]-a[0],b[1]-a[1])||1;out.push([pts[k][0]-(b[1]-a[1])/L*o,pts[k][1]+(b[0]-a[0])/L*o])}return out}
 function trimmed(e,cutA,cutB){const out=[];for(let k=0;k<e.pts.length;k++)if(e.cum[k]>=cutA&&e.cum[k]<=e.len-cutB)out.push(e.pts[k]);return out}
@@ -223,6 +229,10 @@ mk('parzellen');  if(A){const m=g.getTransform();if(m.b===0&&m.c===0&&Math.abs(m
       g.setTransform(m)}else{if(DBG)tt.push('baumVektor',1,0);for(const t of trees)if(V(t.x,t.y,t.r+8))drawTree(g,t)}}
   else for(const t of trees)if(V(t.x,t.y,t.r+8))drawTree(g,t);
 mk('baeume');  for(const b of blds){if(R&&!V(b.x,b.y,(b.t==='D'?Math.max(...sz(b))+river.w/2:rad(b)/.85)+10))continue;if(now-b.born>.5&&!isSite(b)){const q=DBG?performance.now():0;drawB(g,b,1);if(DBG){const d=performance.now()-q;if(d>5)tt.push(b.t+b.lv+'#'+b.id,d,0)}b.drawn=true}else b.drawn=false}
+  /* Gehweg liegt über Häuserkanten/Markt: wo ein Gebäude in den Gehweg ragt, wird der Gehweg (nur dort, ins Gebäude geclippt) darüber gezeichnet */
+  if(A&&A.sidewalks)for(const b of blds){if(!'RCIBKEATPGMS'.includes(b.t)||b.cons||!b.drawn||!V(b.x,b.y,(b.poly?(b.pw||200):rad(b))+30))continue;const es=swOver(b);if(!es.length)continue;
+    g.save();if(b.poly){polyPath(g,b.poly);g.closePath()}else{const bx=boxOf(b),c=Math.cos(bx.rot),s=Math.sin(bx.rot);g.beginPath();[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([u,v],i)=>{const x=bx.x+u*bx.w/2*c-v*bx.d/2*s,y=bx.y+u*bx.w/2*s+v*bx.d/2*c;i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath()}
+    g.clip();for(const e of es)A.sidewalks(g,[{lv:e.lv,pts:e.pts}]);g.restore()}
   mk('gebaeude');if(DBG&&performance.now()-tt[0]>30){const o={R:[R.x0,R.y0],t:{},pc:pcDiff(pc0)};let p=tt[0];for(let k=1;k<tt.length;k+=2){if(tt[k+1]===0||typeof tt[k+1]!=='number'){continue}if(tt[k+2]===0&&false){}}
     for(let k=1;k<tt.length;k+=2){const v=tt[k+1];if(k+2<tt.length&&tt[k+2]===0){o.t[tt[k]]=Math.round(v);k++;continue}o.t[tt[k]]=Math.round(v-p);p=v}
     (window.__siLog||(window.__siLog=[])).push(o);if(window.__siLog.length>40)window.__siLog.shift()}
