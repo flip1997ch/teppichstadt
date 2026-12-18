@@ -52,9 +52,27 @@ Object.assign(VAR,{
    for(const[x,y] of[[-17,-9],[0,-9],[17,-9]]){shadowCirc(g,x,y,8.5,a,6);circ(g,x,y,8.5,'#eceeef');circ(g,x-1.4,y-1.4,5,'#f7f8f8');g.strokeStyle='#c8cbcd';g.lineWidth=.6;for(const rr2 of[8,5.5,3]){g.beginPath();g.arc(x,y,rr2,0,7);g.stroke()}circ(g,x,y,1,'#9aa0a6')}
    g.strokeStyle='#e0a63a';g.lineWidth=1.2;g.beginPath();g.moveTo(-17,2);g.lineTo(-17,8);g.lineTo(17,8);g.lineTo(17,2);g.moveTo(0,2);g.lineTo(0,17);g.stroke();
    g.fillStyle='#d6cdb9';g.fillRect(-26,15,52,7);g.save();g.translate(-10,18.5);vehicle(g,'fueltruck',{a});g.restore();box(g,16,15,8,6,'#c7c2b8',a,2)}})],
+ FP1:[r=>({w:176,h:72,chim:[],draw:(g,a)=>{ // Flugplatz: vorne (-y) Klubhaus, Hangar und Vorfeld, dahinter die Graspiste entlang x (Piste y=+16, 164 lang)
+   g.fillStyle=lighten(PAL.grass,.05);rr(g,-88,-36,176,72,6);g.fill();stitch(g,-86,-34,172,68,5);
+   g.fillStyle='#b9b6ae';rr(g,-56,-33,112,20,3);g.fill();
+   gable(g,-50,-32,24,12,'#c8553d',a,'x',3);bench(g,-42,-18,a);umbrella(g,-34,-17,'#3d74c8',a);windsock(g,-62,-26);
+   barrel(g,26,-32,26,17,'#a9b0b5',a,false,5);g.fillStyle='#5a5f64';g.fillRect(29,-16,20,2);
+   g.save();g.translate(-6,-22);plane(g,'small',{col:'#c8553d',a,lights:false});g.restore();g.save();g.translate(14,-20);g.scale(.9,.9);plane(g,'small',{col:'#e8c240',a,lights:false});g.restore();
+   g.save();g.translate(0,16);runway(g,164,22,{grass:true});g.restore()}})],
+ FP2:[r=>({w:240,h:124,chim:[],draw:(g,a)=>{ // Flughafen: Terminal, Tower, Hangar und Vorfeld vorne (-y), gepflasterte Piste y=+42 (220 lang)
+   g.fillStyle=lighten(PAL.grass,.05);rr(g,-120,-62,240,124,6);g.fill();stitch(g,-118,-60,236,120,5);
+   g.fillStyle='#b9b6ae';rr(g,-112,-58,224,64,3);g.fill();g.fillStyle='#aaa79f';g.fillRect(-112,8,224,5);
+   tower(g,-48,-56,96,18,'#c7c2b8',a,6);g.fillStyle='#a9cde3';g.fillRect(-44,-40,88,3);
+   shadowCirc(g,66,-48,7,a,16);circ(g,66,-48,7,'#d6d9dc');g.strokeStyle='#5e8fb0';g.lineWidth=2.6;g.beginPath();g.arc(66,-48,5.4,0,7);g.stroke();circ(g,66,-48,3,'#b9bec2');circ(g,66,-48,1,'#d8453a');
+   barrel(g,-108,-52,46,30,'#a9b0b5',a,false,6);g.fillStyle='#5a5f64';g.fillRect(-104,-23,38,2);
+   g.save();g.translate(-22,-18);g.rotate(-Math.PI/2);plane(g,'jet',{col:'#3d74c8',a:a-Math.PI/2,lights:false});g.restore();
+   g.save();g.translate(22,-18);g.rotate(-Math.PI/2);plane(g,'jet',{col:'#e0a63a',a:a-Math.PI/2,lights:false});g.restore();
+   g.save();g.translate(78,-16);g.scale(.9,.9);plane(g,'prop',{col:'#c8553d',a,lights:false});g.restore();
+   g.fillStyle='#e8c240';g.fillRect(-112,13,224,1);
+   g.save();g.translate(0,42);runway(g,220,24,{});g.restore()}})],
  HP1:[r=>({w:32,h:32,chim:[],draw:(g,a)=>{g.fillStyle='#b9b6ae';rr(g,-16,-16,32,32,4);g.fill();helipad(g,13);windsock(g,12,-12)}})],
 });
-ONE.add('HP');
+ONE.add('HP');ONE.add('FP');
 // ---------- Bahn v2: Strecke, Brücke, Übergang, Unterführung ----------
 function walkPts(pts,step,start=step/2){const out=[];let acc=0,next=start;for(let i=1;i<pts.length;i++){const[x0,y0]=pts[i-1],[x1,y1]=pts[i];const L=Math.hypot(x1-x0,y1-y0);if(!L)continue;const an=Math.atan2(y1-y0,x1-x0);
   while(next<=acc+L){const f=(next-acc)/L;out.push([x0+(x1-x0)*f,y0+(y1-y0)*f,an]);next+=step}acc+=L}return out}
