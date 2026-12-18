@@ -100,6 +100,7 @@ function develop(){
   mktEnsure();mktRegrow();khTick();rocksFix();
   if(mkt&&!mkt.poly&&!mkt.cons&&mkt.lv>=2&&now-(mkt._rc||-99)>5){mkt._rc=now;const B=boxOf(mkt);if(edges.some(e=>e.id!==(mkt.acc&&mkt.acc.e)&&roadInBox(e,B,HW[e.lv]-2))){const nb=mktBox(mkt,mkt.lv);if(nb&&fitsBox(nb,mkt)){markB(mkt);mkt.x=nb.x;mkt.y=nb.y;markB(mkt)}else{markB(mkt);mkt.lv--;markB(mkt);toast('Der Marktplatz war über eine Strasse gewachsen und ist wieder kleiner. Mit mehr Platz wächst er erneut.')}dirty=true}}
   if(mkt&&!mkt.cons){const want=G.station&&pop>=400?3:pop>=120&&blds.some(b=>b.sub)?2:1;if(mkt.lv<want)growMarket(mkt)}
+  if(A&&A.blockPoly)brSplit();
   if(mkt&&pop>=160&&G.ms&&G.ms.includes('A3')&&(A&&A.blockPoly?brTick(mkt,pop):Math.random()<(G.station?.35:.2)&&sitesActive()<maxSites()&&tryMerge(mkt)));
   supplySites();
   msTick(pop,lf,HE,mkt);forestTick();if(G.res.wood>woodCap())G.res.wood=woodCap();

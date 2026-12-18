@@ -52,7 +52,7 @@ function planStroke(raw,lv){
   let pts=smooth(raw.map(p=>[clamp(p[0],6,WW-6),clamp(p[1],6,HH-6)]));const snap=snapEnds(pts);
   const c=cumOf(pts);if(c[c.length-1]<14)return null;
   const out={kind:'new',pts,snap,cost:strokeCost(pts,lv)};
-  for(const b of blds)if((!'RCIBX'.includes(b.t)||b.t==='X'&&b.poly)&&(b.t==='M'&&b.poly?pts.some(p=>hyp(p[0]-b.x,p[1]-b.y)<MKT_R[b.lv]*.55):b.poly?pts.some(p=>pip(b.poly,p[0],p[1])||b.poly.some(q=>hyp(q[0]-p[0],q[1]-p[1])<HW[lv]+2)):nearestOn(pts,c,b.x,b.y).d<HW[lv]+rad(b)*.55)){out.blocked=`Der Weg kann nicht durch ${b.t==='M'?'den Marktplatz':b.t==='F'?'den Bauernhof':'dieses Gebäude'} führen.`;break}
+  for(const b of blds)if(!'RCIBX'.includes(b.t)&&(b.t==='M'&&b.poly?pts.some(p=>hyp(p[0]-b.x,p[1]-b.y)<MKT_R[b.lv]*.55):b.poly?pts.some(p=>pip(b.poly,p[0],p[1])||b.poly.some(q=>hyp(q[0]-p[0],q[1]-p[1])<HW[lv]+2)):nearestOn(pts,c,b.x,b.y).d<HW[lv]+rad(b)*.55)){out.blocked=`Der Weg kann nicht durch ${b.t==='M'?'den Marktplatz':b.t==='F'?'den Bauernhof':'dieses Gebäude'} führen.`;break}
   // Meilenstein-Baustellen (Kirche, Schule ...) dürfen nie überbaut werden, sonst hängt der Meilenstein
   if(!out.blocked)for(const b of blds)if(b.cons&&b.cons.ms&&!b.poly){const Bx=boxOf(b),cs=Math.cos(Bx.rot),sn=Math.sin(Bx.rot),mg=HW[lv]+2;
     if(pts.some(p=>{const dx=p[0]-Bx.x,dy=p[1]-Bx.y;return Math.abs(dx*cs+dy*sn)<Bx.w/2+mg&&Math.abs(-dx*sn+dy*cs)<Bx.d/2+mg})){out.blocked='Der Weg kann nicht über die Baustelle führen. Führe ihn daran vorbei.';break}}
@@ -105,7 +105,7 @@ function commitStroke(plan,lv){
   for(const n of nodes.slice())if(!edges.some(e=>e.a===n.id||e.b===n.id)){nodes=nodes.filter(o=>o!==n);NM.delete(n.id)}
   if(!added){netDirty=true;return}
   money-=plan.cost;
-  for(const b of blds.slice())if('RCIBX'.includes(b.t)&&nearestOn(pts,c0,b.x,b.y).d<HW[lv]+rad(b)*.6){blds=blds.filter(o=>o!==b);cars=cars.filter(c=>c.src!==b&&c.dst!==b);poof(b.x,b.y,0)}
+  for(const b of blds.slice())if('RCIBX'.includes(b.t)&&!(b.t==='X'&&b.poly)&&nearestOn(pts,c0,b.x,b.y).d<HW[lv]+rad(b)*.6){blds=blds.filter(o=>o!==b);cars=cars.filter(c=>c.src!==b&&c.dst!==b);poof(b.x,b.y,0)}
   // Bäume und Felder weichen
   const hw=HW[lv];
   trees=trees.filter(t=>nearestOn(pts,c0,t.x,t.y).d>hw+t.r*.4);
