@@ -268,3 +268,5 @@ body.menu .glass,body.menu #toasts{visibility:hidden}
 
 .tool small{font-size:10px;opacity:.7}
 .tool.dis{opacity:.55}
+
+.toast2.hasAt{pointer-events:auto;cursor:pointer}.toast2.hasAt:hover{background:rgba(30,35,40,.9)}.bmI.hasAt{cursor:pointer}.bmI.hasAt:hover{background:rgba(255,255,255,.05)}

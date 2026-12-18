@@ -63,7 +63,7 @@ function msStart(m,mkt,HE){
     for(let k=0;k<=30&&!to;k++){const ds=(k%2?1:-1)*Math.ceil(k/2)*16,rs=clamp(b.rs+ds,30,rails.len-30),f=stationFit(rs,b.side,lv);if(stationOk(f,b))to={x:f.x,y:f.y,rs}}
     if(!to)return false;c.up=true;c.to=to;msg=`Der Bahnhof wird ausgebaut: ${m.name}.`}
   if(!b)return false;
-  b.cons=c;snd('baustelle',{x:b.x,y:b.y});poof(b.x,b.y,0);toast(msg);netDirty=true;return true}
+  b.cons=c;snd('baustelle',{x:b.x,y:b.y});poof(b.x,b.y,0);toast(msg,b);netDirty=true;return true}
 function msDone(b,c){const m=MSD[c.ms]||{name:'Bau'};msJust={id:c.ms,t:now};if(!G.ms.includes(c.ms))G.ms.push(c.ms);b.cons=null;b.born=now;b.needW=0;let msg=`${m.name} ist fertig.`;
   if(c.ms==='M'){G.market=b.id;G.mSite=0;G.mBuy=0;G.res.food=Math.max(G.res.food,20);G.res.wood=Math.max(G.res.wood,20);msg='Der Dorfmarkt ist fertig. Neu: Strasse und Bäume. Häuser brauchen ab jetzt Nahrung von den Höfen.'}
   else if(c.ms==='A'){G.civic=b.id;G.tax=0;if(!G.market)msg=`${m.name} ist fertig. Klicke darauf, um Steuern einzusammeln. Neu: Dorfmarkt kaufen (${MKT_PREIS}).`}
@@ -73,7 +73,7 @@ function msDone(b,c){const m=MSD[c.ms]||{name:'Bau'};msJust={id:c.ms,t:now};if(!
   else if(c.ms==='S1b'){G.station2=b.id}
   else if(/^S[23]$/.test(c.ms)){if(c.to){b.x=c.to.x;b.y=c.to.y;b.rs=c.to.rs}b.lv=+c.ms[1];dropHouses(boxOf(b),b)}
   if(c.ms==='A'&&!G.market){}else{if(m.unl)msg+=` Neu: ${m.unl}.`;if(m.info)msg+=' '+m.info}
-  toast(msg);poof(b.x,b.y,1);snd('freischaltung');snd('gebaeude',{typ:b.t,x:b.x,y:b.y});dirty=netDirty=true}
+  toast(msg,b);poof(b.x,b.y,1);snd('freischaltung');snd('gebaeude',{typ:b.t,x:b.x,y:b.y});dirty=netDirty=true}
 function msDraw(){const L=msLabel();if(!L)return;const b=L.b,[w,d]=sz(b),k=1/Math.max(.55,cam.z);
   ctx.save();ctx.translate(b.x,b.y-Math.max(w,d)/2-10);ctx.scale(k,k);ctx.font='600 11px Inter,system-ui,sans-serif';const tw=ctx.measureText(L.t).width+16;
   ctx.fillStyle='rgba(13,16,18,.86)';ctx.beginPath();ctx.roundRect(-tw/2,-11,tw,22,11);ctx.fill();

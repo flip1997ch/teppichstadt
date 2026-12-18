@@ -40,7 +40,7 @@ $('vmGo').onclick=()=>{if(!mv)return;
   b.x=s.x;b.y=s.y;b.a=s.a;b.fixedA=true;b.acc=null;b.born=now;
   const B=boxOf(b);fieldsFix(f=>fieldHitBox(f,B,2),[B]);clearTrees(b.x,b.y,rad(b)+8);markB(b);poof(b.x,b.y,1);
   if(b.t==='M'){const o=mktPoly(b.x,b.y,b.lv,b,false);if(o&&o.area>=MKT_A[b.lv]*.6)mktApply(b,o);else{b.poly=mktRectPoly(b);b.pr=Math.min(...sz(b))/2;mktDims(b)}}
-  dirty=netDirty=true;calcNet();rerouteAll();snd('upgrade',{spieler:true});toast(`${MV_NAME[b.t]||'Gebäude'} steht an neuem Platz.`);save();closeVm();mvEl.style.transform='';mvEl.style.bottom='auto'};
+  dirty=netDirty=true;calcNet();rerouteAll();snd('upgrade',{spieler:true});toast(`${MV_NAME[b.t]||'Gebäude'} steht an neuem Platz.`,b);save();closeVm();mvEl.style.transform='';mvEl.style.bottom='auto'};
 /* Vorschau: Umriss am gewählten Platz */
 function mvDraw(){if(!mv||!mv.armed)return;const s=mv.spot;if(!s)return;
   ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.a+Math.PI/2);ctx.fillStyle=s.ok?'#7ddc8a55':'#ef444455';ctx.strokeStyle=s.ok?'#c8f7d0':'#ef4444';ctx.lineWidth=2;ctx.setLineDash([6,4]);

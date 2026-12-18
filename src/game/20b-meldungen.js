@@ -9,11 +9,11 @@ function bmProblems(){const L=[],fs=farms(),food=now-(G.short.food||-99)<6,wood=
   if(G.civic&&civic()){const cp=taxCap();if(cp>0&&(G.tax||0)>=cp*.98)L.push(['money','Gemeindehaus ist voll','Klick aufs Gemeindehaus sammelt die Steuern.']);else if((G.tax||0)>=40)L.push(['money','Steuern liegen bereit','Klick aufs Gemeindehaus sammelt sie ein.'])}
   if(G.noLot>6)L.push(['people','Kein Platz für neue Häuser','Zeichne neue Wege beim Ort.']);
   return L}
-function bmRow(kind,t,sub){const d=document.createElement('div');d.className='bmI';d.innerHTML='<canvas></canvas><div><b></b><small></small></div>';d.querySelector('b').textContent=t;d.querySelector('small').textContent=sub;iconInto(d.querySelector('canvas'),kind,28);return d}
+function bmRow(kind,t,sub,at){const d=document.createElement('div');d.className='bmI';d.innerHTML='<canvas></canvas><div><b></b><small></small></div>';d.querySelector('b').textContent=t;d.querySelector('small').textContent=sub;iconInto(d.querySelector('canvas'),kind,28);if(at&&blds.includes(at)){d.classList.add('hasAt');d.title='Klicken: zum Ort springen';d.onclick=()=>jumpTo(at.x,at.y)}return d}
 function bmRender(){const box=$('bmL');box.textContent='';
   if(bmTab==='p'){const L=bmProblems();if(!L.length)box.innerHTML='<div class="bmE">Alles in Ordnung. Im Moment gibt es nichts zu tun.</div>';for(const[k,t,s]of L)box.appendChild(bmRow(k,t,s))}
   else{if(!msgLog.length)box.innerHTML='<div class="bmE">Noch keine Meldungen.</div>';const hh=d=>new Date(d).toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'});
-    for(let i=msgLog.length-1;i>=0;i--){const e=msgLog[i],m=e.s.match(/^(.+?[.!:])\s+(.+)$/);box.appendChild(bmRow(toastKind(e.s),m?m[1]:e.s,hh(e.t)+(m?' · '+m[2]:'')))}}
+    for(let i=msgLog.length-1;i>=0;i--){const e=msgLog[i],m=e.s.match(/^(.+?[.!:])\s+(.+)$/);box.appendChild(bmRow(toastKind(e.s),m?m[1]:e.s,hh(e.t)+(m?' · '+m[2]:''),e.at))}}
   for(const b of $('bmT').children)b.classList.toggle('on',b.dataset.t===bmTab)}
 function bmBadge(){const n=bmProblems().length,el=$('blN');el.hidden=!n;el.textContent=n}
 function bmTick(){if(now-bmT0<1)return;bmT0=now;bmBadge();if(bmEl.style.display==='block')bmRender()}
