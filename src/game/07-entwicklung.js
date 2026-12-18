@@ -185,13 +185,15 @@ function spawnTo(src,dst,kind,cargo){
 /* Baustellen beliefern: Bretter von der Sägerei, sonst aus dem Lager am Markt */
 function supplySites(){
   const mkt=byId(G.market),dock=byId(G.dock);
-  const srcs=blds.filter(o=>o.t==='SA'&&linked(o));if(!srcs.length&&mkt&&linked(mkt))srcs.push(mkt);if(!srcs.length&&dock&&linked(dock))srcs.push(dock);if(!srcs.length)return;
+  const hfOn=blds.some(o=>o.t==='HF'&&linked(o)&&!isSite(o)&&o.acc); // Holzfäller bringt die Bretter selbst (Philipp 18.12.)
+  const srcs=hfOn?[]:blds.filter(o=>o.t==='SA'&&linked(o));if(!srcs.length&&mkt&&linked(mkt))srcs.push(mkt);if(!srcs.length&&dock&&linked(dock))srcs.push(dock);if(!srcs.length&&!hfOn)return;
   let sent=0;const list=blds.filter(b=>b.cons).sort((a,b)=>(b.cons.ms?1:0)-(a.cons.ms?1:0));
   // unterwegs = lebende Bretter-Fahrzeuge; verschwundene Fahrzeuge (Stau, Neuladen, Umbau) werden so automatisch neu geschickt
-  const fly=new Map;for(const c of cars)if(c.cargo==='planks'&&c.dst&&c.dst.cons)fly.set(c.dst.id,(fly.get(c.dst.id)||0)+1);
+  const fly=new Map;for(const c of cars)if(c.cargo==='planks'&&c.dst&&c.dst.cons)fly.set(c.dst.id,(fly.get(c.dst.id)||0)+(c.load||1));
   for(const b of list)if(b.cons)b.cons.sent=Math.min(b.cons.need,b.cons.got+(fly.get(b.id)||0));
   for(const b of list){if(!b.cons||b.cons.sent>=b.cons.need||!linked(b)||srcs.includes(b))continue;if(sent>=3)break;const per=b.cons.per||WOOD_DEL;
     if(G.res.wood<per){G.short.wood=now;b.needW=now;continue}
+    if(hfOn)continue;
     let s=srcs[0],bd=1e9;for(const o of srcs){const d=hyp(o.x-b.x,o.y-b.y);if(d<bd){bd=d;s=o}}
     if(spawnTo(s,b,'truck','planks')){G.res.wood-=per;b.cons.sent++;b.needW=0;sent++}}
 }
