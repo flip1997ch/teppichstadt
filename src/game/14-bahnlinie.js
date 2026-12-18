@@ -33,7 +33,20 @@ function railsAdopt(){trees=trees.filter(t=>nearestOn(rails.pts,rails.cum,t.x,t.
 function loadRails(){
   if(!G.ms){G.ms=[];if(G.market)G.ms.push('M');for(const t of['K','E','A'])if(blds.some(b=>b.t===t))G.ms.push(t);if(G.station)G.ms.push('S1')}
   if(!rails&&!G.station){rails=genRails(blds);if(rails){G.railV=2;railsAdopt()}}
-  if(rails){rails.segs=railSegs(rails);for(const b of blds)if(b.t==='S'&&b.rs==null){const q=nearestOn(rails.pts,rails.cum,b.x,b.y),p=at(rails.pts,rails.cum,q.s);b.rs=q.s;b.side=Math.sign((b.x-p[0])*-p[3]+(b.y-p[1])*p[2])||1}}}
+  if(rails){rails.segs=railSegs(rails);for(const b of blds)if(b.t==='S'&&b.rs==null){const q=nearestOn(rails.pts,rails.cum,b.x,b.y),p=at(rails.pts,rails.cum,q.s);b.rs=q.s;b.side=Math.sign((b.x-p[0])*-p[3]+(b.y-p[1])*p[2])||1}
+    for(const b of blds.filter(o=>o.t==='S'&&!o.cons&&o.rs>=40)){const dv=stationDev(b.rs);if(dv>1.5&&dv<=40){const r=flattenRails(b.rs);if(r!=null){b.rs=r;stationSnap(b)}}}}}
+/* Bahnhof liegt auf einem GERADEN Streckenabschnitt: Die Strecke wird im Bereich ±STH auf die Sehne gelegt (Philipp 18.12.: Bahnhof stand neben der gebogenen Strecke) */
+const STH=110;
+function stationDev(rs,H=STH){if(!rails)return 99;const s0=rs-H,s1=rs+H;if(s0<30||s1>rails.len-30)return 99;const a=at(rails.pts,rails.cum,s0),b=at(rails.pts,rails.cum,s1),dx=b[0]-a[0],dy=b[1]-a[1],L=hyp(dx,dy)||1;let m=0;
+  for(let i=0;i<rails.pts.length;i++){const q=rails.cum[i];if(q<s0||q>s1)continue;m=Math.max(m,Math.abs((rails.pts[i][0]-a[0])*dy-(rails.pts[i][1]-a[1])*dx)/L)}return m}
+function flattenRails(rs,H=STH){const P=rails.pts,C=rails.cum,s0=rs-H,s1=rs+H;if(s0<30||s1>rails.len-30)return null;
+  const a=at(P,C,s0),b=at(P,C,s1),dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy;if(L2<1)return null;
+  const out=P.map((p,i)=>{const q=C[i];if(q<s0||q>s1)return p.slice();const t=clamp(((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L2,0,1);return[a[0]+dx*t,a[1]+dy*t]});
+  for(let it=0;it<8;it++)for(let i=1;i<out.length-1;i++){const q=C[i];if((q<s0&&q>s0-48)||(q>s1&&q<s1+48)){out[i]=[(out[i-1][0]+out[i][0]*2+out[i+1][0])/4,(out[i-1][1]+out[i][1]*2+out[i+1][1])/4]}}
+  const sts=blds.filter(x=>x.t==='S'&&x.rs!=null);rails.pts=out;rails.cum=cumOf(out);rails.len=rails.cum[rails.cum.length-1];rails.segs=railSegs(rails);
+  for(const x of sts){const q=nearestOn(rails.pts,rails.cum,x.x,x.y);x.rs=q.s}
+  railsAdopt();try{calcXings()}catch(e){}netDirty=true;return nearestOn(rails.pts,rails.cum,(a[0]+b[0])/2,(a[1]+b[1])/2).s}
+function stationSnap(b){const f=stationFit(b.rs,b.side,clamp(b.lv||1,1,3));b.x=f.x;b.y=f.y;b.a=f.a;b.fixedA=true}
 function stationFit(rs,side,lv){const p=at(rails.pts,rails.cum,rs),nx=-p[3]*side,ny=p[2]*side,[w,d]=A&&A.size?A.size('S',SL[lv],1):[36,26];
   const off=10+d/2,x=p[0]+nx*off,y=p[1]+ny*off,a=Math.atan2(ny,nx);return{x,y,a,w,d,rs,side,box:{x,y,w,d,rot:a+Math.PI/2}}}
 function stationOk(f,self){const B=f.box,cs=corners(B),c=Math.cos(B.rot),s=Math.sin(B.rot);
@@ -46,9 +59,9 @@ function stationSpot(second){
   const mkt=byId(G.market),st=byId(G.station);if(!mkt)return null;let best=null;
   const hs=blds.filter(b=>'RCIBX'.includes(b.t));
   for(let rs=40;rs<rails.len-40;rs+=14)for(const side of[1,-1]){
-    const f=stationFit(rs,side,1),dm=hyp(f.x-mkt.x,f.y-mkt.y);let sc;
-    if(!second){if(dm<110)continue;sc=-dm-(dm>480?2000:0)}
-    else{if(!st||hyp(f.x-st.x,f.y-st.y)<480)continue;let n=0;for(const h of hs)if(hyp(h.x-f.x,h.y-f.y)<220)n++;if(n<6)continue;sc=n*20-dm*.1}
+    const f=stationFit(rs,side,1),dm=hyp(f.x-mkt.x,f.y-mkt.y),dv=stationDev(rs);if(dv>26)continue;let sc;
+    if(!second){if(dm<110)continue;sc=-dm-(dm>480?2000:0)-dv*6}
+    else{if(!st||hyp(f.x-st.x,f.y-st.y)<480)continue;let n=0;for(const h of hs)if(hyp(h.x-f.x,h.y-f.y)<220)n++;if(n<6)continue;sc=n*20-dm*.1-dv*6}
     if(best&&sc<=best.sc)continue;if(!stationOk(f,null))continue;
     if(!second&&!stationOk(stationFit(rs,side,3),null))sc-=5000;
     if(!best||sc>best.sc)best={...f,sc}}
