@@ -58,8 +58,8 @@ function hofReturn(c){const b=c.farm,d=c.dst;if(!b||!blds.includes(b)||!b.acc||!
   let ideal=0;for(const L of legs)ideal+=(L.p1-L.p0)/SPEED[EM.get(L.e).lv];
   const r={mult:c.mult,load:0,farm:b,ret:true,cargo:null,legs,li:0,p:legs[0].p0,lane:0,kind:c.kind,src:d,dst:b,col:c.col,wait:0,time:0,ideal:Math.max(.5,ideal),age:0,dx:d.acc.x,dy:d.acc.y,da:0,res:null};
   placeCar(r,true);cars.push(r)}
-/* Hof kaufen (Philipp 18.12.): Höfe entstehen nur noch durch Kauf, an zufälligem freien Platz. Limit 1 Hof pro 25 Einwohner (+1 Starthof). */
-const farmPrice=()=>Math.round(400*Math.pow(1.6,Math.max(0,farms().length-1))/10)*10,farmAllowed=()=>1+Math.floor(popTotal()/25);
+/* Hof kaufen (Philipp 18.12.): Höfe entstehen nur noch durch Kauf, an zufälligem freien Platz. Die ersten 3 Höfe (Gemeindehaus braucht 3) günstig und ohne Limit, danach 1 Hof pro 25 Einwohner. */
+const farmPrice=()=>{const n=farms().length;return n<2?80:n<3?160:Math.round(400*Math.pow(1.6,n-3)/10)*10},farmAllowed=()=>Math.max(3,1+Math.floor(popTotal()/25));
 function farmBuy(){const n=farms().length;
   if(n>=farmAllowed()){snd('fehler');toast(`Noch kein Platz für einen weiteren Hof: Es braucht ${(n)*25} Einwohner, die Nahrung brauchen.`);return}
   const p=farmPrice();if(money<p){snd('fehler');toast(`Dafür fehlen noch ${fr(p-money)}.`);return}
@@ -68,7 +68,7 @@ function farmBuy(){const n=farms().length;
     if(md>=170&&md<=400){money-=p;placeFarm(x,y);toast('Ein neuer Hof ist entstanden. Verbinde ihn mit deinem Wegnetz.');save();farmBtnUpdate();return}}
   snd('fehler');toast('Gerade ist kein freier Platz für einen Hof zu finden. Versuche es später noch einmal.')}
 const fbEl=$('farmBuy');
-function farmBtnUpdate(){if(!fbEl)return;fbEl.style.display=G.market?'':'none';if(!G.market)return;
+function farmBtnUpdate(){if(!fbEl)return;fbEl.style.display='';
   const n=farms().length,ok=n<farmAllowed();fbEl.innerHTML=`Hof kaufen<small>${ok?fr(farmPrice()):'ab '+n*25+' Einw.'}</small>`;fbEl.classList.toggle('dis',!ok||money<farmPrice())}
 if(fbEl){fbEl.onclick=farmBuy;setInterval(farmBtnUpdate,700)}
 /* Weide: Mit dem Kuhstall bekommt der Hof eine eigene Weide (sein grösstes Feld, eingezäunt). Nur dort stehen Kühe. */
