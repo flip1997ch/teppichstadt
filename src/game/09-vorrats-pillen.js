@@ -61,5 +61,10 @@ function jumpTo(x,y){cam.z=Math.max(cam.z,Math.min(ZMAX,1.4));cam.x=x-VW/cam.z/2
 for(const b of document.querySelectorAll('.pill'))b.addEventListener('click',e=>{e.stopPropagation();openPop(b.dataset.k,b)});
 $('popX').onclick=closePop;$('popGo').onclick=()=>{if(popTarget){jumpTo(popTarget.x,popTarget.y);closePop()}};
 function farmBox(b){const [w,d]=A&&A.FARM_UP?[A.FARM_UP.w,A.FARM_UP.h]:A&&A.size?A.size('F',3,b.seed):[100,74];return{x:b.x,y:b.y,w,d,rot:b.a+Math.PI/2}}
-function farmRoom(b){const B=farmBox(b),cs=corners(B);for(const [px,py] of cs){if(px<4||py<4||px>WW-4||py>HH-4||isWater(px,py,2)||isRock(px,py,3))return false;for(const e of edges)if(nearestOn(e.pts,e.cum,px,py).d<HW[e.lv]+1)return false;if(rails&&nearestOn(rails.pts,rails.cum,px,py).d<12)return false}
+/* Stichstrassen, die im Hofplatz enden (Anschluss des Hofs): sie dürfen unter dem Hof enden, der Platz zählt trotzdem als frei */
+function farmStubs(B){const deg=new Map;for(const e of edges){deg.set(e.a,(deg.get(e.a)||0)+1);deg.set(e.b,(deg.get(e.b)||0)+1)}
+  const c=Math.cos(-B.rot),s=Math.sin(-B.rot),S=new Set;
+  for(const e of edges)for(const id of[e.a,e.b]){if(deg.get(id)!==1)continue;const n=NM.get(id);if(!n)continue;const u=(n.x-B.x)*c-(n.y-B.y)*s,v=(n.x-B.x)*s+(n.y-B.y)*c;if(Math.abs(u)<B.w/2+8&&Math.abs(v)<B.d/2+8)S.add(e.id)}
+  return S}
+function farmRoom(b){const B=farmBox(b),cs=corners(B),st=farmStubs(B);for(const [px,py] of cs){if(px<4||py<4||px>WW-4||py>HH-4||isWater(px,py,2)||isRock(px,py,3))return false;for(const e of edges)if(!st.has(e.id)&&nearestOn(e.pts,e.cum,px,py).d<HW[e.lv]+1)return false;if(rails&&nearestOn(rails.pts,rails.cum,px,py).d<12)return false}
   for(const o of blds)if(o!==b&&hyp(o.x-b.x,o.y-b.y)<rad(o)+hyp(B.w,B.d)/2&&boxHit(B,boxOf(o),2))return false;return true}

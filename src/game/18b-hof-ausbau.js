@@ -24,13 +24,13 @@ function hofMigrate(b){if(b.ups)return;b.ups=b.lv>=3?['silo','scheune','maschine
 function hofFit(b){if(!A||!A.farmUp)return false;if(b.fu)return true;
   // Platz suchen: am Ort, sonst etwas von der Strasse weg (lokal +y) und seitlich verschoben
   const x0=b.x,y0=b.y,rot=b.a+Math.PI/2,c=Math.cos(rot),sn=Math.sin(rot);let ok=false;
-  out:for(const back of[0,6,12,18,24,30,36,42,48])for(const side of[0,-8,8,-16,16,-24,24,-32,32]){b.x=x0+side*c-back*sn;b.y=y0+side*sn+back*c;if(nearEdge(b.x,b.y,54)&&farmRoom(b)&&hofRoadFree(b)){ok=true;break out}}
+  out:for(const back of[0,6,12,18,24,30,36,42,48,60,72,-12,-24])for(const side of[0,-8,8,-16,16,-24,24,-32,32,-48,48,-64,64]){b.x=x0+side*c-back*sn;b.y=y0+side*sn+back*c;if((nearEdge(b.x,b.y,54)||!linked(b))&&farmRoom(b)&&hofRoadFree(b)){ok=true;break out}}
   if(!ok){b.x=x0;b.y=y0;return false}
   const B=farmBox(b);if(b.x!==x0||b.y!==y0){markR(x0,y0,70);b.acc=null}
   fieldsFix(f=>fieldHitBox(f,B,6),[B]); // Felder (auch fremde) weichen: eindellen oder neu ansetzen
   markB(b);b.fu=1;clearTrees(b.x,b.y,Math.max(B.w,B.d)/2);markB(b);netDirty=true;return true}
 /* keine Strasse und keine Schiene im Inneren des Hofplatzes (Raster 10 px) */
-function hofRoadFree(b){const B=farmBox(b),c=Math.cos(B.rot),sn=Math.sin(B.rot),R=hyp(B.w,B.d)/2+30,E=edges.filter(e=>e.pts.some(p=>hyp(p[0]-B.x,p[1]-B.y)<R+e.len));
+function hofRoadFree(b){const B=farmBox(b),c=Math.cos(B.rot),sn=Math.sin(B.rot),R=hyp(B.w,B.d)/2+30,st=farmStubs(B),E=edges.filter(e=>!st.has(e.id)&&e.pts.some(p=>hyp(p[0]-B.x,p[1]-B.y)<R+e.len));
   for(let u=-B.w/2;u<=B.w/2;u+=10)for(let v=-B.d/2;v<=B.d/2;v+=10){const x=B.x+u*c-v*sn,y=B.y+u*sn+v*c;
     for(const e of E)if(nearestOn(e.pts,e.cum,x,y).d<HW[e.lv]+1)return false;if(rails&&nearestOn(rails.pts,rails.cum,x,y).d<10)return false}
   return true}
