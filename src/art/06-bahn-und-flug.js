@@ -10,19 +10,6 @@ function containers(g,x,y,cols,rows,a,r){const cs=['#c8553d','#3d74c8','#4f9c8f'
   const c=cs[(r()*cs.length)|0],cx=x+i*13,cy=y+j*5.4;box(g,cx,cy,12,5,c,a,r()<.4?3:1.5);g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=.4;for(let k=1.5;k<12;k+=1.5){g.beginPath();g.moveTo(cx+k,cy);g.lineTo(cx+k,cy+5);g.stroke()}}}
 function windsock(g,x,y){g.save();g.translate(x,y);circ(g,0,0,.9,'#555');for(let i=0;i<4;i++){g.fillStyle=i%2?'#fff':'#e07a3a';g.fillRect(1+i*2,-1.2+i*.15,2,2.4-i*.3)}g.restore()}
 Object.assign(VAR,{
- S1:[
-  r=>({w:34,h:14,chim:[],draw:(g,a)=>{platform(g,-17,-1,34,6,a);shadowRect(g,-5,-6,10,4,a,2,1);g.fillStyle='rgba(160,205,235,.85)';g.fillRect(-5,-6,10,4);g.fillStyle='#3f4a55';g.fillRect(-5,-6,10,1);bench(g,8,-5,a);circ(g,-11,-4,1.6,'#3d74c8');person(g,'#c8553d',2,1);person(g,'#3a3f44',-8,2)}}),
-  r=>({w:30,h:16,chim:[[-6,-3]],draw:(g,a)=>{platform(g,-15,1,30,6,a);gable(g,-12,-8,14,9,'#7a5230',a,'x',3);chimneyDraw(g,-6,-4,a);bench(g,5,-5,a)}}),
- ],
- S2:[r=>({w:36,h:26,chim:[],draw:(g,a)=>legacy(g,'S',1,1,a)})],
- S3:[r=>({w:62,h:44,chim:[],draw:(g,a)=>{g.fillStyle=PAL.stone;g.fillRect(-31,-22,62,10);g.save();g.strokeStyle=PAL.stone2;g.lineWidth=.6;for(let k=-27;k<31;k+=4){g.beginPath();g.moveTo(k,-22);g.lineTo(k,-12);g.stroke()}g.restore();
-   for(const x of[-24,16])g.save(),g.translate(x,-17),g.rotate(Math.PI/2),vehicle(g,'car',{col:'#e8c240',a:a+Math.PI/2}),g.restore();
-   gable(g,-28,-14,56,13,'#7a5a4a',a,'x',4);clock(g,0,-7.5,a);for(const x of[-18,18])dormer(g,x,-10,'#7a5a4a',a);
-   platform(g,-31,3,62,5,a);platform(g,-31,15,62,5,a);canopy(g,-26,3.5,52,4,a);canopy(g,-26,15.5,52,4,a)}})],
- S4:[r=>({w:84,h:60,chim:[],draw:(g,a)=>{g.fillStyle=PAL.stone;g.fillRect(-42,-30,84,10);
-   for(const x of[-30,-22,22,30])g.save(),g.translate(x,-25),g.rotate(Math.PI/2),vehicle(g,'car',{col:x<0?'#e8c240':'#efeae0',a:a+Math.PI/2}),g.restore();
-   barrel(g,-40,-6,80,36,'#9fc4d8',a,true,7);
-   hip(g,-38,-22,76,17,'#6b7a86',a,6);shadowRect(g,-6,-25,12,12,a,12);hip(g,-6,-25,12,12,'#4f9c8f',a,0);clock(g,0,-15,a);for(const x of[-28,-16,16,28])dormer(g,x,-17,'#6b7a86',a)}})],
  GB1:[r=>({w:72,h:36,chim:[],draw:(g,a)=>{g.fillStyle='#b9b6ae';rr(g,-36,-18,72,36,3);g.fill();containers(g,-33,-15,4,3,a,r);containers(g,-33,2,4,2,a,r);
    flatRoof(g,22,-15,12,10,'#c7bba2',a,3);g.fillStyle='#e8c240';g.fillRect(-35,-17,1.6,34);g.fillRect(18,-17,1.6,34);shadowRect(g,-35,-2,55,3,a,10,0);box(g,-35,-2,55,3,'#e8c240',a,0);box(g,-6,-3,6,5,'#3f4a55',a,0)}})],
  AT1:[r=>({w:28,h:22,chim:[],draw:(g,a)=>{g.fillStyle=lighten(PAL.grass,.08);rr(g,-14,-11,28,22,4);g.fill();stitch(g,-12.5,-9.5,25,19,3);gable(g,-11,-7,15,10,'#c8553d',a,'x',3);
