@@ -91,7 +91,13 @@ let hmSel=null;const hmEl=$('hm');
 function openFarmMenu(b,cx,cy){closeRoadMenu();hmSel=b;hmUpdate();hmEl.style.display='block';
   const w=hmEl.offsetWidth,h=hmEl.offsetHeight;hmEl.style.left=Math.max(8,Math.min(innerWidth-w-8,cx+14))+'px';hmEl.style.top=Math.max(8,Math.min(innerHeight-h-8,cy+14))+'px';tip.style.display='none';snd('klick')}
 function closeFarmMenu(){hmSel=null;hmEl.style.display='none'}
+function dockMenu(b){const L=$('hmL');$('hmT').textContent='Anlegestelle';const k=expKeep(),rest=Math.max(0,Math.ceil(expT-now));
+  $('hmI').innerHTML=`Lager: ${Math.floor(b.cargo||0)} Einheiten à ${fr(EXP_PREIS)}<br>Nächstes Boot: ${boat?'ist da':expAvail(b)<=0?'wartet auf Ware':rest>0?'in '+rest+' s':'gleich'} · bisher verdient ${fr(G.expSum||0)}`;
+  if(L.dataset.d&&$('hmR')){$('hmRv').textContent=k>=200?'Nahrung nicht exportieren':`Nahrung exportieren ab Lager ${k}`;return}
+  L.dataset.d=1;L.innerHTML=`<p class="rmS" id="hmRv"></p><input id="hmR" type="range" min="10" max="200" step="10" style="width:100%"><p class="rmS">Nur der Überschuss über diesem Wert wird verkauft (${fr(EXP_FOOD)} je Nahrung). Ganz rechts: aus.</p>`;
+  const r=$('hmR');r.value=k;$('hmRv').textContent=k>=200?'Nahrung nicht exportieren':`Nahrung exportieren ab Lager ${k}`;r.oninput=()=>{G.keep=+r.value;$('hmRv').textContent=G.keep>=200?'Nahrung nicht exportieren':`Nahrung exportieren ab Lager ${G.keep}`};r.onchange=save}
 function hmUpdate(){const b=hmSel;if(!b)return;if(!blds.includes(b)){closeFarmMenu();return}
+  if(b.t==='D'){dockMenu(b);return}$('hmL').dataset.d='';
   const per=1/hofRate(b),c=hofCar(b),rest=Math.max(0,Math.ceil(hofWait(b)-(now-(b.rdy==null?now:b.rdy))));
   $('hmT').textContent='Bauernhof';
   $('hmI').innerHTML=`Ernte: 1 Nahrung alle ${per.toFixed(per<10?1:0)} s · Lager ${Math.floor(b.store||0)} von ${hofCap(b)*2}<br>Traktor: ${hofCap(b)} pro Fahrt · ${!linked(b)?'nicht mit dem Markt verbunden':c?(c.ret?'fährt zurück':'unterwegs'):hofReady(b)?(hofUps(b).length>=HOF_FIX_AB?'fährt gleich los':`fährt in ${rest} s los (Klick auf den Hof: sofort)`):'wartet auf Ernte'}`;
