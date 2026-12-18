@@ -8,13 +8,14 @@ const BR_N=72,BR_MAX=170,BR_BACK=62,BR_VMAX=14,BR={scan:null,next:0,upT:0,fail:{
 window.__br=BR; // Konsole: __br.fail zeigt, woran die Blocksuche scheitert
 const brF=k=>{BR.fail[k]=(BR.fail[k]||0)+1;return null}; // Zähler, warum eine Fläche scheitert (Diagnose: BR.fail)
 function brGap(e){return HW[e.lv]+(e.lv>=2?SWGAP:4)}
-function brPoly(cx,cy,self){
+function brPoly(cx,cy,self,lim){
   const R=BR_MAX+24,E=edges.filter(e=>e.pts.some(p=>Math.abs(p[0]-cx)<R+60&&Math.abs(p[1]-cy)<R+60)),
     H=blds.filter(b=>b!==self&&hyp(b.x-cx,b.y-cy)<R+rad(b)/.85+4).map(b=>({b,B:boxOf(b),soft:'RCIB'.includes(b.t)&&!b.sub&&!b.cons&&!b.merging})),
     F=fields.filter(f=>hyp(f.x-cx,f.y-cy)<R+Math.max(f.w,f.h)),RN=nodes.filter(n=>n.k==='R'&&hyp(n.x-cx,n.y-cy)<R+RR(n)+10),
     rl=rails&&rails.pts.some(p=>Math.abs(p[0]-cx)<R+20&&Math.abs(p[1]-cy)<R+20);
   let roadHit=false;
-  const blocked=(x,y)=>{if(x<8||y<8||x>WW-8||y>HH-8||isWater(x,y,4)||isRock(x,y,3))return true;
+  const blocked=(x,y)=>{if(lim&&!pip(lim,x,y)){roadHit=true;return true} // beim Teilen: Reste bleiben im alten Blockgebiet
+    if(x<8||y<8||x>WW-8||y>HH-8||isWater(x,y,4)||isRock(x,y,3))return true;
     for(const e of E)if(nearestOn(e.pts,e.cum,x,y).d<brGap(e)){roadHit=true;return true}
     for(const h of H){if(h.soft)continue;if(h.b.poly){if(pip(h.b.poly,x,y))return true}else if(inBoxPt(h.B,x,y,2))return true}
     for(const f of F)if(inField(f,x,y,2))return true;
@@ -42,6 +43,27 @@ function brDims(b){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of b.poly){x0=M
 const brOpt=b=>({lv:b.lv,seed:b.seed,fam:b.fam??undefined,cham:b.bo?b.bo.c:.5});
 /* Wunsch-Stufe nach Einwohnern und Lage (variabel: im Zentrum früher dicht) */
 function brWant(b,pop,mkt){const d=mkt?hyp(b.x-mkt.x,b.y-mkt.y):300,core=clamp(1.25-d/330,.2,1);return pop>=520*(1.6-core)&&core>.45?3:pop>=250*(1.5-core)?2:1}
+function brMake(o){
+  const nb=mkB('X',0,0);nb.poly=o.P.map(p=>[Math.round(p[0]*10)/10,Math.round(p[1]*10)/10]);brDims(nb);
+  nb.bo={c:[0,.45,1][ri(3)]};nb.fam=famAt(nb.x,nb.y);nb.pop=Math.max(60,Math.round(o.area/60/10)*10);
+  nb.cons={need:clamp(3+o.soft.length,4,9),sent:0,got:0,t0:now,merge:o.soft.map(b=>b.id)};
+  for(const b of o.soft)b.merging=true;blds.push(nb);{const P=nb.poly;trees=trees.filter(t=>!pip(P,t.x,t.y))}return nb}
+/* Strasse durch einen Block gebaut (Philipp 18.12.): der Block wird entfernt und die Teilflächen schliessen sich als neue Blöcke.
+   Zu kleine Reste bekommen keinen Block und werden wieder normal bebaut. */
+function brCut(b){const P=b.poly;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of P){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}
+  for(let x=x0+6;x<x1;x+=10)for(let y=y0+6;y<y1;y+=10){if(!pip(P,x,y))continue;for(const e of edges){if(nearestOn(e.pts,e.cum,x,y).d<brGap(e)-3)return true}for(const n of nodes)if(n.k==='R'&&hyp(x-n.x,y-n.y)<RR(n)+3)return true}return false}
+function brSplit(){
+  for(const b of blds){if(b.t!=='X'||!b.poly)continue;if(b._bk===lastSig)continue;b._bk=lastSig;if(!brCut(b))continue;
+    const P=b.poly,ids=b.cons&&b.cons.merge;if(ids){const set=new Set(ids);for(const o of blds)if(set.has(o.id))o.merging=false}
+    markB(b);poof(b.x,b.y,0);blds=blds.filter(o=>o!==b);cars=cars.filter(o=>o.src!==b&&o.dst!==b);netDirty=true;
+    // Teilflächen suchen: Raster im alten Polygon, jede gefundene Fläche zählt einmal
+    let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of P){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}
+    const seen=[];let made=0;
+    for(let x=x0+6;x<x1&&made<3;x+=12)for(let y=y0+6;y<y1&&made<3;y+=12){if(!pip(P,x,y)||seen.some(Q=>pip(Q,x,y)))continue;
+      const o=brPoly(x,y,null,P);if(!o)continue;seen.push(o.P);if(o.area<600||!A.blockPolyFit(o.P,1).ok||o.soft.some(h=>h.t==='X'))continue;
+      brMake(o);made++}
+    toast(made?'Der Häuserblock wurde durch die neue Strasse geteilt und schliesst sich an beiden Seiten neu.':'Der Häuserblock musste der neuen Strasse weichen.');
+    return}}
 function brTick(mkt,pop){
   if(!A||!A.blockPoly||!A.blockPolyFit)return false;
   // Stufen-Ausbau bestehender Blöcke
@@ -61,8 +83,5 @@ function brTick(mkt,pop){
   if(S.i<S.c.length)return false;
   BR.scan=null;BR.next=now+(S.best?90:240);if(!S.best)return false;
   const o=brPoly(S.best.x,S.best.y,null);if(!o||!A.blockPolyFit(o.P,1).ok||sitesActive()>=maxSites())return false;
-  const nb=mkB('X',S.best.x,S.best.y);nb.poly=o.P.map(p=>[Math.round(p[0]*10)/10,Math.round(p[1]*10)/10]);brDims(nb);
-  nb.bo={c:[0,.45,1][ri(3)]};nb.fam=famAt(nb.x,nb.y);nb.pop=Math.max(60,Math.round(o.area/60/10)*10);
-  nb.cons={need:clamp(3+o.soft.length,4,9),sent:0,got:0,t0:now,merge:o.soft.map(b=>b.id)};
-  for(const b of o.soft)b.merging=true;blds.push(nb);{const P=nb.poly;trees=trees.filter(t=>!pip(P,t.x,t.y))}
+  const nb=brMake(o);
   brF('blockGestartet');snd('baustelle',{x:nb.x,y:nb.y});toast('Im Zentrum entsteht ein Häuserblock.');netDirty=true;return true}
