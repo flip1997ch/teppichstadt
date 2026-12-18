@@ -30,8 +30,17 @@ function mktBuy(){if(G.market||G.mBuy||msSite()||!(G.ms||[]).includes('A'))retur
 function consFor(m){const per=Math.max(4,Math.round(m.wood/10)),need=Math.max(1,Math.ceil(m.wood/per));return{ms:m.id,need,per,sent:0,got:0,t0:now,dur:m.dur,fin:0}}
 const fmtT=r=>`${Math.floor(r/60)}:${String(Math.floor(r%60)).padStart(2,'0')}`;
 let msFail=0;
+/* Liegt eine Strasse über einer Meilenstein-Baustelle (alter Spielstand), wird die Baustelle auf ein freies Grundstück verschoben, nie gelöscht */
+function msRescue(b,HE,mkt){
+  if(!/^[KE]$|^A$/.test(b.t)||b.poly||b.cons.up||!mkt||!HE.length)return;
+  const Bx=boxOf(b);if(!edges.some(e=>roadInBox(e,Bx,HW[e.lv]-1)))return;
+  const L=findLot(b.t,HE,mkt);if(!L)return;
+  b.x=L.x;b.y=L.y;b.seed=L.seed;b.a=Math.atan2(L.ay-L.y,L.ax-L.x);b.acc=null;b.cons.noAcc=0;
+  clearTrees(L.x,L.y,L.r+4);poof(b.x,b.y,0);toast('Die Baustelle lag auf einer Strasse und wurde auf ein freies Grundstück verschoben.',b);netDirty=true}
+
 function msTick(pop,lf,HE,mkt){
-  if(!G.ms)G.ms=[];if(msSite())return;
+  if(!G.ms)G.ms=[];
+  {const sb=msSite();if(sb){msRescue(sb,HE,mkt);return}}
   const m=msNext(),okAfter=q=>!q.after||G.ms.includes(q.after);
   const sm=MS.find(q=>q.soft&&!G.ms.includes(q.id)&&pop>=q.pop&&okAfter(q));
   if(sm&&(!m||pop<m.pop||m.id==='M')&&msStart(sm,mkt,HE))return;
