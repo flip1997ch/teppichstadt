@@ -114,22 +114,46 @@ function commitStroke(plan,lv){
   snd('weg',{stufe:lv,laenge:Ltot});
   netDirty=true;
 }
-/* Gebäude, die ein Kreisel überdecken würde, rücken nach aussen oder weichen */
-function ringClear(n,apply){
-  const R=RR(n)+6,hits=blds.filter(b=>b.t!=='D'&&hyp(b.x-n.x,b.y-n.y)<R+rad(b));let bad=null;const moves=[];
-  for(const b of hits){const a=Math.atan2(b.y-n.y,b.x-n.x),r=rad(b);let done=false;
-    for(const ex of [2,8,14,22]){const dd=R+r+ex,nx=n.x+Math.cos(a)*dd,ny=n.y+Math.sin(a)*dd;
-      let ok=true;for(const e of edges){if(nearestOn(e.pts,e.cum,nx,ny).d<HW[e.lv]+r*.8){ok=false;break}}
-      if(ok&&fits(nx,ny,r*.85,b)){moves.push([b,nx,ny]);done=true;break}}
-    if(!done){if('RCIBX'.includes(b.t)&&!b.sub)moves.push([b,null]);else{bad=b;break}}}
-  if(bad)return `Für den Kreisel müsste ${TYPEN[bad.t]?TYPEN[bad.t][0]:'ein Gebäude'} weichen. Setze ihn an eine andere Kreuzung.`;
-  if(apply)for(const [b,nx,ny] of moves){if(nx===null){b.dead=true;poof(b.x,b.y,0)}else{b.x=nx;b.y=ny;b.acc=null;b.born=now;clearTrees(nx,ny,rad(b))}}
-  if(apply&&blds.some(b=>b.dead)){blds=blds.filter(b=>!b.dead);cars=cars.filter(o=>!o.src.dead&&!o.dst.dead)}
-  if(apply&&moves.length)dirty=netDirty=true;return null}
+/* Kreisel planen: grösster Radius, der in den freien Platz passt (Fläche RFOOT). Häuser (R/C/I/B) dürfen weichen, alles andere nicht. */
+let ringPrev=null; // {n,pl}: Vorschau wartet auf Bestätigung durch den Spieler
+function ringPlan(n){
+  const lv=ringLv(n),opts=lv===3?[30,25,21]:[24,20,17],hw=HW[lv];let best=null,why='';
+  for(const rr of opts){
+    const foot=rr+hw+RING_SW;let bad=null;const hits=[];
+    for(const o of nodes){if(o===n)continue;const d=hyp(o.x-n.x,o.y-n.y),deg=(adj.get(o.id)||[]).length;
+      const need=o.k==='R'?foot+RFOOT(o)+4:deg>=3?foot+HW[Math.max(...adj.get(o.id).map(e=>e.lv))]+6:deg===1?foot+4:0;
+      if(d<need){bad='Zu nah an der nächsten Kreuzung für einen Kreisel.';break}}
+    if(!bad&&(isWater(n.x,n.y,foot)||isRock(n.x,n.y,foot)))bad='Am Wasser oder bei Felsen ist kein Platz für einen Kreisel.';
+    if(!bad&&rails&&nearestOn(rails.pts,rails.cum,n.x,n.y).d<foot+8)bad='Zu nah an den Gleisen für einen Kreisel.';
+    if(!bad)for(const e of edges){if(e.a===n.id||e.b===n.id)continue;if(nearestOn(e.pts,e.cum,n.x,n.y).d<foot+HW[e.lv]){bad='Eine andere Strasse liegt im Weg. Der Kreisel braucht mehr Platz.';break}}
+    if(!bad)for(const b of blds){if(b.t==='D'||b.dead)continue;
+      let hit;if(b.poly)hit=pip(b.poly,n.x,n.y)||b.poly.some(q=>hyp(q[0]-n.x,q[1]-n.y)<foot)||(b.pw&&hyp(b.x-n.x,b.y-n.y)<foot+b.pw*.5&&Array.from({length:16},(_,i)=>pip(b.poly,n.x+Math.cos(i*.3927)*foot,n.y+Math.sin(i*.3927)*foot)).some(Boolean));
+      else hit=hyp(b.x-n.x,b.y-n.y)<foot+rad(b)*.85;
+      if(!hit)continue;
+      if('RCIB'.includes(b.t)&&!b.sub&&!b.cons&&!b.poly&&!b.merging)hits.push(b);
+      else{bad=`Für den Kreisel müsste ${TYPEN[b.t]?TYPEN[b.t][0]:'ein Gebäude'} weichen. Setze ihn an eine andere Kreuzung.`;break}}
+    if(bad){why=bad;continue}
+    if(!best||hits.length<best.hits.length)best={rr,foot,hits};
+    if(!hits.length)break}
+  return best?best:{bad:why||'Hier ist kein Platz für einen Kreisel.'}}
+function ringApply(n,pl){
+  n.rr=pl.rr;
+  for(const b of pl.hits){b.dead=true;poof(b.x,b.y,0)}
+  if(pl.hits.length){blds=blds.filter(b=>!b.dead);cars=cars.filter(o=>!o.src.dead&&!o.dst.dead)}
+  clearTrees(n.x,n.y,pl.foot);
+  fieldsFix(f=>hyp(f.x-n.x,f.y-n.y)<pl.foot+Math.max(f.w,f.h)*.6);
+  dirty=netDirty=true}
 function placeCtrl(x,y){
   const [k,c,nm]=CTRL[tool];let n=pickNode(x,y,24);
-  if(n){if(n.k===k){money+=c/2;n.k=null;poof(n.x,n.y,0);snd('abriss')}else{if(money<c){snd('fehler');toast(`Dafür fehlen noch ${fr(c-money)}.`);return}const old=n.k;n.k=k;if(k==='R'){const bl=ringClear(n,false);if(bl){n.k=old;snd('fehler');toast(bl);return}ringClear(n,true)}money-=c;n.t=0;poof(n.x,n.y,1);snd('upgrade',{spieler:true,x:n.x,y:n.y})}
+  if(n){if(n.k===k){money+=c/2;n.k=null;n.rr=0;poof(n.x,n.y,0);snd('abriss');ringPrev=null}else{
+      if(money<c){snd('fehler');toast(`Dafür fehlen noch ${fr(c-money)}.`);return}
+      const old=n.k;
+      if(k==='R'){const pl=ringPlan(n);if(pl.bad){snd('fehler');toast(pl.bad);ringPrev=null;return}
+        if(pl.hits.length&&!(ringPrev&&ringPrev.n===n)){ringPrev={n,pl};snd('fehler');toast(`Für den Kreisel ${pl.hits.length===1?'muss 1 Haus':'müssen '+pl.hits.length+' Häuser'} weichen (rot markiert). Klicke nochmals auf die Kreuzung zum Bestätigen.`);dirty=true;return}
+        ringPrev=null;n.k='R';ringApply(n,pl)}else n.k=k;
+      money-=c;n.t=0;poof(n.x,n.y,1);snd('upgrade',{spieler:true,x:n.x,y:n.y})}
     dirty=netDirty=true;calcNet();rerouteAll();return}
+  ringPrev=null;
   if(nodes.some(q=>hyp(q.x-x,q.y-y)<26)||nearEdge(x,y,HW[3]+8)){snd('fehler');toast('Hier treffen nur zwei Wege zusammen. Kreisel und Ampel gehören auf eine Kreuzung oder auf freie Wiese.');return}
   if(x<80||y<80||x>WW-80||y>HH-80){snd('fehler');toast('Zu nah am Kartenrand für eine fertige Kreuzung.');return}
   if(isWater(x,y,24)){snd('fehler');toast('Eine Kreuzung im Wasser geht nicht. Setze sie ans Ufer.');return}
@@ -140,7 +164,10 @@ function placeCtrl(x,y){
   if(p1.blocked||p2.blocked){snd('fehler');toast(p1.blocked||p2.blocked);return}
   const total=p1.cost+p2.cost+c;if(money<total){snd('fehler');toast(`Dafür fehlen noch ${fr(total-money)}.`);return}
   snapCars();commitStroke(p1,lv);calcNet();remapSplits();const p2b=planStroke(s2,lv);if(p2b&&p2b.kind==='new'){commitStroke(p2b,lv)}calcNet();remapSplits();
-  n=pickNode(x,y,8);if(n){money-=c;n.k=k;n.t=0;if(k==='R')ringClear(n,true);poof(n.x,n.y,1)}else toast('Die Kreuzung ist gebaut, das Element passte aber nicht. Klicke nochmals auf die Kreuzung.');calcNet();rerouteAll();dirty=true;
+  n=pickNode(x,y,8);
+  if(n){money-=c;n.t=0;poof(n.x,n.y,1);
+    if(k==='R'){const pl=ringPlan(n);if(pl.bad||pl.hits.length){money+=c;toast(pl.bad?`Kreuzung gebaut. ${pl.bad}`:'Kreuzung gebaut. Für den Kreisel müssten Häuser weichen: klicke auf die Kreuzung, dann siehst du die Vorschau.')}else{n.k='R';ringApply(n,pl)}}else n.k=k}
+  else toast('Die Kreuzung ist gebaut, das Element passte aber nicht. Klicke nochmals auf die Kreuzung.');calcNet();rerouteAll();dirty=true;
 }
 function demolishAt(x,y){
   const b=pickB(x,y);if(b&&'RCIBX'.includes(b.t)&&!b.sub){if(b.cons&&b.cons.merge){const ids=new Set(b.cons.merge);for(const o of blds)if(ids.has(o.id))o.merging=false}blds=blds.filter(o=>o!==b);cars=cars.filter(c=>c.dst!==b&&c.src!==b);poof(b.x,b.y,0);snd('abriss');netDirty=true;return true}

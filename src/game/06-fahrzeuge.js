@@ -43,7 +43,10 @@ function arrive(c){if(c.ret){if(c.farm)hofHome(c.farm);return}
   const q=clamp(1.8-c.time/c.ideal*.8,0,1);for(const b of [c.src,d])b.g=b.g*.8+.2*q;
   if(d.t==='M'&&peds.length<50)for(let k=0;k<2;k++)peds.push({m:d,x:d.acc?d.acc.x:d.x,y:d.acc?d.acc.y:d.y,tx:d.x,ty:d.y,t:0,c:CARC[ri(8)],life:0});
 }
-const RR=n=>{let m=1;for(const e of adj.get(n.id)||[])m=Math.max(m,e.lv);return m===3?30:m===2?24:20};
+const ringLv=n=>{let m=2;for(const e of adj.get(n.id)||[])m=Math.max(m,e.lv);return m};
+const RR=n=>n.rr||(()=>{let m=1;for(const e of adj.get(n.id)||[])m=Math.max(m,e.lv);return m===3?30:m===2?24:20})();
+/* Kreisel-Fläche: Mittellinie RR, Fahrbahn-Aussenrand RR+HW, dazu Gehweg RING_SW. Alle Systeme (Häuser, Markt, Blockrand, Felder) fragen RFOOT ab. */
+const RING_SW=11,RFOOT=n=>RR(n)+HW[ringLv(n)]+RING_SW;
 const trimAt=(n,e)=>n.k==='R'?RR(n)+2:n.k==='L'?Math.min(14,e.len/3):Math.min(9,e.len/3);
 function edgeAng(n,e){const s=e.a===n.id?Math.min(14,e.len/2):e.len-Math.min(14,e.len/2),r=at(e.pts,e.cum,s);return Math.atan2(r[1]-n.y,r[0]-n.x)}
 function lightState(n,e){const g=n.grp&&n.grp.get(e.id)||0,ph=n.ph||0;return g!==ph?0:n.yel>0?1:2}

@@ -1,7 +1,7 @@
 /* ================= Schleife ================= */
 NM=new Map;EM=new Map;
 if(!load()){NM=new Map;EM=new Map;newMap();setTimeout(()=>toast('Willkommen. Verbinde den Hof mit der Anlegestelle am Fluss.'),600)}
-calcNet();for(const n of nodes)if(n.k==='R')ringClear(n,true);calcNet();resolveOverlaps();for(const b of blds)b.born=-9;
+calcNet();calcNet();resolveOverlaps();for(const b of blds)b.born=-9;
 let prevT=performance.now(),devAcc=0,saveAcc=0,uiAcc=0,ambAcc=0;
 /* Leistung: Bildzeiten messen, bei Ruckeln Auflösung stufenweise senken, Taste F zeigt Messwerte */
 let pfL=0,pfF=[],pfR=[],pfAcc=0,pfShow=false,pfMsg=false,pfGpu=null;const DPRMIN=Math.max(.75,DPR0*.5);
