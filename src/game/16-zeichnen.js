@@ -366,7 +366,7 @@ function render(){
   for(const c of cars){if(!paused)placeCar(c);drawCar(c)}
   if(life)try{life.draw(ctx,'over')}catch(e){}
   if(rails&&rails.xs&&A)for(const x of rails.xs)if(x.lv<3&&x.cl>.02)A.crossing(ctx,x.x,x.y,x.a,x.lv,{closed:x.cl,t:now});
-  if(rails)drawTrain(ctx);
+  if(rails){drawTrain(ctx);try{boarding(ctx)}catch(e){}}
   nightPass();
   msDraw();taxDraw();hofDraw();mvDraw();
   if(life)try{life.draw(ctx,'air')}catch(e){}
