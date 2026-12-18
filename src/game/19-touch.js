@@ -34,13 +34,13 @@ function dbgDraw(){const r=cv.getBoundingClientRect(),[wx,wy]=worldAt({clientX:d
   ctx.strokeStyle='#22c55e';ctx.beginPath();ctx.arc(px,py,12*dpr,0,7);ctx.stroke();
   const bw=430*dpr,bx=(cv.width-bw)/2,by=cv.height-96*dpr;ctx.fillStyle='#000b';ctx.fillRect(bx,by,bw,20*dpr);ctx.fillStyle='#fff';ctx.font=`${12*dpr}px Inter,sans-serif`;
   const vv=window.visualViewport;ctx.fillText(`VW ${VW} VH ${VH} | cv ${cv.clientWidth}x${cv.clientHeight} | inner ${innerWidth}x${innerHeight} | vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+' o'+Math.round(vv.offsetTop):'-'} | dpr ${dpr}`,bx+6*dpr,by+14*dpr);ctx.restore()}
-if(MOB)tool=4;
+tool=4;
 if(MOB)try{for(const p of document.querySelectorAll('#help p')){p.innerHTML=p.innerHTML.replace('Mit gedrückter Maus frei Wege zeichnen.','Wähle ein Weg-Werkzeug und zeichne mit dem Finger frei Wege.')
   .replace(/Mausrad zoomt, rechte Maustaste verschiebt\./,'Mit zwei Fingern zoomen, mit einem Finger im Werkzeug «Ansehen» verschieben. Lange drücken zeigt Infos.')}}catch(e){}
 const toolBtns=[...document.querySelectorAll('#tools [data-t]')];
 function setTool(t){if(!isOpen(t))return;if(t===tool&&t!==4)t=4;tool=t;stroke=null;toolBtns.forEach(b=>b.classList.toggle('on',+b.dataset.t===t));snd('klick')}
 toolBtns.forEach(b=>b.addEventListener('click',()=>setTool(+b.dataset.t)));
-if(MOB)toolBtns.forEach(b=>b.classList.toggle('on',+b.dataset.t===tool));
+toolBtns.forEach(b=>b.classList.toggle('on',+b.dataset.t===tool));
 const ovB=$('ov'),spB=$('sp'),ffB=$('ff'),dlg=$('dlg');
 ovB.onclick=()=>{overlay=!overlay;ovB.classList.toggle('on',overlay)};
 spB.onclick=()=>{paused=!paused;spB.classList.toggle('on',paused);spB.title=paused?'Weiter (Leertaste)':'Pause (Leertaste)';try{window.SND&&SND.setPause(paused)}catch(e){}};
@@ -53,7 +53,7 @@ document.querySelectorAll('#dSize button').forEach(b=>b.onclick=()=>{document.qu
 $('dSeed').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,5)};
 $('dSeed').onkeydown=e=>{if(e.key==='Enter')$('dYes').onclick()};
 $('dNo').onclick=()=>dlg.style.display='none';
-$('dYes').onclick=()=>{dlg.style.display='none';const v=parseInt($('dSeed').value,10);NM=new Map;EM=new Map;const sz0=(document.querySelector('#dSize .on')||{}).dataset?.s||'mittel';newMap(v>0?v:0,sz0);calcNet();setTool(1);save();toast(`Karte Nr. ${G.seed}. Verbinde den Hof mit der Anlegestelle.`)};
+$('dYes').onclick=()=>{dlg.style.display='none';const v=parseInt($('dSeed').value,10);NM=new Map;EM=new Map;const sz0=(document.querySelector('#dSize .on')||{}).dataset?.s||'mittel';newMap(v>0?v:0,sz0);calcNet();setTool(4);save();toast(`Karte Nr. ${G.seed}. Verbinde den Hof mit der Anlegestelle.`)};
 addEventListener('keydown',e=>{try{window.SND&&SND.start()}catch(_){}
   if(dlg.style.display==='flex'){if(e.key==='Escape')dlg.style.display='none';return}
   if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;
