@@ -4,7 +4,7 @@
    oder Kartenrand kommen. Kleine Häuser (R/C/I/B) dürfen dem Platz weichen (höchstens 8).
    Reicht die Fläche nicht für die nächste Stufe, kommt eine Meldung statt Wachstum.
    Gespeichert: b.poly (Weltpunkte), b.pr (Innenradius), b.pw/b.pd (Ausdehnung in Blickrichtung). */
-const MKT_R=[0,38,52,68],MKT_A=[0,2200,5000,9000],MKT_N=48,MKT_GAP=9,MKT_X=2; // MKT_X: bis zu dieser Reichweite (Filterradius mal Radius; Anfüge-Reichweite 1.6 x Grundform) fügt sich der Platz an eine Strasse an
+const MKT_R=[0,38,52,68],MKT_A=[0,2200,5000,9000],MKT_N=72,MKT_GAP=9,MKT_X=2; // MKT_X: bis zu dieser Reichweite (Filterradius mal Radius; Anfüge-Reichweite 1.6 x Grundform) fügt sich der Platz an eine Strasse an
 function polyArea(P){let a=0;for(let i=0,j=P.length-1;i<P.length;j=i++)a+=(P[j][0]+P[i][0])*(P[j][1]-P[i][1]);return Math.abs(a)/2}
 function pip(P,x,y){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
 function inBoxPt(B,x,y,m){const c=Math.cos(B.rot),s=Math.sin(B.rot),dx=x-B.x,dy=y-B.y;return Math.abs(dx*c+dy*s)<B.w/2+m&&Math.abs(-dx*s+dy*c)<B.d/2+m}
@@ -20,6 +20,13 @@ function mktSimplify(P,eps){const n=P.length;if(n<5)return P;let i0=0,dm=-1;for(
   const dp=(a,b)=>{const L=b>a?b-a:b+n-a;if(L<2)return;const A=P[a],B=P[b%n],vx=B[0]-A[0],vy=B[1]-A[1],l=hyp(vx,vy)||1;let mx=-1,mi=-1;
     for(let k=1;k<L;k++){const q=P[(a+k)%n],d=Math.abs((q[0]-A[0])*vy-(q[1]-A[1])*vx)/l;if(d>mx){mx=d;mi=(a+k)%n}}if(mx>eps){keep[mi]=1;dp(a,mi);dp(mi,b)}};
   dp(0,i0);dp(i0,0);return P.filter((_,i)=>keep[i])}
+/* Abgeschrägte Ecken (zwischen zwei langen Seiten) durch den Schnittpunkt der Seiten ersetzen, damit der Platz eckig anliegt */
+function mktCorners(P){let Q=P.slice();for(let it=0;it<8;it++){let ch=false;const n=Q.length;if(n<5)break;
+  for(let i=0;i<n;i++){const a=Q[(i+n-1)%n],b=Q[i],c=Q[(i+1)%n],d=Q[(i+2)%n];if(hyp(c[0]-b[0],c[1]-b[1])>16||hyp(b[0]-a[0],b[1]-a[1])<10||hyp(d[0]-c[0],d[1]-c[1])<10)continue;
+    const x1=b[0]-a[0],y1=b[1]-a[1],x2=d[0]-c[0],y2=d[1]-c[1],den=x1*y2-y1*x2;if(Math.abs(den)<1e-6)continue;
+    const t=((c[0]-a[0])*y2-(c[1]-a[1])*x2)/den,px=a[0]+x1*t,py=a[1]+y1*t,mx=(b[0]+c[0])/2,my=(b[1]+c[1])/2;if(hyp(px-mx,py-my)>14)continue;
+    Q.splice(i,2,[px,py]);ch=true;break}
+  if(!ch)break}return Q}
 function mktPoly(cx,cy,lv,self,weich){
   const R0=MKT_R[lv],R=R0*MKT_X,E=edges.filter(e=>e.pts.some(p=>Math.abs(p[0]-cx)<R+60&&Math.abs(p[1]-cy)<R+60)),
     H=blds.filter(b=>b!==self&&hyp(b.x-cx,b.y-cy)<R+rad(b)/.85+4).map(b=>({b,B:boxOf(b),soft:weich&&'RCIB'.includes(b.t)&&!b.sub&&!b.cons})),
@@ -40,7 +47,7 @@ function mktPoly(cx,cy,lv,self,weich){
     if(d>=lim-1){const L2=lim*1.6;let e2=lim;while(e2<L2){const x=cx+c*(e2+2),y=cy+s*(e2+2);if(blocked(x,y)){if(roadAt(x,y))d=e2;break}e2+=2}}
     r.push(d)}
   for(let k=0;k<2;k++)r=r.map((v,i)=>Math.min(v,(r[(i+MKT_N-1)%MKT_N]+r[(i+1)%MKT_N])/2+8)); // Spitzen glätten
-  const P=mktSimplify(r.map((v,i)=>{const a=i/MKT_N*Math.PI*2+rot;return[cx+Math.cos(a)*Math.max(4,v),cy+Math.sin(a)*Math.max(4,v)]}),2.5);
+  const P=mktCorners(mktSimplify(r.map((v,i)=>{const a=i/MKT_N*Math.PI*2+rot;return[cx+Math.cos(a)*Math.max(4,v),cy+Math.sin(a)*Math.max(4,v)]}),2.5));
   const soft=H.filter(h=>h.soft&&polyBoxHit(P,h.B,1)).map(h=>h.b);
   return{P,cx,cy,area:polyArea(P),pr:Math.min(...r),soft}}
 /* Beste Form aus einigen Mittelpunkten (aktueller Platz und weiter weg von der Zufahrt) */
@@ -50,7 +57,7 @@ function mktCands(m,lv){const cand=[[m.x,m.y]];const Bx=mktBox(m,lv);if(Bx)cand.
   return cand}
 function mktScore(m,lv,[x,y],weich){const o=mktPoly(x,y,lv,m,weich);if(!o)return null;o.score=o.area-o.soft.length*400+(A.plazaFit&&o.area>=MKT_A[lv]&&A.plazaFit(o.P,lv).ok?1e6:0);return o}
 function mktBest(m,lv,weich){let best=null;for(const c of mktCands(m,lv)){const o=mktScore(m,lv,c,weich);if(o&&(!best||o.score>best.score))best=o}return best}
-function mktApply(m,o){markB(m);m.poly=o.P.map(p=>[Math.round(p[0]*10)/10,Math.round(p[1]*10)/10]);m.x=o.cx;m.y=o.cy;m.pr=o.pr;mktDims(m);markB(m);clearTrees(m.x,m.y,MKT_R[m.lv]);{const n0=trees.length;trees=trees.filter(t=>!pip(m.poly,t.x,t.y));if(trees.length!==n0)markR(m.x,m.y,(m.pw||200)+20)}netDirty=true}
+function mktApply(m,o){markB(m);m.poly=o.P.map(p=>[Math.round(p[0]*10)/10,Math.round(p[1]*10)/10]);m.x=o.cx;m.y=o.cy;m.pr=o.pr;mktDims(m);markB(m);clearTrees(m.x,m.y,MKT_R[m.lv]);{const n0=trees.length,P=m.poly;trees=trees.filter(t=>{if(pip(P,t.x,t.y))return false;const m2=t.r*.6+2;for(let i=0,j=P.length-1;i<P.length;j=i++){const ax=P[j][0],ay=P[j][1],bx=P[i][0],by=P[i][1],dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy||1,u=clamp(((t.x-ax)*dx+(t.y-ay)*dy)/L,0,1);if(hyp(t.x-ax-dx*u,t.y-ay-dy*u)<m2)return false}return true});if(trees.length!==n0)markR(m.x,m.y,(m.pw||200)+20)}netDirty=true}
 function mktDims(m){if(!m.poly)return;const c=Math.cos(m.a+Math.PI/2),s=Math.sin(m.a+Math.PI/2);let w=0,d=0;for(const [x,y] of m.poly){const dx=x-m.x,dy=y-m.y;w=Math.max(w,Math.abs(dx*c+dy*s));d=Math.max(d,Math.abs(-dx*s+dy*c))}m.pw=w*2;m.pd=d*2}
 /* Altes Rechteck als Polygon (Rückfall für alte Spielstände ohne Platz) */
 function mktRectPoly(m){const B=boxOf(m),c=Math.cos(B.rot),s=Math.sin(B.rot),P=[];for(const [u,v] of[[-1,-1],[1,-1],[1,1],[-1,1]])P.push([B.x+u*B.w/2*c-v*B.d/2*s,B.y+u*B.w/2*s+v*B.d/2*c]);return P}
@@ -65,7 +72,7 @@ function mktReservePoly(){const m=byId(G.market);if(!m||m.lv>=3||!m.acc||isSite(
 
 /* Philipp 18.12.: Der Markt fügt sich an neue Strassen in Reichweite an und weicht breiteren Strassen (keine Häuser weichen) */
 function mktRegrow(){const m=byId(G.market);if(!m||m.t!=='M'||!m.poly||isSite(m)||m.cons||m.npoly)return;
-  let lk=0;for(const e of edges)lk+=e.lv*(e.id%997+1);const k=lastSig+':'+edges.length+':'+lk+':'+blds.length+':'+m.lv;if(m._gk===k)return;m._gk=k;
+  let lk=0;for(const e of edges)lk+=e.lv*(e.id%997+1);const k=lastSig+':'+edges.length+':'+lk+':'+blds.length+':'+trees.length+':'+m.lv;if(m._gk===k)return;m._gk=k;
   const o=mktPoly(m.x,m.y,m.lv,m,false);if(!o||o.area<MKT_A[m.lv]*.6)return;
   const a0=polyArea(m.poly);if(o.area>a0*1.03||o.area<a0*.97){const ox=m.x,oy=m.y;mktApply(m,{P:o.P,cx:ox,cy:oy,pr:o.pr})}}
 

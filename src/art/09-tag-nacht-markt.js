@@ -208,19 +208,21 @@ function plazaPave(g,p,kind,r,P0){const[x0,y0,x1,y1]=plBox(p),w=x1-x0,h=y1-y0;
 function insetPoly(p,d){const c=p.reduce((s,q)=>[s[0]+q[0]/p.length,s[1]+q[1]/p.length],[0,0]);const ccw=plArea(p)>0,n=p.length,out=[];
   for(let i=0;i<n;i++){const a=p[(i-1+n)%n],b=p[i],cpt=p[(i+1)%n];const nrm=(u,v)=>{const dx=v[0]-u[0],dy=v[1]-u[1],L=Math.hypot(dx,dy)||1;return ccw?[-dy/L,dx/L]:[dy/L,-dx/L]};
     const n1=nrm(a,b),n2=nrm(b,cpt);let mx=n1[0]+n2[0],my=n1[1]+n2[1];const ml=Math.hypot(mx,my)||1;mx/=ml;my/=ml;const cs=Math.max(.35,mx*n1[0]+my*n1[1]);out.push([b[0]+mx*d/cs,b[1]+my*d/cs])}return out}
+// Philipp 18.12.: Eckige Ecken, damit der Platz bündig an Strassen anliegt
+function sharpPoly(g,p){g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath()}
 function plaza(g,poly,o={}){const lv=Math.max(1,Math.min(3,o.lv||1)),P=PLZ[lv],r=rng((o.seed||1)*977+lv),a=o.a||0;
   const res={spots:[],hall:null,fountain:null};
   // Planung: Halle, Brunnen
   let block=[];if(lv===3){const h=plHall(poly,P.hw,P.hh);if(h){res.hall=h;block.push([h.x,h.y,Math.hypot(P.hw,P.hh)/2+2])}}
   const pole=plPole(poly,block);const R=Math.max(3,Math.min(P.R,pole[2]-4));res.fountain=[pole[0],pole[1],R];
   // Randstein bzw. Grasrand, dann Belag geclippt
-  g.save();g.lineJoin='round';roundPoly(g,poly,5);
-  if(lv===1){g.strokeStyle=darken(PAL.grass,.08);g.lineWidth=3;g.stroke()}else{g.strokeStyle=darken(PAL.curb,.18);g.lineWidth=4.2;g.stroke();roundPoly(g,poly,5);g.strokeStyle=PAL.curb;g.lineWidth=2.6;g.stroke()}
-  roundPoly(g,poly,5);g.save();g.clip();plazaPave(g,poly,P.pave,r,lv===3?res.fountain:null);
-  if(lv>=2){const ip=insetPoly(poly,4.5);g.strokeStyle=lv===3?'#b39c78':PAL.stone2;g.lineWidth=lv===3?2:1.4;roundPoly(g,ip,4);g.stroke()}
+  g.save();g.lineJoin='miter';sharpPoly(g,poly,5);
+  if(lv===1){g.strokeStyle=darken(PAL.grass,.08);g.lineWidth=3;g.stroke()}else{g.strokeStyle=darken(PAL.curb,.18);g.lineWidth=4.2;g.stroke();sharpPoly(g,poly,5);g.strokeStyle=PAL.curb;g.lineWidth=2.6;g.stroke()}
+  sharpPoly(g,poly,5);g.save();g.clip();plazaPave(g,poly,P.pave,r,lv===3?res.fountain:null);
+  if(lv>=2){const ip=insetPoly(poly,4.5);g.strokeStyle=lv===3?'#b39c78':PAL.stone2;g.lineWidth=lv===3?2:1.4;sharpPoly(g,ip,4);g.stroke()}
   g.restore();
   // Naht
-  g.setLineDash([3,2.5]);g.strokeStyle=PAL.stitch;g.lineWidth=1;roundPoly(g,insetPoly(poly,2.2),4);g.stroke();g.setLineDash([]);g.restore();
+  g.setLineDash([3,2.5]);g.strokeStyle=PAL.stitch;g.lineWidth=1;sharpPoly(g,insetPoly(poly,2.2),4);g.stroke();g.setLineDash([]);g.restore();
   // Halle
   if(res.hall){const h=res.hall;g.save();g.translate(h.x,h.y);g.rotate(h.an);marketHall(g,h.w,h.h,a+h.an,r);g.restore()}
   // Brunnen
