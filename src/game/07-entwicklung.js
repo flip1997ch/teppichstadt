@@ -21,7 +21,7 @@ function fitsBox(Bx,self){
   const cs=corners(Bx);
   for(const [px,py] of cs)if(isWater(px,py,2)||isRock(px,py,3))return false;
   if(onHill(Bx.x,Bx.y)&&!(mk&&hyp(mk.x-Bx.x,mk.y-Bx.y)<260))return false;
-  for(const b of blds){if(b===self)continue;const o=boxOf(b);if(hyp(o.x-Bx.x,o.y-Bx.y)>r+hyp(o.w,o.d)/2+gap)continue;if(b.poly){if(polyBoxHit(b.poly,Bx,gap))return false;continue}if(boxHit(Bx,o,gap))return false}
+  for(const b of blds){if(b===self)continue;if(b.kh&&polyBoxHit(b.kh,Bx,gap))return false;const o=boxOf(b);if(hyp(o.x-Bx.x,o.y-Bx.y)>r+hyp(o.w,o.d)/2+gap)continue;if(b.poly){if(polyBoxHit(b.poly,Bx,gap))return false;continue}if(boxHit(Bx,o,gap))return false}
   for(const e of edges){const lim=HW[e.lv]+(e.lv>=2?(swRG===null?SWGAP-1:swRG):1);if(roadInBox(e,Bx,lim))return false}
   if(rails)for(const [px,py] of cs)if(nearestOn(rails.pts,rails.cum,px,py).d<11)return false;
   for(const n of nodes)if(n.k==='R'&&hyp(n.x-Bx.x,n.y-Bx.y)<r+RR(n)+40){const R=RR(n)+5;for(const [px,py] of cs)if(hyp(px-n.x,py-n.y)<R)return false;if(hyp(Bx.x-n.x,Bx.y-n.y)<R+4)return false}
@@ -34,6 +34,7 @@ function fits(x,y,r,self){
   const mk=byId(G.market),gap=mk&&hyp(mk.x-x,mk.y-y)<130?1.5:4;
   if(x<r+6||y<r+6||x>WW-r-6||y>HH-r-6)return false;
   if(isWater(x,y,r)||isRock(x,y,r))return false;
+  for(const b of blds)if(b!==self&&b.kh&&(pip(b.kh,x,y)||b.kh.some(p=>hyp(p[0]-x,p[1]-y)<r+gap)))return false;
   for(const b of blds)if(b!==self&&hyp(b.x-x,b.y-y)<r+rad(b)+gap&&(!b.poly||pip(b.poly,x,y)||b.poly.some(p=>hyp(p[0]-x,p[1]-y)<r+gap)))return false;
   for(const e of edges)if(nearestOn(e.pts,e.cum,x,y).d<HW[e.lv]+r-1)return false;
   if(rails&&nearestOn(rails.pts,rails.cum,x,y).d<12+r)return false;
@@ -96,7 +97,7 @@ function develop(){
   }
   if(mkt&&pop>=20){const nHF=blds.filter(b=>b.t==='HF').length,maxHF=Math.min(3,1+Math.floor(pop/100));
     if(nHF<maxHF&&blds.filter(b=>b.t==='HF').every(linked))placeWoodcutter(mkt,nHF===0);}
-  mktEnsure();mktRegrow();rocksFix();
+  mktEnsure();mktRegrow();khTick();rocksFix();
   if(mkt&&!mkt.poly&&!mkt.cons&&mkt.lv>=2&&now-(mkt._rc||-99)>5){mkt._rc=now;const B=boxOf(mkt);if(edges.some(e=>e.id!==(mkt.acc&&mkt.acc.e)&&roadInBox(e,B,HW[e.lv]-2))){const nb=mktBox(mkt,mkt.lv);if(nb&&fitsBox(nb,mkt)){markB(mkt);mkt.x=nb.x;mkt.y=nb.y;markB(mkt)}else{markB(mkt);mkt.lv--;markB(mkt);toast('Der Marktplatz war über eine Strasse gewachsen und ist wieder kleiner. Mit mehr Platz wächst er erneut.')}dirty=true}}
   if(mkt&&!mkt.cons){const want=G.station&&pop>=400?3:pop>=120&&blds.some(b=>b.sub)?2:1;if(mkt.lv<want)growMarket(mkt)}
   if(mkt&&pop>=160&&G.ms&&G.ms.includes('A3')&&(A&&A.blockPoly?brTick(mkt,pop):Math.random()<(G.station?.35:.2)&&sitesActive()<maxSites()&&tryMerge(mkt)));
