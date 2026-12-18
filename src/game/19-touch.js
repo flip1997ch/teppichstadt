@@ -38,7 +38,7 @@ if(MOB)tool=4;
 if(MOB)try{for(const p of document.querySelectorAll('#help p')){p.innerHTML=p.innerHTML.replace('Mit gedrückter Maus frei Wege zeichnen.','Wähle ein Weg-Werkzeug und zeichne mit dem Finger frei Wege.')
   .replace(/Mausrad zoomt, rechte Maustaste verschiebt\./,'Mit zwei Fingern zoomen, mit einem Finger im Werkzeug «Ansehen» verschieben. Lange drücken zeigt Infos.')}}catch(e){}
 const toolBtns=[...document.querySelectorAll('#tools [data-t]')];
-function setTool(t){if(!isOpen(t))return;if(MOB&&t===tool&&t!==4)t=4;tool=t;stroke=null;toolBtns.forEach(b=>b.classList.toggle('on',+b.dataset.t===t));snd('klick')}
+function setTool(t){if(!isOpen(t))return;if(t===tool&&t!==4)t=4;tool=t;stroke=null;toolBtns.forEach(b=>b.classList.toggle('on',+b.dataset.t===t));snd('klick')}
 toolBtns.forEach(b=>b.addEventListener('click',()=>setTool(+b.dataset.t)));
 if(MOB)toolBtns.forEach(b=>b.classList.toggle('on',+b.dataset.t===tool));
 const ovB=$('ov'),spB=$('sp'),ffB=$('ff'),dlg=$('dlg');
@@ -59,7 +59,7 @@ addEventListener('keydown',e=>{try{window.SND&&SND.start()}catch(_){}
   if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;
   const k=e.key.toLowerCase();
   if(k==='escape'&&$('menu').style.display==='flex'){$('mnX').click();return}
-  if(k==='escape'){stroke=null;closeVm();closeRoadMenu();closePop();$('help').style.display='none'}
+  if(k==='escape'){const hadP=stroke||$('help').style.display==='block';stroke=null;if(!hadP&&tool!==4)setTool(4);closeVm();closeRoadMenu();closePop();$('help').style.display='none'}
   else if(k==='1')setTool(1);else if(k==='2')setTool(2);else if(k==='3')setTool(3);else if(k==='4')setTool(6);else if(k==='5')setTool(7);else if(k==='x')setTool(0);
   else if(k==='v')ovB.onclick();
   else if(k==='f'){pfShow=!pfShow;perfShow(0)}
