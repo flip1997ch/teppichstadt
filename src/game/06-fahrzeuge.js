@@ -1,6 +1,6 @@
 /* ================= Fahrzeuge ================= */
 function pickW(list){let s=0;for(const [,w] of list)s+=w;let r=Math.random()*s;for(const [b,w] of list){r-=w;if(r<=0)return b}return list.length?list[list.length-1][0]:null}
-function rate(b){return isSite(b)?0:b.t==='X'?popOf(b)*.012:b.t==='HF'?.2:b.t==='F'?hofRate(b):b.t==='R'?POP[b.lv]*.02:b.t==='C'?.07*b.lv:b.t==='I'?.1*b.lv:b.t==='B'?.06*b.lv:0}
+function rate(b){return isSite(b)?0:b.t==='X'?popOf(b)*.012:b.t==='HF'?.1:b.t==='F'?hofRate(b):b.t==='R'?POP[b.lv]*.02:b.t==='C'?.07*b.lv:b.t==='I'?.1*b.lv:b.t==='B'?.06*b.lv:0}
 function chooseTrip(b){
   const L=[],dock=byId(G.dock),mkt=byId(G.market),sta=byId(G.station);
   if(b.t==='HF'){for(const o of blds)if(o.t==='SA'&&(linked(o)&&!isSite(o)))L.push([o,3]);if(!L.length&&linked(mkt))L.push([mkt,1]);return[pickW(L),'truck']}
