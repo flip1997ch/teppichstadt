@@ -45,7 +45,8 @@ function brTick(mkt,pop){
     for(const b of blds){if(b.t!=='X'||!b.poly||b.cons||b.merging||!b.acc)continue;const w=brWant(b,pop,mkt);
       if(b.lv<w&&b.lv<3&&sitesActive()<maxSites()&&A.blockPolyFit(b.poly,b.lv+1).ok){b.cons={up:true,need:b.lv===1?4:6,sent:0,got:0,t0:now};snd('klick');break}}}
   if(!BR.scan){if(now<BR.next||sitesActive()>=maxSites())return false;
-    const c=[];for(let dx=-330;dx<=330;dx+=36)for(let dy=-330;dy<=330;dy+=36)if(hyp(dx,dy)<=330)c.push([mkt.x+dx,mkt.y+dy]);
+    const cv=byId(G.civic),RB=Math.min(330,[160,280,420,540,660][clamp((cv&&cv.lv)||1,1,5)-1]+Math.min(100,pop*.25)); // Blöcke bleiben im Bauradius (Gemeindehaus-Stufe)
+    const c=[];for(let dx=-330;dx<=330;dx+=36)for(let dy=-330;dy<=330;dy+=36)if(hyp(dx,dy)<=RB)c.push([mkt.x+dx,mkt.y+dy]);
     c.sort((a,b)=>hyp(a[0]-mkt.x,a[1]-mkt.y)-hyp(b[0]-mkt.x,b[1]-mkt.y));BR.scan={c,i:0,seen:[],best:null}}
   const S=BR.scan;let n=0;
   while(S.i<S.c.length&&n<5){const [x,y]=S.c[S.i++];if(S.seen.some(P=>pip(P,x,y)))continue;n++;
