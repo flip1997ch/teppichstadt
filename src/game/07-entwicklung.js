@@ -49,12 +49,6 @@ function findLot(t,HE,mkt){let bestL=null;
 function develop(){
   const fs=farms(),lf=fs.filter(linked).length,pop=popTotal();
   G.farmT++;
-  const maxF=Math.min(12,4+Math.floor(pop/50)+(G.market?2:0));
-  if(G.firstDel&&lf===fs.length&&fs.length<maxF&&G.farmT>=G.nextFarm){
-    for(let k=0;k<300;k++){const x=rnd(60,WW-60),y=rnd(60,HH-60);if(!farmOk(x,y))continue;
-      let md=1e9;for(const e of edges)md=Math.min(md,nearestOn(e.pts,e.cum,x,y).d);for(const b of blds)md=Math.min(md,hyp(b.x-x,b.y-y));
-      if(md>=170&&md<=400){placeFarm(x,y);G.farmT=0;G.nextFarm=40+ri(30);if(fs.length===1)toast('Ein neuer Hof ist entstanden. Verbinde ihn mit deinem Wegnetz.');break}}
-  }
   const HE=hubEdges();
   const mkt=byId(G.market);
   if(mkt&&HE.length){
