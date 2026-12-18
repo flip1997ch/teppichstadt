@@ -265,6 +265,7 @@ function drawPlaza(g,b,sc){const P=b.poly;
   const [w0,d0]=A.size?A.size(artT(b),artL(b),b.seed):[72,60],k=Math.min(1,(b.pr||30)*1.8/Math.max(w0,d0))*sc,rot=b.a+Math.PI/2;
   g.save();g.translate(b.x,b.y);g.rotate(rot);g.scale(k,k);A.building(g,artT(b),artL(b),b.seed,rot,b.fam??null);g.restore()}
 function drawB(g,b,sc){
+  if(b.t==='K'&&b.kh&&A&&A.churchYard){g.save();if(sc!==1){g.translate(b.x,b.y);g.scale(sc,sc);g.translate(-b.x,-b.y)}try{const [w0,d0]=sz(b);A.churchYard(g,b.kh,{lv:b.lv,seed:b.seed,x:b.x,y:b.y,rot:b.a+Math.PI/2,w:w0,d:d0})}catch(e){}g.restore()}
   const [w,d]=sz(b),lv=b.lv,rot=b.a+Math.PI/2;
   if(A){
     if(b.t==='M'&&b.poly){drawPlaza(g,b,sc);return}
@@ -365,7 +366,7 @@ function render(){
   for(const c of cars){if(!paused)placeCar(c);drawCar(c)}
   if(life)try{life.draw(ctx,'over')}catch(e){}
   if(rails&&rails.xs&&A)for(const x of rails.xs)if(x.lv<3&&x.cl>.02)A.crossing(ctx,x.x,x.y,x.a,x.lv,{closed:x.cl,t:now});
-  if(rails)drawTrain(ctx);
+  if(rails){drawTrain(ctx);try{boarding(ctx)}catch(e){}}
   nightPass();
   msDraw();taxDraw();hofDraw();mvDraw();
   if(life)try{life.draw(ctx,'air')}catch(e){}

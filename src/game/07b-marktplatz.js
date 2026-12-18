@@ -27,8 +27,8 @@ function mktCorners(P){let Q=P.slice();for(let it=0;it<8;it++){let ch=false;cons
     const t=((c[0]-a[0])*y2-(c[1]-a[1])*x2)/den,px=a[0]+x1*t,py=a[1]+y1*t,mx=(b[0]+c[0])/2,my=(b[1]+c[1])/2;if(hyp(px-mx,py-my)>14)continue;
     Q.splice(i,2,[px,py]);ch=true;break}
   if(!ch)break}return Q}
-function mktPoly(cx,cy,lv,self,weich){
-  const R0=MKT_R[lv],R=R0*MKT_X,E=edges.filter(e=>e.pts.some(p=>Math.abs(p[0]-cx)<R+60&&Math.abs(p[1]-cy)<R+60)),
+function mktPoly(cx,cy,lv,self,weich,R0ov){
+  const R0=R0ov||MKT_R[lv],R=R0*MKT_X,E=edges.filter(e=>e.pts.some(p=>Math.abs(p[0]-cx)<R+60&&Math.abs(p[1]-cy)<R+60)),
     H=blds.filter(b=>b!==self&&hyp(b.x-cx,b.y-cy)<R+rad(b)/.85+4).map(b=>({b,B:boxOf(b),soft:weich&&'RCIB'.includes(b.t)&&!b.sub&&!b.cons})),
     F=fields.filter(f=>hyp(f.x-cx,f.y-cy)<R+Math.max(f.w,f.h)),RN=nodes.filter(n=>n.k==='R'&&hyp(n.x-cx,n.y-cy)<R+RR(n)+10),
     rl=rails&&rails.pts.some(p=>Math.abs(p[0]-cx)<R+20&&Math.abs(p[1]-cy)<R+20);
@@ -80,3 +80,13 @@ function mktRegrow(){const m=byId(G.market);if(!m||m.t!=='M'||!m.poly||isSite(m)
 function rocksFix(){const k=lastSig+':'+edges.length+':'+rocks.length;if(rocksFix.k===k)return;rocksFix.k=k;
   const gone=rocks.filter(r=>edges.some(e=>nearestOn(e.pts,e.cum,r.x,r.y).d<HW[e.lv]+r.r*.9+2));
   if(gone.length){rocks=rocks.filter(r=>!gone.includes(r));G.rocks=rocks;for(const r of gone){poof(r.x,r.y,0);terrLocal(r.x,r.y,r.r+12)}}rocksFix.k=lastSig+':'+edges.length+':'+rocks.length}
+
+/* Kirchhof als freie Form (Philipp 18.12.): wie der Markt füllt er die freie Fläche um die Kirche bis zu Strassen, Häusern, Wasser und Feldern.
+   Gespeichert: b.kh (Weltpunkte). Häuser und Strassen dürfen später dazukommen, dann passt sich der Kirchhof an (khTick). */
+function khCalc(b){const [bw,bd]=sz(b),o=mktPoly(b.x,b.y,Math.min(3,b.lv),b,false,hyp(bw,bd)/2+26),rot=b.a+Math.PI/2,c=Math.cos(rot),s=Math.sin(rot),box=m=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[b.x+u*(bw/2+m)*c-v*(bd/2+m)*s,b.y+u*(bw/2+m)*s+v*(bd/2+m)*c]);
+  if(!o||box(1.5).some(p=>!pip(o.P,p[0],p[1])))return box(3);return o.P}
+function khApply(b,P){const R=hyp(...sz(b))/2+60;markR(b.x,b.y,R);b.kh=P.map(p=>[Math.round(p[0]*10)/10,Math.round(p[1]*10)/10]);markR(b.x,b.y,R);
+  const n0=trees.length;trees=trees.filter(t=>!pip(P,t.x,t.y));if(trees.length!==n0)markR(b.x,b.y,R);netDirty=true}
+function khTick(){let lk=0;for(const e of edges)lk+=e.lv*(e.id%997+1);
+  for(const b of blds){if(b.t!=='K'||b.cons)continue;const k=lastSig+':'+edges.length+':'+lk+':'+blds.length+':'+fields.length+':'+b.lv+':'+Math.round(b.x)+','+Math.round(b.y);if(b._gk===k)continue;b._gk=k;
+    const P=khCalc(b);if(!b.kh||Math.abs(polyArea(P)-polyArea(b.kh))>polyArea(b.kh)*.03)khApply(b,P)}}

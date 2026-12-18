@@ -46,6 +46,39 @@ function coinBadge(g,x,y,r){circ(g,x,y,r+.6,'#b8923a');circ(g,x,y,r,'#e8c240');g
 function civic_fountain(g,x,y,r,a){shadowCirc(g,x,y,r+1,a,2);circ(g,x,y,r+1,'#bdb29a');circ(g,x,y,r,'#6fb0c8');circ(g,x,y,r*.55,'#8cc7d9');
   g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=.7;g.beginPath();g.arc(x,y,r*.78,0,7);g.stroke();circ(g,x,y,r*.22,'#cfc5b0');circ(g,x,y,r*.1,'#fff')}
 function civic_lamp(g,x,y,a){shadowCirc(g,x,y,1,a,2);circ(g,x,y,1,'#4a4f55');circ(g,x-.2,y-.2,.5,'#f2d680')}
+// Kirche: Kreuz (golden, mit Schatten), Grabstein, niedrige Kirchhofmauer
+function kCross(g,x,y,s,a){const[sx,sy]=sv(a,s*.9);g.fillStyle=PAL.shadow;g.fillRect(x+sx-.6,y+sy-s/2,1.2,s);g.fillRect(x+sx-s*.28,y+sy-s*.2,s*.56,1.2);
+  g.fillStyle='#e8c240';g.fillRect(x-.6,y-s/2,1.2,s);g.fillRect(x-s*.28,y-s*.2,s*.56,1.2)}
+function kGrave(g,x,y,a){g.fillStyle='#7fa05a';g.fillRect(x-1.2,y+1,2.4,5);shadowRect(g,x-1.6,y-2.4,3.2,4,a,1.2,1);g.fillStyle='#bdb8aa';rr(g,x-1.6,y-2.4,3.2,4,1.4);g.fill()}
+function kWall(g,x,y,w,h){g.save();rr(g,x,y,w,h,3);g.strokeStyle='rgba(0,0,0,.14)';g.lineWidth=3.4;g.stroke();rr(g,x,y,w,h,3);g.strokeStyle='#bdb6a6';g.lineWidth=2.4;g.stroke();g.setLineDash([3,2.5]);g.strokeStyle='#e4ded0';g.lineWidth=.9;g.stroke();g.restore()}
+/* Kirchhof in freier Form (Philipp 18.12.): füllt die freie Fläche um die Kirche bis zu Strassen/Häusern.
+   P = Polygon in Weltkoordinaten, o = {lv,seed,x,y,rot,w,d} (Mitte und Drehung der Kirche, w/d = Grundmass der Kirche). */
+function churchYard(g,P,o){const lv=o.lv||1,cs=Math.cos(o.rot),sn=Math.sin(o.rot),hw=o.w/2,hd=o.d/2;
+  const W=(u,v)=>[o.x+u*cs-v*sn,o.y+u*sn+v*cs],L=(x,y)=>{const dx=x-o.x,dy=y-o.y;return[dx*cs+dy*sn,-dx*sn+dy*cs]};
+  const inP=(x,y)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c};
+  const edgeD=(x,y)=>{let m=1e9;for(let i=0,j=P.length-1;i<P.length;j=i++){const[ax,ay]=P[j],[bx,by]=P[i],vx=bx-ax,vy=by-ay,t=Math.max(0,Math.min(1,((x-ax)*vx+(y-ay)*vy)/(vx*vx+vy*vy||1))),d=Math.hypot(x-ax-vx*t,y-ay-vy*t);if(d<m)m=d}return m};
+  const free=(u,v,m)=>{if(Math.abs(u)<hw+m&&Math.abs(v)<hd+m)return false;const[x,y]=W(u,v);return inP(x,y)&&edgeD(x,y)>m};
+  let sd=(o.seed||1)*7919+lv;const r=()=>{sd=(sd+0x6D2B79F5)|0;let q=Math.imul(sd^sd>>>15,1|sd);q=q+Math.imul(q^q>>>7,61|q)^q;return((q^q>>>14)>>>0)/4294967296};
+  const path=()=>{g.beginPath();P.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath()};
+  g.save();g.lineJoin='round';
+  path();g.fillStyle='rgba(40,50,30,.16)';g.save();g.translate(1.5,2);g.fill();g.restore();
+  path();g.fillStyle=lv>=2?'#a9c47c':'#9fbf72';g.fill();
+  g.save();path();g.clip();
+  // Wege: Hauptweg vor das Hauptportal, bei Stufe 3 gepflasterter Vorplatz
+  g.fillStyle=PAL.path;for(let v=-hd;v>-hd-90;v-=2){const[x,y]=W(0,v-2);if(!inP(x,y))break;const[x2,y2]=W(0,v);g.save();g.translate(x2,y2);g.rotate(o.rot);g.fillRect(-lv*1.4-1.5,-2.2,lv*2.8+3,4.4);g.restore()}
+  if(lv>=3){g.fillStyle='#d9cfb6';g.strokeStyle='rgba(120,105,80,.35)';g.lineWidth=.7;const pw=Math.min(o.w*.8,64);g.save();g.translate(o.x,o.y);g.rotate(o.rot);g.fillRect(-pw/2,-hd-26,pw,26);g.strokeRect(-pw/2,-hd-26,pw,26);g.restore()}
+  g.restore();
+  // Gräber hinter und neben der Kirche, Beete vorn
+  const gs=lv===1?6.5:7;
+  for(let u=-hw-70;u<=hw+70;u+=gs)for(let v=-hd-6;v<=hd+70;v+=gs+1.5){if(r()<.32)continue;if(v<-hd*.2&&Math.abs(u)<hw+14)continue;if(free(u+(r()-.5)*1.5,v,6+(lv>1?1:0))){const[x,y]=W(u,v);g.save();g.translate(x,y);g.rotate(o.rot);kGrave(g,0,0,o.rot);g.restore()}}
+  if(lv>=2)for(const s of[-1,1])for(let k=0;k<3;k++){const u=s*(hw+9+k*5.5),v=-hd-9-(k%2)*4;if(free(u,v,5)){const[x,y]=W(u,v);const col=['#d8453a','#e8c240','#f2efe6'][(k+(s>0?1:0))%3];circ(g,x,y,2.2,col);circ(g,x,y,.8,'#f6e9a0')}}
+  // Sträucher/Bäume entlang des Randes
+  for(let i=0;i<P.length;i++){const[x,y]=P[i];const[cx,cy]=[o.x,o.y],dd=Math.hypot(x-cx,y-cy)||1,k=7/dd,bx=x+(cx-x)*k,by=y+(cy-y)*k,[u,v]=L(bx,by);if(r()<.7&&free(u,v,3))bush(g,bx,by,2.8+r()*2.2,o.rot)}
+  if(lv>=3){const[fu,fv]=[0,-hd-13],[fx,fy]=W(fu,fv);if(inP(fx,fy)&&edgeD(fx,fy)>8){shadowCirc(g,fx,fy,6,o.rot,2);circ(g,fx,fy,5.2,'#bdb29a');circ(g,fx,fy,4.2,'#6fb0c8');circ(g,fx,fy,2.3,'#8cc7d9')}}
+  // Einfassung: Hecke (Kapelle) bzw. niedrige Steinmauer
+  g.save();path();if(lv>=2){g.strokeStyle='rgba(0,0,0,.14)';g.lineWidth=3.6;g.save();g.translate(.8,1.1);g.stroke();g.restore();path();g.strokeStyle='#bdb6a6';g.lineWidth=2.6;g.stroke();g.setLineDash([3,2.5]);g.strokeStyle='#e4ded0';g.lineWidth=.9;g.stroke()}
+  else{g.strokeStyle=PAL.tree;g.lineWidth=3;g.stroke();g.setLineDash([2,2.5]);g.strokeStyle=PAL.tree2;g.lineWidth=1.2;g.stroke()}
+  g.restore();g.restore()}
 
 // Variantentabelle: jede Variante gibt {w,h,chim,draw}. Ursprung Mitte, Front -y.
 const VAR={
@@ -120,9 +153,28 @@ const VAR={
   r=>{return{w:38,h:30,chim:[[12,-8]],draw:(g,a)=>{flatRoof(g,-19,-15,20,14,'#a9acaf',a);for(const[x,y,rr2] of[[-10,7,6],[3,7,6],[13,-2,4.5]]){shadowCirc(g,x,y,rr2,a,5);circ(g,x,y,rr2,'#dfe2e3');circ(g,x-1,y-1,rr2*.55,'#f2f3f4')}
     shadowCirc(g,12,-8,3,a,8);circ(g,12,-8,3,'#9a5a46');circ(g,12,-8,1.7,'#3a2a24')}}},
  ],
- K1:[ // Kirche
-  r=>{const c=rcol(r,['#7d6a5a','#a8483a','#6b7a86']);return{w:24,h:40,chim:[],draw:(g,a)=>{g.fillStyle=PAL.stone;rr(g,-12,-20,24,40,4);g.fill();stitch(g,-10.5,-18.5,21,37,3);
-    shadowRect(g,-7,-4,14,22,a,5);gable(g,-7,-4,14,22,c,a,'y',0);shadowRect(g,-5,-16,10,10,a,9);hip(g,-5,-16,10,10,'#4f9c8f',a,0);circ(g,0,-11,1,'#e8c240')}}},
+ K1:[ // Kapelle (Stufe 1): kleines Schiff, Dachreiter mit Kreuz, Apsis. Kirchhof zeichnet ART.churchYard
+  r=>{const c=rcol(r,['#b5654a','#a8483a','#c8553d']),sl='#5f7f78';return{w:22,h:44,chim:[],draw:(g,a)=>{g.save();g.translate(0,-2.5);
+    g.fillStyle=PAL.stone;rr(g,-10,-12,20,32,3);g.fill();stitch(g,-8.5,-10.5,17,29,2);
+    hip(g,-4.5,15,9,9,darken(c,.06),a,3);gable(g,-7,-8,14,26,c,a,'y',4);
+    box(g,-2.5,-19,5,3,PAL.stone2,a,.6);hip(g,-4.5,-16,9,9,sl,a,9);circ(g,0,-11.5,.9,'#e8c240');kCross(g,0,-12,6,a);g.restore()}}},
+ ],
+ K2:[ // Dorfkirche (Stufe 2): Kreuzgrundriss, Turm mit Spitze
+  r=>{const c=rcol(r,['#a8483a','#7d6a5a','#b5654a']),sl='#4f7f78';return{w:38,h:80,chim:[],draw:(g,a)=>{
+    gable(g,-19,3,38,13,c,a,'x',4);gable(g,-10,-12,20,44,c,a,'y',5);
+    hip(g,-6,30,12,10,darken(c,.06),a,3);
+    box(g,-3,-39,6,3,PAL.stone2,a,.6);hip(g,-8,-30,16,16,sl,a,11);circ(g,0,-22,1.2,'#e8c240');kCross(g,0,-22.5,8,a);
+    kCross(g,0,30,5,a)}}},
+ ],
+ K3:[ // Stadtkirche / Münster (Stufe 3): Zwillingstürme, Vierungsturm, Querschiff, Seitenschiffe, Chor
+  r=>{const c=rcol(r,['#a8483a','#6b7a86','#8e5240']),sl='#4f7f78';return{w:84,h:106,chim:[],draw:(g,a)=>{
+    for(const s of[-1,1])gable(g,s<0?-23:14,-30,9,56,lighten(c,.04),a,'y',3.5);
+    gable(g,-42,-4,84,26,c,a,'x',5);gable(g,-14,-34,28,66,c,a,'y',6);
+    gable(g,-10,32,20,14,darken(c,.04),a,'y',4);hip(g,-8,44,16,10,darken(c,.08),a,3);
+    box(g,-8,-47,16,4,PAL.stone2,a,.6);gable(g,-8,-44,16,10,lighten(c,.06),a,'x',3);
+    for(const s of[-1,1]){hip(g,s<0?-26:10,-52,16,16,sl,a,13);circ(g,s*18,-44,1.3,'#e8c240');kCross(g,s*18,-44.5,9,a)}
+    hip(g,-9,0,18,18,darken(sl,.08),a,10);circ(g,0,9,1.5,'#e8c240');kCross(g,0,8.5,10,a);
+    kCross(g,0,48,5,a)}}},
  ],
  E1:[ // Schule
   r=>{const c=rcol(r,['#c8553d','#b5654a','#7d6a5a']);return{w:42,h:32,chim:[],draw:(g,a)=>{g.fillStyle='#b8b2a6';rr(g,-21,-16,42,32,3);g.fill();
@@ -179,4 +231,4 @@ const VAR={
     flagPole(g,0,9,18,a,'#d8453a')}}},
  ],
 };
-VAR.K=VAR.K1;
+
