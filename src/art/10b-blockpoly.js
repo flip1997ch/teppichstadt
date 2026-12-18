@@ -2,7 +2,7 @@
 // Weltkoordinaten, kein Drehwinkel nötig (Licht fix von oben links). poly = Fläche zwischen den Strassen (Gehweg schon abgezogen).
 // o={lv 1..3, seed, fam, cham 0..1 (Anteil abgeschrägter Ecken), tower (Kantenindex, optional)}
 const bpMix=(a,b,f)=>{const A=hex(a),B=hex(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*f).toString(16).padStart(2,'0')).join('')};
-const BP_D={1:[13,16],2:[18,23],3:[24,30]},BP_FL={1:[2,3],2:[3,5],3:[5,6]},BP_MIN={1:13,2:18,3:24};
+const BP_D={1:[18,22],2:[24,29],3:[30,36]},BP_FL={1:[2,3],2:[3,5],3:[5,6]},BP_MIN={1:18,2:24,3:30};
 const bpArea=P=>{let s=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];s+=a[0]*b[1]-b[0]*a[1]}return s/2};
 const bpIn=(P,x,y)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
 const bpSegD=(x,y,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/l));return Math.hypot(x-a[0]-dx*t,y-a[1]-dy*t)};
@@ -36,30 +36,36 @@ function bpLayout(pg,o={}){const lv=Math.max(1,Math.min(3,o.lv|0||1)),seed=o.see
   const key=[lv,seed,cham,tw,o.fam??'',...pg.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1))].join('|');if(BP_CACHE.has(key))return BP_CACHE.get(key);
   curFam=FAM[(o.fam===null||o.fam===undefined?seed%4:o.fam)%FAM.length];
   const P=bpNorm(pg),n=P.length,r=rng(seed*7919+lv*131+n),R0=bpPole(P)[2];
-  const dmax=Math.max(4,R0-7);let D=[];const[d0,d1]=BP_D[lv];for(let i=0;i<n;i++)D.push(Math.min(d0+r()*(d1-d0),dmax));
+  const dmax=Math.max(4,R0-7);let D=[];const[d0,d1]=BP_D[lv];for(let i=0;i<n;i++)D.push(Math.min((d0+r()*(d1-d0))*Math.min(1.5,Math.max(1,R0/60)),dmax));
   let Q=bpInset(P,D);for(let k=0;k<4&&(bpArea(Q)<=10||!bpSimple(Q));k++){D=D.map(v=>v*.8);Q=bpInset(P,D)}
   const E=P.map((a,i)=>{const b=P[(i+1)%n],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;return{ex:dx/l,ey:dy/l,len:l}});
-  // abgeschrägte Ecken
-  const C=P.map((p,i)=>{const e0=E[(i+n-1)%n],e1=E[i],cr=e0.ex*e1.ey-e0.ey*e1.ex,dot=e0.ex*e1.ex+e0.ey*e1.ey;
-    if(cr<.3||dot>.9||r()>=cham)return 0;return Math.min(6+r()*5+D[i]*.25,Math.min(e0.len,e1.len)*.3)});
-  const strips=[],corners=[];const FLn=BP_FL[lv];
-  const mk=(s,ei,u0,u1,kind,fl)=>{const e=E[ei],o0=s.o0,o1=s.o1,i0=s.i0,i1=s.i1,lp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
-    const q=[lp(o0,o1,u0),lp(o0,o1,u1),lp(i0,i1,u1),lp(i0,i1,u0)];return{q,ex:e.ex,ey:e.ey,nx:-e.ey,ny:e.ex,len:Math.hypot(q[1][0]-q[0][0],q[1][1]-q[0][1]),kind,fl,edge:ei}};
+  // Ecken: Fusspunkte t (Abstand vom Eckpunkt entlang der Kante), ab dem die rechteckigen Häuser der Kante beginnen
+  const sn=P.map((_,i)=>{const e0=E[(i+n-1)%n],e1=E[i];return e0.ex*e1.ey-e0.ey*e1.ex}); // >0 konvex
+  const T0=[],T1=[]; // T0[i]: Anfang der Kante i (Ecke i), T1[i]: Ende der Kante i-1 (Ecke i), beide Abstand vom Eckpunkt
+  for(let i=0;i<n;i++){const pi=(i+n-1)%n;if(sn[i]<.35){T0.push(0);T1.push(0)}else{T0.push(Math.min(D[pi]/sn[i],E[i].len*.45));T1.push(Math.min(D[i]/sn[i],E[pi].len*.45))}}
+  const C=P.map((_,i)=>{if(sn[i]<.5||r()>=cham||!T0[i])return 0;return Math.min(T0[i],T1[i])*(.45+r()*.4)});
+  const corners=[],parcels=[];let tower=null;const FLn=BP_FL[lv];
   const pk=()=>{const x=r(),t=lv===1?[.55,.85]:lv===2?[.3,.7]:[.1,.4];return x<t[0]?'gable':x<t[1]?'mansard':'flat'};
-  const parcels=[];let tower=null;
-  for(let i=0;i<n;i++){const j=(i+1)%n,e=E[i],a=C[i]?[P[i][0]+e.ex*C[i],P[i][1]+e.ey*C[i]]:P[i],b=C[j]?[P[j][0]-e.ex*C[j],P[j][1]-e.ey*C[j]]:P[j];
-    const s={o0:a,o1:b,i0:Q[i],i1:Q[j]};strips.push(s);const L=Math.hypot(b[0]-a[0],b[1]-a[1]);
-    let ranges=[[0,1]];if(i===tw&&L>40){const w=Math.min(34,Math.max(24,L*.36))/L,c=.3+r()*.4;const t0=Math.max(.08,c-w/2),t1=Math.min(.92,c+w/2);ranges=[[0,t0],[t1,1]];
-      const tp=mk(s,i,t0,t1,'tower',0);tower=tp;tp.ht=24+r()*10;tp.col=rcol(r,['#a9b3ba','#9aa5ad','#b8bec4','#c7c2b8']);parcels.push(tp)}
-    for(const[ra,rb] of ranges){const len=L*(rb-ra),cnt=Math.max(1,Math.round(len/(15+r()*10))),ws=[];let sum=0;for(let k=0;k<cnt;k++){const w=.75+r()*.5;ws.push(w);sum+=w}
-      let u=ra;for(let k=0;k<cnt;k++){const u2=k===cnt-1?rb:u+(rb-ra)*ws[k]/sum,p=mk(s,i,u,u2,pk(),FLn[0]+Math.floor(r()*(FLn[1]-FLn[0]+1)));
-        p.flat=rcol(r,PAL.flat);p.col=p.kind==='flat'?p.flat:rcol(r,PAL.roof);p.shop=r()<.6&&p.len>11;p.bal=lv>=2&&r()<.5;p.sd=r()*1000;p.rnd=[r(),r(),r(),r()];parcels.push(p);u=u2}}}
-  for(let i=0;i<n;i++)if(C[i]){const e0=E[(i+n-1)%n],e1=E[i],A=[P[i][0]-e0.ex*C[i],P[i][1]-e0.ey*C[i]],B=[P[i][0]+e1.ex*C[i],P[i][1]+e1.ey*C[i]];
-    corners.push({tri:[A,B,Q[i]],col:rcol(r,PAL.roof),tur:r()<.5,fl:FLn[1],nx:(e0.ey-e1.ex)/1.414,ny:(-e0.ex-e1.ey)/1.414,i})}
+  // Rechteck entlang Kante i: von x0 bis x1 (Abstand vom Eckpunkt i), Tiefe d
+  const rect=(i,x0,x1,d,kind,fl)=>{const e=E[i],o=P[i],pt=(x,y)=>[o[0]+e.ex*x-e.ey*y,o[1]+e.ey*x+e.ex*y];
+    return{q:[pt(x0,0),pt(x1,0),pt(x1,d),pt(x0,d)],ex:e.ex,ey:e.ey,nx:-e.ey,ny:e.ex,len:x1-x0,kind,fl,edge:i}};
+  for(let i=0;i<n;i++){const e=E[i],j=(i+1)%n,xa=T0[i],xb=e.len-T1[j];if(xb-xa<8)continue;
+    let ranges=[[xa,xb]];
+    if(i===tw&&xb-xa>44){const w=Math.min(36,Math.max(26,(xb-xa)*.36)),c=xa+(xb-xa)*(.3+r()*.4),t0=Math.max(xa+8,c-w/2),t1=Math.min(xb-8,c+w/2);ranges=[[xa,t0],[t1,xb]];
+      const tp=rect(i,t0,t1,D[i],'tower',0);tp.ht=24+r()*10;tp.col=rcol(r,['#a9b3ba','#9aa5ad','#b8bec4','#c7c2b8']);tower=tp;parcels.push(tp)}
+    for(const[ra,rb] of ranges){const len=rb-ra;if(len<6)continue;const cnt=Math.max(1,Math.round(len/(15+r()*10))),ws=[];let sum=0;for(let k=0;k<cnt;k++){const w=.75+r()*.5;ws.push(w);sum+=w}
+      let x=ra;for(let k=0;k<cnt;k++){const x2=k===cnt-1?rb:x+len*ws[k]/sum,dd=D[i]-(r()<.35?1+r()*3:0),p=rect(i,x,x2,Math.max(8,dd),pk(),FLn[0]+Math.floor(r()*(FLn[1]-FLn[0]+1)));
+        p.flat=rcol(r,PAL.flat);p.col=p.kind==='flat'?p.flat:rcol(r,PAL.roof);p.shop=r()<.6&&p.len>11;p.bal=lv>=2&&r()<.5;p.sd=r()*1000;p.rnd=[r(),r(),r(),r()];parcels.push(p);x=x2}}}
+  // Eckhäuser: Fünfeck/Rechteck zwischen den beiden Reihen, Ecke eckig oder abgeschrägt
+  for(let i=0;i<n;i++){if(!T0[i])continue;const pi=(i+n-1)%n,e0=E[pi],e1=E[i],A=[P[i][0]-e0.ex*T1[i],P[i][1]-e0.ey*T1[i]],B=[P[i][0]+e1.ex*T0[i],P[i][1]+e1.ey*T0[i]];
+    const Ad=[A[0]-e0.ey*D[pi],A[1]+e0.ex*D[pi]],Bd=[B[0]-e1.ey*D[i],B[1]+e1.ex*D[i]];let pts;
+    if(C[i]){const Ac=[P[i][0]-e0.ex*C[i],P[i][1]-e0.ey*C[i]],Bc=[P[i][0]+e1.ex*C[i],P[i][1]+e1.ey*C[i]];pts=[A,Ac,Bc,B,Bd,Q[i],Ad]}else pts=[A,P[i],B,Bd,Q[i],Ad];
+    const ox=e0.ey+e1.ey,oy=-e0.ex-e1.ex,ol=Math.hypot(ox,oy)||1;
+    corners.push({pts,col:rcol(r,PAL.roof),tur:r()<.5,fl:FLn[1],nx:ox/ol,ny:oy/ol,i,ch:!!C[i]})}
   // Innenhof
   const Y=bpInset(Q,Q.map(()=>2.4)),ok=Y.length>=3&&bpArea(Y)>8&&bpSimple(Y),yard=ok?Y:Q,pole=bpPole(yard,2.5);
   const kinds=pole[2]>=15?(r()<.4?'fountain':r()<.6?'play':'garden'):pole[2]>=9?'garden':'lawn';
-  const res={P,Q,D,C,strips,parcels,corners,tower,lv,seed,yard,pole,yardKind:kinds,fam:o.fam,r,
+  const res={P,Q,D,C,parcels,corners,tower,lv,seed,yard,pole,yardKind:kinds,fam:o.fam,r,
     // Hofdaten für ANIM: Mitte, Radius, Bänke (x,y,a), Gehpunkte
     benches:[],trees:[]};
   // Bänke am Hofrand und Bäume
@@ -140,15 +146,19 @@ function blockPoly(g,pg,o={}){const L=bpLayout(pg,o);
     g.fillStyle=PAL.shadow;g.fillRect(x+3.5,y+s*.2,2.2,s*.6);g.fillStyle='#c8553d';g.fillRect(x+2.5,y+s*.2-.5,2.2,s*.6);g.fillStyle='#2f5d8a';g.fillRect(x+s-5.5,y+2,1.2,s-4);g.fillRect(x+s-2.8,y+2,1.2,s-4);g.fillStyle='#d9a43a';g.fillRect(x+s-5.5,y+s/2-.5,4,1.1)}
   for(const b of L.benches){g.save();g.translate(b.x,b.y);g.rotate(b.a);g.fillStyle=PAL.shadow;g.fillRect(-2.4+.9,-.9+.9,4.8,1.8);g.fillStyle='#9a6b3f';g.fillRect(-2.4,-.9,4.8,1.8);g.fillStyle='#7a5230';g.fillRect(-2.4,-.9,4.8,.5);g.restore()}
   // Schatten der Randbebauung (auf Hof und Umgebung)
-  const quads=L.parcels.map(p=>[p.q,p.kind==='tower'?p.ht*.55:p.fl*1.5]).concat(L.corners.map(c=>[c.tri,c.fl*1.5]));bpShadowPath(g,quads);g.fillStyle=PAL.shadow;g.fill();
+  const quads=L.parcels.map(p=>[p.q,p.kind==='tower'?p.ht*.55:p.fl*1.5]).concat(L.corners.map(c=>[c.pts,c.fl*1.5]));bpShadowPath(g,quads);g.fillStyle=PAL.shadow;g.fill();
   // Bäume im Hof
   for(const t of L.trees){g.save();g.translate(t.x,t.y);tree(g,t.r,t.s,0);g.restore()}
   // Dächer
   for(const p of L.parcels)if(p.kind!=='tower')bpRoof(g,p);
-  g.strokeStyle='rgba(0,0,0,.2)';g.lineWidth=.9;g.beginPath();L.strips.forEach((s,i)=>{if(!L.C[i]){g.moveTo(L.P[i][0],L.P[i][1]);g.lineTo(L.Q[i][0],L.Q[i][1])}});g.stroke();
-  for(const c of L.corners){const[A,B,Qc]=c.tri;bpFill(g,c.tri,lit(c.col,c.nx,c.ny,0,1.3));g.strokeStyle='rgba(0,0,0,.24)';g.lineWidth=.9;poly(g,c.tri);g.closePath();g.stroke();
-    const m=[(A[0]+B[0])/2*.55+Qc[0]*.45,(A[1]+B[1])/2*.55+Qc[1]*.45];if(c.tur){circ(g,m[0]+.9,m[1]+.9,2.8,PAL.shadow);circ(g,m[0],m[1],2.7,lighten(c.col,.2));circ(g,m[0]-.5,m[1]-.5,1.2,lighten(c.col,.45))}
-    bpSnow(g,c.tri)}
+  for(const c of L.corners){const pts=c.pts,cc=c.col;bpFill(g,pts,lit(cc,c.nx,c.ny,0,1.3));
+    let mx=0,my=0;for(const q of pts){mx+=q[0];my+=q[1]}mx/=pts.length;my/=pts.length;
+    const sm=pts.map(q=>[mx+(q[0]-mx)*.66,my+(q[1]-my)*.66]);bpFill(g,sm,lighten(cc,.12));
+    g.strokeStyle='rgba(0,0,0,.2)';g.lineWidth=.8;poly(g,sm);g.closePath();g.stroke();
+    g.strokeStyle='rgba(0,0,0,.26)';g.lineWidth=.9;poly(g,pts);g.closePath();g.stroke();
+    if(c.tur){circ(g,mx+.9,my+.9,3.2,PAL.shadow);circ(g,mx,my,3.1,lighten(cc,.22));circ(g,mx-.6,my-.6,1.4,lighten(cc,.5))}
+    else{g.fillStyle=PAL.shadow;g.fillRect(mx-1.5+1,my-1.5+1,4,3);g.fillStyle='#8d9196';g.fillRect(mx-2,my-1.5,4,3)}
+    bpSnow(g,pts)}
   // Balkone zum Hof (nur ab Stufe 2) und Markisen an der Strasse
   for(const p of L.parcels)if(p.bal&&p.kind!=='tower'){for(const u of[.3,.7]){const c=bpL(p.q,u,1),w=5,d=2.2,e=[p.ex*w/2,p.ey*w/2],nn=[p.nx*d,p.ny*d];
     bpFill(g,[[c[0]-e[0]+1,c[1]-e[1]+1],[c[0]+e[0]+1,c[1]+e[1]+1],[c[0]+e[0]+nn[0]+1,c[1]+e[1]+nn[1]+1],[c[0]-e[0]+nn[0]+1,c[1]-e[1]+nn[1]+1]],PAL.shadow);
