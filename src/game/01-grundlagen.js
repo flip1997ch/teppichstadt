@@ -6,7 +6,7 @@ const SWGAP=13;                       // Abstand Strassenmitte-Rand zu Hausvorde
 const SPEED=[0,42,72,96];           // px/s
 const PXCOST=[0,.18,.5,1];          // Fr. pro px
 const LANE=[[0],[3],[5],[4,11]];    // Spurversatz rechts
-const SIZE={HF:[[26,22]],SA:[[40,32]],R:[[16,14],[22,18],[26,26]],C:[[18,16],[24,20],[30,26]],I:[[20,18],[28,22],[34,28]],F:[[30,26],[34,30]],D:[[26,20]],M:[[72,60],[100,84],[132,108]],S:[[44,26]],K:[[24,40]],E:[[42,32]],A:[[32,24]],B:[[24,20],[30,24],[30,30]],T:[[40,30]],P:[[40,30]],G:[[44,36]]};
+const SIZE={HF:[[26,22]],SA:[[40,32]],R:[[16,14],[22,18],[26,26]],C:[[18,16],[24,20],[30,26]],I:[[20,18],[28,22],[34,28]],F:[[30,26],[34,30]],D:[[26,20]],M:[[72,60],[100,84],[132,108]],S:[[44,26]],K:[[24,40]],E:[[42,32]],A:[[32,24]],B:[[24,20],[30,24],[30,30]],T:[[40,30]],P:[[40,30]],G:[[44,36]],Z:[[80,60]]};
 SIZE.R.push([40,30]);
 const POP=[0,4,12,30,50];
 const ROOF=['#d9573f','#e8923a','#3f7fd9','#e3c13c','#a660c0','#45ad9f'];
@@ -14,7 +14,7 @@ const CARC=['#e04a3a','#2f6fe0','#f2c230','#2fae5a','#ff8a2a','#f4f4f4','#8f5ad6
 const CROP=['#e2c15b','#97c45a','#cbd65c','#d9a54a'];
 const SUBN={baeckerei:'Bäckerei',metzgerei:'Metzgerei',supermarkt:'Supermarkt'};
 const NAMES={1:'Feldweg',2:'Strasse',3:'Hauptstrasse'};
-const TYPEN={X:['Stadtblock','Hochhaus'],HF:['Holzfäller'],SA:['Sägerei'],R:['Einfamilienhaus','Doppelhaus','Wohnblock','Stadthaus'],B:['Büro','Bürohaus','Hochhaus'],T:['Tankstelle'],P:['Parkhaus'],G:['Park'],C:['Laden','Geschäftshaus','Einkaufszentrum'],I:['Werkstatt','Fabrik','Industriepark'],F:['Bauernhof','Grosser Bauernhof','Grosshof'],D:['Anlegestelle'],M:['Marktplatz'],S:['Bahnhof'],K:['Kirche'],E:['Schule'],A:['Gemeindehaus','Gemeindehaus','Rathaus','Rathaus mit Turm','Stadthaus']};
+const TYPEN={X:['Stadtblock','Hochhaus'],HF:['Holzfäller'],SA:['Sägerei'],R:['Einfamilienhaus','Doppelhaus','Wohnblock','Stadthaus'],B:['Büro','Bürohaus','Hochhaus'],T:['Tankstelle'],P:['Parkhaus'],G:['Park'],C:['Laden','Geschäftshaus','Einkaufszentrum'],I:['Werkstatt','Fabrik','Industriepark'],F:['Bauernhof','Grosser Bauernhof','Grosshof'],D:['Anlegestelle'],M:['Marktplatz'],S:['Bahnhof'],K:['Kirche'],E:['Schule'],Z:['Zoo'],A:['Gemeindehaus','Gemeindehaus','Rathaus','Rathaus mit Turm','Stadthaus']};
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 let st=document.createElement('canvas'),sx=st.getContext('2d');
 let tc=document.createElement('canvas'),tx=tc.getContext('2d');let terrDirty=true;

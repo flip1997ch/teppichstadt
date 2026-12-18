@@ -9,7 +9,7 @@ function chooseTrip(b){
   if(b.t==='C'||b.t==='B'){for(const o of blds)if((o.t==='R'||o.t==='X')&&(linked(o)&&!isSite(o)))L.push([o,o.t==='X'?5:o.lv]);return[pickW(L),b.t==='B'?'car':'van']}
   if(linked(sta)&&Math.random()<.12)return[sta,'bus'];
   if(linked(mkt))L.push([mkt,4]);if(linked(sta))L.push([sta,2]);
-  for(const o of blds)if(o!==b&&(linked(o)&&!isSite(o))&&'CIFKEABTPG'.includes(o.t))L.push([o,o.t==='F'?.5:'KEATPG'.includes(o.t)?1.5:o.t==='B'?o.lv*1.5:o.lv]);
+  for(const o of blds)if(o!==b&&(linked(o)&&!isSite(o))&&'CIFKEABTPGZ'.includes(o.t))L.push([o,o.t==='F'?.5:'KEATPGZ'.includes(o.t)?1.5:o.t==='B'?o.lv*1.5:o.lv]);
   return[pickW(L),'car'];
 }
 const GAP={car:15,van:17,truck:22,tractor:26,bus:30};

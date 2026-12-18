@@ -1,8 +1,8 @@
 /* ================= Ziel-Anzeige: Karte zeigt nur den nächsten Meilenstein; Tipps und Mangel als kurze Meldungen ================= */
 const GIC={pop:'<svg viewBox="0 0 12 12"><circle cx="6" cy="4" r="2"/><path d="M2.5 10.5a3.5 3.5 0 017 0"/></svg>',farm:'<svg viewBox="0 0 12 12"><path d="M2 10V5.5L6 2.5l4 3V10zM5 10V7.5h2V10"/></svg>',wood:'<svg viewBox="0 0 12 12"><path d="M2 8.5l8-5M2 5l5-3"/></svg>',time:'<svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.2"/><path d="M6 3.6V6l1.6 1"/></svg>',ok:'<svg viewBox="0 0 12 12"><path d="M3 6.2l2 2 4-4.4"/></svg>',key:'<svg viewBox="0 0 12 12"><path d="M3.5 7.5l5-5M7 2.5h1.5V4"/></svg>',road:'<svg viewBox="0 0 12 12"><path d="M4 11l1-10M8 11L7 1M6 2.5v1.5M6 6v1.5M6 9.5V11"/></svg>'};
-const MSUNL={M:'Strasse, Bäume, erste Häuser',K:'Kreisel und Ampeln',H2:'Boote bringen Nachschub',E:'Familienhäuser wachsen schneller',S1:'Hauptstrasse und Personenzüge',H3:'Frachtschiffe, mehr Nachschub',A:'Steuern: Geld aus dem Gemeindehaus',A2:'Mehr Steuern, grösseres Lager',A3:'Stadtblöcke, mehr Steuern',A4:'Mehr Steuern, grösseres Lager',A5:'Höchste Steuern',S2:'Längere Züge, mehr Zuzug',S3:'Noch längere Züge'};
+const MSUNL={M:'Strasse, Bäume, erste Häuser',K:'Kreisel und Ampeln',H2:'Boote bringen Nachschub',E:'Familienhäuser wachsen schneller',S1:'Hauptstrasse und Personenzüge',H3:'Frachtschiffe, mehr Nachschub',A:'Steuern: Geld aus dem Gemeindehaus',A2:'Mehr Steuern, grösseres Lager',A3:'Stadtblöcke, mehr Steuern',A4:'Mehr Steuern, grösseres Lager',A5:'Höchste Steuern',Z:'Giraffen, Elefanten, Löwen, Pinguine',S2:'Längere Züge, mehr Zuzug',S3:'Noch längere Züge'};
 let msJust=null,gPicId='',gKey='';
-function msArt(id){const t=id[0],n=+(id.match(/\d/)||[1])[0];if(t==='S')return['S',[0,1,3,4][n]||1];if(t==='H')return['H',n];if(t==='A')return['A',n];return[t,1]}
+function msArt(id){if(id==='Z')return['ZO',1];const t=id[0],n=+(id.match(/\d/)||[1])[0];if(t==='S')return['S',[0,1,3,4][n]||1];if(t==='H')return['H',n];if(t==='A')return['A',n];return[t,1]}
 function msPic(c,id){if(!A)return;const g=c.getContext('2d'),W=c.width,[t,l]=msArt(id);let w=60,h=60;try{[w,h]=A.size(t,l,3)}catch(e){}const s=Math.min(W*.82/w,W*.82/h,W/30);
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,W);try{A.ground(g,W,W,id.length*5)}catch(e){g.fillStyle='#93b866';g.fillRect(0,0,W,W)}if(t==='H'){g.fillStyle=(A.PAL&&A.PAL.water)||'#5aaee0';g.fillRect(0,W*.62,W,W)}
   g.save();g.translate(W/2,t==='H'?W*.62:W/2);g.scale(s,s);try{A.building(g,t,l,3,0)}catch(e){}g.restore()}
@@ -19,7 +19,7 @@ function goalUI(pop,lf,ep){
     if(c.fin){const r=Math.max(0,c.dur-(now-c.fin));return goalSet('Baustelle',c.ms,m.name+' wird gebaut',Math.min(1,(now-c.fin)/c.dur),`noch <b>${fmtT(r)}</b> min`,'time',MSUNL[c.ms]||'',0,0)}
     return goalSet('Baustelle',c.ms,m.name+' wird gebaut',c.got/c.need,`<b>${c.got*c.per}</b> / ${c.need*c.per} Holz geliefert`,'wood',MSUNL[c.ms]||'',1,0)}
   const nm=msNext();
-  if(!nm)return goalSet(EPN[ep],'S3','Alle Meilensteine erreicht',1,`<b>${pop.toLocaleString('de-CH')}</b> Einwohner`,'ok','',0,0);
+  if(!nm)return goalSet(EPN[ep],'Z','Alle Meilensteine erreicht',1,`<b>${pop.toLocaleString('de-CH')}</b> Einwohner`,'ok','',0,0);
   if(nm.id==='A'&&!G.market)return goalSet('Nächstes Ziel','A',nm.name,Math.min(lf,3)/3,`<b>${Math.min(lf,3)}</b> / 3 Höfe`,'farm',MSUNL.A,0,0);
   if(nm.id==='M')return goalSet('Nächstes Ziel','M',nm.name+' kaufen',Math.min(1,money/MKT_PREIS),`<b>${fr(Math.floor(money))}</b> / ${fr(MKT_PREIS)}`,'farm',MSUNL.M,0,money>=MKT_PREIS);
   if(pop>=nm.pop&&(!nm.after||(G.ms||[]).includes(nm.after)))return goalSet('Nächstes Ziel',nm.id,nm.name,1,'Sucht einen Bauplatz','pop',MSUNL[nm.id]||nm.unl||'',0,0);
