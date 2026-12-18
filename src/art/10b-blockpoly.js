@@ -2,7 +2,7 @@
 // Weltkoordinaten, kein Drehwinkel nötig (Licht fix von oben links). poly = Fläche zwischen den Strassen (Gehweg schon abgezogen).
 // o={lv 1..3, seed, fam, cham 0..1 (Anteil abgeschrägter Ecken), tower (Kantenindex, optional)}
 const bpMix=(a,b,f)=>{const A=hex(a),B=hex(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*f).toString(16).padStart(2,'0')).join('')};
-const BP_D={1:[18,22],2:[22,27],3:[26,32]},BP_FL={1:[2,3],2:[3,5],3:[5,6]},BP_MIN={1:18,2:22,3:26};
+const BP_D={1:[18,22],2:[24,29],3:[30,36]},BP_FL={1:[2,3],2:[3,5],3:[5,6]},BP_MIN={1:18,2:24,3:30};
 const bpArea=P=>{let s=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];s+=a[0]*b[1]-b[0]*a[1]}return s/2};
 const bpIn=(P,x,y)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
 const bpSegD=(x,y,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/l));return Math.hypot(x-a[0]-dx*t,y-a[1]-dy*t)};
@@ -36,7 +36,7 @@ function bpLayout(pg,o={}){const lv=Math.max(1,Math.min(3,o.lv|0||1)),seed=o.see
   const key=[lv,seed,cham,tw,o.fam??'',...pg.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1))].join('|');if(BP_CACHE.has(key))return BP_CACHE.get(key);
   curFam=o.fam===null||o.fam===undefined?null:FAM[o.fam%FAM.length];
   const P=bpNorm(pg),n=P.length,r=rng(seed*7919+lv*131+n),R0=bpPole(P)[2];
-  const dmax=Math.max(4,R0-7);let D=[];const[d0,d1]=BP_D[lv];for(let i=0;i<n;i++)D.push(Math.min((d0+r()*(d1-d0))*Math.min(1.15,Math.max(1,R0/80)),dmax));
+  const dmax=Math.max(4,R0-7);let D=[];const[d0,d1]=BP_D[lv];for(let i=0;i<n;i++)D.push(Math.min((d0+r()*(d1-d0))*Math.min(1.5,Math.max(1,R0/60)),dmax));
   let Q=bpInset(P,D);for(let k=0;k<4&&(bpArea(Q)<=10||!bpSimple(Q));k++){D=D.map(v=>v*.8);Q=bpInset(P,D)}
   const E=P.map((a,i)=>{const b=P[(i+1)%n],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;return{ex:dx/l,ey:dy/l,len:l}});
   // Ecken: Fusspunkte t (Abstand vom Eckpunkt entlang der Kante), ab dem die rechteckigen Häuser der Kante beginnen
@@ -53,7 +53,7 @@ function bpLayout(pg,o={}){const lv=Math.max(1,Math.min(3,o.lv|0||1)),seed=o.see
     let ranges=[[xa,xb]];
     if(i===tw&&xb-xa>44){const w=Math.min(36,Math.max(26,(xb-xa)*.36)),c=xa+(xb-xa)*(.3+r()*.4),t0=Math.max(xa+8,c-w/2),t1=Math.min(xb-8,c+w/2);ranges=[[xa,t0],[t1,xb]];
       const tp=rect(i,t0,t1,D[i],'tower',0);tp.ht=24+r()*10;tp.col=rcol(r,['#a9b3ba','#9aa5ad','#b8bec4','#c7c2b8']);tower=tp;parcels.push(tp)}
-    for(const[ra,rb] of ranges){const len=rb-ra;if(len<6)continue;const cnt=Math.max(1,Math.round(len/(18+r()*12))),ws=[];let sum=0;for(let k=0;k<cnt;k++){const w=.75+r()*.5;ws.push(w);sum+=w}
+    for(const[ra,rb] of ranges){const len=rb-ra;if(len<6)continue;const cnt=Math.max(1,Math.round(len/(15+r()*10))),ws=[];let sum=0;for(let k=0;k<cnt;k++){const w=.75+r()*.5;ws.push(w);sum+=w}
       let x=ra;for(let k=0;k<cnt;k++){const x2=k===cnt-1?rb:x+len*ws[k]/sum,dd=D[i]-(r()<.35?1+r()*3:0),p=rect(i,x,x2,Math.max(8,dd),pk(),FLn[0]+Math.floor(r()*(FLn[1]-FLn[0]+1)));
         p.flat=['#e8d5b0','#d9a98a','#c9d6b8','#cdd6e0','#e6c9a0','#d8b8c4','#bfd3d9'][(r()*7)|0];p.col=p.kind==='flat'?p.flat:rcol(r,PAL.roof);p.shop=r()<.6&&p.len>11;p.bal=lv>=2&&r()<.5;p.sd=r()*1000;p.rnd=[r(),r(),r(),r()];parcels.push(p);x=x2}}}
   // Eckhäuser: Fünfeck/Rechteck zwischen den beiden Reihen, Ecke eckig oder abgeschrägt
