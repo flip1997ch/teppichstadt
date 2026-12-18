@@ -46,7 +46,7 @@ function planStroke(raw,lv){
   if(raw.length<2)return null;
   const up=upgradeTargets(raw,lv);
   if(up){const out={kind:'up',list:up,cost:upgradeCost(up,lv)},ids=new Set(up.map(e=>e.id));
-    for(const b of blds){if(!b.acc||!ids.has(b.acc.e)||'RCIBFD'.includes(b.t)&&!b.sub)continue;const e=EM.get(b.acc.e),q=nearestOn(e.pts,e.cum,b.x,b.y);
+    for(const b of blds){if(!b.acc||!ids.has(b.acc.e)||'RCIBFD'.includes(b.t)&&!b.sub||b.t==='M'&&b.poly)continue;const e=EM.get(b.acc.e),q=nearestOn(e.pts,e.cum,b.x,b.y);
       if(q.d<HW[lv]+rad(b)-1){if(b.t!=='S'){const p=at(e.pts,e.cum,q.s),side=Math.sign((b.x-p[0])*-p[3]+(b.y-p[1])*p[2])||1,off=HW[lv]+5+rad(b),nx=p[0]-p[3]*off*side,ny=p[1]+p[2]*off*side;if(fits(nx,ny,rad(b)*.8,b))continue}out.blocked=`Für die breitere Strasse fehlt hier der Platz neben ${b.t==='S'?'dem Bahnhof':b.t==='M'?'dem Marktplatz':b.t==='K'?'der Kirche':b.t==='E'?'der Schule':b.t==='A'?'dem Gemeindehaus':'diesem Gebäude'}.`;break}}
     return out}
   let pts=smooth(raw.map(p=>[clamp(p[0],6,WW-6),clamp(p[1],6,HH-6)]));const snap=snapEnds(pts);
@@ -62,7 +62,7 @@ function planStroke(raw,lv){
 function commitStroke(plan,lv){
   if(plan.kind==='up'){for(const e of plan.list)e.lv=lv;fieldsFix(f=>plan.list.some(e=>fieldNear(f,e.pts,e.cum,HW[lv]+3)));
     const ids=new Set(plan.list.map(e=>e.id));
-    for(const b of blds){if(!b.acc||!ids.has(b.acc.e)||b.t==='F'||b.t==='D')continue;const e=EM.get(b.acc.e),r=rad(b),q=nearestOn(e.pts,e.cum,b.x,b.y);
+    for(const b of blds){if(!b.acc||!ids.has(b.acc.e)||b.t==='F'||b.t==='D'||b.t==='M'&&b.poly)continue;const e=EM.get(b.acc.e),r=rad(b),q=nearestOn(e.pts,e.cum,b.x,b.y);
       if(q.d>=HW[lv]+r-1)continue;const p=at(e.pts,e.cum,q.s),side=Math.sign((b.x-p[0])*-p[3]+(b.y-p[1])*p[2])||1,off=HW[lv]+(lv>=2?SWGAP:5)+r;
       const nx=p[0]-p[3]*off*side,ny=p[1]+p[2]*off*side;if(fits(nx,ny,r*.8,b)){b.x=nx;b.y=ny;b.acc=null}else if('RCIBX'.includes(b.t)&&!b.sub){blds=blds.filter(o=>o!==b);poof(b.x,b.y,0)}}money-=plan.cost;snd('upgrade',{spieler:true});for(const e of plan.list){const m=at(e.pts,e.cum,e.len/2);poof(m[0],m[1],1)}netDirty=true;return}
   let pts=plan.pts;

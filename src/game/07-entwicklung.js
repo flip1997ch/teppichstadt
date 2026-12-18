@@ -95,7 +95,7 @@ function develop(){
   }
   if(mkt&&pop>=20){const nHF=blds.filter(b=>b.t==='HF').length,maxHF=Math.min(3,1+Math.floor(pop/100));
     if(nHF<maxHF&&blds.filter(b=>b.t==='HF').every(linked))placeWoodcutter(mkt,nHF===0);}
-  mktEnsure();mktRegrow();
+  mktEnsure();mktRegrow();rocksFix();
   if(mkt&&!mkt.poly&&!mkt.cons&&mkt.lv>=2&&now-(mkt._rc||-99)>5){mkt._rc=now;const B=boxOf(mkt);if(edges.some(e=>e.id!==(mkt.acc&&mkt.acc.e)&&roadInBox(e,B,HW[e.lv]-2))){const nb=mktBox(mkt,mkt.lv);if(nb&&fitsBox(nb,mkt)){markB(mkt);mkt.x=nb.x;mkt.y=nb.y;markB(mkt)}else{markB(mkt);mkt.lv--;markB(mkt);toast('Der Marktplatz war über eine Strasse gewachsen und ist wieder kleiner. Mit mehr Platz wächst er erneut.')}dirty=true}}
   if(mkt&&!mkt.cons){const want=G.station&&pop>=400?3:pop>=120&&blds.some(b=>b.sub)?2:1;if(mkt.lv<want)growMarket(mkt)}
   if(mkt&&pop>=160&&G.ms&&G.ms.includes('A3')&&Math.random()<(G.station?.35:.2)&&sitesActive()<maxSites())tryMerge(mkt);
