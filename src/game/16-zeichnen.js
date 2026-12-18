@@ -102,8 +102,8 @@ function drawHills(g){
       g.setLineDash([4,3]);g.strokeStyle=st;g.lineWidth=1.3;blob(g,p.map(([x,y])=>[h.x-i*4+(x-h.x+i*4)*.94,h.y-i*5+(y-h.y+i*5)*.94]));g.stroke();g.setLineDash([])});
     g.restore()}
 }
-function drawRocks(g){
-  for(const k of rocks){const r=k.r,sq=.75+(k.s%7)/30,rot=(k.s%31)/5;g.save();g.translate(k.x,k.y);
+function drawRocks(g,V){
+  for(const k of rocks){if(V&&!V(k.x,k.y,k.r+6))continue;const r=k.r,sq=.75+(k.s%7)/30,rot=(k.s%31)/5;g.save();g.translate(k.x,k.y);
     g.fillStyle='rgba(40,50,30,.25)';g.beginPath();g.ellipse(2.5,3.5,r*1.02,r*sq,rot,0,7);g.fill();
     g.fillStyle='#9c9a90';g.beginPath();g.ellipse(0,0,r,r*sq,rot,0,7);g.fill();
     g.fillStyle='#b9b6aa';g.beginPath();g.ellipse(-r*.18,-r*.2,r*.72,r*sq*.66,rot,0,7);g.fill();
@@ -147,7 +147,7 @@ function sJobStep2(J,t0){let cnt=0; // Obergrenze pro Frame: das 8-ms-Budget mis
     if(J.ph===0){if(J.i===0){if(tc2.width!==tc.width||tc2.height!==tc.height){tc2.width=tc.width;tc2.height=tc.height}}
       {const T=J.gt[J.i];tx2.setTransform(1,0,0,1,0,0);tx2.clearRect(Math.floor(T.x*TS),Math.floor(T.y*TS),Math.ceil(T.w*TS)+1,Math.ceil(T.h*TS)+1)} // pro Kachel leeren statt Vollbild
       groundTile(tx2,J.gt[J.i++]);if(J.i>=J.gt.length){J.ph=1;J.i=0}}
-    else if(J.ph===1){tx2.setTransform(TS,0,0,TS,0,0);drawWater(tx2);drawRocks(tx2);sJobBody();return}
+    else if(J.ph===1){tx2.setTransform(TS,0,0,TS,0,0);drawWater(tx2);sJobBody();return}
     else if(J.ph===2&&!J.fd){if(A){fSync();let all=true;for(const T of fTiles.values())if(!T.done){all=false;if(!fBake(T,t0+8))return}if(!all)continue}J.fd=true}
     else if(J.ph===2&&!J.sw){if(A){if(!J.sk){const m=new Map;for(const t of trees){const sd=t.n*97+((t.x|0)%16);m.set(Math.round(t.r*2)/2+'|'+sd,[t.r,sd])}J.sk=[...m.values()];J.si=0}
       while(J.si<J.sk.length){const [r,sd]=J.sk[J.si++];treeSprite(r,sd);treeSpriteS(r,sd);if(performance.now()-t0>8)return}}J.sw=true}
@@ -162,16 +162,16 @@ function sJobStep2(J,t0){let cnt=0; // Obergrenze pro Frame: das 8-ms-Budget mis
 /* Boden nur im Umkreis neu zeichnen (z. B. Stein entfernt), statt die ganze Karte */
 function terrLocal(x,y,r){if(!A||sJob||terrDirty){terrDirty=dirty=true;return}const x0=Math.max(0,Math.floor(x-r)),y0=Math.max(0,Math.floor(y-r)),x1=Math.min(WW,Math.ceil(x+r)),y1=Math.min(HH,Math.ceil(y+r));
   const g=tx;g.save();g.setTransform(TS,0,0,TS,0,0);g.beginPath();g.rect(x0,y0,x1-x0,y1-y0);g.clip();g.clearRect(x0,y0,x1-x0,y1-y0);
-  for(const T of groundTiles())if(T.x<x1&&T.x+T.w>x0&&T.y<y1&&T.y+T.h>y0)groundTile(g,T);drawWater(g);drawRocks(g);g.restore();markR(x,y,r+4)}
+  for(const T of groundTiles())if(T.x<x1&&T.x+T.w>x0&&T.y<y1&&T.y+T.h>y0)groundTile(g,T);drawWater(g);g.restore();markR(x,y,r+4)}
 function drawTerrain(){
   const g=tx;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,tc.width,tc.height);g.setTransform(TS,0,0,TS,0,0);
-  if(A){for(const T of groundTiles())groundTile(g,T);drawWater(g);drawRocks(g)}
+  if(A){for(const T of groundTiles())groundTile(g,T);drawWater(g)}
   else{
   g.fillStyle='#8bc567';g.fillRect(0,0,WW,HH);
   for(const [x,y,r,l] of tnoise){g.fillStyle=l?'#95cd72':'#82bd5f';g.beginPath();g.arc(x,y,r,0,7);g.fill()}
   // Wasser
   g.lineCap='round';g.lineJoin='round';for(const r of rivers){polyPath(g,r);g.strokeStyle='#d8c690';g.lineWidth=r.w+8;g.stroke();g.strokeStyle='#5aaee0';g.lineWidth=r.w;g.stroke()}
-  for(const l of lakes){g.fillStyle='#5aaee0';polyPath(g,l.poly);g.closePath();g.fill()}drawRocks(g);
+  for(const l of lakes){g.fillStyle='#5aaee0';polyPath(g,l.poly);g.closePath();g.fill()}
   }
   terrDirty=false;
 }
@@ -199,6 +199,7 @@ function railClip(segs,V){const out=[];for(const q of segs){let run=null;const P
   for(let k=0;k<P.length;k++){const inn=V(P[k][0],P[k][1],60);if(inn){if(!run){run=[];if(k>0)run.push(P[k-1])}run.push(P[k])}else if(run){run.push(P[k]);if(run.length>=2)out.push({...q,pts:run});run=null}}
   if(run&&run.length>=2)out.push({...q,pts:run})}return out}
 function staticInner(g,R,V){const DBG=window.__sjDbg&&R,pc0=DBG?pcSnap():null,tt=DBG?[performance.now()]:null,mk=k=>{if(DBG){try{g.getImageData(0,0,1,1)}catch(e){}tt.push(k,performance.now())}};if(DBG)try{g.getImageData(0,0,1,1);tt[0]=performance.now()}catch(e){}
+  drawRocks(g,V); // Steine vektoriell in jeder Auflösung (nicht im Boden-Bitmap, das beim Zoomen unscharf würde)
   if(A){for(const f of fields)if(V(f.x,f.y,f.rad?f.rad+6:Math.max(f.w,f.h)*.75)){if(f.weide&&f.poly)A.pasture(g,fieldDrawPoly(f));else if(f.poly)A.field(g,fieldDrawPoly(f),f.c,(f.x*7|0),f.a);else A.fieldRect(g,f.x,f.y,f.w,f.h,f.a,f.c,(f.x*7|0))}} // Klammern: sonst gehörte das else zum inneren if (alte Felder wurden übermalt -> Flackern)
   else{
   for(const f of fields){if(f.poly){g.fillStyle=CROP[f.c];g.beginPath();f.poly.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.fill();continue}g.save();g.translate(f.x,f.y);g.rotate(f.a);g.fillStyle='#0001';g.fillRect(-f.w/2+2,-f.h/2+2,f.w,f.h);g.fillStyle='#b98d58';g.beginPath();g.roundRect(-f.w/2,-f.h/2,f.w,f.h,3);g.fill();
