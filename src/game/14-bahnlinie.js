@@ -65,7 +65,7 @@ function calcXings(){if(!rails){return}const xs=[],P=rails.pts;
   const old=rails.xs||[];for(const o of xs){const p=old.find(q=>hyp(q.x-o.x,q.y-o.y)<3);if(p){o.cl=p.cl;o.shut=p.shut}}rails.xs=xs}
 function newTrain(){
   if(G.railV!==2)return{old:1,s:rails.len+60,dir:-1,stop:0,wait:rnd(4,10)};
-  const sts=blds.filter(b=>b.t==='S'&&!b.cons&&b.rs!=null),pass=sts.length>0&&Math.random()<.55,st=byId(G.station);
+  const sts=blds.filter(b=>b.t==='S'&&!b.cons&&b.rs!=null),pass=sts.length>0&&Math.random()<.75,st=byId(G.station);
   const n=pass?3+(st&&st.lv>=3?2:st&&st.lv>=2?1:0):4+ri(4),dir=Math.random()<.5?1:-1,CG=['logs','planks','container','tank','container','logs'];
   const cs=[];for(let k=0;k<n;k++)cs.push(pass?{col:['#3d6a8a','#3d6a8a','#c8553d'][k%3]}:{cargo:CG[ri(CG.length)],col:A&&A.PAL.wagon?A.PAL.wagon[k%A.PAL.wagon.length]:undefined});
   const L=(n+1)*28;return{s:dir>0?-30:rails.len+30,dir,pass,cs,L,v:pass?78:66,stop:0,wait:rnd(18,40)*(DEV&&G.tempo==='zuegig'?.5:1),done:[]}}
@@ -77,9 +77,14 @@ function stepTrain(dt){
     else if(train.stop>0){train.stop-=dt;if(train.stop<=0)train.dir=1}
     else{train.s+=train.dir*dt*90;if(train.dir<0&&train.s<=0){train.s=0;train.stop=3}if(train.dir>0&&train.s>rails.len+100)train=null}}
   else if(train.wait>0)train.wait-=dt;
-  else if(train.stop>0)train.stop-=dt;
-  else{const ns=train.s+train.dir*dt*train.v;let hold=false;
-    if(train.pass)for(const b of blds)if(b.t==='S'&&!b.cons&&b.rs!=null&&!train.done.includes(b.id)){const tg=b.rs+train.dir*train.L/2;if((train.s-tg)*(ns-tg)<=0){train.s=tg;train.stop=4;train.done.push(b.id);hold=true;snd('zug',{x:b.x,y:b.y});break}}
+  else if(train.stop>0){train.stop-=dt;if(train.stop<=0)train.stopAt=null}
+  else{/* Personenzug: vor dem Bahnsteig sanft bremsen, halten, wieder anfahren (Philipp 18.12.) */
+    let hold=false,tgt=null;
+    if(train.pass)for(const b of blds)if(b.t==='S'&&!b.cons&&b.rs!=null&&!train.done.includes(b.id)){const tg=b.rs+train.dir*train.L/2,d=(tg-train.s)*train.dir;if(d>=-1&&(!tgt||d<tgt.d))tgt={b,tg,d}}
+    const lim=tgt?Math.min(train.v,10+Math.sqrt(2*40*Math.max(0,tgt.d))):train.v;
+    train.sp=(train.sp||0)+clamp(lim-(train.sp||0),-90*dt,28*dt);
+    const ns=train.s+train.dir*dt*train.sp;
+    if(tgt&&(train.s-tgt.tg)*(ns-tgt.tg)<=0){train.s=tgt.tg;train.sp=0;train.stop=7;train.stopAt=tgt.b;train.done.push(tgt.b.id);hold=true;snd('zug',{x:tgt.b.x,y:tgt.b.y})}
     if(!hold)train.s=ns;
     if(train.dir>0?train.s-train.L>rails.len+30:train.s+train.L<-30)train=null}
   // Schranken
@@ -87,6 +92,8 @@ function stepTrain(dt){
       const ahead=train.dir>0?x.rs>=h:x.rs<=h;sh=d<(ahead?110:25)?1:0}
     x.shut=sh;x.cl+=(sh-x.cl)*Math.min(1,dt*2.5)}
 }
+function boarding(g){const b=train.stopAt;if(!b||!(train.stop>0)||b.rs==null)return;const p=at(rails.pts,rails.cum,b.rs),nx=-p[3]*b.side,ny=p[2]*b.side,ph=1-train.stop/7,dr=ph<.5?1:-1,t=ph<.5?ph*2:(ph-.5)*2;
+  for(let i=0;i<8;i++){const u=(i/7-.5)*(train.L-30),k=clamp(t*1.4-i*.04,0,1),dd=dr>0?4+k*(13-4):13-k*(13-4),q=at(rails.pts,rails.cum,clamp(b.rs+u,0,rails.len));    const x=q[0]+nx*dd+q[2]*((i%3)-1)*2,y=q[1]+ny*dd+q[3]*((i%3)-1)*2;g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.arc(x+.7,y+.7,1.3,0,7);g.fill();g.fillStyle=['#c8553d','#3a3f44','#3d74c8','#e8c240'][i%4];g.beginPath();g.arc(x,y,1.3,0,7);g.fill();g.fillStyle='#f0d2b0';g.beginPath();g.arc(x,y,.6,0,7);g.fill()}}
 function drawTrain(g){if(!train||train.wait>0)return;
   if(train.old){for(let k=0;k<3;k++){const s=train.s-train.dir*k*28;if(s>rails.len+40||s<0)continue;const r=at(rails.pts,rails.cum,Math.min(s,rails.len));
       const a=Math.atan2(r[3],r[2])+(train.dir<0?Math.PI:0);g.save();g.translate(r[0],r[1]);g.rotate(a);if(A)A.vehicle(g,k===0?'loco':'wagon',{col:k?A.PAL.wagon[k%3]:undefined,load:k?2:0,a});g.restore()}return}
