@@ -34,7 +34,7 @@ function blockPolyFit(poly,lv=1){lv=Math.max(1,Math.min(3,lv|0||1));const n=poly
 const BP_CACHE=new Map();
 function bpLayout(pg,o={}){const lv=Math.max(1,Math.min(3,o.lv|0||1)),seed=o.seed||1,cham=o.cham??.5,tw=o.tower??-1;
   const key=[lv,seed,cham,tw,o.fam??'',...pg.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1))].join('|');if(BP_CACHE.has(key))return BP_CACHE.get(key);
-  curFam=FAM[(o.fam===null||o.fam===undefined?seed%4:o.fam)%FAM.length];
+  curFam=o.fam===null||o.fam===undefined?null:FAM[o.fam%FAM.length];
   const P=bpNorm(pg),n=P.length,r=rng(seed*7919+lv*131+n),R0=bpPole(P)[2];
   const dmax=Math.max(4,R0-7);let D=[];const[d0,d1]=BP_D[lv];for(let i=0;i<n;i++)D.push(Math.min((d0+r()*(d1-d0))*Math.min(1.5,Math.max(1,R0/60)),dmax));
   let Q=bpInset(P,D);for(let k=0;k<4&&(bpArea(Q)<=10||!bpSimple(Q));k++){D=D.map(v=>v*.8);Q=bpInset(P,D)}
@@ -55,7 +55,7 @@ function bpLayout(pg,o={}){const lv=Math.max(1,Math.min(3,o.lv|0||1)),seed=o.see
       const tp=rect(i,t0,t1,D[i],'tower',0);tp.ht=24+r()*10;tp.col=rcol(r,['#a9b3ba','#9aa5ad','#b8bec4','#c7c2b8']);tower=tp;parcels.push(tp)}
     for(const[ra,rb] of ranges){const len=rb-ra;if(len<6)continue;const cnt=Math.max(1,Math.round(len/(15+r()*10))),ws=[];let sum=0;for(let k=0;k<cnt;k++){const w=.75+r()*.5;ws.push(w);sum+=w}
       let x=ra;for(let k=0;k<cnt;k++){const x2=k===cnt-1?rb:x+len*ws[k]/sum,dd=D[i]-(r()<.35?1+r()*3:0),p=rect(i,x,x2,Math.max(8,dd),pk(),FLn[0]+Math.floor(r()*(FLn[1]-FLn[0]+1)));
-        p.flat=rcol(r,PAL.flat);p.col=p.kind==='flat'?p.flat:rcol(r,PAL.roof);p.shop=r()<.6&&p.len>11;p.bal=lv>=2&&r()<.5;p.sd=r()*1000;p.rnd=[r(),r(),r(),r()];parcels.push(p);x=x2}}}
+        p.flat=['#e8d5b0','#d9a98a','#c9d6b8','#cdd6e0','#e6c9a0','#d8b8c4','#bfd3d9'][(r()*7)|0];p.col=p.kind==='flat'?p.flat:rcol(r,PAL.roof);p.shop=r()<.6&&p.len>11;p.bal=lv>=2&&r()<.5;p.sd=r()*1000;p.rnd=[r(),r(),r(),r()];parcels.push(p);x=x2}}}
   // Eckhäuser: Fünfeck/Rechteck zwischen den beiden Reihen, Ecke eckig oder abgeschrägt
   for(let i=0;i<n;i++){if(!T0[i])continue;const pi=(i+n-1)%n,e0=E[pi],e1=E[i],A=[P[i][0]-e0.ex*T1[i],P[i][1]-e0.ey*T1[i]],B=[P[i][0]+e1.ex*T0[i],P[i][1]+e1.ey*T0[i]];
     const Ad=[A[0]-e0.ey*D[pi],A[1]+e0.ex*D[pi]],Bd=[B[0]-e1.ey*D[i],B[1]+e1.ex*D[i]];let pts;
@@ -93,13 +93,13 @@ function bpShadowPath(g,quads,off){g.beginPath();const add=pts=>{let s=0;for(let
 function bpSnow(g,pts,k=.75){const s=SEASON.snow;if(s<.05)return;g.globalAlpha=Math.min(1,s*k);bpFill(g,pts,'#f4f7fa');g.globalAlpha=1}
 function bpRoof(g,p){const q=p.q,out=[-p.nx,-p.ny],inn=[p.nx,p.ny],col=p.col;g.lineJoin='round';
   if(p.kind==='gable'){const A=[bpL(q,0,0),bpL(q,1,0),bpL(q,1,.5),bpL(q,0,.5)],B=[bpL(q,0,.5),bpL(q,1,.5),bpL(q,1,1),bpL(q,0,1)];
-    bpFill(g,A,lit(col,out[0],out[1],0,1.25));bpFill(g,B,lit(col,inn[0],inn[1],0,1.25));
+    bpFill(g,A,lit(col,out[0],out[1],0,.9));bpFill(g,B,lit(col,inn[0],inn[1],0,.9));
     g.strokeStyle='rgba(0,0,0,.10)';g.lineWidth=.7;g.beginPath();for(let s=3;s<p.len-1;s+=3.5){const u=s/p.len,a=bpL(q,u,.04),b=bpL(q,u,.96);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1])}g.stroke();
     const m0=bpL(q,.04,.5),m1=bpL(q,.96,.5);g.strokeStyle=lighten(col,.45);g.lineWidth=1.3;g.beginPath();g.moveTo(m0[0],m0[1]);g.lineTo(m1[0],m1[1]);g.stroke();
     if(p.rnd[0]<.45){const u=.2+p.rnd[1]*.6,c=bpBox(g,p,u,.5,3.2,3.2,'#8d9196',1.6);if(p.rnd[2]<.4)bpBox(g,p,Math.min(.9,u+.2),.5,2.2,2.2,'#7d8186',1.2,false)}
     bpSnow(g,A,.8);bpSnow(g,B,.8)}
   else if(p.kind==='mansard'){const O=[bpL(q,0,0),bpL(q,1,0),bpL(q,1,.26),bpL(q,0,.26)],I=[bpL(q,0,.74),bpL(q,1,.74),bpL(q,1,1),bpL(q,0,1)],T=[bpL(q,0,.26),bpL(q,1,.26),bpL(q,1,.74),bpL(q,0,.74)];
-    bpFill(g,O,lit(col,out[0],out[1],0,1.35));bpFill(g,I,lit(col,inn[0],inn[1],0,1.35));bpFill(g,T,lighten(col,.12));
+    bpFill(g,O,lit(col,out[0],out[1],0,.95));bpFill(g,I,lit(col,inn[0],inn[1],0,.95));bpFill(g,T,lighten(col,.12));
     g.strokeStyle='rgba(0,0,0,.2)';g.lineWidth=.8;g.beginPath();for(const v of[.26,.74]){const a=bpL(q,0,v),b=bpL(q,1,v);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1])}g.stroke();
     const nd=Math.floor(p.len/6.5);for(let k=0;k<nd;k++){const u=(k+.5)/nd;const c=bpL(q,u,.13);const w=2.6,e=[p.ex*w/2,p.ey*w/2],nn=[p.nx*w/2,p.ny*w/2];
       bpFill(g,[[c[0]-e[0]-nn[0]+.8,c[1]-e[1]-nn[1]+.8],[c[0]+e[0]-nn[0]+.8,c[1]+e[1]-nn[1]+.8],[c[0]+e[0]+nn[0]+.8,c[1]+e[1]+nn[1]+.8],[c[0]-e[0]+nn[0]+.8,c[1]-e[1]+nn[1]+.8]],PAL.shadow);
@@ -115,7 +115,8 @@ function bpRoof(g,p){const q=p.q,out=[-p.nx,-p.ny],inn=[p.nx,p.ny],col=p.col;g.l
     else if(t<.55){const a=bpL(q,.2,.3),b=bpL(q,.8,.3),c=bpL(q,.8,.62),d=bpL(q,.2,.62);bpFill(g,[a,b,c,d],'#2c4a72');g.strokeStyle='rgba(160,200,240,.5)';g.lineWidth=.5;g.beginPath();const N=Math.max(2,Math.round(p.len/5));for(let k=1;k<N;k++){const x=bpL(q,.2+.6*k/N,.3),y=bpL(q,.2+.6*k/N,.62);g.moveTo(x[0],x[1]);g.lineTo(y[0],y[1])}g.stroke()}
     else{bpBox(g,p,.3,.5,4,3.4,'#8d9196',1.5);if(p.rnd[1]<.6)bpBox(g,p,.68,.45,3,3,'#a7acb1',1.3);if(p.rnd[2]<.4)bpBox(g,p,.5,.55,3,2.2,'#9ec4d8',1)}
     bpSnow(g,q,.85)}
-  g.strokeStyle='rgba(0,0,0,.24)';g.lineWidth=.9;poly(g,q);g.closePath();g.stroke();
+  g.strokeStyle=darken(col,.38);g.lineWidth=1;poly(g,q);g.closePath();g.stroke();
+  if(p.len>11){g.save();g.setLineDash([2.6,2.2]);g.strokeStyle='rgba(255,250,235,.5)';g.lineWidth=.8;poly(g,[bpL(q,.5/p.len*3,.12),bpL(q,1-1.5/p.len*2,.12),bpL(q,1-1.5/p.len*2,.88),bpL(q,.5/p.len*3,.88)]);g.closePath();g.stroke();g.restore()}
   // Fenster-Striche an der Traufe (Strassenseite) und am Hof
   g.strokeStyle='rgba(32,28,40,.4)';g.lineWidth=1;g.beginPath();const sp=4.4,nw=Math.max(1,Math.floor(p.len/sp));for(let k=0;k<nw;k++){const u=(k+.5)/nw;const a=bpL(q,u,.02),b=bpL(q,u,p.kind==='mansard'?.07:.1);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1])}
   if(p.kind!=='mansard')for(let k=0;k<nw;k++){const u=(k+.5)/nw;const a=bpL(q,u,.93),b=bpL(q,u,.99);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1])}g.stroke();
@@ -151,13 +152,16 @@ function blockPoly(g,pg,o={}){const L=bpLayout(pg,o);
   for(const t of L.trees){g.save();g.translate(t.x,t.y);tree(g,t.r,t.s,0);g.restore()}
   // Dächer
   for(const p of L.parcels)if(p.kind!=='tower')bpRoof(g,p);
-  for(const c of L.corners){const pts=c.pts,cc=c.col;bpFill(g,pts,lit(cc,c.nx,c.ny,0,1.3));
-    let mx=0,my=0;for(const q of pts){mx+=q[0];my+=q[1]}mx/=pts.length;my/=pts.length;
-    const sm=pts.map(q=>[mx+(q[0]-mx)*.66,my+(q[1]-my)*.66]);bpFill(g,sm,lighten(cc,.12));
-    g.strokeStyle='rgba(0,0,0,.2)';g.lineWidth=.8;poly(g,sm);g.closePath();g.stroke();
-    g.strokeStyle='rgba(0,0,0,.26)';g.lineWidth=.9;poly(g,pts);g.closePath();g.stroke();
-    if(c.tur){circ(g,mx+.9,my+.9,3.2,PAL.shadow);circ(g,mx,my,3.1,lighten(cc,.22));circ(g,mx-.6,my-.6,1.4,lighten(cc,.5))}
-    else{g.fillStyle=PAL.shadow;g.fillRect(mx-1.5+1,my-1.5+1,4,3);g.fillStyle='#8d9196';g.fillRect(mx-2,my-1.5,4,3)}
+  for(const c of L.corners){const pts=c.pts,cc=c.col;let mx=0,my=0;for(const q of pts){mx+=q[0];my+=q[1]}mx/=pts.length;my/=pts.length;
+    for(let k=0;k<pts.length;k++){const a=pts[k],b=pts[(k+1)%pts.length],ex=b[0]-a[0],ey=b[1]-a[1],l=Math.hypot(ex,ey);if(l<.5)continue;let nx=ey/l,ny=-ex/l;if(nx*((a[0]+b[0])/2-mx)+ny*((a[1]+b[1])/2-my)<0){nx=-nx;ny=-ny}
+      bpFill(g,[a,b,[mx,my]],lit(cc,nx,ny,0,1.05))}
+    g.strokeStyle=lighten(cc,.4);g.lineWidth=.9;g.beginPath();for(const q of pts){g.moveTo(mx,my);g.lineTo(q[0],q[1])}g.stroke();
+    g.strokeStyle=darken(cc,.38);g.lineWidth=1;poly(g,pts);g.closePath();g.stroke();
+    if(c.tur){circ(g,mx+.9,my+.9,2.6,PAL.shadow);circ(g,mx,my,2.5,lighten(cc,.3));circ(g,mx-.5,my-.5,1.1,'#fff6d8')}
+    else{g.fillStyle=PAL.shadow;g.fillRect(mx-1.2+.8,my-1.2+.8,3.4,3);g.fillStyle='#8a5a48';g.fillRect(mx-1.7,my-1.5,3.4,3);g.fillStyle='#3a2a24';g.fillRect(mx-.8,my-.6,1.6,1.2)}
+    // Dachfenster an den langen Seiten
+    for(let k=0;k<pts.length;k++){const a=pts[k],b=pts[(k+1)%pts.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<12)continue;const t=.5,x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t,wx=x*.6+mx*.4,wy=y*.6+my*.4;
+      g.fillStyle=PAL.shadow;g.fillRect(wx-1.5+.7,wy-1.5+.7,3,3);g.fillStyle=lighten(cc,.4);g.fillRect(wx-1.5,wy-1.5,3,3);g.fillStyle='rgba(40,35,45,.6)';g.fillRect(wx-.7,wy-.7,1.4,1.4)}
     bpSnow(g,pts)}
   // Balkone zum Hof (nur ab Stufe 2) und Markisen an der Strasse
   for(const p of L.parcels)if(p.bal&&p.kind!=='tower'){for(const u of[.3,.7]){const c=bpL(p.q,u,1),w=5,d=2.2,e=[p.ex*w/2,p.ey*w/2],nn=[p.nx*d,p.ny*d];
