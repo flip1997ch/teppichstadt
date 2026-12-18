@@ -9,6 +9,7 @@ function msPic(c,id){if(!A)return;const g=c.getContext('2d'),W=c.width,[t,l]=msA
 function goalSet(k,id,name,frac,meta,badge,chip,wood,ready){const key=[k,id,name,Math.round(frac*200),meta,badge,chip,wood,ready].join('|');if(key===gKey)return;gKey=key;
   $('gk').textContent=k;$('gn').textContent=name;$('gfill').style.width=Math.round(Math.max(0,Math.min(1,frac))*100)+'%';$('gbar').className='bar'+(wood?' wood':'');
   $('gm').innerHTML=meta;$('gbadge').innerHTML=GIC[badge]||'';const u=$('gu');u.hidden=!chip;if(chip)u.innerHTML=(ready?GIC.ok:GIC.key)+chip;$('goal').classList.toggle('ready',!!ready);
+  $('gmn').textContent=name;$('gmv').textContent=$('gm').textContent.replace(' Einwohner','').replace(' Holz geliefert',' Holz').replace(/^Neu:$/,'');$('gmf').style.width=Math.round(Math.max(0,Math.min(1,frac))*100)+'%';$('gmf').className=wood?'wood':'';
   if(id&&id!==gPicId){gPicId=id;msPic($('gc'),id)}if($('gtl').classList.contains('on'))goalList()}
 function goalUI(pop,lf,ep){
   if(msJust&&now-msJust.t<8){const m=MSD[msJust.id]||{name:'Bau'};goalSet('Fertig',msJust.id,m.name+' ist eröffnet',1,'Neu:','ok',MSUNL[msJust.id]||'',0,1);return}
@@ -28,8 +29,8 @@ function goalList(){const cur=msNext(),site=msSite(),cid=site?site.cons.ms:cur&&
     const sub=d?'Gebaut':c?(site?'Wird gebaut':m.id==='A'&&!G.market?'Wenn 3 Höfe verbunden sind':m.id==='M'?`Kaufen für ${fr(MKT_PREIS)}`:`${pop} von ${m.pop} Einwohnern`):(m.id==='M'?`Kaufen für ${fr(MKT_PREIS)}`:m.id==='A'&&!G.market?'Bei 3 verbundenen Höfen':`ab ${m.pop} Einwohnern · ${m.wood} Holz`);
     return `<div class="st ${d?'done':c?'cur':'lock'}"><span class="dot"></span><canvas width="88" height="88" data-id="${m.id}"></canvas><span><b>${m.name}</b><small>${sub}${!d&&MSUNL[m.id]?` · <span class="un">${MSUNL[m.id]}</span>`:''}</small></span></div>`}).join('');
   for(const c of $('tlist').querySelectorAll('canvas'))msPic(c,c.dataset.id)}
-function goalToggle(on){const t=$('gtl'),g=$('goal');if(on===undefined)on=!t.classList.contains('on');if(on){const r=g.getBoundingClientRect();t.style.top=(r.bottom+8)+'px';t.style.left=r.left+'px';goalList();setTimeout(()=>{const c=t.querySelector('.st.cur');c&&c.scrollIntoView({block:'nearest'})},30)}
-  t.classList.toggle('on',on);g.setAttribute('aria-expanded',String(on))}
+function goalToggle(on){const t=$('gtl'),g=$('goal');if(on===undefined)on=!t.classList.contains('on');g.classList.toggle('big',on);if(on){const r=g.getBoundingClientRect();t.style.top=(r.bottom+8)+'px';t.style.left=r.left+'px';goalList();setTimeout(()=>{const c=t.querySelector('.st.cur');c&&c.scrollIntoView({block:'nearest'})},30)}
+  t.classList.toggle('on',on);g.classList.toggle('big',on);g.setAttribute('aria-expanded',String(on))}
 $('goal').addEventListener('click',e=>{e.stopPropagation();try{window.SND&&SND.start()}catch(_){}goalToggle();snd('klick')});
 document.addEventListener('pointerdown',e=>{if(!$('gtl').classList.contains('on'))return;if(e.target.closest&&(e.target.closest('#gtl')||e.target.closest('#goal')))return;goalToggle(false)},true);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('gtl').classList.contains('on'))goalToggle(false)});
