@@ -46,6 +46,7 @@ function msRescue(b,HE,mkt){
 function msTick(pop,lf,HE,mkt){
   if(!G.ms)G.ms=[];
   {const sb=msSite();if(sb){msRescue(sb,HE,mkt);return}}
+  if(msRetry(pop,HE,mkt))return;
   const m=msNext(),okAfter=q=>!q.after||G.ms.includes(q.after);
   const sm=MS.find(q=>q.soft&&!G.ms.includes(q.id)&&pop>=q.pop&&okAfter(q));
   if(sm&&(!m||pop<m.pop||m.id==='M')&&msStart(sm,mkt,HE))return;
@@ -55,8 +56,27 @@ function msTick(pop,lf,HE,mkt){
   if(msStart(m,mkt,HE)){msFail=0;return}
   // findet sich dauerhaft kein Platz, blockiert der Meilenstein das Wachstum nicht ewig
   if(/^[SH]/.test(m.id)){if(++msFail%40===1&&msFail>1)toast(/^S[23]$/.test(m.id)?`Für den ${m.name} fehlt an der Bahn Platz: Strassen liegen zu nah an den Gleisen. Verlege oder lösche eine Strasse neben der Haltestelle, dann wird weitergebaut.`:`Für ${m.name==='Hafen'||m.name.startsWith('Steg')?'den '+m.name:'die '+m.name} fehlt gerade Platz. Räume Wege in der Nähe frei, dann geht es weiter.`);return}
-  if(++msFail>25){msFail=0;G.ms.push(m.id);toast(`Für ${m.name} fand sich kein Platz. Das Dorf wächst ohne weiter.`)}
+  if(++msFail>25){msFail=0;G.ms.push(m.id);msSkipAdd(m.id);toast(`Für ${m.name} fand sich kein Platz. Das Dorf wächst vorerst ohne weiter, der Bau wird später nochmals versucht.`)}
 }
+/* Sicherung: Übersprungene Meilensteine (kein Platz, Vorgänger fehlte, alter Spielstand) werden gemerkt (G.msSkip) und alle ~60 s nochmals versucht,
+   sobald keine Baustelle läuft und die Einwohnerzahl reicht. Gelingt der Start, zählt der Meilenstein wieder als offen, bis er wirklich fertig ist. */
+function msSkipAdd(id){if(!G.msSkip)G.msSkip=[];if(!G.msSkip.includes(id))G.msSkip.push(id)}
+let msRetryT=0;
+function msRetry(pop,HE,mkt){
+  if(!G.ms||!mkt||!HE.length||msSite()||now<msRetryT)return false;
+  msRetryT=now+60;
+  // Gesundheitscheck: Grundgebäude als fertig vermerkt, aber weder Gebäude noch Baustelle vorhanden
+  for(const id of['K','E','Z','FP'])if(G.ms.includes(id)&&!blds.some(b=>b.t===id)&&(G.msSkip||[]).indexOf(id)<0)msSkipAdd(id);
+  if(!G.msSkip||!G.msSkip.length)return false;
+  for(const id of G.msSkip.slice()){const m=MSD[id];if(!m){G.msSkip=G.msSkip.filter(i=>i!==id);continue}
+    if(pop<m.pop||(m.after&&!G.ms.includes(m.after)))continue;
+    // schon vorhanden? Dann nur noch aus der Liste nehmen
+    const T=/^(K|E|Z|FP)$/.test(id)?id:id==='FP2'?'FP':id[0]==='H'?(byId(G.dock)||{}).t:id[0],lv=/^(K|E|Z|FP)$/.test(id)?0:id==='FP2'?2:+id.slice(-1);
+    const have=!!T&&/^(K|E|Z|FP|K[23]|A[2-5]|FP2|H[23]|S[23])$/.test(id)&&blds.some(b=>b.t===T&&!b.cons&&(b.lv||1)>=Math.max(lv,1));
+    if(have){G.msSkip=G.msSkip.filter(i=>i!==id);continue}
+    if(msStart(m,mkt,HE)){G.msSkip=G.msSkip.filter(i=>i!==id);toast(`Nachgeholt: ${m.name} wird jetzt gebaut.`);return true}}
+  return false}
+
 function dropHouses(B,self){const gone=blds.filter(o=>o!==self&&'RCIBX'.includes(o.t)&&!o.sub&&!o.cons&&boxHit(B,boxOf(o),0));if(!gone.length)return;
   const ids=new Set(gone.map(o=>o.id));for(const o of gone)poof(o.x,o.y,0);blds=blds.filter(o=>!ids.has(o.id));cars=cars.filter(c=>!ids.has(c.src.id)&&!ids.has(c.dst.id));netDirty=true}
 function msStart(m,mkt,HE){
