@@ -71,12 +71,12 @@ function msStart(m,mkt,HE){
   else if(m.id==='S1'||m.id==='S1b'){
     if(!rails&&m.id==='S1'){rails=genRails(blds);if(rails){G.railV=2;railsAdopt()}}
     if(!rails){if(m.id==='S1'){placeStation();if(G.station){G.ms.push('S1');return true}}return false}
-    const f=stationSpot(m.id==='S1b');if(!f)return false;dropHouses(f.box,null);
+    let f=stationSpot(m.id==='S1b');if(!f)return false;{const r=flattenRails(f.rs);if(r!=null)f=stationFit(r,f.side,1)}dropHouses(f.box,null);
     b=mkB('S',f.x,f.y);b.a=f.a;b.fixedA=true;b.rs=f.rs;b.side=f.side;b.seed=1;blds.push(b);clearTrees(f.x,f.y,Math.max(f.w,f.d)/2+4);
     msg=m.id==='S1'?'An der Bahnlinie entsteht eine Haltestelle. Verbinde die Baustelle mit einer Strasse.':'Ein zweiter Halt an der Bahnlinie wird gebaut. Verbinde die Baustelle mit einer Strasse.'}
   else if(/^S[23]$/.test(m.id)){b=byId(G.station);if(!b||b.rs==null||!rails)return false;const lv=+m.id[1];let to=null;
     // erst nahe beim alten Halt, dann weiter entlang der Bahn suchen (bis 240 px), damit Strassen den Ausbau nicht dauerhaft blockieren
-    for(let k=0;k<=30&&!to;k++){const ds=(k%2?1:-1)*Math.ceil(k/2)*16,rs=clamp(b.rs+ds,30,rails.len-30),f=stationFit(rs,b.side,lv);if(stationOk(f,b))to={x:f.x,y:f.y,rs}}
+    for(let k=0;k<=30&&!to;k++){const ds=(k%2?1:-1)*Math.ceil(k/2)*16,rs=clamp(b.rs+ds,30,rails.len-30),f=stationFit(rs,b.side,lv);if(stationOk(f,b)&&stationDev(rs)<=26)to={x:f.x,y:f.y,rs}}
     if(!to)return false;c.up=true;c.to=to;msg=`Der Bahnhof wird ausgebaut: ${m.name}.`}
   if(!b)return false;
   b.cons=c;snd('baustelle',{x:b.x,y:b.y});poof(b.x,b.y,0);toast(msg,b);netDirty=true;return true}
@@ -89,7 +89,7 @@ function msDone(b,c){const m=MSD[c.ms]||{name:'Bau'};msJust={id:c.ms,t:now};if(!
   else if(c.ms[0]==='H'){b.lv=+c.ms[1];msGrowFit(b);dropHouses(boxOf(b),b)}
   else if(c.ms==='S1'){G.station=b.id;msg='Die Bahnhaltestelle ist fertig.'}
   else if(c.ms==='S1b'){G.station2=b.id}
-  else if(/^S[23]$/.test(c.ms)){if(c.to){b.x=c.to.x;b.y=c.to.y;b.rs=c.to.rs}b.lv=+c.ms[1];dropHouses(boxOf(b),b)}
+  else if(/^S[23]$/.test(c.ms)){if(c.to){const r=flattenRails(c.to.rs),rs=r!=null?r:c.to.rs,f=stationFit(rs,b.side,+c.ms[1]);b.x=f.x;b.y=f.y;b.a=f.a;b.rs=rs}b.lv=+c.ms[1];dropHouses(boxOf(b),b)}
   if(c.ms==='A'&&!G.market){}else{if(m.unl)msg+=` Neu: ${m.unl}.`;if(m.info)msg+=' '+m.info}
   toast(msg,b);poof(b.x,b.y,1);snd('freischaltung');snd('gebaeude',{typ:b.t,x:b.x,y:b.y});dirty=netDirty=true}
 function msDraw(){const L=msLabel();if(!L)return;const b=L.b,[w,d]=sz(b),k=1/Math.max(.55,cam.z);
