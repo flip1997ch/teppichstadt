@@ -72,12 +72,16 @@ Object.assign(VAR,{
     for(const[x,y,s] of[[12,-12,5],[-12,12,5.5],[15,-2,3.5]]){g.save();g.translate(x,y);tree(g,s,(r()*99)|0,a);g.restore()}for(let i=0;i<3;i++)person(g,['#c8553d','#3d74c8','#3a3f44'][i],-4+r()*8,6+r()*8)}}},
  ],
 });
-function roundabout(g,x,y,lv=2,R=24){const Rd=ROAD[lv];g.save();
+function ringWalk(g,x,y,lv=2,R=24,col='#d6cdb9'){const Rd=ROAD[lv],o=R+Rd.w/2+Rd.ew+7;g.save();circ(g,x,y,o+1,darken(col,.12));circ(g,x,y,o,col);g.restore()}
+function roundabout(g,x,y,lv=2,R=24,arms){const Rd=ROAD[lv];g.save();
   g.strokeStyle=Rd.edge;g.lineWidth=Rd.w+Rd.ew*2;g.beginPath();g.arc(x,y,R,0,7);g.stroke();
   g.strokeStyle=Rd.body;g.lineWidth=Rd.w;g.beginPath();g.arc(x,y,R,0,7);g.stroke();
   g.setLineDash([5,6]);g.strokeStyle='rgba(242,239,230,.8)';g.lineWidth=1.1;g.beginPath();g.arc(x,y,R,0,7);g.stroke();g.setLineDash([]);
   const ir=R-Rd.w/2-1;circ(g,x,y,ir,PAL.curb);circ(g,x,y,ir-2,lighten(PAL.grass,.08));g.setLineDash([3,2.5]);g.strokeStyle=PAL.stitch;g.lineWidth=1;g.beginPath();g.arc(x,y,ir-4,0,7);g.stroke();g.setLineDash([]);
   const r=rng(x*13+y);for(let i=0;i<14;i++){const an=r()*6.28,d=r()*(ir-6);circ(g,x+Math.cos(an)*d,y+Math.sin(an)*d,1.1,['#e8c240','#c8553d','#f4f1ea','#8a6aa8'][i%4])}
+  if(arms)for(const an of arms){g.save();g.translate(x,y);g.rotate(an);const d0=R+Rd.w/2-1,L=12+Rd.w*.2,hw=2.4+Rd.w*.07;
+    g.beginPath();g.moveTo(d0,-hw);g.quadraticCurveTo(d0+L*.6,-hw*.9,d0+L,0);g.quadraticCurveTo(d0+L*.6,hw*.9,d0,hw);g.closePath();g.fillStyle=PAL.curb;g.fill();
+    g.beginPath();g.moveTo(d0+1,-hw+1);g.quadraticCurveTo(d0+L*.6,-hw*.9+1,d0+L-2.5,0);g.quadraticCurveTo(d0+L*.6,hw*.9-1,d0+1,hw-1);g.closePath();g.fillStyle=lighten(PAL.grass,.08);g.fill();g.restore()}
   g.translate(x,y);tree(g,Math.min(7,ir*.5),5,0);g.restore()}
 function trafficLight(g,state=2,a=0){shadowRect(g,-1.5,-4,3,8,a,3,1);g.fillStyle='#2b2f33';rr(g,-1.5,-4,3,8,1);g.fill();
   ['#ff3b2a','#ffc83d','#3ddc72'].forEach((c,i)=>{circ(g,0,-2.5+i*2.5,.95,i===state?c:'#4a4f55');if(i===state){g.fillStyle=c+'44';g.beginPath();g.arc(0,-2.5+i*2.5,2.4,0,7);g.fill()}})}

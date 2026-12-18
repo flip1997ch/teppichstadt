@@ -5,18 +5,20 @@ function drawRoadsArt(g){
     for(const e of edges){if(e.lv<2)continue;const ck=e.id+':'+e.lv+':'+Math.round(e.len);let on=swCache.m.get(ck);
       if(on===undefined){const m=at(e.pts,e.cum,e.len/2),lim=e.len/2+60;let n=0;for(const b of blds){if(!'RCIBKEATPGM'.includes(b.t)||Math.abs(b.x-m[0])>lim||Math.abs(b.y-m[1])>lim)continue;if(nearestOn(e.pts,e.cum,b.x,b.y).d<50&&++n>=2)break}on=n>=2;swCache.m.set(ck,on)}
       if(on)sw.push({lv:e.lv,pts:e.pts})}if(sw.length)A.sidewalks(g,sw)}
+  if(A.ringWalk)for(const n of nodes)if(n.k==='R')A.ringWalk(g,n.x,n.y,ringLv(n),RR(n));
   if(A.roadside){const rs=[];for(const e of edges)rs.push({id:e.id,lv:e.lv,pts:e.pts});
     A.roadside(g,rs,(x,y)=>{for(const b of blds)if(Math.abs(b.x-x)<30&&Math.abs(b.y-y)<30)return true;for(const n of nodes)if(Math.abs(n.x-x)<26&&Math.abs(n.y-y)<26)return true;return false})}
   g.save();g.lineCap='round';g.lineJoin='round';
   for(const lv of [1,2,3])for(const e of edges)if(e.lv===lv){const R=A.ROAD[lv];polyPath(g,e.pts);g.strokeStyle=R.edge;g.lineWidth=R.w+R.ew*2;g.stroke()}
   for(const lv of [1,2,3])for(const e of edges)if(e.lv===lv){const R=A.ROAD[lv];polyPath(g,e.pts);g.strokeStyle=R.body;g.lineWidth=R.w;g.stroke()}
   g.lineCap='butt';
-  const big=id=>(adj.get(id)||[]).length>=3;
-  for(const e of edges){const p=trimmed(e,big(e.a)?HW[3]+4:0,big(e.b)?HW[3]+4:0);if(p.length<2)continue;
+  const big=id=>(adj.get(id)||[]).length>=3,trm=(id,x)=>{const n=NM.get(id);return n&&n.k==='R'?RR(n)+HW[ringLv(n)]+2:big(id)?HW[3]+x:0};
+  for(const e of edges){const p=trimmed(e,trm(e.a,4),trm(e.b,4));if(p.length<2)continue;
     for(const ln of A.ROAD[e.lv].lines){polyPath(g,A.offset(p,ln.off));g.setLineDash(ln.dash||[]);g.strokeStyle=ln.col;g.lineWidth=ln.lw;g.stroke()}g.setLineDash([])}
   g.restore();
-  if(A.roadwear){const rw=[];for(const e of edges)if(e.lv===1)rw.push({id:e.id,lv:e.lv,pts:trimmed(e,big(e.a)?HW[3]+8:0,big(e.b)?HW[3]+8:0)});A.roadwear(g,rw)}
-  for(const n of nodes){const es=adj.get(n.id)||[];if(n.k==='R'){let m=1;for(const e of es)m=Math.max(m,e.lv);A.roundabout(g,n.x,n.y,Math.max(2,m),RR(n));continue}
+  if(A.roadwear){const rw=[];for(const e of edges)if(e.lv===1)rw.push({id:e.id,lv:e.lv,pts:trimmed(e,trm(e.a,8),trm(e.b,8))});A.roadwear(g,rw)}
+  for(const n of nodes){const es=adj.get(n.id)||[];if(n.k==='R'){let m=1;for(const e of es)m=Math.max(m,e.lv);A.roundabout(g,n.x,n.y,Math.max(2,m),RR(n),es.map(e=>edgeAng(n,e)));
+    for(const e of es){if(e.lv<2||e.len<RFOOT(n)+12)continue;const s=e.a===n.id?RFOOT(n)-3:e.len-RFOOT(n)+3,r=at(e.pts,e.cum,s);A.zebra(g,r[0],r[1],Math.atan2(r[3],r[2]),e.lv)}continue}
     if(es.length<3)continue;
     for(const e of es){if(e.lv<2||e.len<30)continue;const s=e.a===n.id?HW[3]+2:e.len-HW[3]-2,r=at(e.pts,e.cum,s);A.zebra(g,r[0],r[1],Math.atan2(r[3],r[2]),e.lv);
       if(n.k==='L'){const s2=e.a===n.id?HW[3]+8:e.len-HW[3]-8,q=at(e.pts,e.cum,s2),dir=e.a===n.id?-1:1;A.stopLine(g,q[0],q[1],Math.atan2(q[3]*dir,q[2]*dir),e.lv)}}}
@@ -393,9 +395,20 @@ function render(){
   if(rmSel&&EM.get(rmSel.e.id)){const e=rmSel.e;ctx.lineCap='round';ctx.lineJoin='round';polyPath(ctx,e.pts);ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=HW[e.lv]*2+6;ctx.stroke();
     if(rmSel.pts){polyPath(ctx,rmSel.pts);ctx.strokeStyle=rmSel.bl?'rgba(239,68,68,.55)':'rgba(74,222,128,.5)';ctx.lineWidth=HW[e.lv]*2;ctx.stroke();ctx.setLineDash([6,5]);ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();ctx.setLineDash([])}}
   if(false){}
-  else if(hoverP&&CTRL[tool]){const n=pickNode(hoverP[0],hoverP[1],24);if(n){ctx.strokeStyle='#ffffffcc';ctx.lineWidth=2;ctx.setLineDash([4,3]);ctx.beginPath();ctx.arc(n.x,n.y,RR(n)+6,0,7);ctx.stroke();ctx.setLineDash([])}}
+  else if(hoverP&&CTRL[tool]){const n=pickNode(hoverP[0],hoverP[1],24);if(n){if(tool===6)ringGhost(n);else{ctx.strokeStyle='#ffffffcc';ctx.lineWidth=2;ctx.setLineDash([4,3]);ctx.beginPath();ctx.arc(n.x,n.y,18,0,7);ctx.stroke();ctx.setLineDash([])}}}
+  if(ringPrev&&nodes.includes(ringPrev.n))ringGhost(ringPrev.n,ringPrev.pl)
   else if(hoverP&&tool===0){const b=pickB(...hoverP),q=!b&&nearEdge(hoverP[0],hoverP[1],12);
     if(b&&'RCIBX'.includes(b.t)){ctx.strokeStyle='#ef4444';ctx.lineWidth=2;ctx.beginPath();ctx.arc(b.x,b.y,rad(b)+4,0,7);ctx.stroke()}
     else if(q){polyPath(ctx,q.e.pts);ctx.strokeStyle='#ef444499';ctx.lineWidth=HW[q.e.lv]*2+4;ctx.lineCap='round';ctx.stroke()}}
 }
 
+
+/* Kreisel-Vorschau: Fläche als gestrichelter Kreis, weichende Häuser rot */
+let ringGhostC={k:'',pl:null};
+function ringGhost(n,pl0){
+  let pl=pl0;if(!pl&&n.k!=='R'){const k=n.id+':'+blds.length+':'+edges.length;if(ringGhostC.k!==k)ringGhostC={k,pl:ringPlan(n)};pl=ringGhostC.pl}
+  const r=n.k==='R'?RFOOT(n):pl&&!pl.bad?pl.foot:RR(n)+HW[ringLv(n)]+RING_SW,bad=pl&&pl.bad;
+  ctx.save();ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.strokeStyle=bad?'#ff6a5a':'#ffffffd8';ctx.fillStyle=bad?'rgba(255,90,70,.14)':'rgba(255,255,255,.12)';
+  ctx.beginPath();ctx.arc(n.x,n.y,r,0,7);ctx.fill();ctx.stroke();ctx.setLineDash([]);
+  if(pl&&pl.hits)for(const b of pl.hits){ctx.strokeStyle='#ff3b2a';ctx.fillStyle='rgba(255,59,42,.28)';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(b.x,b.y,rad(b)*.9,0,7);ctx.fill();ctx.stroke()}
+  ctx.restore()}

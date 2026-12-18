@@ -30,14 +30,14 @@ function mktCorners(P){let Q=P.slice();for(let it=0;it<8;it++){let ch=false;cons
 function mktPoly(cx,cy,lv,self,weich,R0ov){
   const R0=R0ov||MKT_R[lv],R=R0*MKT_X,E=edges.filter(e=>e.pts.some(p=>Math.abs(p[0]-cx)<R+60&&Math.abs(p[1]-cy)<R+60)),
     H=blds.filter(b=>b!==self&&hyp(b.x-cx,b.y-cy)<R+rad(b)/.85+4).map(b=>({b,B:boxOf(b),soft:weich&&'RCIB'.includes(b.t)&&!b.sub&&!b.cons})),
-    F=fields.filter(f=>hyp(f.x-cx,f.y-cy)<R+Math.max(f.w,f.h)),RN=nodes.filter(n=>n.k==='R'&&hyp(n.x-cx,n.y-cy)<R+RR(n)+10),
+    F=fields.filter(f=>hyp(f.x-cx,f.y-cy)<R+Math.max(f.w,f.h)),RN=nodes.filter(n=>n.k==='R'&&hyp(n.x-cx,n.y-cy)<R+RFOOT(n)+10),
     rl=rails&&rails.pts.some(p=>Math.abs(p[0]-cx)<R+20&&Math.abs(p[1]-cy)<R+20);
   const roadAt=(x,y)=>{for(const e of E)if(nearestOn(e.pts,e.cum,x,y).d<HW[e.lv]+(e.lv>=2?MKT_GAP:3))return true;return false};
   const blocked=(x,y)=>{if(x<6||y<6||x>WW-6||y>HH-6||isWater(x,y,3)||isRock(x,y,3))return true;
     for(const e of E)if(nearestOn(e.pts,e.cum,x,y).d<HW[e.lv]+(e.lv>=2?MKT_GAP:3))return true;
     for(const h of H)if(!h.soft&&inBoxPt(h.B,x,y,2))return true;
     for(const f of F)if(inField(f,x,y,2))return true
-    for(const n of RN)if(hyp(x-n.x,y-n.y)<RR(n)+6)return true;
+    for(const n of RN)if(hyp(x-n.x,y-n.y)<RFOOT(n)+1)return true;
     if(rl&&nearestOn(rails.pts,rails.cum,x,y).d<12)return true;return false};
   if(blocked(cx,cy))return null;
   // Grundform ist ein zur Strasse ausgerichtetes Quadrat (gerade Seiten für Stände/Halle), Hindernisse schneiden es zu

@@ -11,14 +11,14 @@ function brGap(e){return HW[e.lv]+(e.lv>=2?SWGAP:4)}
 function brPoly(cx,cy,self){
   const R=BR_MAX+24,E=edges.filter(e=>e.pts.some(p=>Math.abs(p[0]-cx)<R+60&&Math.abs(p[1]-cy)<R+60)),
     H=blds.filter(b=>b!==self&&hyp(b.x-cx,b.y-cy)<R+rad(b)/.85+4).map(b=>({b,B:boxOf(b),soft:'RCIB'.includes(b.t)&&!b.sub&&!b.cons&&!b.merging})),
-    F=fields.filter(f=>hyp(f.x-cx,f.y-cy)<R+Math.max(f.w,f.h)),RN=nodes.filter(n=>n.k==='R'&&hyp(n.x-cx,n.y-cy)<R+RR(n)+10),
+    F=fields.filter(f=>hyp(f.x-cx,f.y-cy)<R+Math.max(f.w,f.h)),RN=nodes.filter(n=>n.k==='R'&&hyp(n.x-cx,n.y-cy)<R+RFOOT(n)+10),
     rl=rails&&rails.pts.some(p=>Math.abs(p[0]-cx)<R+20&&Math.abs(p[1]-cy)<R+20);
   let roadHit=false;
   const blocked=(x,y)=>{if(x<8||y<8||x>WW-8||y>HH-8||isWater(x,y,4)||isRock(x,y,3))return true;
     for(const e of E)if(nearestOn(e.pts,e.cum,x,y).d<brGap(e)){roadHit=true;return true}
     for(const h of H){if(h.soft)continue;if(h.b.poly){if(pip(h.b.poly,x,y))return true}else if(inBoxPt(h.B,x,y,2))return true}
     for(const f of F)if(inField(f,x,y,2))return true;
-    for(const n of RN)if(hyp(x-n.x,y-n.y)<RR(n)+6)return true;
+    for(const n of RN)if(hyp(x-n.x,y-n.y)<RFOOT(n)+1)return true;
     if(rl&&nearestOn(rails.pts,rails.cum,x,y).d<14)return true;return false};
   if(blocked(cx,cy))return brF('mitteBlockiert');
   // Voll umschlossene Flächen sind in frei gezeichneten Netzen selten: offene Richtungen (Wiese hinter der Häuserreihe)
