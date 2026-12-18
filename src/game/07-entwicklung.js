@@ -53,7 +53,7 @@ function develop(){
   const HE=hubEdges();
   const mkt=byId(G.market);
   if(mkt&&HE.length){
-    const R=Math.min(520,100+pop*1.1);
+    const cv=byId(G.civic),R=[160,280,420,540,660][clamp((cv&&cv.lv)||1,1,5)-1]+Math.min(100,pop*.25); // Bauradius um den Markt hängt an der Gemeindehaus-Stufe (Philipp 18.12.), Einwohner geben noch bis +100
     const cnt=t=>blds.filter(b=>b.t===t).length,nR=cnt('R'),nC=cnt('C'),nI=cnt('I');
     const st=byId(G.station),tries=msCap()&&Math.random()>1/3?0:(pop>120?2:1)+(st&&st.lv>=2?1:0);
     for(let k=0;k<tries;k++){
