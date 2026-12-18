@@ -28,7 +28,7 @@ function frame(ts){
   if(camT>0)camT-=Math.max(dt,.001);
   if(!paused)finishSites();
   if(A&&A.setTime)try{A.setTime(DAYC.h())}catch(e){}
-  if(!paused&&life)try{life.step(dt*(fast?3:1));lampsTick();einTick(dt*(fast?3:1));window.ANIM&&ANIM.fx&&ANIM.fx.step(dt*(fast?3:1))}catch(e){console.warn('life',e);life=null}
+  if(!paused&&life)try{life.step(dt*(fast?3:1));lampsTick();einTick(dt*(fast?3:1));fpTick(dt*(fast?3:1));window.ANIM&&ANIM.fx&&ANIM.fx.step(dt*(fast?3:1))}catch(e){console.warn('life',e);life=null}
   if(!paused){
     for(let s=0;s<(fast?3:1);s++){
       now+=dt;
