@@ -4,8 +4,12 @@
 function perron(g,x,y,w,h,a,edgeTop,edgeBot){shadowRect(g,x,y,w,h,a,2.5,1);g.fillStyle='#b9b6ae';g.fillRect(x,y,w,h);
   g.fillStyle='rgba(255,255,255,.18)';g.fillRect(x,y,w,1);g.fillStyle='#e8c240';if(edgeTop)g.fillRect(x,y,w,1.1);if(edgeBot)g.fillRect(x,y+h-1.1,w,1.1);
   g.strokeStyle='rgba(0,0,0,.08)';g.lineWidth=.5;for(let k=x+8;k<x+w;k+=8){g.beginPath();g.moveTo(k,y);g.lineTo(k,y+h);g.stroke()}}
-function sideTrack(g,x0,x1,y){g.fillStyle=darken(PAL.ballast,.12);g.fillRect(x0,y-6.8,x1-x0,13.6);g.fillStyle=PAL.ballast;g.fillRect(x0,y-6.3,x1-x0,12.6);trackTop(g,[[x0,y],[x1,y]]);
-  for(const x of[x0+1,x1-3]){g.fillStyle='#6d6a66';g.fillRect(x,y-5,2.2,10);g.fillStyle='#c8553d';g.fillRect(x,y-5,2.2,1.6);g.fillRect(x,y+3.4,2.2,1.6)}}
+function sideTrack(g,x0,x1,y){g.fillStyle=darken(PAL.ballast,.12);g.fillRect(x0,y-6.8,x1-x0,13.6);g.fillStyle=PAL.ballast;g.fillRect(x0,y-6.3,x1-x0,12.6);trackTop(g,[[x0,y],[x1,y]])}
+// Weiche: S-Kurve von (x0,y0) nach (x1,y1), Anfang und Ende laufen waagrecht; am Abzweig ein Weichenantrieb
+function link(g,x0,y0,x1,y1){const P=[];for(let k=0;k<=16;k++){const t=k/16;P.push([x0+(x1-x0)*t,y0+(y1-y0)*(3*t*t-2*t*t*t)])}
+  g.save();g.lineJoin='round';g.lineCap='butt';polyline(g,P);g.strokeStyle=darken(PAL.ballast,.12);g.lineWidth=13.6;g.stroke();polyline(g,P);g.strokeStyle=PAL.ballast;g.lineWidth=12.6;g.stroke();g.restore();
+  trackTop(g,P);const sx=x0<x1?1:-1;box(g,x0+sx*3-1,y0+(y1>y0?7:-8),2.4,2,'#3d74c8',0,1)}
+function sideLinks(g,x,ys,yt,len){for(const sg of[-1,1])link(g,sg*x,ys,sg*(x+len),yt)}
 function roofOn(g,x,y,w,h,a,col='#8d9196'){gable(g,x,y,w,h,col,a,'x',2.5);g.fillStyle='rgba(60,60,60,.5)';for(let k=x+4;k<x+w;k+=14){g.fillRect(k-.5,y+h,1.2,1.2);g.fillRect(k-.5,y-1.2,1.2,1.2)}}
 function stairs(g,x,y,w,h){g.fillStyle='#4a4f55';g.fillRect(x,y,w,h);g.strokeStyle='#9aa0a6';g.lineWidth=.5;for(let k=y+1.2;k<y+h;k+=1.6){g.beginPath();g.moveTo(x,k);g.lineTo(x+w,k);g.stroke()}g.strokeStyle='#c8553d';g.lineWidth=.8;g.strokeRect(x-.4,y-.4,w+.8,h+.8)}
 function forecourt(g,x,y,w,h){g.fillStyle='#d3c9b4';rr(g,x,y,w,h,3);g.fill();stitch(g,x+1.5,y+1.5,w-3,h-3,2)}
@@ -25,7 +29,7 @@ Object.assign(VAR,{
    gable(g,-30,-26,60,15,'#7a5a4a',a,'x',4);clock(g,0,-18.5,a);for(const x of[-20,20])dormer(g,x,-21,'#7a5a4a',a);
    stCar(g,-34,-6,'#e8c240',a);stCar(g,-30,-6,'#efeae0',a);stCar(g,32,-6,'#3d74c8',a);
    perron(g,-38,-2,76,9,a,false,true);roofOn(g,-30,0,60,5.5,a);
-   sideTrack(g,-42,42,13.5);
+   sideTrack(g,-42,42,13.5);sideLinks(g,42,13.5,36,32);
    perron(g,-38,20,76,8,a,true,true);roofOn(g,-30,22,60,4.5,a);
    stairs(g,-16,0,5,5);stairs(g,16,0,5,5);stairs(g,-16,22,5,4.5);stairs(g,16,22,5,4.5);underline(g,-13.5,5,22);underline(g,18.5,5,22);
    bench(g,-4,5,a);bench(g,6,24,a);person(g,'#c8553d',-24,3);person(g,'#3a3f44',24,25)}})],
@@ -33,9 +37,9 @@ Object.assign(VAR,{
    barrel(g,-46,-37,92,20,'#9fc4d8',a,true,6);hip(g,-14,-38,28,17,'#6b7a86',a,5);hip(g,-6,-41,12,12,'#4f9c8f',a,0);clock(g,0,-31,a);for(const x of[-34,-24,24,34])dormer(g,x,-30,'#6b7a86',a);
    for(const x of[-44,-38,38,44])stCar(g,x,-13,x<0?'#e8c240':'#efeae0',a);
    perron(g,-50,-10,100,8,a,false,true);roofOn(g,-42,-8,84,4.5,a);
-   sideTrack(g,-54,54,3);
+   sideTrack(g,-46,46,3);sideLinks(g,46,3,26,16);
    perron(g,-50,10.5,100,9,a,true,true);roofOn(g,-42,12,84,5.5,a);
-   sideTrack(g,-54,54,26);
+   sideTrack(g,-62,62,26);sideLinks(g,62,26,48,30);
    perron(g,-50,33,100,6.5,a,true,true);roofOn(g,-42,34,84,3.5,a);
    for(const x of[-30,0,30]){stairs(g,x-2.5,-8,5,4.5);stairs(g,x-2.5,12,5,5);stairs(g,x-2.5,34,5,3.5);underline(g,x,-3.5,12);underline(g,x,17,34)}
    bench(g,-14,-5,a);bench(g,14,-5,a);person(g,'#c8553d',-40,-6);person(g,'#3a3f44',40,15);person(g,'#3d6a8a',12,16)}})],
