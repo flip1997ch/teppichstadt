@@ -59,6 +59,17 @@ Object.assign(VAR,{
    barrel(g,26,-32,26,17,'#a9b0b5',a,false,5);g.fillStyle='#5a5f64';g.fillRect(29,-16,20,2);
    g.save();g.translate(-6,-22);plane(g,'small',{col:'#c8553d',a,lights:false});g.restore();g.save();g.translate(14,-20);g.scale(.9,.9);plane(g,'small',{col:'#e8c240',a,lights:false});g.restore();
    g.save();g.translate(0,16);runway(g,164,22,{grass:true});g.restore()}})],
+ FP2:[r=>({w:240,h:124,chim:[],draw:(g,a)=>{ // Flughafen: Terminal, Tower, Hangar und Vorfeld vorne (-y), gepflasterte Piste y=+42 (220 lang)
+   g.fillStyle=lighten(PAL.grass,.05);rr(g,-120,-62,240,124,6);g.fill();stitch(g,-118,-60,236,120,5);
+   g.fillStyle='#b9b6ae';rr(g,-112,-58,224,64,3);g.fill();g.fillStyle='#aaa79f';g.fillRect(-112,8,224,5);
+   tower(g,-48,-56,96,18,'#c7c2b8',a,6);g.fillStyle='#a9cde3';g.fillRect(-44,-40,88,3);
+   shadowCirc(g,66,-48,7,a,16);circ(g,66,-48,7,'#d6d9dc');g.strokeStyle='#5e8fb0';g.lineWidth=2.6;g.beginPath();g.arc(66,-48,5.4,0,7);g.stroke();circ(g,66,-48,3,'#b9bec2');circ(g,66,-48,1,'#d8453a');
+   barrel(g,-108,-52,46,30,'#a9b0b5',a,false,6);g.fillStyle='#5a5f64';g.fillRect(-104,-23,38,2);
+   g.save();g.translate(-22,-18);g.rotate(-Math.PI/2);plane(g,'jet',{col:'#3d74c8',a:a-Math.PI/2,lights:false});g.restore();
+   g.save();g.translate(22,-18);g.rotate(-Math.PI/2);plane(g,'jet',{col:'#e0a63a',a:a-Math.PI/2,lights:false});g.restore();
+   g.save();g.translate(78,-16);g.scale(.9,.9);plane(g,'prop',{col:'#c8553d',a,lights:false});g.restore();
+   g.fillStyle='#e8c240';g.fillRect(-112,13,224,1);
+   g.save();g.translate(0,42);runway(g,220,24,{});g.restore()}})],
  HP1:[r=>({w:32,h:32,chim:[],draw:(g,a)=>{g.fillStyle='#b9b6ae';rr(g,-16,-16,32,32,4);g.fill();helipad(g,13);windsock(g,12,-12)}})],
 });
 ONE.add('HP');ONE.add('FP');

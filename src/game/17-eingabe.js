@@ -24,7 +24,7 @@ function tipText(x,y){
     if(b.t==='D')s+=b.acc?'<br>Schiffe holen hier die Ernte ab.':'<br>Zieh einen Weg bis nah an die Anlegestelle.';
     if(b.t==='M')s+='<br>Das Herz des Dorfes. Rundherum wachsen Häuser.';
     if(b.t==='S')s+='<br>Hier kommen Züge an. Werkstätten liefern hierher.';
-    if(b.t==='FP')s+='<br>Kleine Flugzeuge starten und landen. Die Leute schauen gern zu.';else if(b.t==='Z')s+='<br>Giraffen, Elefanten, Löwen und Pinguine. Die Leute fahren gern hierher.';else if('KEAGTP'.includes(b.t))s+='<br>Gehört zum Ortskern. Die Leute fahren gern hierher.';
+    if(b.t==='FP')s+=`<br>${b.lv>=2?'Jets und kleine Flugzeuge':'Kleine Flugzeuge'} starten und landen. Die Leute schauen gern zu.`;else if(b.t==='Z')s+='<br>Giraffen, Elefanten, Löwen und Pinguine. Die Leute fahren gern hierher.';else if('KEAGTP'.includes(b.t))s+='<br>Gehört zum Ortskern. Die Leute fahren gern hierher.';
     if(b.t==='B')s+=` · ${[0,10,25,60][b.lv]} Arbeitsplätze`;
     if('RCIBX'.includes(b.t)&&b.acc){const e=EM.get(b.acc.e);if(e&&b.lv<3&&b.lv>=e.lv)s+=`<br>Wächst weiter, sobald davor eine ${NAMES[b.lv+1]} liegt.`;else if(b.t==='R'&&b.lv===3&&G.station&&e.lv<3)s+='<br>An einer Hauptstrasse im Zentrum wird daraus ein Stadthaus.';else if(b.g<.4)s+='<br>Viel Stau in der Nähe, wächst langsamer.'}
     if(tool===0)s+='RCIBX'.includes(b.t)?(MOB?'<br>Antippen zum Abreissen.':'<br>Klicken zum Abreissen.'):'<br>Kann nicht abgerissen werden.';
