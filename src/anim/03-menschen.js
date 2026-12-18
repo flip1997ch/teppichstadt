@@ -2,7 +2,7 @@
  *
  *  const crowd = life.add(ANIM.crowd({wege:[{path,seite}], baenke:[{x,y,a}], plaetze:[{x,y,r,kinder?,innen?}], n:30}));
  *  Zeichnung: ART.human(g,{age,look,pose,t,aid,a,speed}) aus dem Visuals-Thread; Hilfsmittel cane, rollator, wheelchair, stroller.
- *  crowd.detail = zoom >= 1.4      // bei kleinem Zoom nur Punkte zeichnen (billig)
+ *  crowd.detail = true             // immer gestaltete Figuren (bei kleinem Zoom lite + crowd.k grösser)
  *  crowd.setWege(wege)            // nach Strassenänderung: Wege tauschen, Leute laufen weiter
  *  ANIM.crowd({..., frei:(x,y)=>bool})  // false in Gebäuden und auf der Fahrbahn ausser an Knoten.
  *                                 // Wege zu Bänken/Plätzen gehen dann über Ankerpunkte, nie Luftlinie durch Häuser/über die Strasse.
@@ -233,6 +233,7 @@ A.crowd=({wege=[],baenke=[],plaetze=[],n=24,hunde=.18,frei=null})=>{
           g.strokeStyle='rgba(60,45,35,.75)';g.lineWidth=.3;g.beginPath();g.moveTo(hx,hy);g.quadraticCurveTo((hx+d.x)/2+1,(hy+d.y)/2+1.5,d.x,d.y);g.stroke();
           g.save();g.translate(d.x,d.y);g.rotate(d.a);g.scale(.6,.6);ART.animal(g,'dog',{a:d.a,t:d.t,walk:d.sniff<=0&&p.moving});g.restore()}
         g.translate(p.x,p.y-(p.hop*1.2));g.rotate(p.a+(p.st==='sit'?(p.lookA||0):0)+(p.st==='chat'&&p.talk<.2?Math.sin(p.t*.7)*.1:0));
+        if(this.k>1)g.scale(this.k,this.k);
         if(p.hop)g.scale(1+p.hop*.1,1+p.hop*.1);
         const pose={a:p.a,step:p.ph,swing:p.moving?(p.age==='senior'?.6:1):0,hop:p.hop,wave:p.wave>0?Math.min(1,p.wave):0,talk:p.talk,sit:p.st==='sit',lean:p.aid==='cane'||p.aid==='rollator'?1:0,t:p.t,lite:this.lite};
         if(ART.human&&ART.humanSpec)ART.human(g,p.sp,pose);
