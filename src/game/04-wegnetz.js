@@ -177,7 +177,8 @@ function calcNet(){
   for(const n of nodes){if(compOf.has(n.id))continue;const s=[n.id];compOf.set(n.id,id);
     while(s.length){const u=s.pop();for(const e of adj.get(u)){const v=e.a===u?e.b:e.a;if(!compOf.has(v)){compOf.set(v,id);s.push(v)}}}id++}
   for(const b of blds){
-    const reach=b.t==='F'?58:b.t==='D'?52:'MSKEAGTPSAHF'.includes(b.t)&&b.t!=='H'?bigReach(b):rad(b)+18+(b.back||0);
+    const reach=b.t==='F'?58:b.t==='D'?52:'MSKEAGTPSAHF'.includes(b.t)&&b.t!=='H'?bigReach(b):rad(b)+18+(b.back||0)+SWGAP-2; // +SWGAP-2: an Strassen ab Stufe 2 liegt das Haus wegen des Gehwegs weiter weg; sonst fand die Baustelle keinen Anschluss und verschwand nach 30 s
+    
     const q=nearEdge(b.x,b.y,reach);
     if(q){const p=at(q.e.pts,q.e.cum,q.s);b.acc={e:q.e.id,s:q.s,x:p[0],y:p[1]};
       if('RCI'.includes(b.t)&&!b.fixedA)b.a=Math.atan2(p[1]-b.y,p[0]-b.x)}else b.acc=null;
