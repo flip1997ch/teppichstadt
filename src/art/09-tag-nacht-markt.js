@@ -121,6 +121,7 @@ function farmDraw(g,o,V,a){const U=new Set(o.ups||[]),t=o.t||0,r=rng((o.seed||1)
   side(()=>{
   if(U.has('stall')){g.fillStyle=lighten(PAL.grass,.06);rr(g,2,20,46,19,3);g.fill();paddock(g,2,20,46,19,a);
     for(let i=0;i<3;i++){g.save();const cx=10+i*13+Math.sin(t*.3+i)*2,cy=27+(i%2)*6;g.translate(cx,cy);g.rotate(.4+i*1.7+Math.sin(t*.2+i)*.3);animal(g,'cow',{seed:i+3,t:t*.2,a:a+.4+i*1.7});g.restore()}
+    for(let i=0;i<2;i++){g.save();g.translate(36+i*6+Math.sin(t*.25+i)*1.5,24+i*8);g.rotate(2.2+i*2.4);g.scale(.8,.8);animal(g,'sheep',{seed:i+11,t:t*.2,a:a+2.2+i*2.4});g.restore()}
     // Stall: langes Gebäude mit Lichtfirst und Lüftern
     gable(g,4,4,40,13,roof,a,'x',3.5);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(6,10,36,1);for(const x of[12,24,36])box(g,x-1.6,8.6,3.2,3.2,'#c4c9cb',a,1);
     g.fillStyle='#8a5a3a';g.fillRect(44,7,1.4,7);dung(g,36,-4,a)}
@@ -137,7 +138,10 @@ function farmDraw(g,o,V,a){const U=new Set(o.ups||[]),t=o.t||0,r=rng((o.seed||1)
   if(U.has('scheune')){const bx=4,by=-36,bw=28,bh=24;gable(g,bx,by,bw,bh,BARNS[V.barn],a,'y',5);
     g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=.6;for(let y=by+3;y<by+bh;y+=3){g.beginPath();g.moveTo(bx+1,y);g.lineTo(bx+bw-1,y);g.stroke()}
     g.fillStyle='#f2efe6';g.fillRect(bx+bw/2-.6,by,1.2,bh);box(g,bx+bw/2-3.5,by+bh-6,7,6,'#6e3e24',a,0);g.strokeStyle='#f2efe6';g.lineWidth=.6;g.strokeRect(bx+bw/2-3.5,by+bh-6,7,6);g.beginPath();g.moveTo(bx+bw/2-3.5,by+bh-6);g.lineTo(bx+bw/2+3.5,by+bh);g.moveTo(bx+bw/2+3.5,by+bh-6);g.lineTo(bx+bw/2-3.5,by+bh);g.stroke();
-    g.fillStyle='#e2c46e';g.fillRect(bx+bw/2-2,by+2,4,3);bales(g,bx+bw+3,by+bh-2,3,a);wrapBales(g,bx+bw+1,by+bh+5,2,a)}
+    g.fillStyle='#e2c46e';g.fillRect(bx+bw/2-2,by+2,4,3);bales(g,bx+bw+3,by+bh-2,3,a);wrapBales(g,bx+bw+1,by+bh+5,2,a)
+    // Auslauf neben der Scheune: Schweine und Ziege
+    g.fillStyle=lighten(PAL.grass,.04);rr(g,28,-8,20,22,3);g.fill();paddock(g,28,-8,20,22,a);
+    g.save();g.translate(36+Math.sin(t*.4)*1.5,-1);g.rotate(.7);animal(g,'pig',{seed:5,t:t*.2,a:a+.7});g.restore();g.save();g.translate(41,7+Math.sin(t*.3)*1.2);g.rotate(-2.2);animal(g,'pig',{seed:6,t:t*.2,a:a-2.2});g.restore();g.save();g.translate(33,10);g.rotate(1.9);g.scale(.85,.85);animal(g,'goat',{seed:7,t:t*.2,a:a+1.9});g.restore()}
   else{// kleiner Schopf mit Holzstapel
     gable(g,8,-30,12,10,SHEDS[V.shed],a,'x',3);box(g,22,-28,6,7,'#9a6a3e',a,1.5);g.fillStyle='#e0c08a';for(let i=0;i<3;i++)circ(g,25,-26.5+i*2.2,.7,'#e0c08a')}
   // Silos: zwei Zylinder mit Kuppel, Leiter, Förderband zur Scheune
@@ -153,11 +157,11 @@ function farmDraw(g,o,V,a){const U=new Set(o.ups||[]),t=o.t||0,r=rng((o.seed||1)
   g.fillStyle='#e8c240';for(let i=0;i<5;i++)circ(g,-32+i*4,hb+3.5,.9,['#e8c240','#d8453a','#f6b6c8','#ffffff','#8a6aa8'][i]);
   coop(g,-46,-24,a);for(let i=0;i<3;i++){g.save();g.translate(-42+i*3.5+Math.sin(t*1.3+i)*1.2,-12+(i%2)*2);g.rotate(i*2+Math.sin(t+i));animal(g,'chicken',{seed:i+1,t,a:a+i*2});g.restore()}
   side(()=>{
-  if(!U.has('maschinen')){g.save();g.translate(-36,0);g.rotate(Math.PI*.9);vehicle(g,'tractor',{a:a+Math.PI*.9,trailer:false,col:'#c94a35'});g.restore()}
+  if(!U.has('maschinen')){g.save();g.translate(8,-3);g.rotate(Math.PI*.9);vehicle(g,'tractor',{a:a+Math.PI*.9,trailer:false,col:'#c94a35'});g.restore()}
   if(!U.has('garten')){beds(g,-46,12,12,8,r)}});
   // Hofladen vorne an der Strasse
   if(U.has('hofladen')){const lx=-26,ly=-40;gable(g,lx-12,ly-1,12,7,'#c8553d',a,'x',2.5);awning(g,lx-12,ly-3.2,12,2.4,SCOL[V.awn],a);
-    for(let i=0;i<4;i++)circ(g,lx-10.5+i*3,ly-4.3,.9,GOODS[i]);cart(g,lx+2,ly,'#e0a63a',a);sign(g,lx-15,ly+3,'#f6e7c8',a,(x,y)=>{circ(g,x,y,1.2,'#d8453a')})}
+    for(let i=0;i<4;i++)circ(g,lx-10.5+i*3,ly-4.3,.9,GOODS[i]);cart(g,lx+2,ly,'#e0a63a',a);for(let i=0;i<2;i++){g.save();g.translate(-10+i*5+Math.sin(t*.9+i)*1,-37.5+i*.8);g.rotate(1.2+i*2.5);g.scale(.8,.8);animal(g,'goose',{seed:i+8,t,a:a+1.2+i*2.5});g.restore()}sign(g,lx-15,ly+3,'#f6e7c8',a,(x,y)=>{circ(g,x,y,1.2,'#d8453a')})}
   if(U.has('windrad')){g.save();g.translate(WX-2,WY-2);g.rotate(t*1.4);for(let k=0;k<3;k++){g.rotate(2.094);g.fillStyle=PAL.shadow;g.beginPath();g.ellipse(9+3,3,9,1.3,0,0,7);g.fill();g.fillStyle='#f4f4f0';g.beginPath();g.ellipse(9,0,9,1.2,0,0,7);g.fill();g.fillStyle='#c8553d';g.fillRect(16.5,-.9,1.5,1.8)}circ(g,0,0,1.4,'#dcdcd6');g.restore()}
   // Briefkasten und Zaun an der Strasse
   box(g,6,-39.5,2.4,1.8,'#d8302a',a,1)}

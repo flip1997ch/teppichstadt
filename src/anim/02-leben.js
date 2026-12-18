@@ -55,6 +55,30 @@ A.flock=({W,H,n=6})=>{
   };
   return e;
 };
+/* Wildtiere: Reh (Morgen/Abend) und Hase (tagsüber) zeigen sich am Waldrand, äsen kurz und verschwinden wieder.
+ * ANIM.wild({spots:()=>[{x,y}],frei:(x,y)=>bool,stunde:()=>0..24}) */
+A.wild=({spots,frei,stunde})=>{
+  const e={layer:'ground',kind:'wild',wait:rnd(25,60),on:false,t:0,x:0,y:0,a:0,ph:'',pt:0,tx:0,ty:0,ox:0,oy:0,k:'deer',moving:false,fade:0,
+    start(){const h=stunde?stunde():12;if(h<5||h>=22)return false;const S=spots();if(!S||!S.length)return false;
+      for(let i=0;i<10;i++){const p=pick(S),w=rnd(0,6.28),d=rnd(26,46),x=p.x+Math.cos(w)*d,y=p.y+Math.sin(w)*d;
+        if(frei&&!frei(x,y))continue;
+        const dd=(h>=5&&h<10)||(h>=17&&h<22);this.k=dd&&Math.random()<.65?'deer':'rabbit';
+        this.x=x;this.y=y;this.ox=p.x;this.oy=p.y;this.a=w+Math.PI;this.on=true;this.ph='graze';this.pt=rnd(14,30);this.moving=false;this.fade=0;this.t=0;this.tx=x;this.ty=y;return true}
+      return false},
+    step(dt){
+      if(!this.on){this.wait-=dt;if(this.wait<=0){this.wait=this.start()?0:rnd(8,20)}return}
+      this.t+=dt;this.fade=Math.min(1,this.fade+dt*.8);this.pt-=dt;
+      const v=this.k==='deer'?9:15;
+      if(this.ph==='graze'){
+        if(this.moving){const dx=this.tx-this.x,dy=this.ty-this.y,d=Math.hypot(dx,dy);if(d<2)this.moving=false;else{this.a=Math.atan2(dy,dx);this.x+=dx/d*v*.6*dt;this.y+=dy/d*v*.6*dt}}
+        else if(Math.random()<dt*.35){const w=rnd(0,6.28),d=rnd(6,14),x=this.x+Math.cos(w)*d,y=this.y+Math.sin(w)*d;if(!frei||frei(x,y)){this.tx=x;this.ty=y;this.moving=true}}
+        if(this.pt<=0){this.ph='leave'}}
+      else{const dx=this.ox-this.x,dy=this.oy-this.y,d=Math.hypot(dx,dy);this.moving=true;
+        if(d<4){this.on=false;this.wait=rnd(60,150);return}this.a=Math.atan2(dy,dx);this.x+=dx/d*v*dt;this.y+=dy/d*v*dt}},
+    draw(g){if(!this.on||!ART.animal)return;g.save();g.globalAlpha=this.fade;g.translate(this.x,this.y);g.rotate(this.a);ART.animal(g,this.k,{a:this.a,t:this.t,walk:this.moving,seed:3});g.restore()}
+  };
+  return e;
+};
 function bird(g,x,y,a,f,col){g.save();g.translate(x,y);g.rotate(a);g.strokeStyle=col;g.lineWidth=1.3;g.lineCap='round';
   const s=4+f*1.2;g.beginPath();g.moveTo(-1.5,-s);g.quadraticCurveTo(0,-1,1.5,0);g.quadraticCurveTo(0,1,-1.5,s);g.stroke();g.restore()}
 
