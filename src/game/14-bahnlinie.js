@@ -38,7 +38,7 @@ function stationFit(rs,side,lv){const p=at(rails.pts,rails.cum,rs),nx=-p[3]*side
   const off=10+d/2,x=p[0]+nx*off,y=p[1]+ny*off,a=Math.atan2(ny,nx);return{x,y,a,w,d,rs,side,box:{x,y,w,d,rot:a+Math.PI/2}}}
 function stationOk(f,self){const B=f.box,cs=corners(B),c=Math.cos(B.rot),s=Math.sin(B.rot);
   for(const [u,v] of[[0,-1],[0,1],[-1,0],[1,0]])cs.push([B.x+u*B.w/2*c-v*B.d/2*s,B.y+u*B.w/2*s+v*B.d/2*c]);
-  for(const [px,py] of cs){if(px<8||py<8||px>WW-8||py>HH-8||isWater(px,py,2)||isRock(px,py,3))return false;if(nearestOn(rails.pts,rails.cum,px,py).d<7)return false}
+  for(const [px,py] of cs){if(px<8||py<8||px>WW-8||py>HH-8||isWater(px,py,14)||isRock(px,py,6))return false;if(nearestOn(rails.pts,rails.cum,px,py).d<7)return false}
   for(const e of edges){const lim=HW[e.lv]+1;for(const [px,py] of cs)if(nearestOn(e.pts,e.cum,px,py).d<lim)return false}
   let n=0;for(const b of blds){if(b===self)continue;if(hyp(b.x-B.x,b.y-B.y)>rad(b)+hyp(B.w,B.d)/2)continue;if(!boxHit(B,boxOf(b),1))continue;if('RCIB'.includes(b.t)&&!b.sub&&!b.cons)n++;else return false}
   return n<=6}
@@ -50,7 +50,7 @@ function stationSpot(second){
     if(!second){if(dm<110)continue;sc=-dm-(dm>480?2000:0)}
     else{if(!st||hyp(f.x-st.x,f.y-st.y)<480)continue;let n=0;for(const h of hs)if(hyp(h.x-f.x,h.y-f.y)<220)n++;if(n<6)continue;sc=n*20-dm*.1}
     if(best&&sc<=best.sc)continue;if(!stationOk(f,null))continue;
-    if(!second&&!stationOk(stationFit(rs,side,3),null))sc-=250;
+    if(!second&&!stationOk(stationFit(rs,side,3),null))sc-=5000;
     if(!best||sc>best.sc)best={...f,sc}}
   return best}
 /* Reserveflächen: künftiger Stadtplatz und Bahnhof */

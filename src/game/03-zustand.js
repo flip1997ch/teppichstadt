@@ -36,7 +36,7 @@ function genWater(){
   else if(kind===2){const c=ri(2);a=c?edgePt(0,rnd(.05,.3)):edgePt(0,rnd(.7,.95));b=c?edgePt(2,rnd(.7,.95)):edgePt(2,rnd(.05,.3))}
   else{const s0=ri(4),s1=(s0+(RNG()<.5?1:3))%4;a=edgePt(s0,s0%2?rnd(.25,.45):rnd(.2,.4));b=edgePt(s1,s1%2?rnd(.55,.75):rnd(.6,.8))}
   if(RNG()<.5)[a,b]=[b,a];
-  let main=genRiver(a,b,rnd(45,80),W);for(let tr=0;tr<12;tr++){const mr0=mkRiv(main.pts,W);if(nearestOn(mr0,mr0.cum,WW/2,HH/2).d<300*Math.sqrt(WW*HH/(1280*832)))break;const s0=ri(4),s1=(s0+2)%4;main=genRiver(edgePt(s0,rnd(.25,.75)),edgePt(s1,rnd(.25,.75)),rnd(45,80),W)}
+  let main=genRiver(a,b,rnd(45,80),W);for(let tr=0;tr<12;tr++){const mr0=mkRiv(main.pts,W);if(nearestOn(mr0,mr0.cum,WW/2,HH/2).d<200*Math.sqrt(WW*HH/(1280*832)))break;const s0=ri(4),s1=(s0+2)%4;main=genRiver(edgePt(s0,rnd(.25,.75)),edgePt(s1,rnd(.25,.75)),rnd(45,80),W)}
   const R=[main],L=[];
   const mr=mkRiv(main.pts,W),at2=t=>{const i=Math.round(t*(main.pts.length-1));return main.pts[i]};
   // Gabelung: Seitenarm mündet in den Hauptfluss
@@ -66,11 +66,13 @@ function newMap(seed,size){
   genWater();buildWater();genRelief();
   // Anlegestelle am Hauptfluss, nicht im See, mit Land dahinter
   let dock=null;
-  for(let tr=0;tr<600&&!dock;tr++){const t=tr<300?rnd(.3,.7):rnd(.12,.88),s=t*river.cum[river.cum.length-1],p=at(river,river.cum,s);
+  // Start zentral: unter allen gültigen Stellen die nächste zur Kartenmitte nehmen
+  for(let tr=0;tr<400;tr++){const t=rnd(.08,.92),s=t*river.cum[river.cum.length-1],p=at(river,river.cum,s);
     if(p[0]<80||p[1]<80||p[0]>WW-80||p[1]>HH-80)continue;
     if(lakes.some(l=>hyp(l.x-p[0],l.y-p[1])<l.rx+70))continue;
     for(const sd of RNG()<.5?[1,-1]:[-1,1]){const o=river.w/2+18,x=p[0]-p[3]*o*sd,y=p[1]+p[2]*o*sd,bx=p[0]-p[3]*(o+160)*sd,by=p[1]+p[2]*(o+160)*sd;
-      if(bx<60||by<60||bx>WW-60||by>HH-60||isWater(x,y,8)||isWater(bx,by,30)||isRock(x,y,30))continue;dock={x,y,a:Math.atan2(p[3]*sd,-p[2]*sd)*0+Math.atan2(y-p[1],x-p[0])};break}}
+      if(bx<60||by<60||bx>WW-60||by>HH-60||isWater(x,y,8)||isWater(bx,by,30)||isRock(x,y,30))continue;
+      const dc=hyp(x-WW/2,y-HH/2);if(!dock||dc<dock.dc)dock={x,y,dc,a:Math.atan2(y-p[1],x-p[0])};break}}
   if(!dock){const Lr=river.cum[river.cum.length-1];for(let k=0;k<=40&&!dock;k++){const p=at(river,river.cum,Lr*(.1+.8*((k*.618)%1)));
       if(p[0]<60||p[1]<60||p[0]>WW-60||p[1]>HH-60)continue;for(const sd of[1,-1]){const o=river.w/2+18,x=p[0]-p[3]*o*sd,y=p[1]+p[2]*o*sd;if(!isWater(x,y,8)){dock={x,y,a:Math.atan2(y-p[1],x-p[0])};break}}}}
   if(!dock){lakes.length=0;G.lakes=[];const p=at(river,river.cum,river.cum[river.cum.length-1]/2);dock={x:p[0]-p[3]*(river.w/2+18),y:p[1]+p[2]*(river.w/2+18)};dock.a=Math.atan2(dock.y-p[1],dock.x-p[0])}
