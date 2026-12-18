@@ -32,7 +32,7 @@ function frame(ts){
   if(!paused){
     for(let s=0;s<(fast?3:1);s++){
       now+=dt;
-      for(const b of blds){const r=rate(b);if(r){b.rt+=r*dt;if(b.rt>=1){b.rt-=1;spawnFrom(b)}}}
+      const nact=nightAct();for(const b of blds){let r=rate(b);if(r&&(b.t==='R'||b.t==='X'))r*=nact;if(r){b.rt+=r*dt;if(b.rt>=1){b.rt-=1;spawnFrom(b)}}}
       stepCars(dt);
       if(G.civic)taxStep(dt);hofAutoTick(dt);hfAutoTick(dt);
       stepLife(dt);

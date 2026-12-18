@@ -4,6 +4,12 @@ const DAYC=(()=>{const LEN=16*60;let ov=null;try{const q=new URLSearchParams(loc
   const real=()=>{const f=((Date.now()/1000)%LEN)/LEN;return f<.75?6+f/.75*14:(20+(f-.75)/.25*10)%24};
   return{h:()=>ov!==null?ov:real(),skip(){ov=((ov!==null?ov:real())+3)%24;return ov},clear(){ov=null}}})();
 window.DAYC=DAYC;
+/* Verkehrsfaktor nach Uhrzeit: 1 am Tag, 20-22 Uhr sinkend, bis 5 Uhr tief (.2), 5-7 Uhr wieder auf 1. Betrifft nur Autos/Busse, Personenzüge, Flugzeuge (nicht Lieferungen, Steuern, Offline-Wachstum) */
+const NIGHT_MIN=.2;
+function nightAct(){const h=DAYC.h(),sm=t=>t*t*(3-2*t);let k;
+  if(h>=22||h<5)k=1;else if(h>=20)k=sm((h-20)/2);else if(h>=5&&h<7)k=1-sm((h-5)/2);else k=0;
+  return 1-k*(1-NIGHT_MIN)}
+const isDeepNight=()=>{const h=DAYC.h();return h>=22||h<5};
 let lampE=null,lampSig='';
 function lampsTick(){if(!life||!window.ANIM||!ANIM.lamps||!ANIM.path)return;let lk=0;for(const e of edges)lk+=e.lv*(e.id%997+1);const lsg=lastSig+'|'+lk;if(lampSig===lsg&&lampE)return;lampSig=lsg; // Ausbau ändert Breite: Laternen neu setzen
   if(lampE){const i=life.ents.indexOf(lampE);if(i>=0)life.ents.splice(i,1);lampE=null}

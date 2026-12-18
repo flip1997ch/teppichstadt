@@ -20,5 +20,6 @@ function fpTick(dt){
   if(!life||fpE&&!life.ents.includes(fpE)&&(fpE=null,fpWait=rnd(40,70)))return;
   if(fpE)return;
   const b=blds.find(o=>o.t==='FP'&&!o.cons);if(!b)return;
+  if(isDeepNight())return; // nachts keine Starts/Landungen
   fpWait-=dt;if(fpWait>0)return;
   try{fpE=fpPlane(b,Math.random()<.5?1:-1);life.add(fpE)}catch(e){fpE=null;fpWait=60}}
