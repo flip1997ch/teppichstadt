@@ -56,7 +56,7 @@ function fieldsFix(pred,extra){let gone=false;
   for(const f of fields.slice()){if(!pred(f))continue;const r0=(f.rad||Math.max(f.w,f.h)/2)+12,x0=f.x,y0=f.y;
     if(!growField(f,extra)){fields=fields.filter(o=>o!==f);gone=true}
     markR(x0,y0,r0);markR(f.x,f.y,(f.rad||0)+12)}
-  if(gone)cows=cows.filter(c=>fields.includes(c.fl))}
+  if(gone){cows=cows.filter(c=>fields.includes(c.fl));for(const b of blds)if(b.t==='F')hofWeide(b)}}
 /* Feld nahe an einer Linie (Strasse/Gleis, Halbbreite m) */
 function fieldNear(f,pts,cum,m){const r=f.rad||Math.max(f.w,f.h)/2;if(nearestOn(pts,cum,f.x,f.y).d>r+m)return false;
   return f.poly?(nearestOn(pts,cum,f.x,f.y).d<m||f.poly.some(p=>nearestOn(pts,cum,p[0],p[1]).d<m)):true}

@@ -199,7 +199,7 @@ function railClip(segs,V){const out=[];for(const q of segs){let run=null;const P
   for(let k=0;k<P.length;k++){const inn=V(P[k][0],P[k][1],60);if(inn){if(!run){run=[];if(k>0)run.push(P[k-1])}run.push(P[k])}else if(run){run.push(P[k]);if(run.length>=2)out.push({...q,pts:run});run=null}}
   if(run&&run.length>=2)out.push({...q,pts:run})}return out}
 function staticInner(g,R,V){const DBG=window.__sjDbg&&R,pc0=DBG?pcSnap():null,tt=DBG?[performance.now()]:null,mk=k=>{if(DBG){try{g.getImageData(0,0,1,1)}catch(e){}tt.push(k,performance.now())}};if(DBG)try{g.getImageData(0,0,1,1);tt[0]=performance.now()}catch(e){}
-  if(A){for(const f of fields)if(V(f.x,f.y,f.rad?f.rad+6:Math.max(f.w,f.h)*.75)){if(f.poly)A.field(g,fieldDrawPoly(f),f.c,(f.x*7|0),f.a);else A.fieldRect(g,f.x,f.y,f.w,f.h,f.a,f.c,(f.x*7|0))}} // Klammern: sonst gehörte das else zum inneren if (alte Felder wurden übermalt -> Flackern)
+  if(A){for(const f of fields)if(V(f.x,f.y,f.rad?f.rad+6:Math.max(f.w,f.h)*.75)){if(f.weide&&f.poly)A.pasture(g,fieldDrawPoly(f));else if(f.poly)A.field(g,fieldDrawPoly(f),f.c,(f.x*7|0),f.a);else A.fieldRect(g,f.x,f.y,f.w,f.h,f.a,f.c,(f.x*7|0))}} // Klammern: sonst gehörte das else zum inneren if (alte Felder wurden übermalt -> Flackern)
   else{
   for(const f of fields){if(f.poly){g.fillStyle=CROP[f.c];g.beginPath();f.poly.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.fill();continue}g.save();g.translate(f.x,f.y);g.rotate(f.a);g.fillStyle='#0001';g.fillRect(-f.w/2+2,-f.h/2+2,f.w,f.h);g.fillStyle='#b98d58';g.beginPath();g.roundRect(-f.w/2,-f.h/2,f.w,f.h,3);g.fill();
     g.fillStyle=CROP[f.c];for(let k=-f.h/2+3;k<f.h/2-2;k+=6)g.fillRect(-f.w/2+2,k,f.w-4,3);g.restore()}
