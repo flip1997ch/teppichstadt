@@ -45,7 +45,7 @@ let pan=null;
 cv.addEventListener('pointerdown',e=>{closePop();if(e.button===1||e.button===2){e.preventDefault();pan={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,id:e.pointerId};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';stroke=null;tip.style.display='none'}});
 cv.addEventListener('pointermove',e=>{if(!pan)return;const r=cv.getBoundingClientRect(),k=VW/r.width/cam.z;cam.x=pan.cx-(e.clientX-pan.x)*k;cam.y=pan.cy-(e.clientY-pan.y)*k;camMoved()});
 /* Rechtsklick ohne Ziehen auf einen Hof öffnet das Hof-Menü (Philipp 17.12.) */
-const endPan=e=>{if(pan&&e.button===2&&e.type==='pointerup'&&hyp(e.clientX-pan.x,e.clientY-pan.y)<6){const[wx,wy]=worldAt(e),fb=pickB(wx,wy);if(fb&&(fb.t==='F'||fb.t==='D'&&!fb.cons))openFarmMenu(fb,e.clientX,e.clientY)}
+const endPan=e=>{if(pan&&e.button===2&&e.type==='pointerup'&&hyp(e.clientX-pan.x,e.clientY-pan.y)<6){const[wx,wy]=worldAt(e),fb=pickB(wx,wy);if(tool===4&&fb&&(fb.t==='F'||fb.t==='D'&&!fb.cons))openFarmMenu(fb,e.clientX,e.clientY)}
   if(pan&&(e.button===1||e.button===2||e.type!=='pointerup')){pan=null;cv.style.cursor=''}};
 cv.addEventListener('pointerup',endPan);cv.addEventListener('pointercancel',endPan);
 cv.addEventListener('wheel',e=>{e.preventDefault();const [wx,wy]=worldAt(e),r=cv.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;
@@ -53,7 +53,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();const [wx,wy]=worldAt(e),r=cv
 function zoomBy(f){const cx=cam.x+VW/cam.z/2,cy=cam.y+VH/cam.z/2;cam.z=clamp(cam.z*f,zMin(),ZMAX);cam.x=cx-VW/cam.z/2;cam.y=cy-VH/cam.z/2;camMoved()}
 let lastPtr=[0,0];
 function primDown(e){lastPtr=[e.clientX,e.clientY];if(e.button!==0||pan)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}ptrC=[e.clientX,e.clientY];try{window.SND&&SND.start()}catch(_){}
-  const [x,y]=worldAt(e);if(mv&&mv.armed){mvHandle(x,y);return}if(tool===4)return;
+  const [x,y]=worldAt(e);if(mv&&mv.armed){mvHandle(x,y);return}if(tool===4){if(e.pointerType==='mouse')tInfo(e.clientX,e.clientY);return}
   if(tool===0){const n=pickNode(x,y,14);if(n&&n.k){money+=CTRL[n.k==='R'?6:7][1]/2;n.k=null;poof(n.x,n.y,0);snd('abriss');dirty=netDirty=true;save();return}demolishAt(x,y);save();return}
   if(CTRL[tool]){if(!isOpen(tool))return;placeCtrl(x,y);save();return}
   if(tool===5){if(!isOpen(5))return;if(money<3||isWater(x,y,6)||nearEdge(x,y,14)||pickB(x,y)||(rails&&nearestOn(rails.pts,rails.cum,x,y).d<16)){snd('fehler');return}money-=3;trees.push({x,y,n:1+ri(3),r:rnd(9,12)});poof(x,y,0);snd('klick');markR(x,y,32);return}
