@@ -79,6 +79,7 @@ function initLife(){life=null;szE=null;crowdE=null;crowdSig='';sleds=[];lampE=nu
   const tr=[];for(let k=0;k<trees.length;k+=Math.max(1,Math.floor(trees.length/(MOB?100:240))))tr.push([trees[k].x,trees[k].y]);
   if(ANIM.season){szE=ANIM.season({W:WW,H:HH,trees:tr});life.add(szE)}
   if(ANIM.flock)life.add(ANIM.flock({W:WW,H:HH}));
+  if(ANIM.wild)life.add(ANIM.wild({spots:()=>trees,stunde:()=>DAYC.h(),frei:(x,y)=>x>20&&y>20&&x<WW-20&&y<HH-20&&!isWater(x,y,10)&&!edges.some(e=>nearestOn(e.pts,e.cum,x,y).d<45)&&!blds.some(b=>hyp(b.x-x,b.y-y)<70)}));
   if(river&&ANIM.ducks)life.add(ANIM.ducks(river,{breite:river.w||40}));
   if(river&&ANIM.glints)life.add(ANIM.glints(river,{breite:river.w||40}));
   ANIM.setSeason&&ANIM.setSeason(SEASON.get())}catch(e){console.warn('anim',e);life=null}}
