@@ -50,6 +50,7 @@ function tipsUI(pop,lf){
     if(sw)tipOnce('wood',hf.length&&!hf.some(linked)?'Es fehlt Holz. Verbinde den Holzfäller am Waldrand.':'Es fehlt Holz. Mehr Holzfäller oder eine Sägerei helfen.',90)}}
 $('mkBuy').addEventListener('click',e=>{e.stopPropagation();mktBuy()});
 function ui(){
+  bmTick();
   const pop=popTotal(),fs=farms(),lf=fs.filter(linked).length,ep=epoch(pop,lf);
   $('sMon').textContent=fr(money);$('sPop').textContent=pop.toLocaleString('de-CH');
   hudPills(pop,lf,fs);

@@ -1,0 +1,22 @@
+/* ================= Meldungs-Übersicht: Glocke mit «Aktuell» (was gerade fehlt) und «Verlauf» (letzte Meldungen) ================= */
+const bmEl=$('bm');let bmTab='p',bmT0=-9;
+function bmProblems(){const L=[],fs=farms(),food=now-(G.short.food||-99)<6,wood=now-(G.short.wood||-99)<6;
+  if(G.market){if(food)L.push(['food','Nahrung fehlt','Neue Häuser warten. Verbinde mehr Höfe mit dem Markt.']);
+    if(wood)L.push(['wood','Holz fehlt','Mehr Holzfäller oder eine Sägerei helfen.'])}
+  const un=fs.filter(b=>!b.cons&&!linked(b)).length;if(un&&G.firstDel)L.push(['info',un===1?'Ein Hof ist nicht verbunden':un+' Höfe sind nicht verbunden','Zieh eine Strasse zum Markt oder zur Anlegestelle.']);
+  const rd=fs.filter(b=>!b.cons&&hofReady(b)&&hofUps(b).length<HOF_FIX_AB).length;if(rd)L.push(['food',rd===1?'Ernte bereit':rd+' Höfe mit Ernte bereit','Klick auf den Hof schickt den Traktor los.']);
+  const st=msSite();if(st&&!st.acc)L.push(['info','Baustelle ohne Strasse','Verbinde '+(st.cons.ms||'die Baustelle')+' mit einer Strasse, damit Bretter geliefert werden.']);
+  if(G.civic&&civic()){const cp=taxCap();if(cp>0&&(G.tax||0)>=cp*.98)L.push(['money','Gemeindehaus ist voll','Klick aufs Gemeindehaus sammelt die Steuern.']);else if((G.tax||0)>=40)L.push(['money','Steuern liegen bereit','Klick aufs Gemeindehaus sammelt sie ein.'])}
+  if(G.noLot>6)L.push(['people','Kein Platz für neue Häuser','Zeichne neue Wege beim Ort.']);
+  return L}
+function bmRow(kind,t,sub){const d=document.createElement('div');d.className='bmI';d.innerHTML='<canvas></canvas><div><b></b><small></small></div>';d.querySelector('b').textContent=t;d.querySelector('small').textContent=sub;iconInto(d.querySelector('canvas'),kind,28);return d}
+function bmRender(){const box=$('bmL');box.textContent='';
+  if(bmTab==='p'){const L=bmProblems();if(!L.length)box.innerHTML='<div class="bmE">Alles in Ordnung. Im Moment gibt es nichts zu tun.</div>';for(const[k,t,s]of L)box.appendChild(bmRow(k,t,s))}
+  else{if(!msgLog.length)box.innerHTML='<div class="bmE">Noch keine Meldungen.</div>';const hh=d=>new Date(d).toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'});
+    for(let i=msgLog.length-1;i>=0;i--){const e=msgLog[i],m=e.s.match(/^(.+?[.!:])\s+(.+)$/);box.appendChild(bmRow(toastKind(e.s),m?m[1]:e.s,hh(e.t)+(m?' · '+m[2]:'')))}}
+  for(const b of $('bmT').children)b.classList.toggle('on',b.dataset.t===bmTab)}
+function bmBadge(){const n=bmProblems().length,el=$('blN');el.hidden=!n;el.textContent=n}
+function bmTick(){if(now-bmT0<1)return;bmT0=now;bmBadge();if(bmEl.style.display==='block')bmRender()}
+$('bl').onclick=()=>{if(bmEl.style.display==='block'){bmEl.style.display='none';return}bmEl.style.display='block';bmRender()};
+$('bmX').onclick=()=>{bmEl.style.display='none'};
+for(const b of $('bmT').children)b.onclick=()=>{bmTab=b.dataset.t;bmRender()};
