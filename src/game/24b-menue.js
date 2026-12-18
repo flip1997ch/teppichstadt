@@ -9,3 +9,24 @@ for(const id of['hl','nw'])$(id).addEventListener('click',()=>{mnEl.style.displa
 const volEl=$('vol');
 try{const v=window.SND&&SND.status&&SND.status();if(v&&typeof v.master==='number')volEl.value=Math.round(v.master*100)}catch(e){}
 volEl.oninput=()=>{try{window.SND&&(SND.start(),SND.setLautstaerke({master:volEl.value/100}))}catch(e){}};
+
+/* ===== Nur ein UI-Fenster gleichzeitig; Klick daneben schliesst (Philipp 18.12.) ===== */
+{const WIN={
+  rm:{el:rmEl,open:()=>rmEl.style.display==='block',close:()=>closeRoadMenu()},
+  hm:{el:hmEl,open:()=>hmEl.style.display==='block',close:()=>closeFarmMenu()},
+  vm:{el:mvEl,open:()=>mvEl.style.display==='block',close:()=>closeVm(),keep:()=>!!(mv&&mv.armed)}, // «Hier hin»-Wahl braucht die Karte
+  help:{el:$('help'),open:()=>$('help').style.display==='flex',close:()=>{$('help').style.display='none'}},
+  dlg:{el:dlg,open:()=>dlg.style.display==='flex',close:()=>{dlg.style.display='none'}},
+  menu:{el:mnEl,open:()=>mnEl.style.display==='flex',close:()=>mnClose()},
+  pop:{el:$('pop'),open:()=>!$('pop').hidden,close:()=>closePop()}};
+  const closeAll=(except)=>{for(const k in WIN){const w=WIN[k];if(k!==except&&w.open()&&!(w.keep&&w.keep()))w.close()}};
+  // Öffnet sich ein Fenster, schliessen die anderen
+  const obs=new MutationObserver(ms=>{for(const m of ms){const k=Object.keys(WIN).find(k=>WIN[k].el===m.target);if(k&&WIN[k].open()){closeAll(k);break}}});
+  for(const k in WIN)obs.observe(WIN[k].el,{attributes:true,attributeFilter:['style','hidden']});
+  // Klick daneben: nur schliessen, keine Aktion auf der Karte
+  document.addEventListener('pointerdown',e=>{
+    const t=e.target;if(t.closest&&t.closest('#rm,#hm,#vm,#pop,#help>div,#dlg>div,#menu>div'))return;
+    if(t!==cv&&t!==$('help')&&t!==dlg)return;
+    let any=false;for(const k in WIN){const w=WIN[k];if(w.open()&&!(w.keep&&w.keep())){any=true;w.close()}}
+    if(any&&t===cv){e.preventDefault();e.stopImmediatePropagation()}},true);
+}
