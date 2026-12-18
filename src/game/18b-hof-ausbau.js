@@ -107,6 +107,5 @@ $('hmX').onclick=closeFarmMenu;
 /* Hinweis über dem Hof, wenn Ernte bereitliegt und der Traktor noch wartet */
 function hofDraw(){const k=1/Math.max(.55,cam.z);for(const b of blds){if(b.t!=='F'||b.cons||!hofReady(b)||hofUps(b).length>=HOF_FIX_AB)continue;
   const[w,d]=sz(b),y=b.y-Math.max(w,d)/2-8*k,f=Math.min(1,(now-(b.rdy==null?now:b.rdy))/HOF_WAIT);
-  ctx.save();ctx.translate(b.x,y);ctx.scale(k,k);ctx.fillStyle='rgba(13,16,18,.86)';ctx.beginPath();ctx.roundRect(-30,-9,60,18,9);ctx.fill();
-  ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(-22,4,44,2);ctx.fillStyle='#e0a63a';ctx.fillRect(-22,4,44*f,2);
-  ctx.font='600 10px Inter,system-ui,sans-serif';ctx.fillStyle='#f2f0ea';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('Ernte bereit',0,-2);ctx.restore()}}
+  /* grosses, rundes Abzeichen wie «Holz fehlt»: Nahrungs-Symbol, Ring zeigt die Wartezeit bis zur Abfahrt */
+  ctx.save();ctx.translate(b.x,y+4*k);ctx.scale(k*1.7,k*1.7);A.need(ctx,'food',now,{progress:f});ctx.restore()}}
