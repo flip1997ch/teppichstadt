@@ -121,7 +121,6 @@ function placeFarm(x,y){
     const fx=x+Math.cos(ang)*dist,fy=y+Math.sin(ang)*dist,fa=ang+Math.PI/2,nf={x:fx,y:fy,w,h,tw:w,th:h,a:fa,c:(c+k*3)%11,f:f.id,sd:rnd(0,100)};
     if(growField(nf,null,.45))fields.push(nf)}
   clearTrees(x,y,105);
-  for(let k=0;k<2;k++){const fl=fields[fields.length-1-k%n];if(!fl||fl.f!==f.id)continue;cows.push({f:f.id,fl,x:fl.x,y:fl.y,a:rnd(0,6),t:0})}
   poof(x,y,1);snd('gebaeude',{typ:'F',x,y});dirty=netDirty=true;
 }
 function makeNoise(){terrDirty=true;tnoise=[];for(let k=0;k<1400;k++)tnoise.push([rnd(0,WW),rnd(0,HH),rnd(1,2.6),RNG()<.5])}

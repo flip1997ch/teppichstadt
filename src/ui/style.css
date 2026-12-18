@@ -251,3 +251,6 @@ body.menu .glass,body.menu #toasts{visibility:hidden}
 .tutHi{animation:tutP 1.6s ease-in-out infinite}@keyframes tutP{50%{box-shadow:0 0 0 4px rgba(240,180,41,.55)}}
 @media (prefers-reduced-motion:reduce){.tutHi{animation:none;box-shadow:0 0 0 3px rgba(240,180,41,.7)}}
 @media (max-height:520px){#tut{right:10px;bottom:68px;width:min(280px,42vw);padding:10px 12px;font-size:12.5px}}
+
+.tool small{font-size:10px;opacity:.7}
+.tool.dis{opacity:.55}

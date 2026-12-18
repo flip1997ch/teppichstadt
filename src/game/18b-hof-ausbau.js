@@ -58,12 +58,29 @@ function hofReturn(c){const b=c.farm,d=c.dst;if(!b||!blds.includes(b)||!b.acc||!
   let ideal=0;for(const L of legs)ideal+=(L.p1-L.p0)/SPEED[EM.get(L.e).lv];
   const r={mult:c.mult,load:0,farm:b,ret:true,cargo:null,legs,li:0,p:legs[0].p0,lane:0,kind:c.kind,src:d,dst:b,col:c.col,wait:0,time:0,ideal:Math.max(.5,ideal),age:0,dx:d.acc.x,dy:d.acc.y,da:0,res:null};
   placeCar(r,true);cars.push(r)}
+/* Hof kaufen (Philipp 18.12.): Höfe entstehen nur noch durch Kauf, an zufälligem freien Platz. Die ersten 3 Höfe (Gemeindehaus braucht 3) günstig und ohne Limit, danach 1 Hof pro 25 Einwohner. */
+const farmPrice=()=>{const n=farms().length;return n<2?80:n<3?160:Math.round(400*Math.pow(1.6,n-3)/10)*10},farmAllowed=()=>Math.max(3,1+Math.floor(popTotal()/25));
+function farmBuy(){const n=farms().length;
+  if(n>=farmAllowed()){snd('fehler');toast(`Noch kein Platz für einen weiteren Hof: Es braucht ${(n)*25} Einwohner, die Nahrung brauchen.`);return}
+  const p=farmPrice();if(money<p){snd('fehler');toast(`Dafür fehlen noch ${fr(p-money)}.`);return}
+  for(let k=0;k<400;k++){const x=rnd(60,WW-60),y=rnd(60,HH-60);if(!farmOk(x,y))continue;
+    let md=1e9;for(const e of edges)md=Math.min(md,nearestOn(e.pts,e.cum,x,y).d);for(const b of blds)md=Math.min(md,hyp(b.x-x,b.y-y));
+    if(md>=170&&md<=400){money-=p;placeFarm(x,y);toast('Ein neuer Hof ist entstanden. Verbinde ihn mit deinem Wegnetz.');save();farmBtnUpdate();return}}
+  snd('fehler');toast('Gerade ist kein freier Platz für einen Hof zu finden. Versuche es später noch einmal.')}
+const fbEl=$('farmBuy');
+function farmBtnUpdate(){if(!fbEl)return;fbEl.style.display='';
+  const n=farms().length,ok=n<farmAllowed();fbEl.innerHTML=`Hof kaufen<small>${ok?fr(farmPrice()):'ab '+n*25+' Einw.'}</small>`;fbEl.classList.toggle('dis',!ok||money<farmPrice())}
+if(fbEl){fbEl.onclick=farmBuy;setInterval(farmBtnUpdate,700)}
+/* Weide: Mit dem Kuhstall bekommt der Hof eine eigene Weide (sein grösstes Feld, eingezäunt). Nur dort stehen Kühe. */
+function hofWeide(b){if(!hofHas(b,'stall'))return;const mine=fields.filter(f=>f.f===b.id);if(!mine.length)return;
+  let w=mine.find(f=>f.weide);if(!w){w=mine.reduce((a,f)=>f.w*f.h>a.w*a.h?f:a);w.weide=true;w.c=8;netDirty=true;markR(w.x,w.y,(w.rad||Math.max(w.w,w.h)/2)+12)}
+  const n=cows.filter(c=>c.fl===w).length;for(let k=n;k<3;k++)cows.push({f:b.id,fl:w,x:w.x+rnd(-8,8),y:w.y+rnd(-8,8),a:rnd(0,6),t:0})}
 /* Kauf */
 function hofBuy(b,id){const u=HOF_UP.find(q=>q.id===id);if(!u||hofHas(b,id))return;
   if(money<u.p){snd('fehler');toast(`Dafür fehlen noch ${fr(u.p-money)}.`);return}
   if(!hofFit(b)){snd('fehler');toast('Rund um den Hof ist zu wenig Platz für den Ausbau. Verlege Wege oder Häuser direkt am Hof, dann klappt es.');return}
   money-=u.p;markB(b);hofUps(b).push(id);b.lv=hofLv(b);markB(b);netDirty=true;poof(b.x,b.y,1);snd('upgrade',{x:b.x,y:b.y,spieler:true});
-  toast(`${HOF_N[id]} gebaut: ${u.w}.`);save();hmUpdate()}
+  if(id==='stall')hofWeide(b);toast(`${HOF_N[id]} gebaut: ${u.w}.`);save();hmUpdate()}
 /* Linksklick/Tippen: Traktor sofort losschicken. Das Menü öffnet sich per Rechtsklick, auf Touch durch langes Drücken. */
 function hofClick(b){if(hofReady(b)&&hofSend(b,true)){snd('klick');return}
   if(hofCar(b))return;
@@ -79,7 +96,10 @@ function hmUpdate(){const b=hmSel;if(!b)return;if(!blds.includes(b)){closeFarmMe
   $('hmT').textContent='Bauernhof';
   $('hmI').innerHTML=`Ernte: 1 Nahrung alle ${per.toFixed(per<10?1:0)} s · Lager ${Math.floor(b.store||0)} von ${hofCap(b)*2}<br>Traktor: ${hofCap(b)} pro Fahrt · ${!linked(b)?'nicht mit dem Markt verbunden':c?(c.ret?'fährt zurück':'unterwegs'):hofReady(b)?(hofUps(b).length>=HOF_FIX_AB?'fährt gleich los':`fährt in ${rest} s los (Klick auf den Hof: sofort)`):'wartet auf Ernte'}`;
   const L=$('hmL');L.innerHTML='';
-  for(const u of HOF_UP){const has=hofHas(b,u.id),bt=document.createElement('button');bt.className='rmB';
+  const done=HOF_UP.filter(u=>hofHas(b,u.id)),nx=HOF_UP.find(u=>!hofHas(b,u.id));
+  if(done.length){const p=document.createElement('p');p.className='rmS';p.textContent='Gebaut: '+done.map(u=>HOF_N[u.id]).join(', ');L.appendChild(p)}
+  if(!nx){const p=document.createElement('p');p.textContent='Alles ausgebaut.';L.appendChild(p)}
+  for(const u of nx?[nx]:[]){const has=false,bt=document.createElement('button');bt.className='rmB';
     bt.innerHTML=has?`<span>✓ ${HOF_N[u.id]}<small>${u.w}</small></span>`:`<span>${HOF_N[u.id]}<small>${u.w}</small></span><em>${fr(u.p)}</em>`;
     bt.disabled=has||money<u.p;if(!has)bt.onclick=()=>hofBuy(b,u.id);L.appendChild(bt)}}
 $('hmX').onclick=closeFarmMenu;
