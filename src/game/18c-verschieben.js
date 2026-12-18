@@ -2,10 +2,10 @@
    Philipp 17.12.: Markt, Gemeindehaus, Kirche usw. lassen sich ohne Kosten umsetzen.
    Antippen/Anklicken des Gebäudes -> Menü «Verschieben» -> Platz an einem Weg wählen -> «Hier hin».
    Der Bahnhof hängt an den Schienen und bleibt, wo er ist. Baustellen lassen sich nicht verschieben. */
-const MV_TYPES='MKEAGTPZ',MV_NAME={M:'Dorfmarkt',K:'Kirche',E:'Schule',Z:'Zoo',A:'Gemeindehaus',G:'Gebäude',T:'Gebäude',P:'Gebäude'};
+const MV_TYPES='MKEAGTPZ',MV_NAME={M:'Dorfmarkt',K:'Kirche',E:'Schule',Z:'Zoo',FP:'Flugplatz',A:'Gemeindehaus',G:'Gebäude',T:'Gebäude',P:'Gebäude'};
 let mv=null; // {b, spot:{x,y,a,ok}}
 const mvEl=$('vm');
-const mvAble=b=>!!b&&MV_TYPES.includes(b.t)&&!b.cons&&!b.dead;
+const mvAble=b=>!!b&&(MV_TYPES.includes(b.t)||b.t==='FP')&&!b.cons&&!b.dead;
 function mvSize(b){return b.t==='M'?sz({t:'M',lv:b.lv,seed:b.seed}):sz(b)}
 /* Platz am Weg: nächster Weg zum Zielpunkt, Gebäude daneben, Front zum Weg */
 function mvSpot(x,y,b){
