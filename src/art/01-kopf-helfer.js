@@ -46,6 +46,8 @@
  *  ART.building(g,typ,stufe,seed,a,fam,{dyn:false}) ohne drehende Teile; ART.DYN listet sie je Typ+Stufe (z.B. RR1)
  *  Markt M1 Dorfmarkt 72x60, M2 Marktplatz mit Brunnen 100x84, M3 Stadtplatz mit Markthalle und Arkaden 132x108
  *  ART.block(g,breite,tiefe,stufe,seed,a,fam) Stadtblock um Ursprung, Front -y: 1 Blockrand (Hof ab Tiefe 40), 2 Turm auf Sockel. Breite 60-140, Tiefe 30-46
+ *  ART.blockPoly(g,poly,{lv 1..3,seed,fam,cham 0..1,tower:kante}) Blockrand auf beliebigem Polygon (Weltkoordinaten, Gehweg schon abgezogen, 4-8 Ecken), Randbebauung bündig mit Läden/Markisen, Hof mit Brunnen/Spielplatz/Garten, Ecken eckig oder abgeschrägt
+ *  ART.blockPolyFit(poly,lv) -> {ok,fehlt,area,inner}; ART.blockPolyWindows(g,poly,o+{time}) Nachtfenster; ART.blockPolyInfo(poly,o) -> {yard,center,radius,kind,benches,trees,towerRect} für ANIM
  *  Bahn v2: ART.strokeRails(g,segs,{poles,bank,a}) seg={pts,bridge}; Brückensegmente werden als Fachwerkbrücke gezeichnet. ART.railBridge(g,pts,a), ART.railSignal(g,x,y,an,0 rot|1 gelb|2 grün,a)
  *  ART.crossing(g,x,y,a,lv,{closed 0..1,t}) a = Richtung der Schiene; ART.underpass(g,x,y,a,lv,{ramp}) a = Richtung der Schiene, Strasse taucht darunter durch
  *  Hafen H1 Anlegestelle 30x44, H2 Steg+Lagerhaus 56x54, H3 Hafen mit Kaimauer+Kranen 96x70 (Land -y, Ufer y≈0, Wasser +y); vehicle freighter {load 0..10}; wagon cargo tank|container|logs|planks
