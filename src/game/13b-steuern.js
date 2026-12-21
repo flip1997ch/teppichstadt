@@ -29,13 +29,14 @@ function taxDraw(){const b=civic(),n=Math.floor(G.tax||0);if(!b||n<1)return;
   ctx.fillStyle=f>=.98?'#2f9e5b':'#d9962a';ctx.beginPath();ctx.arc(-tw/2+11,0,6,0,6.283);ctx.fill();ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillRect(-tw/2+10,-3,2,6);
   ctx.fillStyle='#2a2418';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(t,-tw/2+22,0);ctx.restore()}
 
-/* Boots-Fortschritt (Philipp 21.12.): Kleines Schild auf dem Fluss am unteren Rand des sichtbaren Ausschnitts. Der Balken füllt sich bis zum nächsten Exportboot. */
+/* Boots-Fortschritt (Philipp 21.12.): Punkt fest am Flusseingang (dort kommt das Boot her), Ring füllt sich bis zum nächsten Exportboot. Nur sichtbar, wenn der Ort im Bild liegt. */
 function boatDraw(){const dk=byId(G.dock);if(!dk||!river||boat||!G.market&&!(dk.cargo>0))return;
-  const k=1/Math.max(.55,cam.z),x0=cam.x+40*k,x1=cam.x+VW/cam.z-40*k,y1=cam.y+(VH-160)/cam.z,y0=cam.y+20*k;let best=null;
-  for(let s=0;s<=river.cum[river.cum.length-1];s+=12){const p=at(river,river.cum,s);if(p[0]>x0&&p[0]<x1&&p[1]>y0&&p[1]<y1&&(!best||p[1]>best[1]))best=p}
-  if(!best)return;const wait=expAvail(dk)<=0,left=Math.max(0,expT-now),f=wait?0:Math.min(1,1-left/EXP_T),t=wait?'wartet auf Ware':left>0?`Boot in ${Math.floor(left/60)}:${String(Math.ceil(left%60)%60).padStart(2,'0')}`:'Boot kommt';
-  ctx.save();ctx.translate(best[0],best[1]);ctx.scale(k,k);ctx.font='600 11px Inter,system-ui,sans-serif';const tw=ctx.measureText(t).width+34;
-  ctx.fillStyle='rgba(13,16,18,.86)';ctx.beginPath();ctx.roundRect(-tw/2,-11,tw,22,11);ctx.fill();
-  ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(-tw/2+8,7,tw-16,2);ctx.fillStyle=f>=.98?'#4ade80':'#6fb6e8';ctx.fillRect(-tw/2+8,7,(tw-16)*f,2);
-  ctx.fillStyle='#6fb6e8';ctx.beginPath();ctx.moveTo(-tw/2+7,-1);ctx.lineTo(-tw/2+19,-1);ctx.lineTo(-tw/2+16,4);ctx.lineTo(-tw/2+10,4);ctx.closePath();ctx.fill();ctx.fillRect(-tw/2+12.5,-6,1.2,5);
-  ctx.fillStyle=wait?'#9aa3a8':'#f2f0ea';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(t,-tw/2+24,-1);ctx.restore()}
+  const p=at(river,river.cum,Math.min(110,river.cum[river.cum.length-1]*.2)),k=1/Math.max(.55,cam.z),m=30*k;
+  if(p[0]<cam.x-m||p[0]>cam.x+VW/cam.z+m||p[1]<cam.y-m||p[1]>cam.y+VH/cam.z+m)return;
+  const wait=expAvail(dk)<=0,left=Math.max(0,expT-now),f=wait?0:Math.min(1,1-left/EXP_T),t=wait?'wartet auf Ware':left>0?`${Math.floor(left/60)}:${String(Math.ceil(left%60)%60).padStart(2,'0')}`:'gleich';
+  ctx.save();ctx.translate(p[0],p[1]);ctx.scale(k,k);
+  ctx.fillStyle='rgba(13,16,18,.86)';ctx.beginPath();ctx.arc(0,0,13,0,6.283);ctx.fill();
+  ctx.lineWidth=2.4;ctx.strokeStyle='rgba(255,255,255,.14)';ctx.beginPath();ctx.arc(0,0,10.5,0,6.283);ctx.stroke();
+  if(f>0){ctx.strokeStyle=f>=.98?'#4ade80':'#6fb6e8';ctx.beginPath();ctx.arc(0,0,10.5,-Math.PI/2,-Math.PI/2+f*6.283);ctx.stroke()}
+  ctx.fillStyle=wait?'#9aa3a8':'#6fb6e8';ctx.beginPath();ctx.moveTo(-5.5,-.5);ctx.lineTo(5.5,-.5);ctx.lineTo(3,3.5);ctx.lineTo(-3,3.5);ctx.closePath();ctx.fill();ctx.fillRect(-.6,-5.5,1.2,5);
+  ctx.font='600 10px Inter,system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='top';ctx.lineWidth=3;ctx.strokeStyle='rgba(13,16,18,.8)';ctx.strokeText(t,0,16);ctx.fillStyle=wait?'#c3c9cc':'#f2f0ea';ctx.fillText(t,0,16);ctx.restore()}

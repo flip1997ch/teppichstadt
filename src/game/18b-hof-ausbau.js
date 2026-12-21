@@ -119,4 +119,9 @@ $('hmX').onclick=closeFarmMenu;
 function hofDraw(){const k=1/Math.max(.55,cam.z);for(const b of blds){if(b.t!=='F'||b.cons||!hofReady(b)||hofUps(b).length>=HOF_FIX_AB)continue;
   const[w,d]=sz(b),y=b.y-Math.max(w,d)/2-8*k,f=Math.min(1,(now-(b.rdy==null?now:b.rdy))/HOF_WAIT);
   /* grosses, rundes Abzeichen wie «Holz fehlt»: Nahrungs-Symbol, Ring zeigt die Wartezeit bis zur Abfahrt */
-  ctx.save();ctx.translate(b.x,y+4*k);ctx.scale(k*1.7,k*1.7);A.need(ctx,'food',now,{progress:f});ctx.restore()}}
+  /* Klickbar = helle Pille mit Nahrungs-Symbol; der Balken zeigt die Wartezeit bis zur Abfahrt */
+  const t='Ernte',bob=Math.sin(now*3)*1.2;ctx.save();ctx.translate(b.x,y+4*k+bob);ctx.scale(k,k);ctx.font='600 11px Inter,system-ui,sans-serif';const tw=ctx.measureText(t).width+36;
+  ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=6;ctx.fillStyle='#f6f1e4';ctx.beginPath();ctx.roundRect(-tw/2,-12,tw,24,12);ctx.fill();ctx.shadowBlur=0;
+  ctx.fillStyle='rgba(42,36,24,.15)';ctx.fillRect(-tw/2+10,8,tw-20,2);ctx.fillStyle='#2f9e5b';ctx.fillRect(-tw/2+10,8,(tw-20)*f,2);
+  ctx.save();ctx.translate(-tw/2+5,-8.5);A.icon(ctx,'food',16,null,{rich:true});ctx.restore();
+  ctx.fillStyle='#2a2418';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(t,-tw/2+24,-1);ctx.restore()}}
