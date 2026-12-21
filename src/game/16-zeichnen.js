@@ -370,7 +370,7 @@ function render(){
   if(rails&&rails.xs&&A)for(const x of rails.xs)if(x.lv<3&&x.cl>.02)A.crossing(ctx,x.x,x.y,x.a,x.lv,{closed:x.cl,t:now});
   if(rails){drawTrain(ctx);try{boarding(ctx)}catch(e){}}
   nightPass();
-  msDraw();taxDraw();hofDraw();mvDraw();
+  msDraw();taxDraw();hofDraw();boatDraw();mvDraw();
   if(life)try{life.draw(ctx,'air')}catch(e){}
   try{window.ANIM&&ANIM.fx&&ANIM.fx.draw(ctx)}catch(e){}
   const pulse=(now*1.2)%1,anyF=farms().some(linked);
@@ -384,7 +384,7 @@ function render(){
     if(f.res&&A){ctx.globalAlpha=1-f.t;ctx.save();ctx.translate(f.x-ctx.measureText(f.s).width/2-11,y-8);A.icon(ctx,f.res,10);ctx.restore();ctx.fillStyle=A.RES[f.res];ctx.fillText(f.s,f.x,y);ctx.globalAlpha=1}
     else{ctx.fillStyle=`rgba(255,255,255,${1-f.t})`;ctx.fillText(f.s,f.x,y)}}
   if(A&&G.market&&G.short){const mk=byId(G.market);if(mk&&now-(G.short.food||-99)<3){ctx.save();ctx.translate(mk.x,mk.y-30);A.need(ctx,'food',now);ctx.restore()}
-    let n=0;for(const b of blds)if(b.needW&&now-b.needW<4&&n<8){n++;ctx.save();ctx.translate(b.x,b.y-sz(b)[1]/2);A.need(ctx,'wood',now,{progress:b.cons?b.cons.got/b.cons.need:0});ctx.restore()}}
+    let n=0;for(const b of blds)if(b.needW&&now-b.needW<4&&n<8){n++;const k=1/Math.max(.55,cam.z),[w,d]=sz(b);ctx.save();if(b.cons){/* über dem Baustellen-Schild (msDraw), nicht darauf */ctx.translate(b.x,b.y-Math.max(w,d)/2-24*k);ctx.scale(k,k)}else ctx.translate(b.x,b.y-d/2);A.need(ctx,'wood',now,{progress:b.cons?b.cons.got/b.cons.need:0});ctx.restore()}}
   // Vorschau des Strichs
   if(stroke&&stroke.raw.length>1){const pl=stroke.plan;ctx.lineCap='round';ctx.lineJoin='round';
     const ok=pl&&!pl.blocked&&money>=pl.cost;

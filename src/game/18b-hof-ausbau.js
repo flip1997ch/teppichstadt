@@ -92,22 +92,27 @@ function openFarmMenu(b,cx,cy){closeRoadMenu();hmSel=b;hmUpdate();hmEl.style.dis
   const w=hmEl.offsetWidth,h=hmEl.offsetHeight;hmEl.style.left=Math.max(8,Math.min(innerWidth-w-8,cx+14))+'px';hmEl.style.top=Math.max(8,Math.min(innerHeight-h-8,cy+14))+'px';tip.style.display='none';snd('klick')}
 function closeFarmMenu(){hmSel=null;hmEl.style.display='none'}
 function dockMenu(b){const L=$('hmL');$('hmT').textContent='Anlegestelle';const k=expKeep(),rest=Math.max(0,Math.ceil(expT-now));
-  $('hmI').innerHTML=`Lager: ${Math.floor(b.cargo||0)} Einheiten à ${fr(EXP_PREIS)}<br>Nächstes Boot: ${boat?'ist da':expAvail(b)<=0?'wartet auf Ware':rest>0?'in '+rest+' s':'gleich'} · bisher verdient ${fr(G.expSum||0)}`;
+  const bt=boat?'da':expAvail(b)<=0?'—':rest>0?rest+' s':'gleich';
+  $('hmI').innerHTML=hmStats([[Math.floor(b.cargo||0),'Lager'],[bt,'Nächstes Boot'],[fr(G.expSum||0),'Verdient']]);
   if(L.dataset.d&&$('hmR')){$('hmRv').textContent=k>=200?'Nahrung nicht exportieren':`Nahrung exportieren ab Lager ${k}`;return}
   L.dataset.d=1;L.innerHTML=`<p class="rmS" id="hmRv"></p><input id="hmR" type="range" min="10" max="200" step="10" style="width:100%"><p class="rmS">Nur der Überschuss über diesem Wert wird verkauft (${fr(EXP_FOOD)} je Nahrung). Ganz rechts: aus.</p>`;
   const r=$('hmR');r.value=k;$('hmRv').textContent=k>=200?'Nahrung nicht exportieren':`Nahrung exportieren ab Lager ${k}`;r.oninput=()=>{G.keep=+r.value;$('hmRv').textContent=G.keep>=200?'Nahrung nicht exportieren':`Nahrung exportieren ab Lager ${G.keep}`};r.onchange=save}
 function hmUpdate(){const b=hmSel;if(!b)return;if(!blds.includes(b)){closeFarmMenu();return}
   if(b.t==='D'){dockMenu(b);return}$('hmL').dataset.d='';
   const per=1/hofRate(b),c=hofCar(b),rest=Math.max(0,Math.ceil(hofWait(b)-(now-(b.rdy==null?now:b.rdy))));
-  $('hmT').textContent='Bauernhof';
-  $('hmI').innerHTML=`Ernte: 1 Nahrung alle ${per.toFixed(per<10?1:0)} s · Lager ${Math.floor(b.store||0)} von ${hofCap(b)*2}<br>Traktor: ${hofCap(b)} pro Fahrt · ${!linked(b)?'nicht mit dem Markt verbunden':c?(c.ret?'fährt zurück':'unterwegs'):hofReady(b)?(hofUps(b).length>=HOF_FIX_AB?'fährt gleich los':`fährt in ${rest} s los (Klick auf den Hof: sofort)`):'wartet auf Ernte'}`;
+  const n=hofUps(b).length,st=!linked(b)?'Nicht mit dem Markt verbunden':c?(c.ret?'Traktor fährt zurück':'Traktor unterwegs'):hofReady(b)?(n>=HOF_FIX_AB?'Traktor fährt gleich los':`Traktor fährt in ${rest} s los · Klick: sofort`):'Wartet auf Ernte';
+  $('hmT').textContent='Bauernhof · Stufe '+(n+1);
+  $('hmI').innerHTML=hmStats([[hofRate(b).toFixed(3).replace(/0+$/,'').replace(/\.$/,'')+'/s','Nahrung'],[Math.floor(b.store||0)+' / '+hofCap(b)*2,'Lager'],[hofCap(b),'pro Fahrt']])+`<div class="hmSt${!linked(b)?' bad':''}">${st}</div>`;
   const L=$('hmL');L.innerHTML='';
-  const done=HOF_UP.filter(u=>hofHas(b,u.id)),nx=HOF_UP.find(u=>!hofHas(b,u.id));
-  if(done.length){const p=document.createElement('p');p.className='rmS';p.textContent='Gebaut: '+done.map(u=>HOF_N[u.id]).join(', ');L.appendChild(p)}
-  if(!nx){const p=document.createElement('p');p.textContent='Alles ausgebaut.';L.appendChild(p)}
-  for(const u of nx?[nx]:[]){const has=false,bt=document.createElement('button');bt.className='rmB';
-    bt.innerHTML=has?`<span>✓ ${HOF_N[u.id]}<small>${u.w}</small></span>`:`<span>${HOF_N[u.id]}<small>${u.w}</small></span><em>${fr(u.p)}</em>`;
-    bt.disabled=has||money<u.p;if(!has)bt.onclick=()=>hofBuy(b,u.id);L.appendChild(bt)}}
+  const nx=HOF_UP.find(u=>!hofHas(b,u.id));
+  if(!nx){const p=document.createElement('p');p.className='hmMax';p.textContent='Voll ausgebaut';L.appendChild(p)}
+  else{const h=document.createElement('div');h.className='hmH2';h.textContent='Nächste Stufe';L.appendChild(h);
+    const bt=document.createElement('button'),ok=money>=nx.p;bt.className='rmB hmUp'+(ok?' ok':'');
+    const r0=hofRate(b),r1=HOF_RATE_UP.includes(nx.id)?r0+.25/HOF_T:r0,eff=r1>r0?`Ernte ${(r0*1).toFixed(3).replace(/0+$/,'')} → ${r1.toFixed(3).replace(/0+$/,'')}/s`:nx.w;
+    bt.innerHTML=`<span><b>${HOF_N[nx.id]}</b><small>${eff}</small></span><em>${fr(nx.p)}</em>`;
+    bt.title=ok?'':`Es fehlen ${fr(nx.p-money)}`;bt.setAttribute('aria-disabled',ok?'false':'true');bt.onclick=()=>{if(money>=nx.p)hofBuy(b,nx.id);else{snd('klick');toast(`Es fehlen noch ${fr(nx.p-money)}.`)}};L.appendChild(bt)}}
+function hmStats(a){return'<div class="hmS">'+a.map(x=>`<div><b>${x[0]}</b><small>${x[1]}</small></div>`).join('')+'</div>'}
+const HOF_RATE_UP=['silo','scheune','stall','garten','windrad'];
 $('hmX').onclick=closeFarmMenu;
 
 /* Hinweis über dem Hof, wenn Ernte bereitliegt und der Traktor noch wartet */
