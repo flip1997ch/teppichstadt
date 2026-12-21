@@ -258,6 +258,8 @@ body.menu .glass,body.menu #toasts{visibility:hidden}
 #help .go#tutHelp{justify-self:start;background:#f0b429!important;color:#1d1606!important}
 .tutHi{animation:tutP 1.6s ease-in-out infinite}@keyframes tutP{50%{box-shadow:0 0 0 4px rgba(240,180,41,.55)}}
 @media (prefers-reduced-motion:reduce){.tutHi{animation:none;box-shadow:0 0 0 3px rgba(240,180,41,.7)}}
+#tut.mid{left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:min(520px,90vw);padding:24px 28px;gap:10px;font-size:17px;line-height:1.55;box-shadow:0 0 0 100vmax rgba(8,10,12,.6)}#tut.mid b#tutT{font-size:22px}#tut.mid small{font-size:13px}#tut.mid .tb .go{min-height:44px;padding:0 24px;font-size:16px}
+@media (max-height:520px){#tut.mid{width:min(520px,92vw);padding:14px 18px;font-size:14.5px}#tut.mid b#tutT{font-size:17px}}
 @media (max-height:520px){#tut{right:10px;bottom:68px;width:min(280px,42vw);padding:10px 12px;font-size:12.5px}}
 
 /* Meldungs-Übersicht */

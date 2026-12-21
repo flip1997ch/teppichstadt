@@ -4,17 +4,18 @@
    startet es nie wieder von selbst (localStorage teppichstadt-tut), nur über Hilfe -> «Tutorial starten». */
 var TUT_KEY='teppichstadt-tut',tutEl=$('tut');
 var TUT=[
-  {t:'Willkommen in Teppichstadt',x:()=>`Das ist dein Bauernhof. Zieh ${MOB?'mit dem Finger':'mit gedrückter Maus'} einen <b>Feldweg</b> vom Hof zur Anlegestelle am Fluss. Die Ware lagert dort, ein Boot kauft sie.`,hi:'#tools [data-t="1"]',ok:(p,lf)=>lf>=1||G.firstDel},
+  {t:'Willkommen in Teppichstadt',x:()=>`Das ist dein Bauernhof. Dein Feld liefert Ware, und ein Boot an der Anlegestelle kauft sie dir ab. Dafür brauchst du einen Weg: Zieh ${MOB?'mit dem Finger':'mit gedrückter Maus'} einen <b>Feldweg</b> vom Hof zum Fluss.`,hi:'#tools [data-t="1"]',ok:(p,lf)=>lf>=1||G.firstDel},
   {t:'Der Traktor',x:()=>MOB?'Zeigt der Hof ein rundes <b>«Ernte bereit»</b>-Abzeichen, tippe darauf: Der Traktor fährt los und liefert. <b>Hof gedrückt halten</b> öffnet das Hof-Menü, dort kaufst du den nächsten Ausbau (Silo, Scheune, Kuhstall …).':'Zeigt der Hof ein rundes <b>«Ernte bereit»</b>-Abzeichen, schickt ein <b>Linksklick</b> den Traktor los. <b>Rechtsklick</b> öffnet das Hof-Menü, dort kaufst du den nächsten Ausbau (Silo, Scheune, Kuhstall …).',weiter:1,skip:(p,lf)=>lf>=3||!!G.civic},
   {t:'Mehr Höfe kaufen',x:()=>'Neue Höfe kaufst du mit <b>«Hof kaufen»</b> im Dock (die ersten drei brauchen keine Einwohner, danach gibt es einen Hof pro 25 Einwohner). Verbinde jeden neuen Hof mit einem Weg. Bei <b>3 verbundenen Höfen</b> entsteht das Gemeindehaus.',hi:'#farmBuy',ok:(p,lf)=>lf>=3||!!G.civic},
   {t:'Das Gemeindehaus',x:()=>`Das Gemeindehaus kommt <b>zuerst</b>. Verbinde die Baustelle mit einer Strasse, damit Bretter geliefert werden. Ist es fertig, sammelt ${MOB?'ein Tipp':'ein Klick'} darauf die Steuern ein.`,ok:()=>(G.ms||[]).includes('A')||G.market||G.mBuy},
   {t:'Dorfmarkt kaufen',x:()=>`Jetzt kannst du den <b>Dorfmarkt kaufen</b> (${fr(MKT_PREIS)}): Die Schaltfläche steht unter dem Ziel oben links. Danach brauchen Häuser Nahrung von deinen Höfen.`,hi:'#mkBuy',ok:()=>!!(G.market||G.mBuy)},
   {t:'Verschieben und Pause',x:()=>`Markt, Gemeindehaus, Kirche und Schule lassen sich <b>kostenlos verschieben</b>: ${MOB?'antippen':'anklicken'}, «Verschieben» wählen, neuen Platz am Weg bestimmen. Das <b>Menü</b> (${MOB?'Knopf oben rechts':'Knopf oben rechts oder Esc'}) hält das Spiel an und bietet Ton, Verkehrsansicht und Hilfe.`,hi:'#mn',weiter:1,fertig:1}];
-let tutHi=null;
+let tutHi=null,tutHeld=false;
 function tutDone(){try{localStorage.setItem(TUT_KEY,'1')}catch(_){}G.tut=-1;tutShow(false);try{save()}catch(_){}}
 function tutStart(){G.tut=0;tutShow(true)}
-function tutShow(on){tutEl.classList.toggle('on',on);if(tutHi){tutHi.classList.remove('tutHi');tutHi=null}if(!on)return;tutRender()}
-function tutRender(){const s=TUT[G.tut];if(!s)return;$('tutN').textContent=`Schritt ${G.tut+1} von ${TUT.length}`;$('tutT').textContent=s.t;$('tutX').innerHTML=s.x();
+function tutShow(on){if(!on&&tutHeld){paused=false;tutHeld=false}tutEl.classList.toggle('on',on);if(tutHi){tutHi.classList.remove('tutHi');tutHi=null}if(!on)return;tutRender()}
+function tutRender(){const s=TUT[G.tut];if(!s)return;
+  tutEl.classList.toggle('mid',!!s.weiter);if(s.weiter&&!paused){paused=true;tutHeld=true}else if(!s.weiter&&tutHeld){paused=false;tutHeld=false}$('tutN').textContent=`Schritt ${G.tut+1} von ${TUT.length}`;$('tutT').textContent=s.t;$('tutX').innerHTML=s.x();
   $('tutNext').hidden=!s.weiter;$('tutNext').textContent=s.fertig?'Fertig':'Weiter';
   if(tutHi){tutHi.classList.remove('tutHi');tutHi=null}if(s.hi){tutHi=document.querySelector(s.hi);if(tutHi)tutHi.classList.add('tutHi')}}
 function tutStep(n){G.tut=n;if(n>=TUT.length){tutDone();return}tutRender();snd('klick')}
