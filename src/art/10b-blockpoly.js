@@ -131,7 +131,9 @@ function blockPoly(g,pg,o={}){const L=bpLayout(pg,o);
   bpFill(g,P,bpMix('#d9d0bb','#f1f4f7',S.snow*.7));g.strokeStyle='rgba(60,50,35,.25)';g.lineWidth=1;poly(g,P);g.closePath();g.stroke();
   // Innenhof: Rasen, Hecke, Details
   const Y=L.yard;let lawn=bpMix(lighten(PAL.grass,.06),'#c4b25e',S.fall*.35);lawn=bpMix(lawn,'#eef3f6',S.snow*.85);
-  bpFill(g,Q,bpMix(darken(PAL.grass,.18),'#dfe7ec',S.snow*.7));bpFill(g,Y,lawn);
+  const pv0=bpMix('#d6cdb9','#f1f4f7',S.snow*.7);bpFill(g,Q,pv0);bpFill(g,Y,pv0);
+  // Rasen nur im Hofinneren: ein Pflasterrand (4 px) um den Rasen, dadurch bleiben keine grünen Zipfel an den Ecken der Randbebauung
+  {const Y4=bpInset(Y,Y.map(()=>4));bpFill(g,Y4.length>=3&&bpArea(Y4)>14&&bpSimple(Y4)?Y4:Y,lawn)}
   g.strokeStyle='#d6cdb9';g.lineWidth=1.4;poly(g,Q);g.closePath();g.stroke();
   const[cx,cy,cr]=L.feat;
   if(S.bloom>.25&&S.snow<.2){const rr=rng(L.seed*5+1);for(let i=0;i<22;i++){const x=cx+(rr()-.5)*L.pole[2]*2.4,y=cy+(rr()-.5)*L.pole[2]*2.4;if(bpIn(Y,x,y)&&Math.hypot(x-cx,y-cy)>cr+2){circ(g,x,y,.6,['#f6f1e6','#e8c240','#e08a9a'][i%3])}}}
