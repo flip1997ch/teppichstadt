@@ -45,7 +45,9 @@ let pan=null;
 cv.addEventListener('pointerdown',e=>{closePop();if(e.button===1||e.button===2){e.preventDefault();pan={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,id:e.pointerId};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';stroke=null;tip.style.display='none'}});
 cv.addEventListener('pointermove',e=>{if(!pan)return;const r=cv.getBoundingClientRect(),k=VW/r.width/cam.z;cam.x=pan.cx-(e.clientX-pan.x)*k;cam.y=pan.cy-(e.clientY-pan.y)*k;camMoved()});
 /* Rechtsklick ohne Ziehen auf einen Hof öffnet das Hof-Menü (Philipp 17.12.) */
-const endPan=e=>{if(pan&&e.button===2&&e.type==='pointerup'&&hyp(e.clientX-pan.x,e.clientY-pan.y)<6){const[wx,wy]=worldAt(e),fb=pickB(wx,wy);if(tool===4&&fb&&(fb.t==='F'||fb.t==='D'&&!fb.cons))openFarmMenu(fb,e.clientX,e.clientY)}
+const endPan=e=>{if(pan&&e.button===2&&e.type==='pointerup'&&hyp(e.clientX-pan.x,e.clientY-pan.y)<6){const[wx,wy]=worldAt(e),fb=pickB(wx,wy);if(tool===4&&fb&&(fb.t==='F'||fb.t==='D'&&!fb.cons))openFarmMenu(fb,e.clientX,e.clientY);
+    /* Rechtsklick auf nichts wählt das Werkzeug ab (Philipp 21.12.) */
+    else if(tool!==4&&!fb)setTool(4)}
   if(pan&&(e.button===1||e.button===2||e.type!=='pointerup')){pan=null;cv.style.cursor=''}};
 cv.addEventListener('pointerup',endPan);cv.addEventListener('pointercancel',endPan);
 cv.addEventListener('wheel',e=>{e.preventDefault();const [wx,wy]=worldAt(e),r=cv.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;
