@@ -37,7 +37,7 @@ function brPoly(cx,cy,self,lim){
   if(!P)return brF('keineForm');
   const soft=H.filter(h=>h.soft&&polyBoxHit(P,h.B,1)).map(h=>h.b);
   const ar=polyArea(P);if(ar<.14*Math.PI*rmax*rmax)return brF('unkompakt'); // keine schmale Zacken-Form
-  return{P,area:ar,soft}}
+  return{P,area:ar,soft,F:pts.map(p=>[Math.round(p[0]*10)/10,Math.round(p[1]*10)/10])}}
 function brDims(b){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of b.poly){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}
   b.x=(x0+x1)/2;b.y=(y0+y1)/2;b.w=x1-x0;b.d=y1-y0;b.pw=b.w;b.pd=b.d;b.a=-Math.PI/2;b.fixedA=true}
 const brOpt=b=>({lv:b.lv,seed:b.seed,fam:b.fam??undefined,cham:b.bo?b.bo.c:.5});
@@ -45,7 +45,8 @@ const brOpt=b=>({lv:b.lv,seed:b.seed,fam:b.fam??undefined,cham:b.bo?b.bo.c:.5});
 function brWant(b,pop,mkt){const d=mkt?hyp(b.x-mkt.x,b.y-mkt.y):300,core=clamp(1.25-d/330,.2,1);return pop>=520*(1.6-core)&&core>.45?3:pop>=250*(1.5-core)?2:1}
 function brMake(o){
   const nb=mkB('X',0,0);nb.poly=o.P.map(p=>[Math.round(p[0]*10)/10,Math.round(p[1]*10)/10]);brDims(nb);
-  nb.bo={c:[0,.45,1][ri(3)]};nb.fam=famAt(nb.x,nb.y);nb.pop=Math.max(60,Math.round(o.area/60/10)*10);
+  nb.bo={c:[0,.45,1][ri(3)]};nb.fp=o.F; // fp: genaue Fläche bis zur Gehwegkante (Pflaster, Clip)
+  nb.fam=famAt(nb.x,nb.y);nb.pop=Math.max(60,Math.round(o.area/60/10)*10);
   nb.cons={need:clamp(3+o.soft.length,4,9),sent:0,got:0,t0:now,merge:o.soft.map(b=>b.id)};
   for(const b of o.soft)b.merging=true;blds.push(nb);{const P=nb.poly;trees=trees.filter(t=>!pip(P,t.x,t.y))}return nb}
 /* Strasse durch einen Block gebaut (Philipp 18.12.): der Block wird entfernt und die Teilflächen schliessen sich als neue Blöcke.
@@ -85,3 +86,14 @@ function brTick(mkt,pop){
   const o=brPoly(S.best.x,S.best.y,null);if(!o||!A.blockPolyFit(o.P,1).ok||sitesActive()>=maxSites())return false;
   const nb=brMake(o);
   brF('blockGestartet');snd('baustelle',{x:nb.x,y:nb.y});toast('Im Zentrum entsteht ein Häuserblock.');netDirty=true;return true}
+
+/* Zeichnen: Gehweg-Pflaster füllt die genaue Fläche bis zur Strasse (ein paar px über die Kante, damit kein grüner Streifen bleibt),
+   der Block selbst wird auf die Fläche beschnitten und malt so nie über Gehweg oder Strasse (Philipp 21.12.). Alte Blöcke ohne fp: wie bisher. */
+function brDraw(g,b){
+  const F=b.fp;if(!F||F.length<6){A.blockPoly(g,b.poly,brOpt(b));return}
+  const n=F.length,cx=b.x,cy=b.y,sn=(window.SEASON&&SEASON.snow)||0;
+  const F2=F.map((p,i)=>{const a=F[(i+n-1)%n],c=F[(i+1)%n],tx=c[0]-a[0],ty=c[1]-a[1],l=hyp(tx,ty)||1;let nx=ty/l,ny=-tx/l;if(nx*(p[0]-cx)+ny*(p[1]-cy)<0){nx=-nx;ny=-ny}return[p[0]+nx*5,p[1]+ny*5]});
+  const k=Math.min(1,sn*.7),col='rgb('+Math.round(214+(241-214)*k)+','+Math.round(205+(244-205)*k)+','+Math.round(185+(247-185)*k)+')';
+  g.save();g.beginPath();F2.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=col;g.fill();
+  g.beginPath();F.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.clip();
+  A.blockPoly(g,b.poly,brOpt(b));g.restore()}
