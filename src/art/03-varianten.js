@@ -63,14 +63,10 @@ function kWalls(g,x,y,w,h,a,ridge,o={}){const m=o.m??1.9,st=o.step??7,gl=o.gl||K
   g.fillStyle=lit(PAL.stone,0,-1,a,1.6);g.fillRect(x-m,y-m,w+2*m,.9);g.fillStyle=lit(PAL.stone,-1,0,a,1.6);g.fillRect(x-m,y-m,.9,h+2*m);
   g.strokeStyle='rgba(60,50,40,.35)';g.lineWidth=.6;g.strokeRect(x-m+.3,y-m+.3,w+2*m-.6,h+2*m-.6);
   const len=ridge==='y'?h:w,n=Math.max(1,Math.floor((len-3)/st)),sp=len/n;
-  for(let i=0;i<n;i++){const t=(i+.5)*sp,col=gl[(i+sd)%gl.length];
-    if(i>0){const p=i*sp;if(ridge==='y'){box(g,x-m-.9,y+p-1,1.7,2,PAL.stone2,a,.6);box(g,x+w+m-.8,y+p-1,1.7,2,PAL.stone2,a,.6)}
+  for(let i=0;i<n;i++){    if(i>0){const p=i*sp;if(ridge==='y'){box(g,x-m-.9,y+p-1,1.7,2,PAL.stone2,a,.6);box(g,x+w+m-.8,y+p-1,1.7,2,PAL.stone2,a,.6)}
       else{box(g,x+p-1,y-m-.9,2,1.7,PAL.stone2,a,.6);box(g,x+p-1,y+h+m-.8,2,1.7,PAL.stone2,a,.6)}}
-    if(ridge==='y'){kSlit(g,x-m+.45,y+t-1.1,1,2.2,col);kSlit(g,x+w+m-1.45,y+t-1.1,1,2.2,col)}
-    else{kSlit(g,x+t-1.1,y-m+.45,2.2,1,col);kSlit(g,x+t-1.1,y+h+m-1.45,2.2,1,col)}}
-  if(o.ends){const col=gl[(sd+2)%gl.length];
-    if(ridge==='y'){kSlit(g,x+w/2-1.6,y-m+.3,3.2,1.3,col);kSlit(g,x+w/2-1.6,y+h+m-1.6,3.2,1.3,col)}
-    else{kSlit(g,x-m+.3,y+h/2-1.6,1.3,3.2,col);kSlit(g,x+w+m-1.6,y+h/2-1.6,1.3,3.2,col)}}}
+  }
+}
 // Apsis (Halbrund nach +y) mit Fächerdach, Fenstern und Pfeilern. cx,cy = Mitte der geraden Kante.
 function kApse(g,cx,cy,r,col,a,o={}){const n=o.n||5,m=1.9,gl=o.gl||K_GLASS,sd=o.sd||0,R=r+m,[sx,sy]=sv(a,o.d??3.5);
   g.fillStyle=PAL.shadow;g.beginPath();g.arc(cx+sx,cy+sy,R,0,Math.PI);g.closePath();g.fill();
