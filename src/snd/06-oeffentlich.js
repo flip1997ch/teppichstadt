@@ -41,6 +41,7 @@
       tzT.morgen = Math.max(0, 1 - Math.abs(h - 6) / 1.5);
       tzT.abend = Math.max(0, 1 - Math.abs(h - 20) / 1.5);
     },
+    setWetter(w) { wetterReg = w && w.art === 'regen' ? Math.max(0, Math.min(1, +w.staerke || 0)) : 0; },   // {art, staerke} aus WEATHER.get(): Regenton folgt dem Bild
     setJahreszeit(j) {      // 'fruehling'|'sommer'|'herbst'|'winter' oder Zahl 0..4 (Kommastellen blenden, 3.5 = Winter→Frühling)
       if (j && typeof j === 'object') {            // SEASON.get(): {name, w:{fruehling,...}}
         if (j.w && JZ.some(n => typeof j.w[n] === 'number')) { for (const n of JZ) jzT[n] = clamp(+j.w[n] || 0); return; }

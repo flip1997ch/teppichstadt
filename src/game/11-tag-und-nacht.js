@@ -1,7 +1,7 @@
 /* ================= Tag und Nacht (Optik und Klang) =================
-   Ein Tag dauert 16 Minuten Echtzeit (Wanduhr). Der Tag (6-20 Uhr) nimmt 3/4 davon ein, die Nacht 1/4. Taste N springt 3 Stunden weiter, ?zeit=21 setzt fest. */
+   Ein Tag dauert 16 Minuten Echtzeit (Wanduhr). Der Tag (6-20 Uhr) nimmt 7/8 davon ein, die Nacht 1/8 (2 Minuten, Philipp 22.12.). Taste N springt 3 Stunden weiter, ?zeit=21 setzt fest. */
 const DAYC=(()=>{const LEN=16*60;let ov=null;try{const q=new URLSearchParams(location.search).get('zeit');if(q!==null&&q!==''&&!isNaN(+q))ov=((+q)%24+24)%24}catch(e){}
-  const real=()=>{const f=((Date.now()/1000)%LEN)/LEN;return f<.75?6+f/.75*14:(20+(f-.75)/.25*10)%24};
+  const real=()=>{const f=((Date.now()/1000)%LEN)/LEN;return f<.875?6+f/.875*14:(20+(f-.875)/.125*10)%24};
   return{h:()=>ov!==null?ov:real(),skip(){ov=((ov!==null?ov:real())+3)%24;return ov},clear(){ov=null}}})();
 window.DAYC=DAYC;
 /* Verkehrsfaktor nach Uhrzeit: 1 am Tag, 20-22 Uhr sinkend, bis 5 Uhr tief (.2), 5-7 Uhr wieder auf 1. Betrifft nur Autos/Busse, Personenzüge, Flugzeuge (nicht Lieferungen, Steuern, Offline-Wachstum) */

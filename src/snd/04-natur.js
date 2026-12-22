@@ -1,6 +1,6 @@
   // ---------- Natur ----------
   let nextEule = 0, nextFrosch = 0;
-  let wind, wasserN, wasserF, regenG, regenAn = 0, nextRegen = 0, nextKraehe = 0, nextBird = 0, nextGlocke = 0, nextHammer = 0, nextGrille = 0, nextJingle = 0;
+  let wind, wasserN, wasserF, regenG, regenAn = 0, wetterReg = null, nextRegen = 0, nextKraehe = 0, nextBird = 0, nextGlocke = 0, nextHammer = 0, nextGrille = 0, nextJingle = 0;
   function loop(buf, dest) { const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.connect(dest); s.start(); return s; }
   function buildNature() {
     const wf = ctx.createBiquadFilter(); wf.type = 'lowpass'; wf.frequency.value = 380;
@@ -60,7 +60,7 @@
       nextGrille = t + rnd(.6, 1.3);
     }
     if (t >= nextRegen) { regenAn = chance(.55) ? 1 : 0; nextRegen = t + rnd(40, 90); }   // Herbst: Regenschauer kommen und gehen
-    const rg = he * regenAn;
+    const rg = wetterReg !== null ? wetterReg : he * regenAn;   // sichtbares Wetter (SND.setWetter) hat Vorrang vor dem Zufallsschauer
     regenG.gain.setTargetAtTime(.028 * rg, t, 4);
     if (rg > .3 && chance(rg * .25)) tone('sine', rnd(1800, 3200), t, .01 * rg, .001, .03, bus.natur, rnd(-.7, .7));   // Tropfen
     if (t >= nextKraehe) {                                                         // Winter: Krähen in der Ferne

@@ -13,7 +13,7 @@ function tipText(x,y){
   if(b){let s=`<b>${b.sub?SUBN[b.sub]:TYPEN[b.t][Math.min(b.lv,TYPEN[b.t].length)-1]}</b>`;
     if(b.sub)s+='<br>War früher ein Bauernhof. Höfe liefern hierher Nahrung.';
     if(b.t==='HF')s+=linked(b)?(blds.some(o=>o.t==='SA'&&linked(o))?'<br>Liefert Stämme ans Sägewerk, das daraus mehr Bretter sägt.':'<br>Sägt von Hand und liefert Bretter an den Markt (bis +2 pro Fuhre). Ein Sägewerk bringt mehr, es kommt bei 150 Einwohnern.')+`<br>Wald in der Nähe: ${Math.round(forestF(b)*100)} %. Je kleiner der Wald, desto weniger Holz.`+(b.lv>=2?'<br>Forsthaus: pflanzt junge Bäume nach.':'<br>Gefällte Bäume wachsen langsam nach. Ab 150 Einwohnern wird daraus ein Forsthaus, das nachpflanzt.'):'<br>Noch nicht verbunden. Zieh einen Weg bis zum Holzfäller.';
-    if(b.t==='SA')s+=`<br>Sägt die Stämme der Holzfäller zu Brettern.<br>Stämme im Lager: ${b.logs||0} / ${SA_LOGCAP}<br>Bretter im Lager: ${b.store||0} / ${SA_STORECAP}`;
+    if(b.t==='SA')s+=`<br>Sägt die Stämme der Holzfäller zu Brettern.<br>Stämme im Lager: ${b.logs||0} / ${saLogCap(b)}<br>Bretter im Lager: ${b.store||0} / ${saStoreCap(b)}`;
     if(b.t==='M')s+=`<br>Nahrungslager: ${Math.floor(G.res.food)} · Jedes neue Haus braucht ${FOOD_R}.`;
     if(b.t==='R'||b.t==='X')s+=` · ${popOf(b)} Einwohner`;
     if(b.merging)s+='<br>Wird mit den Nachbarhäusern zu einem Stadtblock umgebaut.';
@@ -45,7 +45,7 @@ let pan=null;
 cv.addEventListener('pointerdown',e=>{closePop();if(e.button===1||e.button===2){e.preventDefault();pan={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,id:e.pointerId};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';stroke=null;tip.style.display='none'}});
 cv.addEventListener('pointermove',e=>{if(!pan)return;const r=cv.getBoundingClientRect(),k=VW/r.width/cam.z;cam.x=pan.cx-(e.clientX-pan.x)*k;cam.y=pan.cy-(e.clientY-pan.y)*k;camMoved()});
 /* Rechtsklick ohne Ziehen auf einen Hof öffnet das Hof-Menü (Philipp 17.12.) */
-const endPan=e=>{if(pan&&e.button===2&&e.type==='pointerup'&&hyp(e.clientX-pan.x,e.clientY-pan.y)<6){const[wx,wy]=worldAt(e),fb=pickB(wx,wy);if(tool===4&&fb&&(fb.t==='F'||fb.t==='D'&&!fb.cons))openFarmMenu(fb,e.clientX,e.clientY);
+const endPan=e=>{if(pan&&e.button===2&&e.type==='pointerup'&&hyp(e.clientX-pan.x,e.clientY-pan.y)<6){const[wx,wy]=worldAt(e),fb=pickB(wx,wy);if(tool===4&&fb&&(fb.t==='F'||(fb.t==='D'||fb.t==='SA'||fb.t==='HF')&&!fb.cons))openFarmMenu(fb,e.clientX,e.clientY);
     /* Rechtsklick auf nichts wählt das Werkzeug ab (Philipp 21.12.) */
     else if(tool!==4&&!fb)setTool(4)}
   if(pan&&(e.button===1||e.button===2||e.type!=='pointerup')){pan=null;cv.style.cursor=''}};

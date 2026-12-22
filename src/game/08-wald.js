@@ -33,7 +33,7 @@ function resolveOverlaps(){let moved=0,gone=0;
    Ohne Holzfäller liefern weiter Sägewerk/Markt/Anlegestelle die Bretter (supplySites). */
 const hfCar=b=>cars.find(c=>c.farm===b&&!c.dead);
 function hfSend(b){if(!linked(b)||!b.acc||hfCar(b)||cars.length>240)return false;
-  let dst=null,cargo='logs',load=Math.min(b.store||0,9);
+  let dst=null,cargo='logs',load=Math.min(b.store||0,hfLoadMax(b));
   const sites=blds.filter(o=>o.cons&&o!==b&&o.acc&&linked(o)&&o.cons.sent<o.cons.need).sort((p,q)=>(q.cons.ms?1:0)-(p.cons.ms?1:0)||hyp(p.x-b.x,p.y-b.y)-hyp(q.x-b.x,q.y-b.y));
   for(const s of sites){const per=s.cons.per||WOOD_DEL,n=Math.min(4,s.cons.need-s.cons.sent,Math.floor(G.res.wood/per));if(n>=1){dst=s;cargo='planks';load=n;break}}
   if(!dst){if(load<3)return false;dst=chooseTrip(b)[0]}
@@ -45,4 +45,4 @@ function hfSend(b){if(!linked(b)||!b.acc||hfCar(b)||cars.length>240)return false
   const c={mult:1,load,farm:b,cargo,legs,li:0,p:L0.p0,lane:0,kind,src:b,dst,col:CARC[ri(8)],wait:0,time:0,ideal:Math.max(.5,ideal),age:0,dx:b.acc.x,dy:b.acc.y,da:0,res:null};
   placeCar(c,true);cars.push(c);return true}
 let hfAcc=0;
-function hfAutoTick(dt){hfAcc+=dt;if(hfAcc<.5)return;hfAcc=0;for(const b of blds)if(b.t==='HF'&&!b.cons&&!hfCar(b)&&(b.rdy==null||now-b.rdy>=6))hfSend(b)}
+function hfAutoTick(dt){hfAcc+=dt;if(hfAcc<.5)return;hfAcc=0;for(const b of blds)if(b.t==='HF'&&!b.cons&&!hfCar(b)&&(b.rdy==null||now-b.rdy>=hfWait(b)))hfSend(b)}
