@@ -116,12 +116,16 @@ function fieldOk(x,y,w,h,a,self){const cs=corners({x,y,w,d:h,rot:a});
     for(const e of edges)if(nearestOn(e.pts,e.cum,px,py).d<HW[e.lv]+4)return false;if(rails&&nearestOn(rails.pts,rails.cum,px,py).d<14)return false}
   for(const b of blds)if(b!==self&&hyp(b.x-x,b.y-y)<rad(b)+Math.min(w,h)/2+4)return false;
   for(const f of fields)if(boxHit({x,y,w,d:h,rot:a},{x:f.x,y:f.y,w:f.w,d:f.h,rot:f.a},3))return false;return true}
+/* Felder rund um einen Hof ansetzen (neuer Hof, verschobener Hof) */
+function farmFields(f,n,tries=1){const x=f.x,y=f.y,c=ri(11),fr=rad(f);let got=0;
+  for(let t=0;t<tries&&got<n;t++){const base=rnd(0,6.28),big=n<3?1.15:1;
+    for(let k=0;k<n&&got<n;k++){const ang=base+k*(6.28/n)+rnd(-.25,.25),w=rnd(82,124)*big,h=rnd(56,84)*big,dist=fr+h/2+rnd(6,14);
+      const fx=x+Math.cos(ang)*dist,fy=y+Math.sin(ang)*dist,fa=ang+Math.PI/2,nf={x:fx,y:fy,w,h,tw:w,th:h,a:fa,c:(c+k*3)%11,f:f.id,sd:rnd(0,100)};
+      if(growField(nf,null,.45)){fields.push(nf);got++}}}
+  return got}
 function placeFarm(x,y){
   const f=mkB('F',x,y);f.a=rnd(0,6.28);blds.push(f);clearTrees(x,y,70);
-  const n=2+ri(2),base=rnd(0,6.28),c=ri(11),big=n<3?1.15:1,fr=rad(f);
-  for(let k=0;k<n;k++){const ang=base+k*(6.28/n)+rnd(-.25,.25),w=rnd(82,124)*big,h=rnd(56,84)*big,dist=fr+h/2+rnd(6,14);
-    const fx=x+Math.cos(ang)*dist,fy=y+Math.sin(ang)*dist,fa=ang+Math.PI/2,nf={x:fx,y:fy,w,h,tw:w,th:h,a:fa,c:(c+k*3)%11,f:f.id,sd:rnd(0,100)};
-    if(growField(nf,null,.45))fields.push(nf)}
+  farmFields(f,2+ri(2));
   clearTrees(x,y,105);
   poof(x,y,1);snd('gebaeude',{typ:'F',x,y});dirty=netDirty=true;
 }
