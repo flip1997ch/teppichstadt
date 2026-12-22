@@ -60,7 +60,7 @@ function closePop(){popOpen=null;const p=$('pop');if(p)p.hidden=true}
 function jumpTo(x,y){cam.z=Math.max(cam.z,Math.min(ZMAX,1.4));cam.x=x-VW/cam.z/2;cam.y=y-VH/cam.z/2;camMoved()}
 for(const b of document.querySelectorAll('.pill'))b.addEventListener('click',e=>{e.stopPropagation();openPop(b.dataset.k,b)});
 $('popX').onclick=closePop;$('popGo').onclick=()=>{if(popTarget){jumpTo(popTarget.x,popTarget.y);closePop()}};
-function farmBox(b){const [w,d]=A&&A.FARM_UP?[A.FARM_UP.w,A.FARM_UP.h]:A&&A.size?A.size('F',3,b.seed):[100,74];return{x:b.x,y:b.y,w,d,rot:b.a+Math.PI/2}}
+function farmBox(b){const [w,d]=A&&A.FARM_UP?(b.fu>=2&&A.FARM_ADD?[A.FARM_ADD.w,A.FARM_ADD.h]:[A.FARM_UP.w,A.FARM_UP.h]):A&&A.size?A.size('F',3,b.seed):[100,74];return{x:b.x,y:b.y,w,d,rot:b.a+Math.PI/2}}
 /* Stichstrassen, die im Hofplatz enden (Anschluss des Hofs): sie dürfen unter dem Hof enden, der Platz zählt trotzdem als frei */
 function farmStubs(B){const deg=new Map;for(const e of edges){deg.set(e.a,(deg.get(e.a)||0)+1);deg.set(e.b,(deg.get(e.b)||0)+1)}
   const c=Math.cos(-B.rot),s=Math.sin(-B.rot),S=new Set;
