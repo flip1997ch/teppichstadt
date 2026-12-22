@@ -49,3 +49,16 @@ A.regen=({wetter,view,leute,pfuetzen})=>{
       g.restore()}};
   return e};
 })();
+
+/* Wolkenschatten: weiche dunkle Flecken ziehen langsam über die Karte (Stimmung, Tag und Nacht unauffällig).
+ *  life.add(ANIM.wolken({W,H,wetter,view}))  – ohne Regen wenige, helle Flecken; bei Regen mehr und dunkler. */
+(()=>{const A=ANIM,hash=n=>{n=Math.sin(n*91.7+17.3)*43758.5453;return n-Math.floor(n)};
+A.wolken=({W,H,wetter,view,n=7})=>({layer:'air',kind:'wolken',t:0,k:.35,
+  step(dt){this.t+=dt;const w=wetter(),z=w&&w.art!=='klar'?.55+.45*w.staerke:.3;this.k+=(z-this.k)*Math.min(1,dt*.3)},
+  draw(g){const v=view(),sp=9,PW=W+900,PH=H+700;g.save();
+    for(let i=0;i<n;i++){const r=260+hash(i)*220,x=((hash(i*2.3)*PW+this.t*sp*(.8+hash(i*5)*.5))%PW)-450,y=((hash(i*4.1)*PH+this.t*sp*.35)%PH)-350;
+      if(x+r*1.3<v.x||x-r*1.3>v.x+v.w||y+r<v.y||y-r>v.y+v.h)continue;
+      const a=.11*this.k*(.7+hash(i*7)*.5);
+      for(let q=0;q<3;q++){g.fillStyle=`rgba(40,52,70,${a*(q===0?.5:q===1?.8:1)/1.2})`;g.beginPath();g.ellipse(x,y,r*(1-q*.3)*1.3,r*(1-q*.3)*.8,hash(i*9)*.8-.4,0,7);g.fill()}}
+    g.restore()}});
+})();

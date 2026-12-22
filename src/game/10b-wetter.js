@@ -12,8 +12,9 @@ const WEATHER=(()=>{
     if(over===null){left-=dt;if(left<=0){const n=pick();
       if(n==='klar'){ziel='klar';left=rnd(120,300)}else{ziel=n;art=n;st=Math.max(st,.01);ziel=n;left=rnd(70,180);target=rnd(.5,1)}}}
     const want=(ziel==='klar')?0:(over?.8:target);
+    sndT-=dt;if(sndT<=0){sndT=.5;try{window.SND&&SND.setWetter&&SND.setWetter({art,staerke:st})}catch(e){}}
     st+=(want-st)*Math.min(1,dt*.25);if(ziel==='klar'&&st<.01){st=0;art='klar'}}
-  let target=.8;
+  let target=.8,sndT=0;
   function cycle(){const o=['klar','regen','schnee'];over=o[(o.indexOf(over===null?art:over)+1)%3];ziel=over;art=over==='klar'?art:over;target=.8}
   return{tick,cycle,get:()=>({art:st>.01?art:'klar',staerke:st}),clear(){over=null}}})();
 window.WEATHER=WEATHER;

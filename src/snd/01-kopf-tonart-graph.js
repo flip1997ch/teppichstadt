@@ -10,6 +10,7 @@
                                          'baustelle' 'saege' 'holzfaellen'
      SND.setUmgebung({land,dorf,wasser}) je 0..1, Gegend um den Mauszeiger, wird intern geglättet
      SND.setJahreszeit(j)                'fruehling' 'sommer' 'herbst' 'winter' oder 0..4 stufenlos, gleitet über ~20 s
+     SND.setWetter({art,staerke})        Regenton folgt dem sichtbaren Wetter (WEATHER.get()), Vorrang vor dem Zufallsschauer
      SND.setTageszeit(h)                 Stunde 0..24: Nacht mit Grillen, Eulen, Fröschen am Wasser, Musik gedämpft;
                                          Morgen mit Vogelkonzert. Noch nicht im Spiel (Tag/Nacht kommt später).
      SND.play('einsatz',{art,x,y})      art feuer|polizei|sanitaet: sehr leise, ferne Sirene (Hintergrund, alle 20 s max.)
