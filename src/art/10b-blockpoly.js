@@ -36,11 +36,11 @@ function bpLayout(pg,o={}){const lv=Math.max(1,Math.min(3,o.lv|0||1)),seed=o.see
   const key=[lv,seed,cham,tw,o.fam??'',(o.free||[]).join(';'),...pg.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1))].join('|');if(BP_CACHE.has(key))return BP_CACHE.get(key);
   curFam=FAM[(o.fam===null||o.fam===undefined?seed%4:o.fam)%FAM.length];
   const P=bpNorm(pg),n=P.length,r=rng(seed*7919+lv*131+n),R0=bpPole(P)[2];
-  const dmax=Math.max(4,R0-7);let D=[];const[d0,d1]=BP_D[lv];for(let i=0;i<n;i++)D.push(Math.min((d0+r()*(d1-d0))*Math.min(1.5,Math.max(1,R0/60)),dmax));
-  let Q=bpInset(P,D);for(let k=0;k<4&&(bpArea(Q)<=10||!bpSimple(Q));k++){D=D.map(v=>v*.8);Q=bpInset(P,D)}
-  const E=P.map((a,i)=>{const b=P[(i+1)%n],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;return{ex:dx/l,ey:dy/l,len:l}});
   // Seiten ohne Strasse (o.free = Kantenmitten): dort stehen keine Häuser (Philipp 22.12.)
   const opn=P.map((a,i)=>{const b=P[(i+1)%n],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;return!!o.free&&o.free.some(m=>Math.hypot(m[0]-mx,m[1]-my)<2)});
+  const dmax=Math.max(4,R0-7);let D=[];const[d0,d1]=BP_D[lv];for(let i=0;i<n;i++){const dv=Math.min((d0+r()*(d1-d0))*Math.min(1.5,Math.max(1,R0/60)),dmax);D.push(opn[i]?3:dv)}
+  let Q=bpInset(P,D);for(let k=0;k<4&&(bpArea(Q)<=10||!bpSimple(Q));k++){D=D.map(v=>v*.8);Q=bpInset(P,D)}
+  const E=P.map((a,i)=>{const b=P[(i+1)%n],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;return{ex:dx/l,ey:dy/l,len:l}});
   // Ecken: Fusspunkte t (Abstand vom Eckpunkt entlang der Kante), ab dem die rechteckigen Häuser der Kante beginnen
   const sn=P.map((_,i)=>{const e0=E[(i+n-1)%n],e1=E[i];return e0.ex*e1.ey-e0.ey*e1.ex}); // >0 konvex
   const T0=[],T1=[]; // T0[i]: Anfang der Kante i (Ecke i), T1[i]: Ende der Kante i-1 (Ecke i), beide Abstand vom Eckpunkt
