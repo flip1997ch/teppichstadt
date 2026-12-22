@@ -36,11 +36,11 @@ $('vmX').onclick=closeVm;
 $('vmGo').onclick=()=>{if(!mv)return;
   if(!mv.armed){mv.armed=true;mv.spot=null;$('vmGo').textContent='Hier hin';mvEl.style.left='50%';mvEl.style.top='auto';mvEl.style.bottom='84px';mvEl.style.transform='translateX(-50%)';mvText();return}
   const s=mv.spot,b=mv.b;if(!s||!s.ok||!blds.includes(b)){snd('fehler');return}
-  markB(b);if(b.t==='M'){b.poly=null;b.pw=b.pd=null;b.pr=null}
+  markB(b);if(b.t==='M'){b.poly=null;b.pw=b.pd=null;b.pr=null}if(b.t==='K'){b.kh=null;b._gk=null}
   b.x=s.x;b.y=s.y;b.a=s.a;b.fixedA=true;b.acc=null;b.born=now;
   const B=boxOf(b);fieldsFix(f=>fieldHitBox(f,B,2),[B]);clearTrees(b.x,b.y,rad(b)+8);markB(b);poof(b.x,b.y,1);
   if(b.t==='M'){const o=mktPoly(b.x,b.y,b.lv,b,false);if(o&&o.area>=MKT_A[b.lv]*.6)mktApply(b,o);else{b.poly=mktRectPoly(b);b.pr=Math.min(...sz(b))/2;mktDims(b)}}
-  dirty=netDirty=true;calcNet();rerouteAll();snd('upgrade',{spieler:true});toast(`${MV_NAME[b.t]||'Gebäude'} steht an neuem Platz.`,b);save();closeVm();mvEl.style.transform='';mvEl.style.bottom='auto'};
+  if(b.t==='K')khTick();dirty=netDirty=true;calcNet();rerouteAll();snd('upgrade',{spieler:true});toast(`${MV_NAME[b.t]||'Gebäude'} steht an neuem Platz.`,b);save();closeVm();mvEl.style.transform='';mvEl.style.bottom='auto'};
 /* Vorschau: Umriss am gewählten Platz */
 function mvDraw(){if(!mv||!mv.armed)return;const s=mv.spot;if(!s)return;
   ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.a+Math.PI/2);ctx.fillStyle=s.ok?'#7ddc8a55':'#ef444455';ctx.strokeStyle=s.ok?'#c8f7d0':'#ef4444';ctx.lineWidth=2;ctx.setLineDash([6,4]);
