@@ -8,6 +8,7 @@ function tPinch(){const [a,b]=[...TP.values()],r=cv.getBoundingClientRect(),mx=(
 cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;e.preventDefault();e.stopImmediatePropagation();try{window.SND&&SND.start()}catch(_){}
   closePop();dbgT=[e.clientX,e.clientY];TP.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId)}catch(_){}
   if(TP.size===1){tst={mode:'pend',x0:e.clientX,y0:e.clientY,cx:cam.x,cy:cam.y,id:e.pointerId,lp:0};
+    if(mv&&mv.armed){tst.mode='mvdrag';const [wx,wy]=worldAt(tEv(e.clientX,e.clientY,e.pointerId,false));mvHandle(wx,wy,true);return}
     if(tool>=1&&tool<=3&&isOpen(tool)){tst.mode='draw';primDown(tEv(e.clientX,e.clientY,e.pointerId,true));
       tst.lp=setTimeout(()=>{if(tst&&tst.mode==='draw'){if((tst.mv||0)<10){stroke=null;ptrC=null;tst.mode='done';tInfo(tst.x0,tst.y0,true);buzz()}}},480)}
     else tst.lp=setTimeout(()=>{if(tst&&tst.mode==='pend'){tst.mode='done';tInfo(tst.x0,tst.y0,true);buzz()}},480)}
@@ -16,6 +17,7 @@ cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;e.preven
 cv.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')return;e.preventDefault();e.stopImmediatePropagation();dbgT=[e.clientX,e.clientY];const P=TP.get(e.pointerId);if(!P||!tst)return;P.x=e.clientX;P.y=e.clientY;
   if(tst.mode==='pinch'&&TP.size>=2){const p=tPinch();cam.z=clamp(tst.z0*p.d/tst.d0,zMin(),ZMAX);cam.x=tst.wx-p.fx*VW/cam.z;cam.y=tst.wy-p.fy*VH/cam.z;camMoved();return}
   if(e.pointerId!==tst.id)return;
+  if(tst.mode==='mvdrag'){if(mv&&mv.armed){const [wx,wy]=worldAt(tEv(e.clientX,e.clientY,e.pointerId,false));mvHandle(wx,wy,true)}return}
   if(tst.mode==='draw'){tst.mv=Math.max(tst.mv||0,hyp(e.clientX-tst.x0,e.clientY-tst.y0));primMove(tEv(e.clientX,e.clientY,e.pointerId,true));return}
   if(tst.mode==='pend'&&hyp(e.clientX-tst.x0,e.clientY-tst.y0)>10){clearTimeout(tst.lp);tst.mode='pan'}
   if(tst.mode==='pan'){const r=cv.getBoundingClientRect(),k=VW/r.width/cam.z;cam.x=tst.cx-(e.clientX-tst.x0)*k;cam.y=tst.cy-(e.clientY-tst.y0)*k;camMoved()}},{capture:true,passive:false});
@@ -23,7 +25,7 @@ function tEnd(e,cancel){if(e.pointerType!=='touch')return;e.preventDefault();e.s
   if(e.pointerId===tst.id||tst.mode==='pinch'){clearTimeout(tst.lp);
     if(tst.mode==='draw'){ptrC=null;if(cancel)stroke=null;else endStroke()}
     else if(tst.mode==='pend'&&!cancel){if(tool===4)tInfo(tst.x0,tst.y0);else primDown(tEv(tst.x0,tst.y0,e.pointerId,false))}
-    if(tst.mode==='pinch'||tst.mode==='draw'||tst.mode==='pend')tst.mode='done'}
+    if(tst.mode==='pinch'||tst.mode==='draw'||tst.mode==='pend'||tst.mode==='mvdrag')tst.mode='done'}
   if(!TP.size){tst=null;hoverP=null}}
 cv.addEventListener('pointerup',e=>tEnd(e,false),{capture:true,passive:false});
 cv.addEventListener('pointercancel',e=>tEnd(e,true),{capture:true,passive:false});
@@ -64,6 +66,7 @@ addEventListener('keydown',e=>{try{window.SND&&SND.start()}catch(_){}
   else if(k==='v')ovB.onclick();
   else if(k==='f'){pfShow=!pfShow;perfShow(0)}
   else if(k==='n'){const h=DAYC.skip();try{window.SND&&SND.setTageszeit&&SND.setTageszeit(h)}catch(_){}toast(`Tageszeit zum Testen: ${Math.floor(h)} Uhr. Taste N springt 3 Stunden weiter.`)}
+  else if(k==='w'){WEATHER.cycle();toast('Wetter zum Testen: '+WEATHER.get().art+'. Taste W blättert weiter.')}
   else if(k==='j'){const q=SEASON.cycle();toast(`Jahreszeit zum Testen: ${q.label}. Taste J blättert weiter.`)}
   else if(k==='+'||k==='=')zoomBy(1.25);else if(k==='-')zoomBy(.8);else if(k==='0'){cam.z=zMin();camMoved()}
   else if(k.startsWith('arrow')){const s=90/cam.z;if(k==='arrowleft')cam.x-=s;if(k==='arrowright')cam.x+=s;if(k==='arrowup')cam.y-=s;if(k==='arrowdown')cam.y+=s;e.preventDefault();camMoved()}else if(k===' '){e.preventDefault();spB.onclick()}});

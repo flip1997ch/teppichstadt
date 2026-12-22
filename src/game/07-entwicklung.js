@@ -45,8 +45,9 @@ function lot(e,s,side,r,extra=0){const p=at(e.pts,e.cum,s),off=HW[e.lv]+(e.lv>=2
 function hubEdges(){return edges.filter(e=>hub.has(compOf.get(e.a)))}
 function findLot(t,HE,mkt){let bestL=null;
   for(let k=0;k<200;k++){const e=HE[ri(HE.length)];if(e.len<30)continue;const s=rnd(12,e.len-12),side=Math.random()<.5?1:-1,seed=Math.random()*1e4|0,r=rad({t,lv:1,seed});
-    if(t==='T'&&e.lv<3)continue;const [bw,bd]=sz({t,lv:1,seed}),[x,y,ax,ay]=lot(e,s,side,bd/2,HW[3]+7-HW[e.lv]-(e.lv>=2?SWGAP:2)),dd=hyp(x-mkt.x,y-mkt.y);if(dd>(t==='T'||t==='SA'?400:t==='E'||t==='G'||t==='P'?260:t==='Z'?300+msFail*25:t==='FP'?480+msFail*40:t==='A'?220+msFail*25:t==='K'?170+msFail*25:170)||(t==='SA'&&dd<140)||!fitsBox({x,y,w:bw,d:bd,rot:Math.atan2(ay-y,ax-x)+Math.PI/2}))continue;
-    if(!bestL||dd<bestL.dd)bestL={x,y,ax,ay,seed,r,dd}}
+    if(t==='T'&&e.lv<3)continue;const [bw,bd]=sz({t,lv:1,seed}),[x,y,ax,ay]=lot(e,s,side,bd/2,HW[3]+7-HW[e.lv]-(e.lv>=2?SWGAP:2)),dd=hyp(x-mkt.x,y-mkt.y);if(dd>(t==='T'?400:t==='SA'?400+msFail*30:t==='E'||t==='G'||t==='P'?260:t==='Z'?300+msFail*25:t==='FP'?480+msFail*40:t==='A'?220+msFail*25:t==='K'?170+msFail*25:170)||(t==='SA'&&dd<140)||!fitsBox({x,y,w:bw,d:bd,rot:Math.atan2(ay-y,ax-x)+Math.PI/2}))continue;
+    const sc=t==='SA'?dd+8*Math.min(14,treesNear({x,y})):-dd; // Sägewerk: am Rand, nahe am Wald
+    if(!bestL||sc>bestL.sc)bestL={x,y,ax,ay,seed,r,dd,sc}}
   return bestL}
 function develop(){
   const fs=farms(),lf=fs.filter(linked).length,pop=popTotal();
@@ -73,7 +74,7 @@ function develop(){
       const b=mkB(t,c[0],c[1]);b.seed=c[4];b.back=c[5]||0;b.fam=famAt(c[0],c[1]);b.a=Math.atan2(c[3]-c[1],c[2]-c[0]);b.cons={need:t==='R'?1:2,sent:0,got:0,t0:now};blds.push(b);snd('baustelle',{x:b.x,y:b.y});clearTrees(b.x,b.y,rad(b)+4);poof(b.x,b.y,0);netDirty=true;
     }
   }
-  if(mkt&&HE.length){const want=[['SA',60,'Eine Sägerei ist entstanden. Holzfäller liefern ihr doppelt so viel Holz wie dem Markt.'],].concat(G.station?[['G',280,'Ein Park ist entstanden.'],['T',320,'An der Hauptstrasse steht jetzt eine Tankstelle.'],['P',450,'Die Stadt baut ein Parkhaus.']]:[]);
+  if(mkt&&HE.length){const want=[].concat(G.station?[['G',280,'Ein Park ist entstanden.'],['T',320,'An der Hauptstrasse steht jetzt eine Tankstelle.'],['P',450,'Die Stadt baut ein Parkhaus.']]:[]);
     for(const [t,need,msg] of want){if(pop<need||blds.some(b=>b.t===t))continue;
       const L=findLot(t,HE,mkt);
       if(L){const b=mkB(t,L.x,L.y);b.seed=L.seed;b.a=Math.atan2(L.ay-L.y,L.ax-L.x);blds.push(b);clearTrees(L.x,L.y,L.r+4);poof(L.x,L.y,1);snd('gebaeude',{typ:t,x:L.x,y:L.y});toast(msg);netDirty=true;break}}}
@@ -185,7 +186,7 @@ function spawnTo(src,dst,kind,cargo){
   let ideal=0;for(const L of legs)ideal+=(L.p1-L.p0)/SPEED[EM.get(L.e).lv];
   const c={cargo,legs,li:0,p:L0.p0,lane:0,kind,src,dst,col:CARC[ri(8)],wait:0,time:0,ideal:Math.max(.5,ideal),age:0,dx:src.acc.x,dy:src.acc.y,da:0,res:null,site:true};
   placeCar(c,true);cars.push(c);return true}
-/* Baustellen beliefern: Bretter von der Sägerei, sonst aus dem Lager am Markt */
+/* Baustellen beliefern: Bretter von der Sägewerk, sonst aus dem Lager am Markt */
 function supplySites(){
   const mkt=byId(G.market),dock=byId(G.dock);
   const hfOn=blds.some(o=>o.t==='HF'&&linked(o)&&!isSite(o)&&o.acc); // Holzfäller bringt die Bretter selbst (Philipp 18.12.)
@@ -277,11 +278,12 @@ function swNudge(){let n=0;const todo=[];
 
 /* Philipp 18.12.: Sondergebäude (Gemeindehaus-Stufen, Hafen, Bahnhof) wachsen nie über Strassen: Gebäude (lv schon erhöht) rückt
    von der Strasse weg nach hinten bzw. seitlich, Felder passen sich an. Ohne freien Platz bleibt es am alten Ort. */
-function msGrowFit(b){const e=b.acc&&EM.get(b.acc.e);if(!e)return;const [bw,bd]=sz(b),r=bd/2,q=nearestOn(e.pts,e.cum,b.x,b.y),p0=at(e.pts,e.cum,q.s),
-    side=Math.sign((b.x-p0[0])*-p0[3]+(b.y-p0[1])*p0[2])||1,base=HW[e.lv]+(e.lv>=2?SWGAP:2)+r;
+function msGrowFit(b){const e=b.acc&&EM.get(b.acc.e);const [bw,bd]=sz(b),r=bd/2,q=e&&nearestOn(e.pts,e.cum,b.x,b.y),p0=e&&at(e.pts,e.cum,q.s),
+    side=e?Math.sign((b.x-p0[0])*-p0[3]+(b.y-p0[1])*p0[2])||1:1,base=e?HW[e.lv]+(e.lv>=2?SWGAP:2)+r:0;
   const box=(x,y)=>({x,y,w:bw,d:bd,rot:b.a+Math.PI/2});let pick=null;fbSkipFields=true;
-  try{if(fitsBox(box(b.x,b.y),b)&&q.d>=base-3)pick={x:b.x,y:b.y};
-    for(const db of[0,8,16,26,38,52])for(const ds of[0,14,-14,28,-28,45,-45]){if(pick)break;const p=at(e.pts,e.cum,clamp(q.s+ds,0,e.len)),x=p[0]-p[3]*(base+db)*side,y=p[1]+p[2]*(base+db)*side;if(fitsBox(box(x,y),b))pick={x,y}}}
+  try{if(fitsBox(box(b.x,b.y),b)&&(!e||q.d>=base-3))pick={x:b.x,y:b.y};
+    if(e)for(const db of[0,8,16,26,38,52])for(const ds of[0,14,-14,28,-28,45,-45]){if(pick)break;const p=at(e.pts,e.cum,clamp(q.s+ds,0,e.len)),x=p[0]-p[3]*(base+db)*side,y=p[1]+p[2]*(base+db)*side;if(fitsBox(box(x,y),b))pick={x,y}}
+    for(let R=8;R<=90&&!pick;R+=8)for(let k=0;k<16&&!pick;k++){const an=k*Math.PI/8,x=b.x+Math.cos(an)*R,y=b.y+Math.sin(an)*R;if(fitsBox(box(x,y),b))pick={x,y}}} // Fallback: Gebäude ohne Zufahrt (z. B. Gemeindehaus an der Kreuzung) ringsum suchen
   finally{fbSkipFields=false}
   if(!pick)return;if(pick.x!==b.x||pick.y!==b.y){markB(b);b.x=pick.x;b.y=pick.y;markB(b)}clearTrees(b.x,b.y,Math.max(bw,bd)/2+3);
   fieldsFix(f=>hyp(f.x-b.x,f.y-b.y)<Math.max(f.w,f.h)*.5+Math.max(bw,bd)/2+20);netDirty=true}

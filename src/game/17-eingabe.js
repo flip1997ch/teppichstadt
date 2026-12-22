@@ -12,8 +12,8 @@ function tipText(x,y){
   const b=pickB(x,y);
   if(b){let s=`<b>${b.sub?SUBN[b.sub]:TYPEN[b.t][Math.min(b.lv,TYPEN[b.t].length)-1]}</b>`;
     if(b.sub)s+='<br>War früher ein Bauernhof. Höfe liefern hierher Nahrung.';
-    if(b.t==='HF')s+=linked(b)?(blds.some(o=>o.t==='SA'&&linked(o))?'<br>Liefert Stämme an die Sägerei (bis +3 Holz pro Fuhre).':'<br>Liefert Holz an den Markt (bis +2 pro Fuhre). Eine Sägerei bringt mehr.')+`<br>Wald in der Nähe: ${Math.round(forestF(b)*100)} %. Je kleiner der Wald, desto weniger Holz.`+(b.lv>=2?'<br>Forsthaus: pflanzt junge Bäume nach.':'<br>Gefällte Bäume wachsen langsam nach. Ab 150 Einwohnern wird daraus ein Forsthaus, das nachpflanzt.'):'<br>Noch nicht verbunden. Zieh einen Weg bis zum Holzfäller.';
-    if(b.t==='SA')s+='<br>Verarbeitet Stämme der Holzfäller zu Brettern.';
+    if(b.t==='HF')s+=linked(b)?(blds.some(o=>o.t==='SA'&&linked(o))?'<br>Liefert Stämme ans Sägewerk, das daraus mehr Bretter sägt.':'<br>Sägt von Hand und liefert Bretter an den Markt (bis +2 pro Fuhre). Ein Sägewerk bringt mehr, es kommt bei 150 Einwohnern.')+`<br>Wald in der Nähe: ${Math.round(forestF(b)*100)} %. Je kleiner der Wald, desto weniger Holz.`+(b.lv>=2?'<br>Forsthaus: pflanzt junge Bäume nach.':'<br>Gefällte Bäume wachsen langsam nach. Ab 150 Einwohnern wird daraus ein Forsthaus, das nachpflanzt.'):'<br>Noch nicht verbunden. Zieh einen Weg bis zum Holzfäller.';
+    if(b.t==='SA')s+=`<br>Sägt die Stämme der Holzfäller zu Brettern.<br>Stämme im Lager: ${b.logs||0} / ${saLogCap(b)}<br>Bretter im Lager: ${b.store||0} / ${saStoreCap(b)}`;
     if(b.t==='M')s+=`<br>Nahrungslager: ${Math.floor(G.res.food)} · Jedes neue Haus braucht ${FOOD_R}.`;
     if(b.t==='R'||b.t==='X')s+=` · ${popOf(b)} Einwohner`;
     if(b.merging)s+='<br>Wird mit den Nachbarhäusern zu einem Stadtblock umgebaut.';
@@ -45,7 +45,7 @@ let pan=null;
 cv.addEventListener('pointerdown',e=>{closePop();if(e.button===1||e.button===2){e.preventDefault();pan={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,id:e.pointerId};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';stroke=null;tip.style.display='none'}});
 cv.addEventListener('pointermove',e=>{if(!pan)return;const r=cv.getBoundingClientRect(),k=VW/r.width/cam.z;cam.x=pan.cx-(e.clientX-pan.x)*k;cam.y=pan.cy-(e.clientY-pan.y)*k;camMoved()});
 /* Rechtsklick ohne Ziehen auf einen Hof öffnet das Hof-Menü (Philipp 17.12.) */
-const endPan=e=>{if(pan&&e.button===2&&e.type==='pointerup'&&hyp(e.clientX-pan.x,e.clientY-pan.y)<6){const[wx,wy]=worldAt(e),fb=pickB(wx,wy);if(tool===4&&fb&&(fb.t==='F'||fb.t==='D'&&!fb.cons))openFarmMenu(fb,e.clientX,e.clientY);
+const endPan=e=>{if(pan&&e.button===2&&e.type==='pointerup'&&hyp(e.clientX-pan.x,e.clientY-pan.y)<6){const[wx,wy]=worldAt(e),fb=pickB(wx,wy);if(tool===4&&fb&&(fb.t==='F'||(fb.t==='D'||fb.t==='SA'||fb.t==='HF')&&!fb.cons))openFarmMenu(fb,e.clientX,e.clientY);
     /* Rechtsklick auf nichts wählt das Werkzeug ab (Philipp 21.12.) */
     else if(tool!==4&&!fb)setTool(4)}
   if(pan&&(e.button===1||e.button===2||e.type!=='pointerup')){pan=null;cv.style.cursor=''}};
@@ -55,7 +55,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();const [wx,wy]=worldAt(e),r=cv
 function zoomBy(f){const cx=cam.x+VW/cam.z/2,cy=cam.y+VH/cam.z/2;cam.z=clamp(cam.z*f,zMin(),ZMAX);cam.x=cx-VW/cam.z/2;cam.y=cy-VH/cam.z/2;camMoved()}
 let lastPtr=[0,0];
 function primDown(e){lastPtr=[e.clientX,e.clientY];if(e.button!==0||pan)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}ptrC=[e.clientX,e.clientY];try{window.SND&&SND.start()}catch(_){}
-  const [x,y]=worldAt(e);if(mv&&mv.armed){mvHandle(x,y);return}if(tool===4){if(e.pointerType==='mouse')tInfo(e.clientX,e.clientY);return}
+  const [x,y]=worldAt(e);if(mv&&mv.armed){mvHandle(x,y);return}if(tool===4){if(e.pointerType==='mouse'){if(mvPressMouse(e,x,y))return;tInfo(e.clientX,e.clientY)}return}
   if(tool===0){const n=pickNode(x,y,14);if(n&&n.k){money+=CTRL[n.k==='R'?6:7][1]/2;n.k=null;poof(n.x,n.y,0);snd('abriss');dirty=netDirty=true;save();return}demolishAt(x,y);save();return}
   if(CTRL[tool]){if(!isOpen(tool))return;placeCtrl(x,y);save();return}
   if(tool===5){if(!isOpen(5))return;if(money<3||isWater(x,y,6)||nearEdge(x,y,14)||pickB(x,y)||(rails&&nearestOn(rails.pts,rails.cum,x,y).d<16)){snd('fehler');return}money-=3;trees.push({x,y,n:1+ri(3),r:rnd(9,12)});poof(x,y,0);snd('klick');markR(x,y,32);return}
@@ -69,6 +69,6 @@ function edgeScroll(dt){if(!stroke||!ptrC||pan)return;const r=cv.getBoundingClie
   const sp=700*dt/cam.z,ox=cam.x,oy=cam.y;cam.x+=vx*sp;cam.y+=vy*sp;camMoved();if(cam.x===ox&&cam.y===oy)return;
   const [x,y]=worldAt({clientX:ptrC[0],clientY:ptrC[1]});hoverP=[x,y];const l=stroke.raw[stroke.raw.length-1];if(hyp(x-l[0],y-l[1])>5){stroke.raw.push([x,y]);stroke.plan=planStroke(stroke.raw,tool)}}
 cv.addEventListener('pointermove',primMove);
-function primMove(e){ptrC=[e.clientX,e.clientY];if(pan)return;const [x,y]=worldAt(e);hoverP=[x,y];
+function primMove(e){ptrC=[e.clientX,e.clientY];if(pan)return;const [x,y]=worldAt(e);hoverP=[x,y];if(e.pointerType==='mouse'&&mvDragMove(e,x,y))return;if(e.pointerType==='mouse'&&tool===4&&!stroke&&!mv)cv.style.cursor=mvAble(pickB(x,y))?'grab':'';
   if(stroke){const l=stroke.raw[stroke.raw.length-1];if(hyp(x-l[0],y-l[1])>5){stroke.raw.push([x,y]);stroke.plan=planStroke(stroke.raw,tool);if(Math.random()<.25)snd('zeichnen')}}
   showTip(e,x,y)}

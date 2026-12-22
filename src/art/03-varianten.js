@@ -51,6 +51,51 @@ function kCross(g,x,y,s,a){const[sx,sy]=sv(a,s*.9);g.fillStyle=PAL.shadow;g.fill
   g.fillStyle='#e8c240';g.fillRect(x-.6,y-s/2,1.2,s);g.fillRect(x-s*.28,y-s*.2,s*.56,1.2)}
 function kGrave(g,x,y,a){g.fillStyle='#7fa05a';g.fillRect(x-1.2,y+1,2.4,5);shadowRect(g,x-1.6,y-2.4,3.2,4,a,1.2,1);g.fillStyle='#bdb8aa';rr(g,x-1.6,y-2.4,3.2,4,1.4);g.fill()}
 function kWall(g,x,y,w,h){g.save();rr(g,x,y,w,h,3);g.strokeStyle='rgba(0,0,0,.14)';g.lineWidth=3.4;g.stroke();rr(g,x,y,w,h,3);g.strokeStyle='#bdb6a6';g.lineWidth=2.4;g.stroke();g.setLineDash([3,2.5]);g.strokeStyle='#e4ded0';g.lineWidth=.9;g.stroke();g.restore()}
+/* Kirche: Bauteile (Philipp 22.12.: mehr Liebe und Details). Alles von oben gesehen: Mauerkranz mit farbigen
+   Glasfenstern und Strebepfeilern unter dem Dach, Apsis mit Fächerdach, Turm mit Gauben/Zinnen, Vorbau mit Stufen. */
+const K_GLASS=['#5f8fcf','#d4574c','#f0c040','#58a99a','#9a6ac4'];
+function kSlit(g,x,y,w,h,col){g.fillStyle='#2f3438';rr(g,x-.3,y-.3,w+.6,h+.6,Math.min(w,h)/2+.3);g.fill();g.fillStyle=col;rr(g,x,y,w,h,Math.min(w,h)/2);g.fill();
+  g.fillStyle='rgba(255,255,255,.4)';g.fillRect(x+w*.25,y+h*.2,Math.max(.3,w*.25),Math.max(.3,h*.3))}
+// Mauerkranz um ein Dach x,y,w,h (Dach danach mit gable(...,0) darüberlegen). ridge = Richtung des Firsts.
+function kWalls(g,x,y,w,h,a,ridge,o={}){const m=o.m??1.9,st=o.step??7,gl=o.gl||K_GLASS,sd=o.sd||0;
+  shadowRect(g,x-m,y-m,w+2*m,h+2*m,a,o.d??3.5,1);
+  g.fillStyle=PAL.stone;g.fillRect(x-m,y-m,w+2*m,h+2*m);
+  g.fillStyle=lit(PAL.stone,0,-1,a,1.6);g.fillRect(x-m,y-m,w+2*m,.9);g.fillStyle=lit(PAL.stone,-1,0,a,1.6);g.fillRect(x-m,y-m,.9,h+2*m);
+  g.strokeStyle='rgba(60,50,40,.35)';g.lineWidth=.6;g.strokeRect(x-m+.3,y-m+.3,w+2*m-.6,h+2*m-.6);
+  const len=ridge==='y'?h:w,n=Math.max(1,Math.floor((len-3)/st)),sp=len/n;
+  for(let i=0;i<n;i++){    if(i>0){const p=i*sp;if(ridge==='y'){box(g,x-m-.9,y+p-1,1.7,2,PAL.stone2,a,.6);box(g,x+w+m-.8,y+p-1,1.7,2,PAL.stone2,a,.6)}
+      else{box(g,x+p-1,y-m-.9,2,1.7,PAL.stone2,a,.6);box(g,x+p-1,y+h+m-.8,2,1.7,PAL.stone2,a,.6)}}
+  }
+}
+// Apsis (Halbrund nach +y) mit Fächerdach, Fenstern und Pfeilern. cx,cy = Mitte der geraden Kante.
+function kApse(g,cx,cy,r,col,a,o={}){const n=o.n||5,m=1.9,gl=o.gl||K_GLASS,sd=o.sd||0,R=r+m,[sx,sy]=sv(a,o.d??3.5);
+  g.fillStyle=PAL.shadow;g.beginPath();g.arc(cx+sx,cy+sy,R,0,Math.PI);g.closePath();g.fill();
+  g.fillStyle=PAL.stone;g.beginPath();g.arc(cx,cy,R,0,Math.PI);g.closePath();g.fill();
+  g.strokeStyle='rgba(60,50,40,.35)';g.lineWidth=.6;g.beginPath();g.arc(cx,cy,R-.3,0,Math.PI);g.stroke();
+  for(let i=0;i<n;i++){const a0=i*Math.PI/n,a1=(i+1)*Math.PI/n,am=(a0+a1)/2;
+    g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(a0)*r,cy+Math.sin(a0)*r);g.lineTo(cx+Math.cos(a1)*r,cy+Math.sin(a1)*r);g.closePath();
+    g.fillStyle=lit(col,Math.cos(am),Math.sin(am),a);g.fill();g.strokeStyle=lighten(col,.35);g.lineWidth=.7;g.stroke();
+    const wx=cx+Math.cos(am)*(r+m*.55),wy=cy+Math.sin(am)*(r+m*.55);circ(g,wx,wy,1.05,'#2f3438');circ(g,wx,wy,.75,gl[(i+sd)%gl.length]);
+    if(i>0){const px=cx+Math.cos(a0)*(r+m*.55),py=cy+Math.sin(a0)*(r+m*.55);box(g,px-.9,py-.9,1.8,1.8,PAL.stone2,a,.5)}}
+  g.strokeStyle=darken(col,.35);g.lineWidth=.9;g.beginPath();g.arc(cx,cy,r,0,Math.PI);g.stroke()}
+// Turm mit Steinsockel, Eckzinnen, Spitzdach mit Gauben, goldener Kugel und Kreuz
+function kTower(g,cx,cy,s,a,sl,o={}){const m=o.m??2.2,h=s/2,S=s+2*m;
+  box(g,cx-h-m,cy-h-m,S,S,PAL.stone,a,o.d?o.d*.5:2.5);
+  g.strokeStyle='rgba(60,50,40,.35)';g.lineWidth=.6;g.strokeRect(cx-h-m+.3,cy-h-m+.3,S-.6,S-.6);
+  if(s>=12)for(const[ux,uy]of[[-1,-1],[1,-1],[-1,1],[1,1]]){const px=cx+ux*(h+m*.5),py=cy+uy*(h+m*.5);box(g,px-1.4,py-1.4,2.8,2.8,PAL.stone2,a,1);circ(g,px,py,.6,lighten(PAL.stone2,.4))}
+  hip(g,cx-h,cy-h,s,s,sl,a,o.d||5);
+  g.strokeStyle=lighten(sl,.22);g.lineWidth=.5;g.strokeRect(cx-h+s*.2,cy-h+s*.2,s*.6,s*.6);
+  if(s>=12){const q=s*.3;for(const[dx,dy,rg]of[[0,-q,'y'],[0,q,'y'],[-q,0,'x'],[q,0,'x']]){dormer(g,cx+dx,cy+dy,lighten(sl,.12),a,rg);g.fillStyle='#2b2f33';
+    if(rg==='y')g.fillRect(cx+dx-.7,cy+dy+(dy<0?-1.9:1.2),1.4,.7);else g.fillRect(cx+dx+(dx<0?-1.9:1.2),cy+dy-.7,.7,1.4)}}
+  circ(g,cx,cy,1.2,'#e8c240');kCross(g,cx,cy-.5,o.cross||8,a)}
+// Vorbau mit Giebeldach, Tür, Stufen und zwei Laternen. y = Wandkante vorn, ragt nach -y
+function kPorch(g,cx,y,w,a,col,lv){const h=lv>=3?4:5,sh=3.4;
+  const sy=y-h-sh;g.fillStyle='rgba(0,0,0,.12)';g.fillRect(cx-w/2-1.2+1,sy+1,w+2.4,sh);
+  for(let i=0;i<3;i++){g.fillStyle=i%2?'#bfb8a8':'#d3ccbc';g.fillRect(cx-w/2-1.2,sy+i*sh/3,w+2.4,sh/3)}
+  g.strokeStyle='rgba(80,70,55,.35)';g.lineWidth=.5;g.strokeRect(cx-w/2-1.2,sy,w+2.4,sh);
+  g.fillStyle='#5a3b22';rr(g,cx-1.7,y-h-1.2,3.4,1.8,.8);g.fill();
+  gable(g,cx-w/2,y-h,w,h+1,darken(col,.04),a,'y',2.5);
+  for(const s of[-1,1]){const lx=cx+s*(w/2+.6),ly=sy+.9;circ(g,lx,ly,1.1,'#4a4f55');circ(g,lx,ly,.7,'#f2d680')}}
 /* Kirchhof in freier Form (Philipp 18.12.): füllt die freie Fläche um die Kirche bis zu Strassen/Häusern.
    P = Polygon in Weltkoordinaten, o = {lv,seed,x,y,rot,w,d} (Mitte und Drehung der Kirche, w/d = Grundmass der Kirche). */
 function churchYard(g,P,o){const lv=o.lv||1,cs=Math.cos(o.rot),sn=Math.sin(o.rot),hw=o.w/2,hd=o.d/2;
@@ -153,28 +198,35 @@ const VAR={
   r=>{return{w:38,h:30,chim:[[12,-8]],draw:(g,a)=>{flatRoof(g,-19,-15,20,14,'#a9acaf',a);for(const[x,y,rr2] of[[-10,7,6],[3,7,6],[13,-2,4.5]]){shadowCirc(g,x,y,rr2,a,5);circ(g,x,y,rr2,'#dfe2e3');circ(g,x-1,y-1,rr2*.55,'#f2f3f4')}
     shadowCirc(g,12,-8,3,a,8);circ(g,12,-8,3,'#9a5a46');circ(g,12,-8,1.7,'#3a2a24')}}},
  ],
- K1:[ // Kapelle (Stufe 1): kleines Schiff, Dachreiter mit Kreuz, Apsis. Kirchhof zeichnet ART.churchYard
-  r=>{const c=rcol(r,['#b5654a','#a8483a','#c8553d']),sl='#5f7f78';return{w:22,h:44,chim:[],draw:(g,a)=>{g.save();g.translate(0,-2.5);
-    g.fillStyle=PAL.stone;rr(g,-10,-12,20,32,3);g.fill();stitch(g,-8.5,-10.5,17,29,2);
-    hip(g,-4.5,15,9,9,darken(c,.06),a,3);gable(g,-7,-8,14,26,c,a,'y',4);
-    box(g,-2.5,-19,5,3,PAL.stone2,a,.6);hip(g,-4.5,-16,9,9,sl,a,9);circ(g,0,-11.5,.9,'#e8c240');kCross(g,0,-12,6,a);g.restore()}}},
+ K1:[ // Kapelle (Stufe 1): kleines Schiff mit Glasfenstern, Fächer-Apsis, Vorbau mit Stufen, Dachreiter mit Kreuz. Kirchhof zeichnet ART.churchYard
+  r=>{const c=rcol(r,['#b5654a','#a8483a','#c8553d']),sl='#5f7f78',sd=r()*5|0;return{w:22,h:44,chim:[],draw:(g,a)=>{g.save();g.translate(0,-2.5);
+    kApse(g,0,12,5.6,darken(c,.08),a,{n:4,sd});
+    kWalls(g,-5.5,-7,11,19,a,'y',{sd,step:8,m:1.8});gable(g,-5.5,-7,11,19,c,a,'y',0);
+    kPorch(g,0,-7,6,a,c,1);
+    kTower(g,0,-1.5,5.2,a,sl,{m:1.1,d:5,cross:6});g.restore()}}},
  ],
- K2:[ // Dorfkirche (Stufe 2): Kreuzgrundriss, Turm mit Spitze
-  r=>{const c=rcol(r,['#a8483a','#7d6a5a','#b5654a']),sl='#4f7f78';return{w:38,h:80,chim:[],draw:(g,a)=>{
-    gable(g,-19,3,38,13,c,a,'x',4);gable(g,-10,-12,20,44,c,a,'y',5);
-    hip(g,-6,30,12,10,darken(c,.06),a,3);
-    box(g,-3,-39,6,3,PAL.stone2,a,.6);hip(g,-8,-30,16,16,sl,a,11);circ(g,0,-22,1.2,'#e8c240');kCross(g,0,-22.5,8,a);
-    kCross(g,0,30,5,a)}}},
+ K2:[ // Dorfkirche (Stufe 2): Kreuzgrundriss, Glasfenster, Fächer-Apsis, Sakristei, Turm mit Gauben und Zinnen, Vorbau
+  r=>{const c=rcol(r,['#a8483a','#7d6a5a','#b5654a']),sl='#4f7f78',sd=r()*5|0;return{w:38,h:80,chim:[],draw:(g,a)=>{
+    kApse(g,0,32,6,darken(c,.08),a,{n:5,sd});
+    kWalls(g,-6,28,12,4,a,'y',{sd,step:9,m:1.6});gable(g,-6,28,12,4.2,darken(c,.06),a,'y',0);
+    kWalls(g,12,20,8,8,a,'y',{sd:sd+2,step:8,m:1.6});hip(g,12,20,8,8,darken(c,.1),a,0);chimneyDraw(g,17.5,26,a);
+    kWalls(g,-19,3,38,13,a,'x',{sd,step:8,ends:true});kWalls(g,-10,-12,20,40,a,'y',{sd:sd+1,step:7});
+    gable(g,-19,3,38,13,c,a,'x',0);gable(g,-10,-12,20,40,c,a,'y',0);
+    kTower(g,0,-22,16,a,sl,{d:8,cross:8});
+    kPorch(g,0,-31,10,a,c,2)}}},
  ],
- K3:[ // Stadtkirche / Münster (Stufe 3): Zwillingstürme, Vierungsturm, Querschiff, Seitenschiffe, Chor
-  r=>{const c=rcol(r,['#a8483a','#6b7a86','#8e5240']),sl='#4f7f78';return{w:84,h:106,chim:[],draw:(g,a)=>{
-    for(const s of[-1,1])gable(g,s<0?-23:14,-30,9,56,lighten(c,.04),a,'y',3.5);
-    gable(g,-42,-4,84,26,c,a,'x',5);gable(g,-14,-34,28,66,c,a,'y',6);
-    gable(g,-10,32,20,14,darken(c,.04),a,'y',4);hip(g,-8,44,16,10,darken(c,.08),a,3);
-    box(g,-8,-47,16,4,PAL.stone2,a,.6);gable(g,-8,-44,16,10,lighten(c,.06),a,'x',3);
-    for(const s of[-1,1]){hip(g,s<0?-26:10,-52,16,16,sl,a,13);circ(g,s*18,-44,1.3,'#e8c240');kCross(g,s*18,-44.5,9,a)}
-    hip(g,-9,0,18,18,darken(sl,.08),a,10);circ(g,0,9,1.5,'#e8c240');kCross(g,0,8.5,10,a);
-    kCross(g,0,48,5,a)}}},
+ K3:[ // Stadtkirche / Münster (Stufe 3): Zwillingstürme mit Uhr, Vierungsturm, Querschiff, Seitenschiffe, Chor mit Apsis, Sakristeien, Portal
+  r=>{const c=rcol(r,['#a8483a','#6b7a86','#8e5240']),sl='#4f7f78',sd=r()*5|0;return{w:84,h:106,chim:[],draw:(g,a)=>{
+    kApse(g,0,42,8,darken(c,.08),a,{n:7,sd});
+    kWalls(g,-8,32,16,10,a,'y',{sd,step:9,m:1.6});gable(g,-8,32,16,10.2,darken(c,.04),a,'y',0);
+    for(const s of[-1,1]){const x=s<0?-20:10;kWalls(g,x,28,10,10,a,'y',{sd:sd+s,step:8,m:1.6});hip(g,x,28,10,10,darken(c,.1),a,0)}
+    for(const s of[-1,1]){const x=s<0?-23:14;kWalls(g,x,-32,9,58,a,'y',{sd:sd+s+2,step:8,m:1.8});gable(g,x,-32,9,58,lighten(c,.04),a,'y',0)}
+    kWalls(g,-42,-4,84,26,a,'x',{sd,step:9,ends:true});kWalls(g,-14,-34,28,66,a,'y',{sd:sd+1,step:8});
+    gable(g,-42,-4,84,26,c,a,'x',0);gable(g,-14,-34,28,66,c,a,'y',0);
+    kWalls(g,-8,-42,16,8,a,'y',{sd,step:9,m:1.6});gable(g,-8,-42,16,8.2,lighten(c,.06),a,'y',0);
+    kPorch(g,0,-42,12,a,c,3);
+    for(const s of[-1,1])kTower(g,s*18,-42,16,a,sl,{d:10,cross:9});
+    kTower(g,0,9,18,a,darken(sl,.08),{d:10,cross:10})}}},
  ],
  E1:[ // Schule
   r=>{const c=rcol(r,['#c8553d','#b5654a','#7d6a5a']);return{w:42,h:32,chim:[],draw:(g,a)=>{g.fillStyle='#b8b2a6';rr(g,-21,-16,42,32,3);g.fill();

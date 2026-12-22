@@ -48,7 +48,7 @@ function tipsUI(pop,lf){
   if(G.noLot>6)tipOnce('nolot','Rund um den Ort ist kein Platz mehr für neue Häuser. Zeichne neue Wege beim Ort.',120);
   if(G.market){const sf=now-(G.short.food||-99)<5,sw=now-(G.short.wood||-99)<5,hf=blds.filter(b=>b.t==='HF');
     if(sf)tipOnce('food','Es fehlt Nahrung für neue Häuser. Verbinde mehr Höfe mit dem Markt oder den Läden.',90);
-    if(sw)tipOnce('wood',hf.length&&!hf.some(linked)?'Es fehlt Holz. Verbinde den Holzfäller am Waldrand.':'Es fehlt Holz. Mehr Holzfäller oder eine Sägerei helfen.',90)}}
+    if(sw)tipOnce('wood',hf.length&&!hf.some(linked)?'Es fehlt Holz. Verbinde den Holzfäller am Waldrand.':'Es fehlt Holz. Mehr Holzfäller oder eine Sägewerk helfen.',90)}}
 $('mkBuy').addEventListener('click',e=>{e.stopPropagation();mktBuy()});
 function ui(){
   bmTick();

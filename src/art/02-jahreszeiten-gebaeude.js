@@ -12,6 +12,7 @@ const SEASON={t:1,bloom:0,sum:1,fall:0,snow:0};
 function setSeason(t){let W=[0,0,0,0];
   if(t&&typeof t==='object'){const w=t.w||{};W=[w.fruehling||0,w.sommer||0,w.herbst||0,w.winter||0];if(!W.some(Boolean))W[t.idx??1]=1;SEASON.t=(t.idx??1)+(t.t??0)}
   else{t=((+t%4)+4)%4;const i=Math.floor(t),f0=t-i,f=f0<.75?0:(f0-.75)/.25,s=f*f*(3-2*f);W[i]+=1-s;W[(i+1)%4]+=s;SEASON.t=t}
+  if(t&&typeof t==='object'&&typeof t.snow==='number'&&(t.idx??1)===3){const sn=t.snow;W=[0,0,0,0];W[(t.t??.5)<.5?2:0]=1-sn;W[3]=sn}   // Winter: Schnee wächst und taut, darunter Herbst bzw. Frühling
   const sum=W.reduce((a,b)=>a+b,0)||1;W=W.map(v=>v/sum);SEASON.bloom=W[0];SEASON.sum=W[1];SEASON.fall=W[2];SEASON.snow=W[3];
   for(const k of['grass','grass2','speck','tree','tree2','tree3','bank','water','water2','waterDeep']){const c=hex(PAL0[k]).map(()=>0);for(let i=0;i<4;i++){const h=hex(SPAL[i][k]||PAL0[k]);for(let j=0;j<3;j++)c[j]+=h[j]*W[i]}PAL[k]='#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('')}
   return{...SEASON}}

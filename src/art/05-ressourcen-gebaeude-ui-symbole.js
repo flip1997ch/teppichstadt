@@ -61,17 +61,6 @@ function forest(g,p,seed=1,cut=0){const r=rng(seed);const xs=p.map(q=>q[0]),ys=p
 // Weide mit Zaun
 function pasture(g,p){g.save();roundPoly(g,p,8);g.fillStyle=lighten(PAL.grass,.05);g.fill();g.strokeStyle='#8a6a4a';g.lineWidth=1;g.stroke();
   g.setLineDash([1.6,5]);g.strokeStyle='#5a3a24';g.lineWidth=2.4;g.stroke();g.restore()}
-// Baustelle über einer Gebäudefläche (w,h), progress 0..1, t = Zeit für den Kran
-function construction(g,w,h,progress=.5,t=0,a=0){g.save();
-  if(progress<.35){g.fillStyle='#b5a27e';rr(g,-w/2,-h/2,w,h,2);g.fill();g.strokeStyle='#8a7a5a';g.lineWidth=1;g.setLineDash([2,2]);g.strokeRect(-w/2+2,-h/2+2,w-4,h-4);g.setLineDash([])}
-  g.strokeStyle='#e0a63a';g.lineWidth=1.1;g.setLineDash([3,1.5]);g.strokeRect(-w/2-2,-h/2-2,w+4,h+4);g.setLineDash([]);
-  g.strokeStyle='rgba(90,95,100,.9)';g.lineWidth=.8;for(let k=-w/2-2;k<=w/2+2;k+=4){g.beginPath();g.moveTo(k,-h/2-2);g.lineTo(k,-h/2-4);g.stroke();g.beginPath();g.moveTo(k,h/2+2);g.lineTo(k,h/2+4);g.stroke()}
-  boards(g,w/2-7,h/2-5,6,4,a);pile(g,-w/2+1,h/2-6,7,2,a);
-  // Kran
-  const kx=-w/2+3,ky=-h/2+3;box(g,kx-2,ky-2,4,4,'#e8c240',a,6);g.save();g.translate(kx,ky);g.rotate(Math.sin(t*.6)*1.2+.6);
-  g.fillStyle=PAL.shadow;g.fillRect(2,4,w*.9,2);g.fillStyle='#e8c240';g.fillRect(-4,-1,w*.9+4,2);g.fillStyle='#3f4a55';g.fillRect(-5,-1.6,3,3.2);
-  g.strokeStyle='#3f4a55';g.lineWidth=.5;for(let k=0;k<w*.9;k+=3){g.beginPath();g.moveTo(k,-1);g.lineTo(k+1.5,1);g.stroke()}g.restore();
-  g.restore()}
 // ---------- UI-Symbole (für Leiste und Hinweise) ----------
 // Ressourcen-Symbole v2: detailreich ab 14 px, darunter vereinfachte Zweiton-Version. col = einfarbig (für Abzeichen/Monochrom)
 function iconFlat(g,kind,c){g.fillStyle=c;g.strokeStyle=c;g.lineCap='round';g.lineJoin='round';

@@ -37,7 +37,7 @@ function drawRoads(g){
   if(A){const segs=[];for(const e of edges){let run=[],land=[];const fl=(arr,br)=>{if(arr.length>1)segs.push({lv:e.lv,pts:arr,bridge:br})};
       let cur=null,w=null;for(const p of e.pts){const iw=isWater(p[0],p[1],14);if(w===null||iw!==w){if(cur)fl(cur.concat([p]),w);cur=[p];w=iw}else cur.push(p)}fl(cur,w);}
     const bridges=segs.filter(s=>s.bridge);bridgeSegs=bridges;A.strokeRoads(g,bridges);
-    drawRoadsArt(g);return}
+    drawRoadsArt(g);roadSnow(g);return}
   g.lineCap='round';g.lineJoin='round';
   const R=(A&&A.ROAD)||null;
   // Brückenunterbau
@@ -132,6 +132,7 @@ function drawWater(g){
   for(const l of lakes){const q=l.poly.map(([x,y])=>[l.x+(x-l.x)*.86,l.y+(y-l.y)*.86]);q.push(q[0]);for(const s of runs(q,p=>!inOther(p[0],p[1],l,6))){polyPath(g,s);g.stroke()}}
   g.setLineDash([6,9]);g.strokeStyle=w2;g.lineWidth=1.6;
   for(const r of rivers)for(const s of runs(r,p=>!inOther(p[0],p[1],r,-r.w*.2))){polyPath(g,s);g.stroke()}
+  g.setLineDash([]);iceDraw(g);
   g.restore()}
 /* Boden in Kacheln (gleiche Kacheln für Voll- und Hintergrundzeichnung) */
 const GT=128;
@@ -272,7 +273,7 @@ function drawB(g,b,sc){
   if(A){
     if(b.t==='M'&&b.poly){drawPlaza(g,b,sc);return}
     if(b.t==='X'&&b.poly&&A.blockPoly){g.save();if(sc!==1){g.translate(b.x,b.y);g.scale(sc,sc);g.translate(-b.x,-b.y)}try{brDraw(g,b)}catch(e){}g.restore();return}
-    if(b.t==='F'&&b.fu>=2&&A.farmBuild){g.save();g.translate(b.x,b.y);g.rotate(rot);g.scale(sc,sc);A.farmBuild(g,{ups:hofUps(b),seed:b.seed,a:rot});g.restore();return}
+    if(b.t==='F'&&b.fu>=2&&A.farmBuild){g.save();g.translate(b.x,b.y);g.rotate(rot);g.scale(sc,sc);A.farmBuild(g,{ups:hofUps(b),seed:b.seed,a:rot,noBlades:true,noAnimals:true});g.restore();return}
     if(b.t==='F'&&b.fu&&A.farmUp){g.save();g.translate(b.x,b.y);g.rotate(rot);g.scale(sc,sc);A.farmUp(g,{ups:hofUps(b),seed:b.seed,a:rot});g.restore();return}
     if(b.t==='D'&&b.lv>=2){const q=nearestOn(river,river.cum,b.x,b.y),pa=Math.atan2(q.y-b.y,q.x-b.x),k=Math.max(0,q.d-river.w/2),bx=b.x+Math.cos(pa)*k,by=b.y+Math.sin(pa)*k;
       g.save();g.translate(bx,by);g.rotate(pa-Math.PI/2);g.scale(sc,sc);A.building(g,'H',b.lv,b.seed,pa-Math.PI/2);g.restore();return}
@@ -342,10 +343,11 @@ function render(){
   if(A){for(const c of cows){if(c.hide)continue;ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a);A.cow(ctx,(c.fl.x|0)+(c.a>0?1:2),c.a);ctx.restore()}for(const p of peds)A.person(ctx,p.c,p.x,p.y)}
   else for(const c of cows){ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a);ctx.fillStyle='#0002';ctx.fillRect(-3,-1.5,8,5);ctx.fillStyle='#fafafa';ctx.fillRect(-4,-2.5,8,5);ctx.fillStyle='#333';ctx.fillRect(-2,-2.5,2.5,2);ctx.fillRect(1,.5,2,2);ctx.fillStyle='#f0c8b8';ctx.fillRect(4,-1.5,2,3);ctx.restore()}
   if(!A)for(const p of peds){ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,1.8,0,7);ctx.fill()}
-  for(const b of blds)if((b.t==='F'||b.t==='I'||(b.t==='R'&&b.lv<3&&b.rt<.45))&&(b.seed%97)/97<Math.min(1,.5*SMF)){const ph=(now*.35+b.seed%100/100)%1;
+  for(const b of blds)if(((b.t==='F'||b.t==='I'||(b.t==='R'&&b.lv<3&&b.rt<.45))&&(b.seed%97)/97<Math.min(1,.5*SMF))||(b.t==='SA'&&!b.cons&&now-(b.sawing||-9)<3)){const ph=(now*.35+b.seed%100/100)%1;
     const chs=A?(b.t==='F'&&b.fu>=2&&A.farmBuild?[A.farmBaseChimney(b.seed)]:b.t==='F'&&b.fu&&A.farmUp?[A.farmChimney?A.farmChimney(b.seed):[-14,-30]]:A.chimney(artT(b),artL(b),b.seed)):null,ch=chs&&chs.length?chs[0]:null;if(A&&!ch)continue;
     const [w,d]=sz(b),lx=ch?ch[0]:w*.2,ly=ch?ch[1]:-d*.35,rot=b.a+Math.PI/2,x=b.x+lx*Math.cos(rot)-ly*Math.sin(rot),y=b.y+lx*Math.sin(rot)+ly*Math.cos(rot);
     if(A){ctx.save();ctx.translate(x,y);A.smoke(ctx,ph);ctx.restore()}else{ctx.fillStyle=`rgba(255,255,255,${.42*(1-ph)})`;ctx.beginPath();ctx.arc(x+ph*7,y-ph*13,2+ph*3.5,0,7);ctx.fill()}}
+  indLife();
   if(boat&&A){const r=at(river,river.cum,boat.s),a=Math.atan2(r[3],r[2]),dk=byId(G.dock),sd=dk?(Math.sign((dk.x-r[0])*-r[3]+(dk.y-r[1])*r[2])||1):1;ctx.save();ctx.translate(r[0]-r[3]*8*sd,r[1]+r[2]*8*sd);/* auf der Stegseite */ctx.rotate(a);A.vehicle(ctx,boat.big?'freighter':'boat',{load:boat.sup?(boat.done?0:boat.big?8:4):boat.stop>0||boat.done?Math.min(boat.big?10:4,boat.load||0):0,a,cargo:boat.sup||'food',t:now,wake:!(boat.stop>0)});ctx.restore()}
   else if(boat){const r=at(river,river.cum,boat.s);ctx.save();ctx.translate(r[0]+6,r[1]);ctx.rotate(Math.atan2(r[3],r[2]));
     if(boat.stop<=0){ctx.strokeStyle='#ffffff88';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-14,-6);ctx.lineTo(-24,-10);ctx.moveTo(-14,6);ctx.lineTo(-24,10);ctx.stroke()}
@@ -361,12 +363,14 @@ function render(){
   if(A)for(const b of blds){const c=b.cons;if(!c)continue;const [w,d]=sz(b),rot=b.a+Math.PI/2,fr0=c.fin?Math.min(1,(now-c.fin)/(c.dur||2.2)):0,pr=c.got?.35+.55*(c.got/c.need)+.1*fr0:.2;
     ctx.save();ctx.translate(b.x,b.y);ctx.rotate(rot);
     if(!c.up&&c.got){ctx.globalAlpha=.25+.5*(c.got/c.need)+.25*fr0;if(b.t==='X'&&b.poly&&A.blockPoly){ctx.rotate(-rot);ctx.translate(-b.x,-b.y);try{brDraw(ctx,b)}catch(e){}ctx.translate(b.x,b.y);ctx.rotate(rot)}else if(b.t==='X')drawBlock(ctx,w,d,b.lv,b.seed,rot,b.fam??null);else A.building(ctx,artT(b),artL(b),b.seed,rot,b.fam??null);ctx.globalAlpha=1}
-    A.construction(ctx,w,d,c.up?Math.max(.4,pr):pr,now+b.seed,rot);ctx.restore()}
+    {let pl=null;if(b.t==='X'&&b.poly){const cr=Math.cos(-rot),sr=Math.sin(-rot);pl=b.poly.map(q=>{const dx=q[0]-b.x,dy=q[1]-b.y;return[dx*cr-dy*sr,dx*sr+dy*cr]})}
+      A.construction(ctx,w,d,c.up?Math.max(.4,pr):pr,now+b.seed,rot,{seed:b.seed,poly:pl,lite:cam.z<.8})}ctx.restore()}
   if(G.stumps)for(const s of G.stumps){if(s.young){const k=clamp(1-s.left/120,.15,1),r=2+s.r*.45*k;ctx.fillStyle='rgba(30,50,20,.25)';ctx.beginPath();ctx.arc(s.x+1.2,s.y+1.2,r,0,7);ctx.fill();ctx.fillStyle='#6f9a4a';ctx.beginPath();ctx.arc(s.x,s.y,r,0,7);ctx.fill();ctx.fillStyle='#86b35a';ctx.beginPath();ctx.arc(s.x-r*.3,s.y-r*.3,r*.5,0,7);ctx.fill()}
     else{ctx.fillStyle='rgba(30,40,20,.3)';ctx.beginPath();ctx.arc(s.x+.8,s.y+.8,2.6,0,7);ctx.fill();ctx.fillStyle='#8a5a32';ctx.beginPath();ctx.arc(s.x,s.y,2.6,0,7);ctx.fill();ctx.fillStyle='#e0c08a';ctx.beginPath();ctx.arc(s.x,s.y,1.6,0,7);ctx.fill()}}
   if(crowdE){crowdE.c.detail=true;crowdE.c.lite=cam.z<2.5;crowdE.c.k=cam.z<1.4?1+Math.min(.4,(1.4-cam.z)*.45):1}
   if(life)try{life.draw(ctx,'ground')}catch(e){}
   for(const c of cars){if(!paused)placeCar(c);drawCar(c)}
+  try{drawPlows(ctx);drawWinter(ctx)}catch(e){}
   if(life)try{life.draw(ctx,'over')}catch(e){}
   if(rails&&rails.xs&&A)for(const x of rails.xs)if(x.lv<3&&x.cl>.02)A.crossing(ctx,x.x,x.y,x.a,x.lv,{closed:x.cl,t:now});
   if(rails){drawTrain(ctx);try{boarding(ctx)}catch(e){}}

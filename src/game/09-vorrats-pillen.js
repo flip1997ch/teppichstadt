@@ -29,8 +29,8 @@ function chainFor(k){const L=[];let fix='',tgt=null,sub='';const pop=popTotal();
     L.push(hf.length?[ff>.6?'ok':'bad','Wald beim Holzfäller',ff>.6?'genug Bäume':`nur ${Math.round(ff*100)} %, wächst nach`]:['idle','Wald','noch kein Holzfäller']);
     const hfl=hf.filter(linked);L.push(!hf.length?['idle','Holzfäller',pop<20?'kommt bei 20 Einwohnern':'entsteht bald am Waldrand']:hfl.length?['ok','Holzfäller',`${hfl.length} verbunden`]:['bad','Holzfäller','keine Strasse zum Dorf']);
     if(hf.length&&!hfl.length){fix='Zieh einen Weg vom Holzfäller zu deinem Wegnetz.';tgt=hf[0]}
-    L.push(!sa.length?['idle','Sägerei',pop<60?'kommt bei 60 Einwohnern':'entsteht bald']:sa.some(linked)?['ok','Sägerei','sägt Bretter']:['bad','Sägerei','nicht verbunden']);
-    if(sa.length&&!sa.some(linked)&&!fix){fix='Verbinde die Sägerei mit einer Strasse.';tgt=sa[0]}
+    L.push(!sa.length?['idle','Sägewerk',pop<150?'kommt bei 150 Einwohnern':'wird als Meilenstein gebaut']:sa.some(linked)?['ok','Sägewerk',`sägt Bretter, ${Math.floor(sa[0].logs||0)} Stämme im Lager`]:['bad','Sägewerk','nicht verbunden']);
+    if(sa.length&&!sa.some(linked)&&!fix){fix='Verbinde das Sägewerk mit einer Strasse.';tgt=sa[0]}
     L.push(sites.length?[G.res.wood<4?'bad':'ok','Baustellen',`${sites.length} warten auf Bretter`]:['idle','Baustellen','keine offen']);
     L.push(['idle','Lager',`${Math.floor(G.res.wood)} von ${woodCap()}`]);
     if(!fix&&G.res.wood<4&&hfl.length){fix=ff<.6?'Der Wald ist ausgedünnt. Er wächst nach, ein Forsthaus pflanzt schneller nach.':'Holz ist unterwegs. Mehr Holzfäller kommen mit mehr Einwohnern.';tgt=hfl[0]}

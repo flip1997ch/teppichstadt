@@ -28,13 +28,14 @@ function frame(ts){
   if(camT>0)camT-=Math.max(dt,.001);
   if(!paused)finishSites();
   if(A&&A.setTime)try{A.setTime(DAYC.h())}catch(e){}
-  if(!paused&&life)try{life.step(dt*(fast?3:1));lampsTick();einTick(dt*(fast?3:1));fpTick(dt*(fast?3:1));window.ANIM&&ANIM.fx&&ANIM.fx.step(dt*(fast?3:1))}catch(e){console.warn('life',e);life=null}
+  if(!paused&&life)try{life.step(dt*(fast?3:1));WEATHER.tick(dt*(fast?3:1));lampsTick();einTick(dt*(fast?3:1));fpTick(dt*(fast?3:1));window.ANIM&&ANIM.fx&&ANIM.fx.step(dt*(fast?3:1))}catch(e){console.warn('life',e);life=null}
   if(!paused){
     for(let s=0;s<(fast?3:1);s++){
       now+=dt;
       const nact=nightAct();for(const b of blds){let r=rate(b);if(r&&(b.t==='R'||b.t==='X'))r*=nact;if(r){b.rt+=r*dt;if(b.rt>=1){b.rt-=1;spawnFrom(b)}}}
       stepCars(dt);
-      taxStep(dt);hofAutoTick(dt);hfAutoTick(dt);
+      try{plowTick(dt);skateTick(dt)}catch(e){}
+      taxStep(dt);hofAutoTick(dt);hfAutoTick(dt);saTick(dt);
       stepLife(dt);
       fieldAcc+=dt;if(fieldAcc>.8){fieldAcc=0;fieldCheck()}
       devAcc+=dt;if(devAcc>(DEV&&G.tempo==='zuegig'?1:3)){devAcc=0;develop();if(netDirty){calcNet();rerouteAll()}}
