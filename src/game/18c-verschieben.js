@@ -9,7 +9,7 @@ const mvAble=b=>!!b&&(MV_TYPES.includes(b.t)||b.t==='FP')&&!b.cons&&!b.dead;
 function mvSize(b){return b.t==='M'?sz({t:'M',lv:b.lv,seed:b.seed}):sz(b)}
 /* Platz am Weg: nächster Weg zum Zielpunkt, Gebäude daneben, Front zum Weg */
 function mvSpot(x,y,b){
-  const q=nearEdge(x,y,130);if(!q)return null;
+  const q=nearEdge(x,y,130);if(!q){const [w,d]=mvSize(b);return{x,y,a:b.a,w,d,ok:false}}
   const [w,d]=mvSize(b),p=at(q.e.pts,q.e.cum,q.s),side=Math.sign((x-p[0])*-p[3]+(y-p[1])*p[2])||1;
   for(const ds of [0,-8,8,-16,16,-26,26,-38,38,-52,52])for(const ex of [0,5,10]){
     const s=q.s+ds;if(s<4||s>q.e.len-4)continue;
@@ -23,26 +23,47 @@ function mvText(){if(!mv)return;const b=mv.b;
   $('vmGo').disabled=!(mv.spot&&mv.spot.ok)}
 function mvOpenMenu(b){mv={b,spot:null,armed:false};mvEl.style.display='block';$('vmGo').textContent='Verschieben';$('vmGo').disabled=false;
   $('vmT').textContent=(MV_NAME[b.t]||'Gebäude');$('vmI').textContent='Das Verschieben kostet nichts. Danach wählst du einen neuen Platz.';tip.style.display='none';snd('klick')}
-function closeVm(){mv=null;mvEl.style.display='none'}
+function closeVm(){mv=null;mvPend=null;cv.style.cursor='';mvEl.style.display='none'}
 /* true = Eingabe wurde vom Verschieben verbraucht */
-function mvHandle(wx,wy){
-  if(mv&&mv.armed){const s=mvSpot(wx,wy,mv.b);mv.spot=s;mvText();if(!s)snd('fehler');else snd('klick');return true}
+function mvHandle(wx,wy,quiet){
+  if(mv&&mv.armed){const s=mvSpot(wx,wy,mv.b),was=mv.spot&&mv.spot.ok;mv.spot=s;mvText();if(!quiet){if(!s)snd('fehler');else snd('klick')}else if(s&&s.ok&&!was)snd('klick');return true}
   return false}
 /* Anklick auf ein Sondergebäude (ohne laufenden Verschiebevorgang) öffnet das Menü */
 function mvTryOpen(wx,wy,cx,cy){if(mv)return false;const b=pickB(wx,wy);if(!mvAble(b))return false;
   if(b.t==='A'&&taxHit(wx,wy)&&Math.floor(G.tax||0)>=1)return false; // Steuern einsammeln hat Vorrang
   mvOpenMenu(b);const w=mvEl.offsetWidth,h=mvEl.offsetHeight;mvEl.style.left=Math.max(8,Math.min(innerWidth-w-8,cx+14))+'px';mvEl.style.top=Math.max(8,Math.min(innerHeight-h-8,cy+14))+'px';return true}
-$('vmX').onclick=closeVm;
-$('vmGo').onclick=()=>{if(!mv)return;
-  if(!mv.armed){mv.armed=true;mv.spot=null;$('vmGo').textContent='Hier hin';mvEl.style.left='50%';mvEl.style.top='auto';mvEl.style.bottom='84px';mvEl.style.transform='translateX(-50%)';mvText();return}
-  const s=mv.spot,b=mv.b;if(!s||!s.ok||!blds.includes(b)){snd('fehler');return}
+/* Gebäude an den gewählten Platz setzen (Menü «Hier hin» und Ziehen) */
+function mvCommit(b,s){
   markB(b);if(b.t==='M'){b.poly=null;b.pw=b.pd=null;b.pr=null}if(b.t==='K'){b.kh=null;b._gk=null}
   b.x=s.x;b.y=s.y;b.a=s.a;b.fixedA=true;b.acc=null;b.born=now;
   const B=boxOf(b);fieldsFix(f=>fieldHitBox(f,B,2),[B]);clearTrees(b.x,b.y,rad(b)+8);markB(b);poof(b.x,b.y,1);
   if(b.t==='M'){const o=mktPoly(b.x,b.y,b.lv,b,false);if(o&&o.area>=MKT_A[b.lv]*.6)mktApply(b,o);else{b.poly=mktRectPoly(b);b.pr=Math.min(...sz(b))/2;mktDims(b)}}
-  if(b.t==='K')khTick();dirty=netDirty=true;calcNet();rerouteAll();snd('upgrade',{spieler:true});toast(`${MV_NAME[b.t]||'Gebäude'} steht an neuem Platz.`,b);save();closeVm();mvEl.style.transform='';mvEl.style.bottom='auto'};
-/* Vorschau: Umriss am gewählten Platz */
-function mvDraw(){if(!mv||!mv.armed)return;const s=mv.spot;if(!s)return;
+  if(b.t==='K')khTick();dirty=netDirty=true;calcNet();rerouteAll();snd('upgrade',{spieler:true});toast(`${MV_NAME[b.t]||'Gebäude'} steht an neuem Platz.`,b);save();closeVm();mvEl.style.transform='';mvEl.style.bottom='auto'}
+$('vmX').onclick=closeVm;
+$('vmGo').onclick=()=>{if(!mv)return;
+  if(!mv.armed){mv.armed=true;mv.spot=null;$('vmGo').textContent='Hier hin';mvEl.style.left='50%';mvEl.style.top='auto';mvEl.style.bottom='84px';mvEl.style.transform='translateX(-50%)';mvText();return}
+  const s=mv.spot,b=mv.b;if(!s||!s.ok||!blds.includes(b)){snd('fehler');return}
+  mvCommit(b,s)};
+/* Vorschau: das echte Gebäude halbtransparent am gewählten Platz, darunter Grundfläche grün/rot */
+function mvDraw(){if(!mv||!mv.armed)return;const s=mv.spot;if(!s)return;const b=mv.b;
   ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.a+Math.PI/2);ctx.fillStyle=s.ok?'#7ddc8a55':'#ef444455';ctx.strokeStyle=s.ok?'#c8f7d0':'#ef4444';ctx.lineWidth=2;ctx.setLineDash([6,4]);
   ctx.beginPath();ctx.rect(-s.w/2,-s.d/2,s.w,s.d);ctx.fill();ctx.stroke();ctx.restore();
-  const b=mv.b;ctx.save();ctx.strokeStyle='#ffffffbb';ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(b.x,b.y,rad(b)+4,0,7);ctx.stroke();ctx.restore()}
+  try{const g={...b,x:s.x,y:s.y,a:s.a,poly:null,kh:null,cons:null,_pl:null};ctx.save();ctx.globalAlpha=s.ok?.78:.4;drawB(ctx,g,1);ctx.restore()}catch(e){}
+  ctx.save();ctx.strokeStyle='#ffffffbb';ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(b.x,b.y,rad(b)+4,0,7);ctx.stroke();ctx.restore()}
+/* ===== Direktes Ziehen (Maus, Werkzeug «Ansehen»): Gebäude festhalten, ziehen, loslassen =====
+   Ohne Ziehen bleibt es beim Klick (Menü). Kein Platz beim Loslassen: Gebäude bleibt, wo es war. Esc bricht ab. */
+let mvPend=null;
+function mvDragBegin(b){mv={b,spot:null,armed:true,drag:true};tip.style.display='none';cv.style.cursor='grabbing'}
+function mvPressMouse(e,wx,wy){const b=pickB(wx,wy);if(mv||!mvAble(b))return false;mvPend={b,x:e.clientX,y:e.clientY,wx,wy};return true}
+function mvDragMove(e,wx,wy){
+  if(mvPend&&!mv&&hyp(e.clientX-mvPend.x,e.clientY-mvPend.y)>6){mvDragBegin(mvPend.b)}
+  if(mv&&mv.drag){mvHandle(wx,wy,true);return true}
+  if(mv&&mv.armed&&e.pointerType==='mouse'){mvHandle(wx,wy,true);return true}
+  return false}
+function mvRelease(e){
+  if(mv&&mv.drag){const s=mv.spot,b=mv.b;cv.style.cursor='';
+    if(s&&s.ok&&blds.includes(b)){mvCommit(b,s)}else{snd('fehler');toast('Hier ist kein Platz, das Gebäude bleibt stehen.')}
+    mv=null;mvPend=null;return}
+  if(mvPend){const p=mvPend;mvPend=null;tInfo(p.x,p.y)}}
+cv.addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&e.button===0)mvRelease(e)});
+cv.addEventListener('pointercancel',()=>{if(mv&&mv.drag){mv=null;cv.style.cursor=''}mvPend=null});
