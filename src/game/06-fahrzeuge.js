@@ -28,6 +28,11 @@ function spawnFrom(b){if(b.t==='F'){hofTick(b);return}if(b.t==='HF'){b.store=Mat
   const c={mult:b.t==='F'?[1,1,2,4][Math.min(3,b.lv)]:1,cargo,legs,li:0,p:L0.p0,lane:0,kind,src:b,dst,col:CARC[ri(8)],wait:0,time:0,ideal:Math.max(.5,ideal),age:0,dx:b.acc.x,dy:b.acc.y,da:0,res:null};
   placeCar(c,true);cars.push(c);
 }
+/* Verschwindet ein Fahrzeug unterwegs (Stau über 14 s, Strasse gelöscht), bekommt der Absender seine Ladung zurück (Holz-Verlust, Philipp 22.12.) */
+function carLost(c){if(c.done||c.ret||c.lost)return;c.lost=1;const n=c.load||1;
+  if(c.cargo==='planks'&&c.dst&&c.dst.cons){G.res.wood=Math.min(woodCap(),G.res.wood+(c.dst.cons.per||WOOD_DEL)*n)}
+  else if(c.cargo==='planks'&&c.src.t==='SA')c.src.store=(c.src.store||0)+n;
+  else if(c.cargo==='logs'&&c.src.t==='HF')c.src.store=(c.src.store||0)+n}
 const PAY={tractor:12,truck:10,van:4,car:3,bus:6};
 function arrive(c){if(c.ret){if(c.farm)hofHome(c.farm);return}
   trips++;let len=0;for(const L of c.legs)len+=L.p1-L.p0;
@@ -63,13 +68,13 @@ function remapSplits(){
     const r=at(q.e.pts,q.e.cum,q.s),dir=(r[2]*c.snap.tx+r[3]*c.snap.ty)>=0?1:-1;
     const legs=plan({e:q.e.id,s:q.s,dir},{e:c.dst.acc.e,s:c.dst.acc.s});
     if(legs){c.legs=legs;c.li=0;c.p=legs[0].p0}else c.dead=true}
-  cars=cars.filter(c=>{if(c.dead){poof(c.dx,c.dy,0);return false}return true});
+  cars=cars.filter(c=>{if(c.dead){carLost(c);poof(c.dx,c.dy,0);return false}return true});
 }
 function rerouteAll(){
   for(const c of cars){const L=c.legs[c.li],e=L&&EM.get(L.e);if(!e||!c.dst.acc||!EM.get(c.dst.acc.e)){c.dead=true;continue}
     const s=L.dir>0?c.p:e.len-c.p,legs=plan({e:e.id,s,dir:L.dir},{e:c.dst.acc.e,s:c.dst.acc.s});
     if(legs){c.legs=legs;c.li=0;c.p=legs[0].p0}else c.dead=true}
-  cars=cars.filter(c=>{if(c.dead){poof(c.dx,c.dy,0);return false}return true});
+  cars=cars.filter(c=>{if(c.dead){carLost(c);poof(c.dx,c.dy,0);return false}return true});
 }
 function stepCars(dt){
   for(const n of nodes)if(n.k==='L'){n.t=(n.t||0)+dt;n.dem=[0,0]}
@@ -129,8 +134,8 @@ function stepCars(dt){
     }else want=Math.min(want,lim2);
     if(want<=c.p+.01){c.wait+=dt;if(c.red&&c.xw)c.wait=Math.min(c.wait,6);if(c.wait>14){c.dead=true;c.res=null;poof(c.dx,c.dy,0)}}else{c.wait=Math.max(0,c.wait-dt*2);c.p=want}
   }
-  for(const c of done){c.dead=true;arrive(c);c.res=null}
-  cars=cars.filter(c=>!c.dead);
+  for(const c of done){c.dead=true;c.done=1;arrive(c);c.res=null}
+  cars=cars.filter(c=>{if(c.dead)carLost(c);return !c.dead});
   for(const e of edges){let w=0;for(const c of cars){const L=c.legs[c.li];if(L.e===e.id&&c.wait>.5)w++}e.jam+=(Math.min(1,w/Math.max(1,e.len/18))-e.jam)*Math.min(1,dt*.5)}
 }
 function poseAt(L,p,lane){const e=EM.get(L.e);const s=L.dir>0?p:e.len-p,r=at(e.pts,e.cum,s),tx=r[2]*L.dir,ty=r[3]*L.dir,off=LANE[e.lv][Math.min(lane,LANE[e.lv].length-1)];return[r[0]-ty*off,r[1]+tx*off,tx,ty]}
