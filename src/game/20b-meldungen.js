@@ -2,7 +2,7 @@
 const bmEl=$('bm');let bmTab='p',bmT0=-9;
 function bmProblems(){const L=[],fs=farms(),food=now-(G.short.food||-99)<6,wood=now-(G.short.wood||-99)<6;
   if(G.market){if(food)L.push(['food','Nahrung fehlt','Neue Häuser warten. Verbinde mehr Höfe mit dem Markt.']);
-    if(wood)L.push(['wood','Holz fehlt','Mehr Holzfäller oder eine Sägerei helfen.'])}
+    if(wood)L.push(['wood','Holz fehlt','Mehr Holzfäller oder eine Sägewerk helfen.'])}
   const un=fs.filter(b=>!b.cons&&!linked(b)).length;if(un&&G.firstDel)L.push(['info',un===1?'Ein Hof ist nicht verbunden':un+' Höfe sind nicht verbunden','Zieh eine Strasse zum Markt oder zur Anlegestelle.']);
   const st=msSite();if(st&&!st.acc)L.push(['info','Baustelle ohne Strasse','Verbinde '+(st.cons.ms||'die Baustelle')+' mit einer Strasse, damit Bretter geliefert werden.']);
   if(G.civic&&civic()){const cp=taxCap();if(cp>0&&(G.tax||0)>=cp*.98)L.push(['money','Gemeindehaus ist voll','Klick aufs Gemeindehaus sammelt die Steuern.']);else if((G.tax||0)>=40)L.push(['money','Steuern liegen bereit','Klick aufs Gemeindehaus sammelt sie ein.'])}

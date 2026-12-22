@@ -3,7 +3,7 @@ function pickW(list){let s=0;for(const [,w] of list)s+=w;let r=Math.random()*s;f
 function rate(b){return isSite(b)?0:b.t==='X'?popOf(b)*.012:b.t==='HF'?.1:b.t==='F'?hofRate(b):b.t==='R'?POP[b.lv]*.02:b.t==='C'?.07*b.lv:b.t==='I'?.1*b.lv:b.t==='B'?.06*b.lv:0}
 function chooseTrip(b){
   const L=[],dock=byId(G.dock),mkt=byId(G.market),sta=byId(G.station);
-  if(b.t==='HF'){for(const o of blds)if(o.t==='SA'&&(linked(o)&&!isSite(o)))L.push([o,3]);if(!L.length&&linked(mkt))L.push([mkt,1]);return[pickW(L),'truck']}
+  if(b.t==='HF'){for(const o of blds)if(o.t==='SA'&&linked(o)&&!isSite(o)&&!saFull(o))L.push([o,3]);if(!L.length&&linked(mkt))L.push([mkt,1]);return[pickW(L),'truck']}
   if(b.t==='F'){if(linked(dock))L.push([dock,1]);if(linked(mkt))L.push([mkt,1.5]);for(const o of blds)if(o.t==='C'&&(linked(o)&&!isSite(o)))L.push([o,o.sub?(o.sub==='supermarkt'?2:1.5):.3]);return[pickW(L),b.lv>=3?'truck':'tractor']}
   if(b.t==='I'){if(linked(sta))L.push([sta,2]);if(linked(dock))L.push([dock,1]);for(const o of blds)if(o.t==='C'&&(linked(o)&&!isSite(o)))L.push([o,.3]);return[pickW(L),'truck']}
   if(b.t==='C'||b.t==='B'){for(const o of blds)if((o.t==='R'||o.t==='X')&&(linked(o)&&!isSite(o)))L.push([o,o.t==='X'?5:o.lv]);return[pickW(L),b.t==='B'?'car':'van']}
@@ -37,9 +37,10 @@ function arrive(c){if(c.ret){if(c.farm)hofHome(c.farm);return}
   if(c.cargo==='planks'&&d.cons){d.cons.got+=c.load||1;if(d.cons.got>=d.cons.need&&!d.cons.fin)d.cons.fin=now}
   if(G.market&&G.res){let gain=null;
     if(fm&&(d.t==='M'||d.sub)){const n=c.load??2*(c.mult||1);G.res.food+=n;gain=['food',n]}
-    else if(c.src.t==='HF'&&c.cargo==='logs'){const ld=c.load||1,n=Math.max(1,Math.round(ld*(d.t==='SA'?3:2)*forestF(c.src)));G.res.wood+=n;gain=['wood',n];for(let k=0;k<Math.min(ld,3);k++)fellTree(c.src);snd(d.t==='SA'?'saege':'holzfaellen',{x:d.t==='SA'?d.x:c.src.x,y:d.t==='SA'?d.y:c.src.y})}
+    else if(c.src.t==='HF'&&c.cargo==='logs'){const ld=c.load||1,sw=d.t==='SA',n=Math.max(1,Math.round(ld*(sw?1:2)*forestF(c.src)));if(sw)d.logs=Math.min(SA_LOGCAP,(d.logs||0)+n);else{G.res.wood+=n;gain=['wood',n]}for(let k=0;k<Math.min(ld,3);k++)fellTree(c.src);snd(d.t==='SA'?'saege':'holzfaellen',{x:d.t==='SA'?d.x:c.src.x,y:d.t==='SA'?d.y:c.src.y})}
+    else if(c.src.t==='SA'&&c.cargo==='planks'&&d.t==='M'){const n=c.load||1;G.res.wood+=n;gain=['wood',n]}
     if(gain)floats.push({x:d.x+16,y:d.y-4,s:'+'+gain[1],t:0,res:gain[0]})}
-  if(c.farm&&c.src.t==='HF')hofReturn(c);
+  if(c.farm&&(c.src.t==='HF'||c.src.t==='SA'))hofReturn(c);
   const q=clamp(1.8-c.time/c.ideal*.8,0,1);for(const b of [c.src,d])b.g=b.g*.8+.2*q;
   if(d.t==='M'&&peds.length<50)for(let k=0;k<2;k++)peds.push({m:d,x:d.acc?d.acc.x:d.x,y:d.acc?d.acc.y:d.y,tx:d.x,ty:d.y,t:0,c:CARC[ri(8)],life:0});
 }

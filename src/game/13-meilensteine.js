@@ -8,6 +8,7 @@ const MS=[
   {id:'H2',pop:100,wood:30,dur:90,name:'Steg mit Lagerhaus',info:'Wird Holz oder Nahrung knapp, bringen Boote Nachschub.'},
   {id:'A2',pop:80,wood:40,dur:90,name:'Grösseres Gemeindehaus',after:'A',unl:'Mehr Steuern, grösseres Lager'},
   {id:'E',pop:120,wood:60,dur:180,name:'Schule',unl:'Familienhäuser wachsen schneller'},
+  {id:'SA',pop:150,wood:70,dur:150,name:'Sägewerk',unl:'Stämme werden zu mehr Brettern, eigenes Lager',info:'Holzfäller liefern ihre Stämme jetzt dem Sägewerk. Es sägt daraus Bretter und fährt sie zum Markt.'},
   {id:'S1',pop:200,wood:100,dur:240,name:'Bahnhaltestelle',unl:'Hauptstrasse',info:'Personenzüge halten hier, es ziehen mehr Leute zu.'},
   {id:'K2',pop:250,wood:80,dur:150,name:'Dorfkirche',after:'K',unl:'Kirchturm mit Spitze und grosser Kirchhof',info:'Die Kirche bekommt einen Turm, der Kirchhof wächst bis zu den Strassen.'},
   {id:'H3',pop:300,wood:80,dur:180,name:'Hafen',info:'Frachtschiffe bringen mehr Nachschub.'},
@@ -37,7 +38,7 @@ const fmtT=r=>`${Math.floor(r/60)}:${String(Math.floor(r%60)).padStart(2,'0')}`;
 let msFail=0;
 /* Liegt eine Strasse über einer Meilenstein-Baustelle (alter Spielstand), wird die Baustelle auf ein freies Grundstück verschoben, nie gelöscht */
 function msRescue(b,HE,mkt){
-  if(!/^(FP|[KEZ])$|^A$/.test(b.t)||b.poly||b.cons.up||!mkt||!HE.length)return;
+  if(!/^(FP|SA|[KEZ])$|^A$/.test(b.t)||b.poly||b.cons.up||!mkt||!HE.length)return;
   const Bx=boxOf(b);if(!edges.some(e=>roadInBox(e,Bx,HW[e.lv]-1)))return;
   const L=findLot(b.t,HE,mkt);if(!L)return;
   b.x=L.x;b.y=L.y;b.seed=L.seed;b.a=Math.atan2(L.ay-L.y,L.ax-L.x);b.acc=null;b.cons.noAcc=0;
@@ -45,6 +46,7 @@ function msRescue(b,HE,mkt){
 
 function msTick(pop,lf,HE,mkt){
   if(!G.ms)G.ms=[];
+  if(!G.ms.includes('SA')&&blds.some(b=>b.t==='SA'&&!b.cons))G.ms.push('SA'); // alter Spielstand: Sägewerk stand schon
   {const sb=msSite();if(sb){msRescue(sb,HE,mkt);return}}
   if(msRetry(pop,HE,mkt))return;
   const m=msNext(),okAfter=q=>!q.after||G.ms.includes(q.after);
@@ -66,13 +68,13 @@ function msRetry(pop,HE,mkt){
   if(!G.ms||!mkt||!HE.length||msSite()||now<msRetryT)return false;
   msRetryT=now+60;
   // Gesundheitscheck: Grundgebäude als fertig vermerkt, aber weder Gebäude noch Baustelle vorhanden
-  for(const id of['K','E','Z','FP'])if(G.ms.includes(id)&&!blds.some(b=>b.t===id)&&(G.msSkip||[]).indexOf(id)<0)msSkipAdd(id);
+  for(const id of['K','E','Z','FP','SA'])if(G.ms.includes(id)&&!blds.some(b=>b.t===id)&&(G.msSkip||[]).indexOf(id)<0)msSkipAdd(id);
   if(!G.msSkip||!G.msSkip.length)return false;
   for(const id of G.msSkip.slice()){const m=MSD[id];if(!m){G.msSkip=G.msSkip.filter(i=>i!==id);continue}
     if(pop<m.pop||(m.after&&!G.ms.includes(m.after)))continue;
     // schon vorhanden? Dann nur noch aus der Liste nehmen
-    const T=/^(K|E|Z|FP)$/.test(id)?id:id==='FP2'?'FP':id[0]==='H'?(byId(G.dock)||{}).t:id[0],lv=/^(K|E|Z|FP)$/.test(id)?0:id==='FP2'?2:+id.slice(-1);
-    const have=!!T&&/^(K|E|Z|FP|K[23]|A[2-5]|FP2|H[23]|S[23])$/.test(id)&&blds.some(b=>b.t===T&&!b.cons&&(b.lv||1)>=Math.max(lv,1));
+    const T=/^(K|E|Z|FP|SA)$/.test(id)?id:id==='FP2'?'FP':id[0]==='H'?(byId(G.dock)||{}).t:id[0],lv=/^(K|E|Z|FP|SA)$/.test(id)?0:id==='FP2'?2:+id.slice(-1);
+    const have=!!T&&/^(K|E|Z|FP|SA|K[23]|A[2-5]|FP2|H[23]|S[23])$/.test(id)&&blds.some(b=>b.t===T&&!b.cons&&(b.lv||1)>=Math.max(lv,1));
     if(have){G.msSkip=G.msSkip.filter(i=>i!==id);continue}
     if(msStart(m,mkt,HE)){G.msSkip=G.msSkip.filter(i=>i!==id);toast(`Nachgeholt: ${m.name} wird jetzt gebaut.`);return true}}
   return false}
@@ -84,7 +86,7 @@ function msStart(m,mkt,HE){
   if(m.id==='M'){b=placeMarketSite(HE,farms());if(!b)return false;G.res.wood=Math.max(G.res.wood,c.need*c.per);msg='Wo die Wege zusammenlaufen, entsteht ein Dorfmarkt. Die Bretter kommen von der Anlegestelle.'}
   else if(m.id==='A'&&!mkt){b=placeMarketSite(HE,farms(),'A');if(!b)return false;G.civic=b.id;G.res.wood=Math.max(G.res.wood,c.need*c.per);msg='Wo die Wege zusammenlaufen, entsteht das Gemeindehaus. Die Bretter kommen von der Anlegestelle.'}
   else if(/^A\d$/.test(m.id)){b=byId(G.civic);if(!b)return false;c.up=true;msg=`Das Gemeindehaus wird ausgebaut: ${m.name}.`}
-  else if(m.id==='K'||m.id==='E'||m.id==='Z'||m.id==='FP'||m.id==='A'){const L=findLot(m.id,HE,mkt);if(!L)return false;b=mkB(m.id,L.x,L.y);b.seed=L.seed;b.a=Math.atan2(L.ay-L.y,L.ax-L.x);blds.push(b);clearTrees(L.x,L.y,L.r+4);msg=`Bei ${m.pop} Einwohnern beginnt der Bau: ${m.name}.`}
+  else if(m.id==='K'||m.id==='E'||m.id==='Z'||m.id==='FP'||m.id==='SA'||m.id==='A'){const L=findLot(m.id,HE,mkt);if(!L)return false;b=mkB(m.id,L.x,L.y);b.seed=L.seed;b.a=Math.atan2(L.ay-L.y,L.ax-L.x);blds.push(b);clearTrees(L.x,L.y,L.r+4);msg=`Bei ${m.pop} Einwohnern beginnt der Bau: ${m.name}.`}
   else if(/^K[23]$/.test(m.id)){b=blds.find(o=>o.t==='K'&&!o.cons);if(!b)return false;c.up=true;msg=`Die Kirche wird ausgebaut: ${m.name}.`}
   else if(m.id==='FP2'){b=blds.find(o=>o.t==='FP'&&!o.cons);if(!b)return false;c.up=true;msg=`Der Flugplatz wird ausgebaut: ${m.name}.`}
   else if(m.id[0]==='H'){b=byId(G.dock);if(!b)return false;c.up=true;msg=`Am Fluss wird gebaut: ${m.name}.`}
