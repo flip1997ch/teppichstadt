@@ -87,7 +87,6 @@ function kTower(g,cx,cy,s,a,sl,o={}){const m=o.m??2.2,h=s/2,S=s+2*m;
   g.strokeStyle=lighten(sl,.22);g.lineWidth=.5;g.strokeRect(cx-h+s*.2,cy-h+s*.2,s*.6,s*.6);
   if(s>=12){const q=s*.3;for(const[dx,dy,rg]of[[0,-q,'y'],[0,q,'y'],[-q,0,'x'],[q,0,'x']]){dormer(g,cx+dx,cy+dy,lighten(sl,.12),a,rg);g.fillStyle='#2b2f33';
     if(rg==='y')g.fillRect(cx+dx-.7,cy+dy+(dy<0?-1.9:1.2),1.4,.7);else g.fillRect(cx+dx+(dx<0?-1.9:1.2),cy+dy-.7,.7,1.4)}}
-  if(o.clock)clockFace(g,cx,cy-h-m*.5,1.3);
   circ(g,cx,cy,1.2,'#e8c240');kCross(g,cx,cy-.5,o.cross||8,a)}
 // Vorbau mit Giebeldach, Tür, Stufen und zwei Laternen. y = Wandkante vorn, ragt nach -y
 function kPorch(g,cx,y,w,a,col,lv){const h=lv>=3?4:5,sh=3.4;
@@ -226,7 +225,7 @@ const VAR={
     gable(g,-42,-4,84,26,c,a,'x',0);gable(g,-14,-34,28,66,c,a,'y',0);
     kWalls(g,-8,-42,16,8,a,'y',{sd,step:9,m:1.6});gable(g,-8,-42,16,8.2,lighten(c,.06),a,'y',0);
     kPorch(g,0,-42,12,a,c,3);
-    for(const s of[-1,1])kTower(g,s*18,-42,16,a,sl,{d:10,cross:9,clock:true});
+    for(const s of[-1,1])kTower(g,s*18,-42,16,a,sl,{d:10,cross:9});
     kTower(g,0,9,18,a,darken(sl,.08),{d:10,cross:10})}}},
  ],
  E1:[ // Schule
