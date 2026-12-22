@@ -41,19 +41,23 @@ function brPoly(cx,cy,self,lim){
   return{P,area:ar,soft,F:pts.map(p=>[Math.round(p[0]*10)/10,Math.round(p[1]*10)/10])}}
 function brDims(b){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of b.poly){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}
   b.x=(x0+x1)/2;b.y=(y0+y1)/2;b.w=x1-x0;b.d=y1-y0;b.pw=b.w;b.pd=b.d;b.a=-Math.PI/2;b.fixedA=true}
-const brOpt=b=>({lv:b.lv,seed:b.seed,fam:b.fam??undefined,cham:b.bo?b.bo.c:.5});
+const brOpt=b=>({lv:b.lv,seed:b.seed,fam:b.fam??undefined,cham:b.bo?b.bo.c:.5,free:b.bo&&b.bo.free});
+/* Kanten ohne Strasse davor (Mitte, Viertel, Dreiviertel am Gehweg-Abstand): dort entstehen keine Häuser */
+function brFree(P){const E=edges.filter(e=>e.pts.some(p=>P.some(q=>hyp(p[0]-q[0],p[1]-q[1])<260))),F=[];
+  for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];let hit=0;for(const t of[.25,.5,.75]){const x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t;if(E.some(e=>nearestOn(e.pts,e.cum,x,y).d<brGap(e)+7)||nodes.some(n=>n.k==='R'&&hyp(x-n.x,y-n.y)<RFOOT(n)+8))hit++}
+    if(hit<2)F.push([(a[0]+b[0])/2,(a[1]+b[1])/2])}return F}
 /* Wunsch-Stufe nach Einwohnern und Lage (variabel: im Zentrum früher dicht) */
 function brWant(b,pop,mkt){const d=mkt?hyp(b.x-mkt.x,b.y-mkt.y):300,core=clamp(1.25-d/330,.2,1);return pop>=520*(1.6-core)&&core>.45?3:pop>=250*(1.5-core)?2:1}
 function brMake(o){
   const nb=mkB('X',0,0);nb.poly=o.P.map(p=>[Math.round(p[0]*10)/10,Math.round(p[1]*10)/10]);brDims(nb);
-  nb.bo={c:[0,.45,1][ri(3)]};nb.fp=o.F; // fp: genaue Fläche bis zur Gehwegkante (Pflaster, Clip)
+  nb.bo={c:[0,.45,1][ri(3)],free:brFree(nb.poly).map(m=>[Math.round(m[0]*10)/10,Math.round(m[1]*10)/10])};nb.fp=o.F; // fp: genaue Fläche bis zur Gehwegkante (Pflaster, Clip)
   nb.fam=famAt(nb.x,nb.y);nb.pop=Math.max(60,Math.round(o.area/60/10)*10);
   nb.cons={need:clamp(3+o.soft.length,4,9),sent:0,got:0,t0:now,merge:o.soft.map(b=>b.id)};
   for(const b of o.soft)b.merging=true;blds.push(nb);{const P=nb.poly;trees=trees.filter(t=>!pip(P,t.x,t.y))}return nb}
 /* Hof-Grösse (Philipp 22.12.: Blöcke zu gross, Hof in der Mitte zu leer; Häuser nur mit Strasse davor).
    Eine Fläche mit zu grossem Hof wird nicht als Block bebaut (normale Häuser, oder der Spieler baut eine Strasse durch, dann teilt brSplit sie).
    Eine Gasse statt Strasse zum Teilen gibt es bewusst nicht. */
-const BR_HOFMAX=40,BR_STRASSE=.85;BR.cfg={open:.2,road:.4}; // vorläufig mild; streng (open 0, road BR_STRASSE) ergab in Test-Spielständen 0 Blöcke
+const BR_HOFMAX=40,BR_STRASSE=.85;BR.cfg={open:.3,road:.55}; // vorläufig mild; streng (open 0, road BR_STRASSE) ergab in Test-Spielständen 0 Blöcke
 function brParts(o){const f=A.blockPolyFit(o.P,1);return f.ok&&f.inner+14<=BR_HOFMAX?[o]:[]}
 function brMakeAll(o){const L=brParts(o),seen=new Set(),made=[];
   for(const q of L){const ids=q.soft.filter(b=>!seen.has(b.id));q.soft.forEach(b=>seen.add(b.id));q.soft=ids;made.push(brMake(q))}return made}

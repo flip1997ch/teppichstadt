@@ -33,12 +33,14 @@ function blockPolyFit(poly,lv=1){lv=Math.max(1,Math.min(3,lv|0||1));const n=poly
 // Aufbau (deterministisch aus poly+Optionen, wird zwischengespeichert)
 const BP_CACHE=new Map();
 function bpLayout(pg,o={}){const lv=Math.max(1,Math.min(3,o.lv|0||1)),seed=o.seed||1,cham=o.cham??.5,tw=o.tower??-1;
-  const key=[lv,seed,cham,tw,o.fam??'',...pg.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1))].join('|');if(BP_CACHE.has(key))return BP_CACHE.get(key);
+  const key=[lv,seed,cham,tw,o.fam??'',(o.free||[]).join(';'),...pg.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1))].join('|');if(BP_CACHE.has(key))return BP_CACHE.get(key);
   curFam=FAM[(o.fam===null||o.fam===undefined?seed%4:o.fam)%FAM.length];
   const P=bpNorm(pg),n=P.length,r=rng(seed*7919+lv*131+n),R0=bpPole(P)[2];
   const dmax=Math.max(4,R0-7);let D=[];const[d0,d1]=BP_D[lv];for(let i=0;i<n;i++)D.push(Math.min((d0+r()*(d1-d0))*Math.min(1.5,Math.max(1,R0/60)),dmax));
   let Q=bpInset(P,D);for(let k=0;k<4&&(bpArea(Q)<=10||!bpSimple(Q));k++){D=D.map(v=>v*.8);Q=bpInset(P,D)}
   const E=P.map((a,i)=>{const b=P[(i+1)%n],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;return{ex:dx/l,ey:dy/l,len:l}});
+  // Seiten ohne Strasse (o.free = Kantenmitten): dort stehen keine Häuser (Philipp 22.12.)
+  const opn=P.map((a,i)=>{const b=P[(i+1)%n],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;return!!o.free&&o.free.some(m=>Math.hypot(m[0]-mx,m[1]-my)<2)});
   // Ecken: Fusspunkte t (Abstand vom Eckpunkt entlang der Kante), ab dem die rechteckigen Häuser der Kante beginnen
   const sn=P.map((_,i)=>{const e0=E[(i+n-1)%n],e1=E[i];return e0.ex*e1.ey-e0.ey*e1.ex}); // >0 konvex
   const T0=[],T1=[]; // T0[i]: Anfang der Kante i (Ecke i), T1[i]: Ende der Kante i-1 (Ecke i), beide Abstand vom Eckpunkt
@@ -49,7 +51,7 @@ function bpLayout(pg,o={}){const lv=Math.max(1,Math.min(3,o.lv|0||1)),seed=o.see
   // Rechteck entlang Kante i: von x0 bis x1 (Abstand vom Eckpunkt i), Tiefe d
   const rect=(i,x0,x1,d,kind,fl)=>{const e=E[i],o=P[i],pt=(x,y)=>[o[0]+e.ex*x-e.ey*y,o[1]+e.ey*x+e.ex*y];
     return{q:[pt(x0,0),pt(x1,0),pt(x1,d),pt(x0,d)],ex:e.ex,ey:e.ey,nx:-e.ey,ny:e.ex,len:x1-x0,kind,fl,edge:i}};
-  for(let i=0;i<n;i++){const e=E[i],j=(i+1)%n,xa=T0[i],xb=e.len-T1[j];if(xb-xa<8)continue;
+  for(let i=0;i<n;i++){const e=E[i],j=(i+1)%n,xa=T0[i],xb=e.len-T1[j];if(xb-xa<8||opn[i])continue;
     let ranges=[[xa,xb]];
     if(i===tw&&xb-xa>44){const w=Math.min(36,Math.max(26,(xb-xa)*.36)),c=xa+(xb-xa)*(.3+r()*.4),t0=Math.max(xa+8,c-w/2),t1=Math.min(xb-8,c+w/2);ranges=[[xa,t0],[t1,xb]];
       const tp=rect(i,t0,t1,D[i],'tower',0);tp.ht=24+r()*10;tp.col=rcol(r,['#a9b3ba','#9aa5ad','#b8bec4','#c7c2b8']);tower=tp;parcels.push(tp)}
@@ -57,7 +59,7 @@ function bpLayout(pg,o={}){const lv=Math.max(1,Math.min(3,o.lv|0||1)),seed=o.see
       let x=ra;for(let k=0;k<cnt;k++){const x2=k===cnt-1?rb:x+len*ws[k]/sum,dd=D[i]-(r()<.35?1+r()*3:0),p=rect(i,x,x2,Math.max(8,dd),pk(),FLn[0]+Math.floor(r()*(FLn[1]-FLn[0]+1)));
         p.flat=rcol(r,PAL.flat);p.col=p.kind==='flat'?p.flat:rcol(r,PAL.roof);p.shop=r()<.6&&p.len>11;p.bal=lv>=2&&r()<.5;p.sd=r()*1000;p.rnd=[r(),r(),r(),r()];parcels.push(p);x=x2}}}
   // Eckhäuser: Fünfeck/Rechteck zwischen den beiden Reihen, Ecke eckig oder abgeschrägt
-  for(let i=0;i<n;i++){if(!T0[i])continue;const pi=(i+n-1)%n,e0=E[pi],e1=E[i],A=[P[i][0]-e0.ex*T1[i],P[i][1]-e0.ey*T1[i]],B=[P[i][0]+e1.ex*T0[i],P[i][1]+e1.ey*T0[i]];
+  for(let i=0;i<n;i++){if(!T0[i]||opn[i]&&opn[(i+n-1)%n])continue;const pi=(i+n-1)%n,e0=E[pi],e1=E[i],A=[P[i][0]-e0.ex*T1[i],P[i][1]-e0.ey*T1[i]],B=[P[i][0]+e1.ex*T0[i],P[i][1]+e1.ey*T0[i]];
     const Ad=[A[0]-e0.ey*D[pi],A[1]+e0.ex*D[pi]],Bd=[B[0]-e1.ey*D[i],B[1]+e1.ex*D[i]];let pts;
     if(C[i]){const Ac=[P[i][0]-e0.ex*C[i],P[i][1]-e0.ey*C[i]],Bc=[P[i][0]+e1.ex*C[i],P[i][1]+e1.ey*C[i]];pts=[A,Ac,Bc,B,Bd,Q[i],Ad]}else pts=[A,P[i],B,Bd,Q[i],Ad];
     const ox=e0.ey+e1.ey,oy=-e0.ex-e1.ex,ol=Math.hypot(ox,oy)||1;
