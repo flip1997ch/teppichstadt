@@ -4,7 +4,7 @@
    Kommt jede Richtung vor BR_MAX an ein Hindernis, ist die Fläche ringsum umschlossen und ergibt ein Polygon.
    Kleine Häuser darin weichen (Baustelle wie beim Markt). Der Block wächst später in Stufen 1..3 (Dichte).
    Gespeichert wie ein Stadtblock (t 'X') mit b.poly, b.w/b.d (Ausdehnung), b.bo = {c:Eckenform}. */
-const BR_N=72,BR_MAX=170,BR_BACK=62,BR_VMAX=14,BR={scan:null,next:0,upT:0,fail:{}};
+const BR_TIP=[13,30],BR_N=72,BR_MAX=170,BR_BACK=62,BR_VMAX=14,BR={scan:null,next:0,upT:0,fail:{}};
 window.__br=BR; // Konsole: __br.fail zeigt, woran die Blocksuche scheitert
 const brF=k=>{BR.fail[k]=(BR.fail[k]||0)+1;return null}; // Zähler, warum eine Fläche scheitert (Diagnose: BR.fail)
 function brGap(e){return HW[e.lv]+(e.lv>=2?SWGAP:4)}
@@ -25,9 +25,10 @@ function brPoly(cx,cy,self,lim){
   // Voll umschlossene Flächen sind in frei gezeichneten Netzen selten: offene Richtungen (Wiese hinter der Häuserreihe)
   // werden auf BR_BACK gekappt, der Block bekommt dort eine gerade Rückseite.
   const r=[],op=[];let open=0,road=0;
-  for(let i=0;i<BR_N;i++){const a=i/BR_N*Math.PI*2,c=Math.cos(a),s=Math.sin(a);let d=0;roadHit=false;while(d<BR_MAX&&!blocked(cx+c*(d+3),cy+s*(d+3)))d+=3;
-    const o=d>=BR_MAX-3;if(!o){let lo=d,hi=d+3;for(let k=0;k<3;k++){const m=(lo+hi)/2;if(blocked(cx+c*m,cy+s*m))hi=m;else lo=m}d=lo}/* genau bis zur Gehwegkante */if(o)open++;else if(roadHit)road++;op.push(o);r.push(o?BR_BACK:d)}
-  if(open>BR_N*.2)return brF('zuOffen');if(road<BR_N*.4)return brF('wenigStrasse');
+  for(let i=0;i<BR_N;i++){const a=i/BR_N*Math.PI*2,c=Math.cos(a),s=Math.sin(a);let d=0;roadHit=false;const bk=(x,y)=>blocked(x,y)||(hyp(x-cx,y-cy)>BR_TIP[1]&&(blocked(x-s*BR_TIP[0],y+c*BR_TIP[0])||blocked(x+s*BR_TIP[0],y-c*BR_TIP[0]))); // schmale Spitzen kappen
+    while(d<BR_MAX&&!bk(cx+c*(d+3),cy+s*(d+3)))d+=3;
+    const o=d>=BR_MAX-3;if(!o){let lo=d,hi=d+3;for(let k=0;k<3;k++){const m=(lo+hi)/2;if(bk(cx+c*m,cy+s*m))hi=m;else lo=m}d=lo}/* genau bis zur Gehwegkante */if(!o){roadHit=false;blocked(cx+c*(d+2.5),cy+s*(d+2.5))}if(o)open++;else if(roadHit)road++;op.push(o);r.push(o?BR_BACK:d)}
+  if(open>(lim?BR_N*.2:BR_N*BR.cfg.open))return brF('zuOffen');if(road<BR_N*(lim?.4:BR.cfg.road))return brF('wenigStrasse');
   const rmax=Math.max(...r);
   for(let k=0;k<2;k++)for(let i=0;i<BR_N;i++)r[i]=Math.min(r[i],(r[(i+BR_N-1)%BR_N]+r[(i+1)%BR_N])/2+12);
   let pts=r.map((v,i)=>{const a=i/BR_N*Math.PI*2;return[cx+Math.cos(a)*Math.max(4,v),cy+Math.sin(a)*Math.max(4,v)]});
@@ -49,25 +50,11 @@ function brMake(o){
   nb.fam=famAt(nb.x,nb.y);nb.pop=Math.max(60,Math.round(o.area/60/10)*10);
   nb.cons={need:clamp(3+o.soft.length,4,9),sent:0,got:0,t0:now,merge:o.soft.map(b=>b.id)};
   for(const b of o.soft)b.merging=true;blds.push(nb);{const P=nb.poly;trees=trees.filter(t=>!pip(P,t.x,t.y))}return nb}
-/* Zu grosse Flächen teilen (Philipp 22.12.: Blöcke zu gross, Hof in der Mitte zu leer). Ein Hof darf höchstens Radius BR_HOFMAX haben,
-   sonst wird die Fläche quer zur Längsachse in zwei Hälften geteilt. Zwischen den Hälften bleibt eine Gasse (2*BR_GASSE, vom Pflaster gefüllt).
-   Jede Hälfte wird mit brPoly(...,lim) neu bestimmt (Rand = Strasse oder Gasse), grosse Hälften werden weiter geteilt. */
-const BR_HOFMAX=40,BR_GASSE=5,BR_MINFLAECHE=1800;
-function brClip(P,u,c,s,off){const R=[],f=p=>s*((p[0]-c[0])*u[0]+(p[1]-c[1])*u[1])-off;
-  for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],fa=f(a),fb=f(b);if(fa>=0)R.push(a);
-    if((fa>=0)!==(fb>=0)){const t=fa/(fa-fb);R.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}return R}
-function brParts(o,depth=0){
-  const f=A.blockPolyFit(o.P,1),hof=f.ok?f.inner+14:0;
-  if(f.ok&&hof<=BR_HOFMAX||depth>=2)return f.ok?[o]:[];
-  const F=o.F;let cx=0,cy=0;for(const p of F){cx+=p[0];cy+=p[1]}cx/=F.length;cy/=F.length;
-  let sxx=0,syy=0,sxy=0;for(const p of F){const dx=p[0]-cx,dy=p[1]-cy;sxx+=dx*dx;syy+=dy*dy;sxy+=dx*dy}
-  const ang=.5*Math.atan2(2*sxy,sxx-syy),u=[Math.cos(ang),Math.sin(ang)],c=[cx,cy],out=[];
-  for(const s of[-1,1]){const H=brClip(F,u,c,s,BR_GASSE);if(H.length<3||polyArea(H)<BR_MINFLAECHE)continue;
-    let hx=0,hy=0;for(const p of H){hx+=p[0];hy+=p[1]}hx/=H.length;hy/=H.length;
-    if(!pip(H,hx,hy)){const q=H.reduce((m,p)=>(!m||hyp(p[0]-hx,p[1]-hy)<hyp(m[0]-hx,m[1]-hy)?p:m),null);hx=(hx+q[0])/2;hy=(hy+q[1])/2}
-    const o2=brPoly(hx,hy,null,H);if(!o2||o2.area<BR_MINFLAECHE||o2.soft.some(h=>h.t==='X'))continue;
-    for(const q of brParts(o2,depth+1))out.push(q)}
-  return out}
+/* Hof-Grösse (Philipp 22.12.: Blöcke zu gross, Hof in der Mitte zu leer; Häuser nur mit Strasse davor).
+   Eine Fläche mit zu grossem Hof wird nicht als Block bebaut (normale Häuser, oder der Spieler baut eine Strasse durch, dann teilt brSplit sie).
+   Eine Gasse statt Strasse zum Teilen gibt es bewusst nicht. */
+const BR_HOFMAX=40,BR_STRASSE=.85;BR.cfg={open:.2,road:.4}; // vorläufig mild; streng (open 0, road BR_STRASSE) ergab in Test-Spielständen 0 Blöcke
+function brParts(o){const f=A.blockPolyFit(o.P,1);return f.ok&&f.inner+14<=BR_HOFMAX?[o]:[]}
 function brMakeAll(o){const L=brParts(o),seen=new Set(),made=[];
   for(const q of L){const ids=q.soft.filter(b=>!seen.has(b.id));q.soft.forEach(b=>seen.add(b.id));q.soft=ids;made.push(brMake(q))}return made}
 /* Strasse durch einen Block gebaut (Philipp 18.12.): der Block wird entfernt und die Teilflächen schliessen sich als neue Blöcke.
@@ -105,7 +92,7 @@ function brTick(mkt,pop){
   if(S.i<S.c.length)return false;
   BR.scan=null;BR.next=now+(S.best?90:240);if(!S.best)return false;
   const o=brPoly(S.best.x,S.best.y,null);if(!o||!A.blockPolyFit(o.P,1).ok||sitesActive()>=maxSites())return false;
-  const L=brMakeAll(o);if(!L.length){brF('keineTeile');return false}const nb=L[0];
+  const L=brMakeAll(o);if(!L.length){brF('hofGross');return false}const nb=L[0];
   brF('blockGestartet');snd('baustelle',{x:nb.x,y:nb.y});toast('Im Zentrum entsteht ein Häuserblock.');netDirty=true;return true}
 
 /* Zeichnen: Gehweg-Pflaster füllt die genaue Fläche bis zur Strasse (ein paar px über die Kante, damit kein grüner Streifen bleibt),
