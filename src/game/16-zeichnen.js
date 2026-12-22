@@ -272,6 +272,7 @@ function drawB(g,b,sc){
   if(A){
     if(b.t==='M'&&b.poly){drawPlaza(g,b,sc);return}
     if(b.t==='X'&&b.poly&&A.blockPoly){g.save();if(sc!==1){g.translate(b.x,b.y);g.scale(sc,sc);g.translate(-b.x,-b.y)}try{brDraw(g,b)}catch(e){}g.restore();return}
+    if(b.t==='F'&&b.fu>=2&&A.farmBuild){g.save();g.translate(b.x,b.y);g.rotate(rot);g.scale(sc,sc);A.farmBuild(g,{ups:hofUps(b),seed:b.seed,a:rot});g.restore();return}
     if(b.t==='F'&&b.fu&&A.farmUp){g.save();g.translate(b.x,b.y);g.rotate(rot);g.scale(sc,sc);A.farmUp(g,{ups:hofUps(b),seed:b.seed,a:rot});g.restore();return}
     if(b.t==='D'&&b.lv>=2){const q=nearestOn(river,river.cum,b.x,b.y),pa=Math.atan2(q.y-b.y,q.x-b.x),k=Math.max(0,q.d-river.w/2),bx=b.x+Math.cos(pa)*k,by=b.y+Math.sin(pa)*k;
       g.save();g.translate(bx,by);g.rotate(pa-Math.PI/2);g.scale(sc,sc);A.building(g,'H',b.lv,b.seed,pa-Math.PI/2);g.restore();return}
@@ -342,7 +343,7 @@ function render(){
   else for(const c of cows){ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a);ctx.fillStyle='#0002';ctx.fillRect(-3,-1.5,8,5);ctx.fillStyle='#fafafa';ctx.fillRect(-4,-2.5,8,5);ctx.fillStyle='#333';ctx.fillRect(-2,-2.5,2.5,2);ctx.fillRect(1,.5,2,2);ctx.fillStyle='#f0c8b8';ctx.fillRect(4,-1.5,2,3);ctx.restore()}
   if(!A)for(const p of peds){ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,1.8,0,7);ctx.fill()}
   for(const b of blds)if((b.t==='F'||b.t==='I'||(b.t==='R'&&b.lv<3&&b.rt<.45))&&(b.seed%97)/97<Math.min(1,.5*SMF)){const ph=(now*.35+b.seed%100/100)%1;
-    const chs=A?(b.t==='F'&&b.fu&&A.farmUp?[A.farmChimney?A.farmChimney(b.seed):[-14,-30]]:A.chimney(artT(b),artL(b),b.seed)):null,ch=chs&&chs.length?chs[0]:null;if(A&&!ch)continue;
+    const chs=A?(b.t==='F'&&b.fu>=2&&A.farmBuild?[A.farmBaseChimney(b.seed)]:b.t==='F'&&b.fu&&A.farmUp?[A.farmChimney?A.farmChimney(b.seed):[-14,-30]]:A.chimney(artT(b),artL(b),b.seed)):null,ch=chs&&chs.length?chs[0]:null;if(A&&!ch)continue;
     const [w,d]=sz(b),lx=ch?ch[0]:w*.2,ly=ch?ch[1]:-d*.35,rot=b.a+Math.PI/2,x=b.x+lx*Math.cos(rot)-ly*Math.sin(rot),y=b.y+lx*Math.sin(rot)+ly*Math.cos(rot);
     if(A){ctx.save();ctx.translate(x,y);A.smoke(ctx,ph);ctx.restore()}else{ctx.fillStyle=`rgba(255,255,255,${.42*(1-ph)})`;ctx.beginPath();ctx.arc(x+ph*7,y-ph*13,2+ph*3.5,0,7);ctx.fill()}}
   if(boat&&A){const r=at(river,river.cum,boat.s),a=Math.atan2(r[3],r[2]),dk=byId(G.dock),sd=dk?(Math.sign((dk.x-r[0])*-r[3]+(dk.y-r[1])*r[2])||1):1;ctx.save();ctx.translate(r[0]-r[3]*8*sd,r[1]+r[2]*8*sd);/* auf der Stegseite */ctx.rotate(a);A.vehicle(ctx,boat.big?'freighter':'boat',{load:boat.sup?(boat.done?0:boat.big?8:4):boat.stop>0||boat.done?Math.min(boat.big?10:4,boat.load||0):0,a,cargo:boat.sup||'food',t:now,wake:!(boat.stop>0)});ctx.restore()}
@@ -374,7 +375,7 @@ function render(){
   if(life)try{life.draw(ctx,'air')}catch(e){}
   try{window.ANIM&&ANIM.fx&&ANIM.fx.draw(ctx)}catch(e){}
   const pulse=(now*1.2)%1,anyF=farms().some(linked);
-  for(const b of blds)if(b.t==='F'&&!linked(b)||b.t==='D'&&!anyF){ctx.strokeStyle=`rgba(255,255,255,${.9*(1-pulse)})`;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(b.x,b.y,22+pulse*22,0,7);ctx.stroke()}
+  for(const b of blds)if(b.t==='F'&&!linked(b)||b.t==='D'&&!anyF){ctx.strokeStyle=`rgba(255,255,255,${.9*(1-pulse)})`;ctx.lineWidth=2.5;{let rx=b.x,ry=b.y;if(b.t==='F'&&b.fu>=2&&A&&A.farmBase){const o=A.farmBase(b.seed).oy,q=b.a+Math.PI/2;rx-=o*Math.sin(q);ry+=o*Math.cos(q)}ctx.beginPath();ctx.arc(rx,ry,22+pulse*22,0,7);ctx.stroke()}}
   for(const p of parts){if(p.t<0)continue;
     if(p.k===0){ctx.fillStyle=`rgba(235,228,210,${.8*(1-p.t)})`;for(let k=0;k<5;k++){const a=k*1.26;ctx.beginPath();ctx.arc(p.x+Math.cos(a)*p.t*12,p.y+Math.sin(a)*p.t*12,3*(1-p.t)+1,0,7);ctx.fill()}}
     else if(p.k===1){ctx.strokeStyle=`rgba(255,255,255,${1-p.t})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,10+p.t*22,0,7);ctx.stroke()}
