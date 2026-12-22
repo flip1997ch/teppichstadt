@@ -107,6 +107,16 @@ function stepTrain(dt){
 }
 function boarding(g){const b=train.stopAt;if(!b||!(train.stop>0)||b.rs==null)return;const p=at(rails.pts,rails.cum,b.rs),nx=-p[3]*b.side,ny=p[2]*b.side,ph=1-train.stop/7,dr=ph<.5?1:-1,t=ph<.5?ph*2:(ph-.5)*2;
   for(let i=0;i<8;i++){const u=(i/7-.5)*(train.L-30),k=clamp(t*1.4-i*.04,0,1),dd=dr>0?4+k*(13-4):13-k*(13-4),q=at(rails.pts,rails.cum,clamp(b.rs+u,0,rails.len));    const x=q[0]+nx*dd+q[2]*((i%3)-1)*2,y=q[1]+ny*dd+q[3]*((i%3)-1)*2;g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.arc(x+.7,y+.7,1.3,0,7);g.fill();g.fillStyle=['#c8553d','#3a3f44','#3d74c8','#e8c240'][i%4];g.beginPath();g.arc(x,y,1.3,0,7);g.fill();g.fillStyle='#f0d2b0';g.beginPath();g.arc(x,y,.6,0,7);g.fill()}}
+/* Nachtzug (Philipp 22.12.): Lok mit Scheinwerferkegel, Personenwagen mit warm erleuchteten Fenstern, Schlusslicht. Zeichnet in die Nachtebene (additiv). */
+function trainLights(g,K){if(!train||train.wait>0||K<.02||!window.ANIM)return;const n=train.old?3:train.cs.length+1;
+  for(let k=0;k<n;k++){const s=train.s-train.dir*(train.old?k*28:k*28+12);if(s<-20||s>rails.len+20)continue;const r=at(rails.pts,rails.cum,clamp(s,0,rails.len)),a=Math.atan2(r[3],r[2])+(train.dir<0?Math.PI:0);
+    if(r[0]<cam.x-60||r[1]<cam.y-60||r[0]>cam.x+VW/cam.z+60||r[1]>cam.y+VH/cam.z+60)continue;
+    if(k===0){try{ANIM.carLights(g,r[0],r[1],a,'loco',{seed:5,beam:60})}catch(e){}continue}
+    g.save();g.translate(r[0],r[1]);g.rotate(a);g.globalCompositeOperation='lighter';
+    if(train.pass||train.old){g.fillStyle='rgba(255,214,120,'+(.75*K)+')';for(const y of[-5.1,3.7])for(let x=-10.5;x<10;x+=4.2)g.fillRect(x,y,3,1.4);
+      if(ART&&ART.glow){g.globalAlpha=.35*K;g.fillStyle='rgba(255,200,100,.5)';g.fillRect(-13,-8,26,16)}}
+    if(k===n-1){g.globalAlpha=K;g.fillStyle='#ff3a2a';g.fillRect(-13.6,-4,1.4,1.6);g.fillRect(-13.6,2.4,1.4,1.6)}
+    g.restore()}}
 function drawTrain(g){if(!train||train.wait>0)return;
   if(train.old){for(let k=0;k<3;k++){const s=train.s-train.dir*k*28;if(s>rails.len+40||s<0)continue;const r=at(rails.pts,rails.cum,Math.min(s,rails.len));
       const a=Math.atan2(r[3],r[2])+(train.dir<0?Math.PI:0);g.save();g.translate(r[0],r[1]);g.rotate(a);if(A)A.vehicle(g,k===0?'loco':'wagon',{col:k?A.PAL.wagon[k%3]:undefined,load:k?2:0,a});g.restore()}return}
