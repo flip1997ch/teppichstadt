@@ -59,11 +59,13 @@ function farmBuild(g,o={}){const U=new Set(o.ups||[]),seed=o.seed||1,a0=o.a||0,t
   g.restore()}
 // Bewegte Tiere des Hofs (Kühe, Schafe, Schweine, Ziege, Gänse), gleiche Plätze wie farmBuild. Das Spiel zeichnet sie jedes Bild neu
 // und ruft farmBuild mit noAnimals:true auf. t = Sekunden. Zeichnet um den Ursprung (Hofmitte), Front -y.
-function farmAnimals(g,o={}){const U=new Set(o.ups||[]),seed=o.seed||1,a0=o.a||0,t=o.t||0,V=farmVar(seed),{bw,bh,oy}=farmBase(seed),hw=FARM_ADD.w/2,fy=-FARM_ADD.h/2,bt=oy+bh/2+5,m=V.mir,a=m?-a0-Math.PI/2:a0;
+/* schlafende Tiere: kleine, aufsteigende z */
+function zzz(g,t,k){g.save();g.font='bold 6.5px sans-serif';g.textAlign='center';for(let j=0;j<2;j++){const u=((t*.35+j*.5)%1);g.globalAlpha=Math.min(1,Math.sin(u*Math.PI)*1.6)*k;g.fillStyle='#fff';g.fillText('z',2+u*3+j*2,-3-u*7)}g.restore()}
+function farmAnimals(g,o={}){const U=new Set(o.ups||[]),seed=o.seed||1,a0=o.a||0,sl=o.sleep||0,tz=o.t||0,t=sl>.5?0:tz,V=farmVar(seed),{bw,bh,oy}=farmBase(seed),hw=FARM_ADD.w/2,fy=-FARM_ADD.h/2,bt=oy+bh/2+5,m=V.mir,a=m?-a0-Math.PI/2:a0;
   g.save();if(m)g.scale(-1,1);
   if(U.has('stall')){g.save();g.translate(-hw,bt);
     for(let i=0;i<3;i++){g.save();g.translate(8+i*13+Math.sin(t*.3+i)*2,22+(i%2)*6);g.rotate(.4+i*1.7+Math.sin(t*.2+i)*.3);animal(g,'cow',{seed:i+3,t:t*.2,a:a+.4+i*1.7});g.restore()}
-    for(let i=0;i<2;i++){g.save();g.translate(34+i*6+Math.sin(t*.25+i)*1.5,19+i*8);g.rotate(2.2+i*2.4);g.scale(.8,.8);animal(g,'sheep',{seed:i+11,t:t*.2,a:a+2.2+i*2.4});g.restore()}g.restore()}
+    for(let i=0;i<2;i++){g.save();g.translate(34+i*6+Math.sin(t*.25+i)*1.5,19+i*8);g.rotate(2.2+i*2.4);g.scale(.8,.8);animal(g,'sheep',{seed:i+11,t:t*.2,a:a+2.2+i*2.4});if(sl>.5){g.rotate(-(2.2+i*2.4));zzz(g,tz+i*1.7,sl)}g.restore()}g.restore()}
   if(U.has('hofladen')){const lx=bw/2+7,ly=fy+7;
     for(let i=0;i<2;i++){g.save();g.translate(lx+6+i*5+Math.sin(t*.9+i)*1,ly+10+i*.8);g.rotate(1.2+i*2.5);g.scale(.8,.8);animal(g,'goose',{seed:i+8,t,a:a+1.2+i*2.5});g.restore()}}
   if(U.has('scheune')){const px=22+28+2,py=bt-1;
