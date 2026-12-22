@@ -278,3 +278,22 @@ body.menu .glass,body.menu #toasts{visibility:hidden}
 .tool.dis{opacity:.55}
 
 .toast2.hasAt{pointer-events:auto;cursor:pointer}.toast2.hasAt:hover{background:rgba(30,35,40,.9)}.bmI.hasAt{cursor:pointer}.bmI.hasAt:hover{background:rgba(255,255,255,.05)}
+
+/* ===== Einheitliches Fenster-System (Philipp 22.12.) =====
+   Zwei Typen: POPOVER (am Objekt: Hof, Strasse, Verschieben, Meldungen, Vorräte, Meilensteine) und DIALOG (Mitte mit Abdunkelung:
+   Menü, Hilfe, Rückkehr, Neue Karte). Gleiche Fläche, Rand, Rundung, Schatten, Kopfzeile und Schliessen-Knopf.
+   Tasten: hell = Hauptaktion (anklicken), durchsichtig = Nebenaktion, grün umrandet = bezahlbar. Neue Fenster nur mit diesen Klassen/Selektoren bauen. */
+:root{--win-bg:rgba(17,20,23,.94);--win-line:rgba(255,255,255,.1);--win-r:14px;--win-sh:0 14px 36px rgba(0,0,0,.42);--btn-main:#f6f1e4;--btn-main-ink:#2a2418;--btn-sec:rgba(255,255,255,.08)}
+#rm,#hm,#vm,#bm,.glass.pop,.glass.gtl{background:var(--win-bg);border:1px solid var(--win-line);border-radius:var(--win-r);box-shadow:var(--win-sh);padding:12px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#aw,#dlg,#help,#menu{background:rgba(8,10,12,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+:is(#aw,#dlg,#help,#menu)>div{background:var(--win-bg);border:1px solid var(--win-line);border-radius:16px;box-shadow:var(--win-sh);padding:20px 22px;color:var(--ink)}
+.rmH{margin:0 0 10px}.rmH b{font-size:14px;font-weight:600}
+#rmX,#hmX,#vmX,#bmX,#popX,.x{width:28px;height:28px;display:grid;place-items:center;padding:0;border:0;border-radius:8px;background:none;color:var(--mute);font-size:18px;cursor:pointer}
+#rmX:hover,#hmX:hover,#vmX:hover,#bmX:hover,#popX:hover,.x:hover{background:rgba(255,255,255,.1);color:var(--ink)}
+/* Tasten */
+.go,#awOk,#dYes,.rmB.pri{background:var(--btn-main)!important;color:var(--btn-main-ink)!important;border:0;border-radius:10px;font-weight:600;cursor:pointer}
+.go:hover,#awOk:hover,#dYes:hover,.rmB.pri:hover{filter:brightness(1.06)}
+#help .go,#menu .go,#dNo,#menu button,#dlg #dNo{background:var(--btn-sec)!important;color:var(--ink)!important}
+#help .go#tutHelp{background:var(--btn-main)!important;color:var(--btn-main-ink)!important}
+#dNo{border:0;border-radius:10px;padding:9px 16px;font:inherit;cursor:pointer}#dYes{padding:9px 16px;font:inherit;font-weight:600}
+#dlg p,#awT{font-size:15px;line-height:1.45}
