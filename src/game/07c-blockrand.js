@@ -79,30 +79,52 @@ function brSplit(){
       brMakeAll(o).length&&made++}
     toast(made?'Der Häuserblock wurde durch die neue Strasse geteilt und schliesst sich an beiden Seiten neu.':'Der Häuserblock musste der neuen Strasse weichen.');
     return}}
+/* Häuserzeilen (Philipp 22.12.): statt eines frei geformten Polygons ein Rechteck fester Tiefe Wand an Wand an einem geraden Stück Strassenkante.
+   Das Rechteck trägt die Blockgrafik (Reihe): Häuser nur an der Strassenseite, dahinter Garten (bo.free). Kurven beenden die Zeile. */
+const BR_TIEFE=50,BR_ZMIN=66,BR_ZMAX=150;
+function brRowOk(P,self){ // Rechteck P (4 Ecken) frei? Weiche Häuser (Wohnen/Gewerbe) dürfen darin stehen und weichen später.
+  const x0=Math.min(...P.map(p=>p[0])),x1=Math.max(...P.map(p=>p[0])),y0=Math.min(...P.map(p=>p[1])),y1=Math.max(...P.map(p=>p[1])),R=hyp(x1-x0,y1-y0)/2+30,cx=(x0+x1)/2,cy=(y0+y1)/2;
+  const E=edges.filter(e=>e.pts.some(p=>hyp(p[0]-cx,p[1]-cy)<R+260)),
+    H=blds.filter(b=>b!==self&&hyp(b.x-cx,b.y-cy)<R+rad(b)/.85+4&&!('RCIB'.includes(b.t)&&!b.sub&&!b.cons&&!b.merging)).map(b=>({b,B:boxOf(b)})),
+    F=fields.filter(f=>hyp(f.x-cx,f.y-cy)<R+Math.max(f.w,f.h)),RN=nodes.filter(n=>n.k==='R'&&hyp(n.x-cx,n.y-cy)<R+RFOOT(n)+10),
+    rl=rails&&rails.pts.some(p=>hyp(p[0]-cx,p[1]-cy)<R+20);
+  const bad=(x,y)=>{if(x<8||y<8||x>WW-8||y>HH-8||isWater(x,y,4)||isRock(x,y,3))return true;
+    for(const e of E)if(nearestOn(e.pts,e.cum,x,y).d<brGap(e)-1.5)return true;
+    for(const h of H){if(h.b.poly){if(pip(h.b.poly,x,y))return true}else if(inBoxPt(h.B,x,y,2))return true}
+    for(const f of F)if(inField(f,x,y,2))return true;
+    for(const n of RN)if(hyp(x-n.x,y-n.y)<RFOOT(n)+1)return true;
+    if(rl&&nearestOn(rails.pts,rails.cum,x,y).d<14)return true;return false};
+  const[a,b,c,d]=P;for(let i=0;i<=10;i++)for(let j=0;j<=4;j++){const u=i/10,v=j/4,t0=[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u],t1=[d[0]+(c[0]-d[0])*u,d[1]+(c[1]-d[1])*u];
+    if(bad(t0[0]+(t1[0]-t0[0])*v,t0[1]+(t1[1]-t0[1])*v))return false}
+  return true}
+function brRows(mkt,RB){const out=[];
+  for(const e of edges){if(e.lv<1||e.pts.length<2)continue;const g=brGap(e)+.5;
+    // gerade Stücke: aufeinanderfolgende Segmente, deren Richtung höchstens 0.1 rad von der des ersten abweicht
+    let k=0;while(k<e.pts.length-1){const h0=Math.atan2(e.pts[k+1][1]-e.pts[k][1],e.pts[k+1][0]-e.pts[k][0]);let m=k+1;
+      while(m<e.pts.length-1){const h=Math.atan2(e.pts[m+1][1]-e.pts[m][1],e.pts[m+1][0]-e.pts[m][0]);let dh=Math.abs(h-h0);if(dh>Math.PI)dh=2*Math.PI-dh;if(dh>.1)break;m++}
+      const A0=e.pts[k],B0=e.pts[m],L=hyp(B0[0]-A0[0],B0[1]-A0[1]);
+      if(L>=BR_ZMIN+12){const ux=(B0[0]-A0[0])/L,uy=(B0[1]-A0[1])/L,n=Math.ceil((L-12)/BR_ZMAX),len=(L-12)/n;
+        for(let q=0;q<n;q++)for(const sd of[-1,1]){const t0=6+q*len,t1=t0+len,nx=-uy*sd,ny=ux*sd;if(len<BR_ZMIN)continue;
+          const P=[[A0[0]+ux*t0+nx*g,A0[1]+uy*t0+ny*g],[A0[0]+ux*t1+nx*g,A0[1]+uy*t1+ny*g],[A0[0]+ux*t1+nx*(g+BR_TIEFE),A0[1]+uy*t1+ny*(g+BR_TIEFE)],[A0[0]+ux*t0+nx*(g+BR_TIEFE),A0[1]+uy*t0+ny*(g+BR_TIEFE)]],
+            mx=(P[0][0]+P[2][0])/2,my=(P[0][1]+P[2][1])/2,d=hyp(mx-mkt.x,my-mkt.y);if(d>RB)continue;out.push({P,d,len})}}
+      k=m}}
+  out.sort((a,b)=>a.d-b.d);return out}
 function brTick(mkt,pop){
   if(!A||!A.blockPoly||!A.blockPolyFit)return false;
   // Stufen-Ausbau bestehender Blöcke
   if(now-BR.upT>12){BR.upT=now;
     for(const b of blds){if(b.t!=='X'||!b.poly||b.cons||b.merging||!b.acc)continue;const w=brWant(b,pop,mkt);
       if(b.lv<w&&b.lv<3&&sitesActive()<maxSites()&&A.blockPolyFit(b.poly,b.lv+1).ok){b.cons={up:true,need:b.lv===1?4:6,sent:0,got:0,t0:now};snd('klick');break}}}
-  if(!BR.scan){if(now<BR.next||sitesActive()>=maxSites())return false;
-    const cv=byId(G.civic),RB=Math.min(330,[160,280,420,540,660][clamp((cv&&cv.lv)||1,1,5)-1]+Math.min(100,pop*.25)); // Blöcke bleiben im Bauradius (Gemeindehaus-Stufe)
-    const c=[];for(let dx=-330;dx<=330;dx+=36)for(let dy=-330;dy<=330;dy+=36)if(hyp(dx,dy)<=RB)c.push([mkt.x+dx,mkt.y+dy]);
-    c.sort((a,b)=>hyp(a[0]-mkt.x,a[1]-mkt.y)-hyp(b[0]-mkt.x,b[1]-mkt.y));BR.scan={c,i:0,seen:[],best:null}}
-  const S=BR.scan;let n=0;
-  while(S.i<S.c.length&&n<5){const [x,y]=S.c[S.i++];if(S.seen.some(P=>pip(P,x,y)))continue;n++;
-    const o=brPoly(x,y,null);if(!o)continue;S.seen.push(o.P);
-    const f=A.blockPolyFit(o.P,1);if(!f.ok){brF('hofFit');continue}if(o.area>45000){brF('zuGross');continue}if(o.soft.length>14){brF('zuVieleHaeuser');continue}
-    if(o.soft.some(b=>b.t==='X')){brF('altBlock');continue}
-    const d=hyp(x-mkt.x,y-mkt.y),sc=o.area*(1.4-d/330)-o.soft.length*40;if(!S.best||sc>S.best.sc)S.best={sc,x,y}}
-  if(S.i<S.c.length)return false;
-  BR.scan=null;BR.next=now+(S.best?90:240);if(!S.best)return false;
-  const o=brPoly(S.best.x,S.best.y,null);if(!o||!A.blockPolyFit(o.P,1).ok||sitesActive()>=maxSites())return false;
-  const L=brMakeAll(o);if(!L.length){brF('hofGross');return false}const nb=L[0];
-  brF('blockGestartet');snd('baustelle',{x:nb.x,y:nb.y});toast('Im Zentrum entsteht ein Häuserblock.');netDirty=true;return true}
+  if(now<BR.next||sitesActive()>=maxSites())return false;
+  const cv=byId(G.civic),RB=Math.min(330,[160,280,420,540,660][clamp((cv&&cv.lv)||1,1,5)-1]+Math.min(100,pop*.25)); // Zeilen bleiben im Bauradius (Gemeindehaus-Stufe)
+  let n=0,best=null;for(const r of brRows(mkt,RB)){if(n++>40)break;if(!brRowOk(r.P,null)){brF('zeileBelegt');continue}
+    const f=A.blockPolyFit(r.P,1);if(!f.ok){brF('zeileForm');continue}
+    const ar=polyArea(r.P),H=blds.filter(b=>'RCIB'.includes(b.t)&&!b.sub&&!b.cons&&!b.merging&&polyBoxHit(r.P,boxOf(b),1));if(H.length>10){brF('zuVieleHaeuser');continue}
+    best={P:r.P,area:ar,soft:H,F:[],lim:true};break}
+  BR.next=now+(best?90:240);if(!best)return false;
+  const L=brMakeAll(best);if(!L.length){brF('hofGross');return false}const nb=L[0];
+  brF('blockGestartet');snd('baustelle',{x:nb.x,y:nb.y});toast('Im Zentrum entsteht eine Häuserzeile.');netDirty=true;return true}
 
-/* Zeichnen: Gehweg-Pflaster füllt die genaue Fläche bis zur Strasse (ein paar px über die Kante, damit kein grüner Streifen bleibt),
-   der Block selbst wird auf die Fläche beschnitten und malt so nie über Gehweg oder Strasse (Philipp 21.12.). Alte Blöcke ohne fp: wie bisher. */
 function brDraw(g,b){
   const F=b.fp;if(!F||F.length<6){A.blockPoly(g,b.poly,brOpt(b));return}
   const n=F.length,cx=b.x,cy=b.y,sn=(window.SEASON&&SEASON.snow)||0;
