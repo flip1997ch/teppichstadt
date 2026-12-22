@@ -272,7 +272,7 @@ function drawB(g,b,sc){
   if(A){
     if(b.t==='M'&&b.poly){drawPlaza(g,b,sc);return}
     if(b.t==='X'&&b.poly&&A.blockPoly){g.save();if(sc!==1){g.translate(b.x,b.y);g.scale(sc,sc);g.translate(-b.x,-b.y)}try{brDraw(g,b)}catch(e){}g.restore();return}
-    if(b.t==='F'&&b.fu>=2&&A.farmBuild){g.save();g.translate(b.x,b.y);g.rotate(rot);g.scale(sc,sc);A.farmBuild(g,{ups:hofUps(b),seed:b.seed,a:rot});g.restore();return}
+    if(b.t==='F'&&b.fu>=2&&A.farmBuild){g.save();g.translate(b.x,b.y);g.rotate(rot);g.scale(sc,sc);A.farmBuild(g,{ups:hofUps(b),seed:b.seed,a:rot,noBlades:true,noAnimals:true});g.restore();return}
     if(b.t==='F'&&b.fu&&A.farmUp){g.save();g.translate(b.x,b.y);g.rotate(rot);g.scale(sc,sc);A.farmUp(g,{ups:hofUps(b),seed:b.seed,a:rot});g.restore();return}
     if(b.t==='D'&&b.lv>=2){const q=nearestOn(river,river.cum,b.x,b.y),pa=Math.atan2(q.y-b.y,q.x-b.x),k=Math.max(0,q.d-river.w/2),bx=b.x+Math.cos(pa)*k,by=b.y+Math.sin(pa)*k;
       g.save();g.translate(bx,by);g.rotate(pa-Math.PI/2);g.scale(sc,sc);A.building(g,'H',b.lv,b.seed,pa-Math.PI/2);g.restore();return}
