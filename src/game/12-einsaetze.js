@@ -79,6 +79,7 @@ function initLife(){life=null;szE=null;crowdE=null;crowdSig='';sleds=[];lampE=nu
   const tr=[];for(let k=0;k<trees.length;k+=Math.max(1,Math.floor(trees.length/(MOB?100:240))))tr.push([trees[k].x,trees[k].y]);
   if(ANIM.season){szE=ANIM.season({W:WW,H:HH,trees:tr});life.add(szE)}
   if(ANIM.regen)life.add(ANIM.regen({wetter:WEATHER.get,view:()=>({x:cam.x,y:cam.y,w:VW/cam.z,h:VH/cam.z,z:cam.z}),leute:()=>crowdE?crowdE.c.ppl:[],pfuetzen}));
+  if(ANIM.nebelBogen)life.add(ANIM.nebelBogen({nebel:WEATHER.nebel,bogen:WEATHER.bogen,view:()=>({x:cam.x,y:cam.y,w:VW/cam.z,h:VH/cam.z,z:cam.z})}));
   if(ANIM.wolken)life.add(ANIM.wolken({W:WW,H:HH,wetter:WEATHER.get,view:()=>({x:cam.x,y:cam.y,w:VW/cam.z,h:VH/cam.z,z:cam.z}),n:MOB?4:7}));
   /* Windräder der Höfe drehen sich (Philipp 22.12.): Turm steckt im Hofbild, die Flügel zeichnet diese Ebene */
   if(A&&A.windBlades&&A.farmWind)life.add({layer:'over',kind:'windrad',t:0,step(dt){this.t+=dt*(ANIM.reduced?0:1)},draw(g){for(const b of blds){if(b.t!=='F'||b.fu<2||b.cons||!hofHas(b,'windrad'))continue;

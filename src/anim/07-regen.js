@@ -62,3 +62,21 @@ A.wolken=({W,H,wetter,view,n=7})=>({layer:'air',kind:'wolken',t:0,k:.35,
       for(let q=0;q<3;q++){g.fillStyle=`rgba(40,52,70,${a*(q===0?.5:q===1?.8:1)/1.2})`;g.beginPath();g.ellipse(x,y,r*(1-q*.3)*1.3,r*(1-q*.3)*.8,hash(i*9)*.8-.4,0,7);g.fill()}}
     g.restore()}});
 })();
+
+/* Morgennebel und Regenbogen (Stimmung). life.add(ANIM.nebelBogen({nebel:()=>0..1, bogen:()=>0..1, view}))
+ *  Nebel: heller Schleier mit langsam treibenden Schwaden, Ferne wird milchig. Regenbogen: weicher Bogen über der Ansicht, nur kurz nach dem Schauer. */
+(()=>{const A=ANIM,hash=n=>{n=Math.sin(n*53.9+7.1)*43758.5453;return n-Math.floor(n)};
+const BAND=['#e5584f','#f0963f','#f2d24a','#7fc46a','#5aa6d6','#6a6fc4','#9a6bb8'];
+A.nebelBogen=({nebel,bogen,view})=>({layer:'air',kind:'nebel',t:0,
+  step(dt){this.t+=dt},
+  draw(g){const n=nebel(),b=bogen();if(n<.02&&b<.02)return;const v=view();g.save();
+    if(n>=.02){
+      g.fillStyle=`rgba(224,230,234,${.4*n})`;g.fillRect(v.x,v.y,v.w,v.h);
+      const R=Math.max(v.w,v.h)*.28;
+      for(let i=0;i<9;i++){const x=v.x+((hash(i)+this.t*.004*(.6+hash(i*3)))%1)*v.w*1.4-v.w*.2,y=v.y+hash(i*7)*v.h;
+        for(let q=0;q<3;q++){g.fillStyle=`rgba(240,244,246,${.1*n})`;g.beginPath();g.ellipse(x,y,R*(1.3-q*.3),R*(.5-q*.1),0,0,7);g.fill()}}}
+    if(b>=.02){const cx=v.x+v.w*.62,cy=v.y+v.h*1.0,R=Math.min(v.w*.5,v.h*1.1)*.9,bw=R*.028;
+      g.lineWidth=bw;for(let i=0;i<7;i++){g.strokeStyle=BAND[i];g.globalAlpha=.34*b;g.beginPath();g.arc(cx,cy,R-i*bw*.9,Math.PI*1.03,Math.PI*1.97);g.stroke()}
+      g.globalAlpha=.1*b;g.strokeStyle='#fff';g.lineWidth=bw*8;g.beginPath();g.arc(cx,cy,R-bw*3,Math.PI*1.03,Math.PI*1.97);g.stroke()}
+    g.restore()}});
+})();
