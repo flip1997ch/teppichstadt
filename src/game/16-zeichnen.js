@@ -37,7 +37,7 @@ function drawRoads(g){
   if(A){const segs=[];for(const e of edges){let run=[],land=[];const fl=(arr,br)=>{if(arr.length>1)segs.push({lv:e.lv,pts:arr,bridge:br})};
       let cur=null,w=null;for(const p of e.pts){const iw=isWater(p[0],p[1],14);if(w===null||iw!==w){if(cur)fl(cur.concat([p]),w);cur=[p];w=iw}else cur.push(p)}fl(cur,w);}
     const bridges=segs.filter(s=>s.bridge);bridgeSegs=bridges;A.strokeRoads(g,bridges);
-    drawRoadsArt(g);return}
+    drawRoadsArt(g);roadSnow(g);return}
   g.lineCap='round';g.lineJoin='round';
   const R=(A&&A.ROAD)||null;
   // Brückenunterbau
