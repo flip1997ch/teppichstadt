@@ -4,7 +4,7 @@
    Kommt jede Richtung vor BR_MAX an ein Hindernis, ist die Fläche ringsum umschlossen und ergibt ein Polygon.
    Kleine Häuser darin weichen (Baustelle wie beim Markt). Der Block wächst später in Stufen 1..3 (Dichte).
    Gespeichert wie ein Stadtblock (t 'X') mit b.poly, b.w/b.d (Ausdehnung), b.bo = {c:Eckenform}. */
-const BR_BAND=62,BR_TIP=[13,30],BR_N=72,BR_MAX=170,BR_BACK=62,BR_VMAX=14,BR={scan:null,next:0,upT:0,fail:{}};
+const BR_BAND=62,BR_TIP=[13,30],BR_N=72,BR_MAX=170,BR_BACK=62,BR_VMAX=22,BR={scan:null,next:0,upT:0,fail:{}};
 window.__br=BR; // Konsole: __br.fail zeigt, woran die Blocksuche scheitert
 const brF=k=>{BR.fail[k]=(BR.fail[k]||0)+1;return null}; // Zähler, warum eine Fläche scheitert (Diagnose: BR.fail)
 function brGap(e){return HW[e.lv]+(e.lv>=2?SWGAP:4)}
@@ -111,7 +111,7 @@ function brDraw(g,b){
   g.save();
   if(b.bo&&b.bo.free&&b.bo.free.length){ // Seiten ohne Strasse: Pflaster nur als Band entlang der Strassenseiten, Hof bleibt Rasen
     if(!b._pv){const E=edges.filter(e=>e.pts.some(p=>hyp(p[0]-b.x,p[1]-b.y)<400));b._pv=F2.map(p=>E.some(e=>nearestOn(e.pts,e.cum,p[0],p[1]).d<brGap(e)+18))}
-    g.lineCap='round';g.lineJoin='round';g.lineWidth=12;g.strokeStyle=col;
+    g.lineCap="round";g.lineJoin="round";g.lineWidth=14;g.strokeStyle=col;
     for(let i=0;i<n;i++){const j=(i+1)%n;if(b._pv[i]&&b._pv[j]){g.beginPath();g.moveTo(F2[i][0],F2[i][1]);g.lineTo(F2[j][0],F2[j][1]);g.stroke()}}
   }else{g.beginPath();F2.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=col;g.fill()}
   g.beginPath();F.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.clip();
