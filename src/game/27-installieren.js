@@ -1,9 +1,9 @@
 /* ================= App installieren (Android/Chrome/Edge) =================
    Chrome meldet mit «beforeinstallprompt», dass die Seite installierbar ist (Manifest + Icons reichen, kein Service Worker).
    Wir merken uns das Ereignis und zeigen einen eigenen Hinweis; erst der Tipp auf «Installieren» ruft prompt() auf (braucht Nutzeraktion).
-   Kein Hinweis: läuft schon als App, bereits installiert/angenommen, weggetippt vor weniger als 7 Tagen, Startbildschirm,
+   Hinweis sofort, sobald Chrome die Installation anbietet. Kein Hinweis: läuft schon als App, bereits installiert/angenommen, weggetippt vor weniger als 7 Tagen, Startbildschirm,
    Tutorial, Rückkehr-Fenster, Menü oder ein anderes Fenster offen. localStorage teppichstadt-inst: 'ok' = nie wieder, sonst Zeit des Wegtippens. */
-{const INST_KEY='teppichstadt-inst',INST_PAUSE=7*864e5,el=$('inst');let ev=null,t0=Date.now(),shown=false;
+{const INST_KEY='teppichstadt-inst',INST_PAUSE=7*864e5,el=$('inst');let ev=null,shown=false;
   const lsGet=()=>{try{return localStorage.getItem(INST_KEY)}catch(_){return null}},lsSet=v=>{try{localStorage.setItem(INST_KEY,v)}catch(_){}};
   const alsApp=()=>['standalone','fullscreen','minimal-ui','window-controls-overlay'].some(m=>matchMedia&&matchMedia(`(display-mode:${m})`).matches)||navigator.standalone===true;
   const hide=()=>{shown=false;el.style.display='none'};
@@ -17,6 +17,6 @@
   setInterval(()=>{if(shown||!ev||document.visibilityState!=='visible')return;
     const s=lsGet();if(s==='ok'||(s&&Date.now()-(+s||0)<INST_PAUSE))return;
     if(alsApp()){lsSet('ok');ev=null;return}
-    if(Date.now()-t0<60e3||!frei())return;
+    if(!frei())return;
     shown=true;el.style.display='block'},5000);
 }
