@@ -37,7 +37,7 @@ function drawRoads(g){
   if(A){const segs=[];for(const e of edges){let run=[],land=[];const fl=(arr,br)=>{if(arr.length>1)segs.push({lv:e.lv,pts:arr,bridge:br})};
       let cur=null,w=null;for(const p of e.pts){const iw=isWater(p[0],p[1],14);if(w===null||iw!==w){if(cur)fl(cur.concat([p]),w);cur=[p];w=iw}else cur.push(p)}fl(cur,w);}
     const bridges=segs.filter(s=>s.bridge);bridgeSegs=bridges;A.strokeRoads(g,bridges);
-    drawRoadsArt(g);return}
+    drawRoadsArt(g);roadSnow(g);return}
   g.lineCap='round';g.lineJoin='round';
   const R=(A&&A.ROAD)||null;
   // Brückenunterbau
@@ -369,6 +369,7 @@ function render(){
   if(crowdE){crowdE.c.detail=true;crowdE.c.lite=cam.z<2.5;crowdE.c.k=cam.z<1.4?1+Math.min(.4,(1.4-cam.z)*.45):1}
   if(life)try{life.draw(ctx,'ground')}catch(e){}
   for(const c of cars){if(!paused)placeCar(c);drawCar(c)}
+  try{drawPlows(ctx)}catch(e){}
   if(life)try{life.draw(ctx,'over')}catch(e){}
   if(rails&&rails.xs&&A)for(const x of rails.xs)if(x.lv<3&&x.cl>.02)A.crossing(ctx,x.x,x.y,x.a,x.lv,{closed:x.cl,t:now});
   if(rails){drawTrain(ctx);try{boarding(ctx)}catch(e){}}
