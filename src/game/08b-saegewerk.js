@@ -57,3 +57,15 @@ function indMenu(b){const sa=b.t==='SA',L=$('hmL');L.dataset.d='';L.innerHTML=''
     const bt=document.createElement('button'),ok=money>=pr;bt.className='rmB hmUp'+(ok?' ok':'');
     bt.innerHTML=`<span><b>${nx.n}</b><small>${nx.w}</small></span><em>${fr(pr)}</em>`;bt.title=ok?'':`Es fehlen ${fr(pr-money)}`;bt.setAttribute('aria-disabled',ok?'false':'true');
     bt.onclick=()=>{if(money>=pr)(sa?saBuy:hfBuy)(b);else{snd('klick');toast(`Es fehlen noch ${fr(pr-money)}.`)}};L.appendChild(bt)}}
+
+/* ================= Leben am Sägewerk und beim Holzfäller (Philipp 22.12.) =================
+   Arbeiter laufen nur, solange wirklich gesägt wird (b.sawing) bzw. der Holzfäller keinen Lastwagen draussen hat. Gezeichnet im Weltraum, im Takt der Zeit. */
+function indLocal(b,lx,ly){const rot=b.a+Math.PI/2,c=Math.cos(rot),s=Math.sin(rot);return[b.x+lx*c-ly*s,b.y+lx*s+ly*c]}
+function indLife(){if(!A||!A.person)return;const V=cam.z;if(V<.9)return;
+  for(const b of blds){if(b.cons||(b.t!=='SA'&&b.t!=='HF'))continue;if(!(b.x>cam.x-60&&b.x<cam.x+VW/cam.z+60&&b.y>cam.y-60&&b.y<cam.y+VH/cam.z+60))continue;
+    const[w,d]=sz(b);
+    if(b.t==='SA'){if(now-(b.sawing||-9)>3)continue;
+      // Träger: pendelt zwischen Stämmelager (links) und Säge (Mitte), zweiter Arbeiter ab Stufe 2 zwischen Säge und Brettlager
+      const k=(Math.sin(now*1.3+b.seed)+1)/2,[x,y]=indLocal(b,-w*.36+k*w*.34,d*.12);A.person(ctx,'#c94a35',x,y);
+      if(b.lv>=2){const k2=(Math.sin(now*1.1+b.seed*2+1.7)+1)/2,[x2,y2]=indLocal(b,-w*.05+k2*w*.32,d*.2);A.person(ctx,'#3f7f43',x2,y2)}}
+    else if(!hfCar(b)){const k=(Math.sin(now*.9+b.seed)+1)/2,[x,y]=indLocal(b,-w*.1+k*w*.2,d*.38);A.person(ctx,'#c94a35',x,y)}}}
