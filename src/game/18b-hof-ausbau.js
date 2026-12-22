@@ -110,7 +110,7 @@ function dockMenu(b){const L=$('hmL');$('hmT').textContent='Anlegestelle';const 
   L.dataset.d=1;L.innerHTML=`<p class="rmS" id="hmRv"></p><input id="hmR" type="range" min="10" max="200" step="10" style="width:100%"><p class="rmS">Nur der Überschuss über diesem Wert wird verkauft (${fr(EXP_FOOD)} je Nahrung). Ganz rechts: aus.</p>`;
   const r=$('hmR');r.value=k;$('hmRv').textContent=k>=200?'Nahrung nicht exportieren':`Nahrung exportieren ab Lager ${k}`;r.oninput=()=>{G.keep=+r.value;$('hmRv').textContent=G.keep>=200?'Nahrung nicht exportieren':`Nahrung exportieren ab Lager ${G.keep}`};r.onchange=save}
 function hmUpdate(){const b=hmSel;if(!b)return;if(!blds.includes(b)){closeFarmMenu();return}
-  if(b.t==='D'){dockMenu(b);return}$('hmL').dataset.d='';
+  if(b.t==='D'){dockMenu(b);return}if(b.t==='SA'||b.t==='HF'){indMenu(b);return}$('hmL').dataset.d='';
   const per=1/hofRate(b),c=hofCar(b),rest=Math.max(0,Math.ceil(hofWait(b)-(now-(b.rdy==null?now:b.rdy))));
   const n=hofUps(b).length,st=!linked(b)?'Nicht mit dem Markt verbunden':c?(c.ret?'Traktor fährt zurück':'Traktor unterwegs'):hofReady(b)?(n>=HOF_FIX_AB?'Traktor fährt gleich los':`Traktor fährt in ${rest} s los · Klick: sofort`):'Wartet auf Ernte';
   $('hmT').textContent='Bauernhof · Stufe '+(n+1);
