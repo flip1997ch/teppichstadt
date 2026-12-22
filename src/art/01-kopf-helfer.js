@@ -25,7 +25,7 @@
  *    Kleinstadt: R4 Stadthäuser mit Hinterhof, B1-3 Büro bis Hochhaus, P1 Parkhaus, T1 Tankstelle, G1 Park.
  *    Läden: BA Bäckerei, ME Metzgerei, HL Hofladen, UH umgebauter Hof (Scheune wird Laden/Hofmarkt). Stufe egal (1).
  *    Ressourcen: HF Holzfäller, SA Sägerei (2), HZ Holzlager, MU Mühle (Flügel separat: ART.millBlades(g,t) am Ursprung), SB Steinbruch, WK Warenwerkstatt.
- *  ART.forest(g,poly,seed,cut) ART.pasture(g,poly) ART.construction(g,w,h,progress,t,a) Baustelle über Gebäudefläche
+ *  ART.forest(g,poly,seed,cut) ART.pasture(g,poly) ART.construction(g,w,h,progress,t,a,{seed,poly,lite}) Baustelle über Gebäudefläche
  *  ART.icon(g,kind,s) kind food|wood|stone|goods|money|people, ART.RES Farben, ART.need(g,kind,t,{progress 0..1}) Mangel-Abzeichen über Gebäude, ART.icon(g,kind,s,col,{flat,rich}) ab 14 px detailreich
  *  vehicle o.cargo: hay|grain|logs|planks|cattle|stone|goods (tractor, truck, wagon)
  *    Bahn: S1 Haltestelle (2), S2 Dorfbahnhof, S3 Stadtbahnhof 62x44, S4 Hauptbahnhof 84x60, GB Güterbahnhof 72x36. Gleise liegen hinter dem Gebäude (+y).
