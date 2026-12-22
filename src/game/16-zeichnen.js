@@ -132,6 +132,7 @@ function drawWater(g){
   for(const l of lakes){const q=l.poly.map(([x,y])=>[l.x+(x-l.x)*.86,l.y+(y-l.y)*.86]);q.push(q[0]);for(const s of runs(q,p=>!inOther(p[0],p[1],l,6))){polyPath(g,s);g.stroke()}}
   g.setLineDash([6,9]);g.strokeStyle=w2;g.lineWidth=1.6;
   for(const r of rivers)for(const s of runs(r,p=>!inOther(p[0],p[1],r,-r.w*.2))){polyPath(g,s);g.stroke()}
+  g.setLineDash([]);iceDraw(g);
   g.restore()}
 /* Boden in Kacheln (gleiche Kacheln für Voll- und Hintergrundzeichnung) */
 const GT=128;
@@ -369,7 +370,7 @@ function render(){
   if(crowdE){crowdE.c.detail=true;crowdE.c.lite=cam.z<2.5;crowdE.c.k=cam.z<1.4?1+Math.min(.4,(1.4-cam.z)*.45):1}
   if(life)try{life.draw(ctx,'ground')}catch(e){}
   for(const c of cars){if(!paused)placeCar(c);drawCar(c)}
-  try{drawPlows(ctx)}catch(e){}
+  try{drawPlows(ctx);drawWinter(ctx)}catch(e){}
   if(life)try{life.draw(ctx,'over')}catch(e){}
   if(rails&&rails.xs&&A)for(const x of rails.xs)if(x.lv<3&&x.cl>.02)A.crossing(ctx,x.x,x.y,x.a,x.lv,{closed:x.cl,t:now});
   if(rails){drawTrain(ctx);try{boarding(ctx)}catch(e){}}

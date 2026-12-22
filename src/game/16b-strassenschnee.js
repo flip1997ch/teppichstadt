@@ -15,11 +15,11 @@ function roadSnow(g){const D=SNOWD();if(D<.05||!A||!A.ROAD)return;
   g.restore()}
 
 /* ================= Schneeräumung =================
-   Liegender Schnee bremst Autos bis zu 20 %. Räumfahrzeuge fahren frei (ohne Wechselwirkung mit dem Verkehr, bremsen also nie jemanden)
+   Liegender Schnee bremst Autos bis zu 12 %. Räumfahrzeuge fahren frei (ohne Wechselwirkung mit dem Verkehr, bremsen also nie jemanden)
    die Strassen mit dem meisten Schnee ab; e.clr (0..1) = geräumter Anteil, der Schnee kommt in ca. 200 s zurück. */
 const plows=[];let plowAcc=0;
 const snowCover=e=>SNOWD()*(1-(e.clr||0));
-const snowSlow=e=>1-.2*snowCover(e);
+const snowSlow=e=>1-.12*snowCover(e);
 function plowMark(e){const b=ebox(e);dRects.push({x0:b[0],y0:b[1],x1:b[2],y1:b[3]})}
 function plowSetClr(e,v){e.clr=v;const q=Math.round(v*4);if(q!==e._cq){e._cq=q;plowMark(e)}}
 function plowNext(p,node){let best=null,bc=.2;for(const e of adj.get(node.id)||[]){if(e===p.e)continue;const c=snowCover(e)+Math.random()*.1;if(c>bc){bc=c;best=e}}return best}
@@ -43,3 +43,63 @@ function drawPlows(g){if(!A||!plows.length)return;
     g.fillStyle='#f2c230';g.beginPath();g.moveTo(8,-5.5);g.lineTo(14,-3.8);g.lineTo(14,3.8);g.lineTo(8,5.5);g.closePath();g.fill();g.strokeStyle='rgba(60,50,20,.5)';g.lineWidth=.5;g.stroke();
     if(Math.floor(now*3)%2){g.fillStyle='#ffb020';g.beginPath();g.arc(1,0,1.3,0,7);g.fill()}
     g.restore()}}
+
+/* ================= Eis auf Wasser =================
+   Fliessgewässer und Seen frieren mit dem Schnee zu (wird beim Jahreszeiten-Neuzeichnen mitgebacken).
+   Im Hauptfluss bleibt eine eisfreie Fahrrinne, damit die Boote weiter zum Hafen fahren. */
+function iceK(){try{return Math.min(1,SNOWD()*1.15)}catch(e){return 0}}
+function iceDraw(g){const k=iceK();if(k<.05)return;
+  g.save();g.lineCap='round';g.lineJoin='round';g.setLineDash([]);
+  const body='rgba(218,236,246,'+(.93*k).toFixed(2)+')',glow='rgba(255,255,255,'+(.4*k).toFixed(2)+')';
+  for(const r of rivers){polyPath(g,r);g.strokeStyle=body;g.lineWidth=r.w-1;g.stroke();polyPath(g,r);g.strokeStyle=glow;g.lineWidth=r.w*.62;g.stroke()}
+  for(const l of lakes){blob(g,l.poly);g.fillStyle=body;g.fill();g.save();blob(g,l.poly);g.clip();g.strokeStyle=glow;g.lineWidth=10;g.stroke();g.restore()}
+  // Risse
+  g.strokeStyle='rgba(110,150,178,'+(.5*k).toFixed(2)+')';g.lineWidth=.6;g.setLineDash([5,7,2,9]);
+  for(const r of rivers)for(const o of[-r.w*.28,r.w*.12,r.w*.3]){polyPath(g,offsetPts(r,o));g.stroke()}
+  g.setLineDash([]);
+  // Fahrrinne für die Boote
+  if(river&&river.length>1){polyPath(g,river);g.strokeStyle='rgba(95,159,196,'+(.95*k).toFixed(2)+')';g.lineWidth=Math.max(10,river.w*.3);g.stroke();
+    polyPath(g,river);g.strokeStyle='rgba(255,255,255,'+(.5*k).toFixed(2)+')';g.lineWidth=1;g.setLineDash([4,5]);g.stroke()}
+  g.restore()}
+
+/* ================= Winterleben: Schlittschuhläufer auf Seen, Schneemänner vor Häusern ================= */
+const skaters=[];
+function inView(x,y,m=40){return x>cam.x-m&&y>cam.y-m&&x<cam.x+VW/cam.z+m&&y<cam.y+VH/cam.z+m}
+function skateTick(dt){
+  const k=iceK();
+  if(k<.8){skaters.length=0;return}
+  if(skaters.length<Math.min(6,lakes.length*2)&&Math.random()<dt*.2){const l=lakes[(Math.random()*lakes.length)|0];if(l&&!skaters.some(s=>s.l===l&&skaters.filter(q=>q.l===l).length>=2))
+    skaters.push({l,ph:Math.random()*6.28,sp:.35+Math.random()*.25,a:Math.random()*6.28,b:1.3+Math.random()*.8,seed:(Math.random()*997)|0,age:['kind','erw','alt','erw'][(Math.random()*4)|0],tr:[]})}
+  for(const s of skaters){s.ph+=dt*s.sp;const l=s.l,u=Math.cos(s.ph)*.58,v=Math.sin(s.ph*s.b+s.a)*.58,c=Math.cos(l.rot),sn=Math.sin(l.rot);
+    s.x=l.x+u*l.rx*c-v*l.ry*sn;s.y=l.y+u*l.rx*sn+v*l.ry*c;
+    const u2=Math.cos(s.ph+.05)*.58,v2=Math.sin((s.ph+.05)*s.b+s.a)*.58,x2=l.x+u2*l.rx*c-v2*l.ry*sn,y2=l.y+u2*l.rx*sn+v2*l.ry*c;s.ang=Math.atan2(y2-s.y,x2-s.x);
+    s.tr.push([s.x,s.y]);if(s.tr.length>40)s.tr.shift()}}
+function smPos(b){if(b._sm!==undefined)return b._sm;b._sm=null;
+  if(b.t!=='R'||((b.id*2654435761)>>>0)%5)return null;
+  const bx=boxOf(b),c=Math.cos(bx.rot),s=Math.sin(bx.rot),out=bx.d/2+7,x=bx.x-s*out+c*bx.w*.3,y=bx.y+c*out+s*bx.w*.3;
+  for(const e of edges)if(nearestOn(e.pts,e.cum,x,y).d<HW[e.lv]+9)return null;
+  for(const o of blds)if(o!==b&&Math.abs(o.x-x)<30&&Math.abs(o.y-y)<30&&hyp(o.x-x,o.y-y)<(sz(o)[0]/2+4))return null;
+  return b._sm=[x,y,((b.id*7919)>>>0)%100/100]}
+function drawWinter(g){const k=SNOWD();if(!A||k<.05)return;
+  const ik=iceK();drawLichter(g,false);
+  if(ik>.8)for(const s of skaters){if(!inView(s.x,s.y))continue;
+    g.save();g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=.7;g.beginPath();s.tr.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();
+    g.translate(s.x,s.y);g.rotate(s.ang);g.scale(1.4,1.4);try{A.human(g,A.humanSpec(s.seed,s.age),{a:0,t:now,step:now*2,swing:.4,lean:.3})}catch(e){}g.restore()}
+  if(k>.45){const gr=Math.min(1,(k-.4)*2.5);
+    for(const b of blds){if(!inView(b.x,b.y,60))continue;const p=smPos(b);if(!p)continue;g.save();g.translate(p[0],p[1]);g.scale((.9+p[2]*.4)*gr*1.4,(.9+p[2]*.4)*gr*1.4);try{A.snowman(g,0)}catch(e){}g.restore()}}}
+
+/* ================= Lichterketten am Dachrand (Winter) =================
+   Tags eine dünne Schnur mit matten Kügelchen, abends (A.DAY.lightsOn) leuchten sie und funkeln leicht. */
+const LK_COLS=['#ff5a4d','#ffd23f','#5ad17a','#4da6ff','#ff8fd0'];
+function lkHas(b){return(b.t==='R'||b.t==='C')&&!b.cons&&((b.id*40503)>>>0)%3===0}
+function drawLichter(g,glow){const k=SNOWD();if(!A||k<.5)return;const on=glow?(A.DAY&&A.DAY.lightsOn)||0:0;if(glow&&on<.02)return;
+  const x0=cam.x-40,y0=cam.y-40,x1=cam.x+VW/cam.z+40,y1=cam.y+VH/cam.z+40,gr=Math.min(1,(k-.45)*3);
+  for(const b of blds){if(!lkHas(b)||b.x<x0||b.x>x1||b.y<y0||b.y>y1)continue;
+    const bx=boxOf(b),c=Math.cos(bx.rot),s=Math.sin(bx.rot),N=Math.max(4,Math.round(bx.w/5)),pts=[];
+    for(let i=0;i<=N;i++){const u=-bx.w/2+bx.w*i/N,v=-bx.d/2-.5+(i%2?1.2:0);pts.push([bx.x+u*c-v*s,bx.y+u*s+v*c])}
+    if(!glow){g.save();g.globalAlpha=gr;g.strokeStyle='rgba(40,40,40,.6)';g.lineWidth=.4;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();
+      pts.forEach((p,i)=>{g.fillStyle=LK_COLS[(i+b.id)%5];g.globalAlpha=gr*.75;g.beginPath();g.arc(p[0],p[1],.8,0,7);g.fill()});g.restore();continue}
+    g.save();g.globalCompositeOperation='lighter';
+    pts.forEach((p,i)=>{const tw=.75+.25*Math.sin(now*3+i*1.7+b.id),col=LK_COLS[(i+b.id)%5];
+      g.globalAlpha=on*gr*.3*tw;g.fillStyle=col;g.beginPath();g.arc(p[0],p[1],2.8,0,7);g.fill();
+      g.globalAlpha=on*gr*tw;g.beginPath();g.arc(p[0],p[1],.9,0,7);g.fill()});g.restore()}}
