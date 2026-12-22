@@ -81,9 +81,25 @@ function smPos(b){if(b._sm!==undefined)return b._sm;b._sm=null;
   for(const o of blds)if(o!==b&&Math.abs(o.x-x)<30&&Math.abs(o.y-y)<30&&hyp(o.x-x,o.y-y)<(sz(o)[0]/2+4))return null;
   return b._sm=[x,y,((b.id*7919)>>>0)%100/100]}
 function drawWinter(g){const k=SNOWD();if(!A||k<.05)return;
-  const ik=iceK();
+  const ik=iceK();drawLichter(g,false);
   if(ik>.8)for(const s of skaters){if(!inView(s.x,s.y))continue;
     g.save();g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=.7;g.beginPath();s.tr.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();
     g.translate(s.x,s.y);g.rotate(s.ang);g.scale(1.4,1.4);try{A.human(g,A.humanSpec(s.seed,s.age),{a:0,t:now,step:now*2,swing:.4,lean:.3})}catch(e){}g.restore()}
   if(k>.45){const gr=Math.min(1,(k-.4)*2.5);
     for(const b of blds){if(!inView(b.x,b.y,60))continue;const p=smPos(b);if(!p)continue;g.save();g.translate(p[0],p[1]);g.scale((.9+p[2]*.4)*gr*1.4,(.9+p[2]*.4)*gr*1.4);try{A.snowman(g,0)}catch(e){}g.restore()}}}
+
+/* ================= Lichterketten am Dachrand (Winter) =================
+   Tags eine dünne Schnur mit matten Kügelchen, abends (A.DAY.lightsOn) leuchten sie und funkeln leicht. */
+const LK_COLS=['#ff5a4d','#ffd23f','#5ad17a','#4da6ff','#ff8fd0'];
+function lkHas(b){return(b.t==='R'||b.t==='C')&&!b.cons&&((b.id*40503)>>>0)%3===0}
+function drawLichter(g,glow){const k=SNOWD();if(!A||k<.5)return;const on=glow?(A.DAY&&A.DAY.lightsOn)||0:0;if(glow&&on<.02)return;
+  const x0=cam.x-40,y0=cam.y-40,x1=cam.x+VW/cam.z+40,y1=cam.y+VH/cam.z+40,gr=Math.min(1,(k-.45)*3);
+  for(const b of blds){if(!lkHas(b)||b.x<x0||b.x>x1||b.y<y0||b.y>y1)continue;
+    const bx=boxOf(b),c=Math.cos(bx.rot),s=Math.sin(bx.rot),N=Math.max(4,Math.round(bx.w/5)),pts=[];
+    for(let i=0;i<=N;i++){const u=-bx.w/2+bx.w*i/N,v=-bx.d/2-.5+(i%2?1.2:0);pts.push([bx.x+u*c-v*s,bx.y+u*s+v*c])}
+    if(!glow){g.save();g.globalAlpha=gr;g.strokeStyle='rgba(40,40,40,.6)';g.lineWidth=.4;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();
+      pts.forEach((p,i)=>{g.fillStyle=LK_COLS[(i+b.id)%5];g.globalAlpha=gr*.75;g.beginPath();g.arc(p[0],p[1],.8,0,7);g.fill()});g.restore();continue}
+    g.save();g.globalCompositeOperation='lighter';
+    pts.forEach((p,i)=>{const tw=.75+.25*Math.sin(now*3+i*1.7+b.id),col=LK_COLS[(i+b.id)%5];
+      g.globalAlpha=on*gr*.3*tw;g.fillStyle=col;g.beginPath();g.arc(p[0],p[1],2.8,0,7);g.fill();
+      g.globalAlpha=on*gr*tw;g.beginPath();g.arc(p[0],p[1],.9,0,7);g.fill()});g.restore()}}

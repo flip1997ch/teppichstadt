@@ -34,5 +34,6 @@ function nightPass(){if(!A||!A.nightTint||!A.DAY)return;const D=A.DAY,x0=cam.x,y
   if(A.blockPolyWindows&&D.lightsOn>.02)for(const b of blds)if(b.t==='X'&&b.poly&&!b.cons&&b.x+b.w/2>x0&&b.x-b.w/2<x0+w&&b.y+b.d/2>y0&&b.y-b.d/2<y0+h)try{A.blockPolyWindows(ctx,b.poly,{...brOpt(b),time:now})}catch(e){}
   if(lampE)lampE.layers=wOK&&wLamp===lampE&&D.lightsOn>.02?['over']:['over','light'];
   if(life)try{life.draw(ctx,'light')}catch(e){}
+  try{drawLichter(ctx,true)}catch(e){}
   let nL=0;if(D.lightsOn>.02&&window.ANIM&&ANIM.carLights)for(const c of cars){if(c.dx<x0-40||c.dy<y0-40||c.dx>x0+w+40||c.dy>y0+h+40)continue;if(++nL>60)break;if(c._ls==null)c._ls=Math.random()*997;
     try{ANIM.carLights(ctx,c.dx,c.dy,c.da,c.kind,{brake:c.wait>.3,seed:c._ls})}catch(e){}}}
