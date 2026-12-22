@@ -10,7 +10,7 @@ function consLayout(w,h,poly,seed){
   const key=seed+'|'+(w|0)+'|'+(h|0)+'|'+(poly?poly.length+':'+(poly.reduce((s,p)=>s+p[0]*3+p[1],0)|0):0);let Ly=CONS_L.get(key);if(Ly)return Ly;if(CONS_L.size>160)CONS_L.clear();
   const R=rng(seed*7+3),P=poly||[[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]];
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of P){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}
-  const hw=Math.max(4,(x1-x0)/2),hh=Math.max(4,(y1-y0)/2),cx=(x0+x1)/2,cy=(y0+y1)/2,area=hw*hh*4,s=cl(Math.min(hw,hh)*2/30,.6,1.5);
+  const hw=Math.max(4,(x1-x0)/2),hh=Math.max(4,(y1-y0)/2),cx=(x0+x1)/2,cy=(y0+y1)/2,area=hw*hh*4,s=cl(Math.min(hw,hh)*2/30,.6,2);
   const cand=[];for(let x=x0+3;x<=x1-3;x+=3)for(let y=y0+3;y<=y1-3;y+=3)if(consPip(P,x,y)){const e=consEdgeD(P,x,y);if(e>=2.2)cand.push([x,y,e])}
   if(!cand.length)cand.push([cx,cy,3]);
   const best=f=>{let b=cand[0],bs=-1e9;for(const c of cand){const v=f(c)+R()*2.5;if(v>bs){bs=v;b=c}}return b},d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
@@ -24,11 +24,12 @@ function consLayout(w,h,poly,seed){
   const mound=best(c=>Math.min(far(c),16)-c[2]*.3);taken.push(mound);
   const exc=best(c=>-Math.abs(d(c,mid)-9*s)+Math.min(far(c),8)*.5);
   const lamp=best(c=>-c[2]*2+d(c,mid)*.2),big=area>2500,pile2=big?best(c=>Math.min(far(c),16)-c[2]*.3):null;if(pile2)taken.push(pile2);const cab2=big?best(c=>Math.min(far(c),16)-c[2]*.5):null;
+  const ex=[];if(area>=1200){const T=['pal','pipe','dump','wc','sand','bar','truck','pal','cone','bag'],n=cl(Math.floor(area/550),3,16);for(let i=0;i<n;i++){const c=best(q=>Math.min(far(q),14)-q[2]*.25);taken.push(c);ex.push({x:c[0],y:c[1],k:T[(R()*T.length)|0],r:R()*6.28})}}
   const F=P.map(p=>[cx+(p[0]-cx)*(hw+3)/hw,cy+(p[1]-cy)*(hh+3)/hh]);
   let gi=0,gy=1e9;for(let i=0;i<F.length;i++){const m=(F[i][1]+F[(i+1)%F.length][1])/2;if(m<gy){gy=m;gi=i}}
   const ga=F[gi],gb=F[(gi+1)%F.length],gate=[(ga[0]+gb[0])/2,(ga[1]+gb[1])/2];
-  Ly={P,F,gi,gate,mid,cr,pile,pile2,cab2,cab,mix,mound,exc,lamp,L,tower,mobile,hw,hh,cx,cy,area,s,
-    nw:cl(Math.round(Math.sqrt(area)/9),1,5),cabCol:['#3d74c8','#e0a63a','#4f9c8f','#c8553d','#e8e4da'][seed%5],exOn:area>=250};
+  Ly={ex,P,F,gi,gate,mid,cr,pile,pile2,cab2,cab,mix,mound,exc,lamp,L,tower,mobile,hw,hh,cx,cy,area,s,
+    nw:cl(Math.round(Math.sqrt(area)/7),1,9),cabCol:['#3d74c8','#e0a63a','#4f9c8f','#c8553d','#e8e4da'][seed%5],exOn:area>=250};
   CONS_L.set(key,Ly);return Ly}
 // Bauarbeiter von oben: Schatten, Arme, Weste, Helm. pose walk|carry|hammer|stand|dig
 function consWk(g,x,y,ang,o){const s=o.s||1,t=o.t||0;g.save();g.translate(x,y);g.scale(s,s);
@@ -89,6 +90,17 @@ function consCrane(g,Ly,t,seed,p){ // Turmkran (feste Länge) oder Mobilkran: sc
   g.strokeStyle='#2b2b2b';g.lineWidth=.35;g.beginPath();g.moveTo(tx,ty);g.lineTo(tx-lift*.8,ty-lift*1.2);g.stroke();
   if(load){g.fillStyle='#e3c79a';g.fillRect(tx-lift*.8-1.8,ty-lift*1.2-1,3.6,2);g.fillStyle='#b88a4a';g.fillRect(tx-lift*.8-1.8,ty-lift*1.2-.2,3.6,.5)}
   circ(g,tx-lift*.8,ty-lift*1.2,.55,'#caa02c');g.restore();return load&&u>.7&&u<.74}
+function consExtra(g,e,s,t){g.save();g.translate(e.x,e.y);g.rotate(e.k==='truck'?e.r:0);g.scale(s,s);const sh=(x,y,w,h)=>{g.fillStyle=PAL.shadow;g.fillRect(x+1.2,y+1.6,w,h)};
+  if(e.k==='pal'){sh(-3,-2,6,4);for(let i=0;i<3;i++)for(let j=0;j<2;j++){g.fillStyle=(i+j)%2?'#c9b79a':'#b9a888';g.fillRect(-3+i*2,-2+j*2,1.9,1.9)}}
+  else if(e.k==='pipe'){sh(-4,-1.5,8,3);for(let i=0;i<3;i++){circ(g,-3+i*3,-.4,1.2,'#5a6a7a');circ(g,-3+i*3,-.4,.6,'#2f3a44')}circ(g,-1.5,1.1,1.2,'#6a7a8a');circ(g,1.5,1.1,1.2,'#6a7a8a')}
+  else if(e.k==='dump'){sh(-4,-2.2,8,4.4);g.fillStyle='#4f8f4a';rr(g,-4,-2.2,8,4.4,.6);g.fill();g.fillStyle='#3a6f38';g.fillRect(-3.4,-1.6,6.8,3.2);g.fillStyle='#8a6a4a';g.fillRect(-2,-1,2,1.2);g.fillRect(.5,-.4,2,1.2)}
+  else if(e.k==='wc'){sh(-1.4,-1.4,2.8,2.8);g.fillStyle='#3d74c8';g.fillRect(-1.4,-1.4,2.8,2.8);g.fillStyle='#e8e4da';g.fillRect(-1.4,-1.4,2.8,.8)}
+  else if(e.k==='sand'){circ(g,1,1.2,3,PAL.shadow);circ(g,0,0,3,'#d9c28a');circ(g,-.8,-.9,1.6,'#ecd9a4')}
+  else if(e.k==='bar'){for(const[x,y,c] of[[-1.6,-1.3,'#c8553d'],[1.6,.8,'#3d74c8'],[-.6,1.6,'#e0a63a']]){circ(g,x+.9,y+1,1.5,PAL.shadow);circ(g,x,y,1.5,c);circ(g,x,y,.9,darken(c,.2))}}
+  else if(e.k==='cone'){for(const[x,y] of[[-2,0],[0,1],[2,-.4]]){circ(g,x+.5,y+.6,.9,PAL.shadow);circ(g,x,y,.9,'#ef7a2a');circ(g,x,y,.4,'#fff6e0')}}
+  else if(e.k==='bag'){sh(-2.4,-1.6,4.8,3.2);for(let i=0;i<4;i++){g.fillStyle=i%2?'#e8e4da':'#d8d2c2';g.fillRect(-2.4+i*1.2,-1.6+(i%2)*1.6,1.1,1.6)}}
+  else if(e.k==='truck'){g.fillStyle=PAL.shadow;rr(g,-6+1.5,-2.6+2,13,5.2,.8);g.fill();g.fillStyle='#8a8f96';rr(g,-6,-2.6,9,5.2,.6);g.fill();g.fillStyle='#9c8560';g.fillRect(-5.3,-1.9,7.6,3.8);g.fillStyle='#e0a63a';rr(g,3.2,-2.4,3.6,4.8,.8);g.fill();g.fillStyle='#bfe0ea';g.fillRect(5,-1.7,1.2,3.4);g.fillStyle='#2f3438';for(const x of[-4,-1,4.6]){g.fillRect(x-.8,-3,1.6,.7);g.fillRect(x-.8,2.3,1.6,.7)}}
+  g.restore()}
 function construction(g,w,h,progress=.5,t=0,a=0,o={}){
   const seed=o.seed||1,Ly=consLayout(w,h,o.poly,seed),p=progress,lite=!!o.lite,s=Ly.s,P=Ly.P,R=rng(seed*13+5);
   g.save();g.lineJoin='round';
@@ -102,6 +114,7 @@ function construction(g,w,h,progress=.5,t=0,a=0,o={}){
   const[mx,my]=Ly.mound,mr=(1.6+Math.min(p/.3,1)*3.2)*s*(Ly.area<400?.7:1);circ(g,mx+1,my+1,mr,PAL.shadow);circ(g,mx,my,mr,'#9c8560');circ(g,mx-mr*.25,my-mr*.3,mr*.55,'#b69f78');
   // Container / Bauwagen
   const[cx0,cy0]=Ly.cab;if(Ly.area>=300&&!lite){g.save();g.translate(cx0,cy0);g.scale(s,s);g.fillStyle=PAL.shadow;rr(g,-4.5+1.4,-2.4+1.8,9,4.8,.8);g.fill();g.fillStyle=Ly.cabCol;rr(g,-4.5,-2.4,9,4.8,.8);g.fill();g.fillStyle='rgba(255,255,255,.28)';g.fillRect(-4.5,-2.4,9,1.1);g.fillStyle='#2f3a44';g.fillRect(-3,-.9,2,1.4);g.fillRect(.4,-.9,2,1.4);g.fillRect(3,-.8,1,2);g.restore()}
+  if(!lite)for(const e of Ly.ex)consExtra(g,e,Math.max(.8,s*.8),t);
   // Materialstapel mit Brettern
   const[px,py]=Ly.pile;g.fillStyle=PAL.shadow;g.fillRect(px-3.2+1.2,py-2+1.6,6.4,4);for(let i=0;i<3;i++){g.fillStyle=i%2?'#e3c79a':'#d9b880';g.fillRect(px-3.2,py-2+i*1.4,6.4,1.3)}g.fillStyle='rgba(0,0,0,.15)';g.fillRect(px-1,py-2,.6,4);
   if(Ly.pile2){const[qx,qy]=Ly.pile2;g.fillStyle=PAL.shadow;g.fillRect(qx-4+1.5,qy-2.5+2,8,5);for(let i=0;i<3;i++){g.fillStyle=i%2?'#c9ced2':'#aeb6bc';g.fillRect(qx-4,qy-2.5+i*1.8,8,1.7)}}
@@ -149,7 +162,7 @@ function construction(g,w,h,progress=.5,t=0,a=0,o={}){
         x=a1[0]+(b1[0]-a1[0])*k;y=a1[1]+(b1[1]-a1[1])*k;const mv=(ph<.4)||(ph>=.5&&ph<.9);
         ang=ph<.5?Math.atan2(b1[1]-a1[1],b1[0]-a1[0]):Math.atan2(a1[1]-b1[1],a1[0]-b1[0]);
         pose=mv?(ph<.5?'carry':'walk'):'stand';bar=role===2;ld=f;if(bar&&pose==='carry')pose='walk'}
-      consWk(g,x,y,ang,{vest,hat,pose,t:t+i,s:cl(s,.85,1.3),barrow:bar,load:ld})}}
+      consWk(g,x,y,ang,{vest,hat,pose,t:t+i,s:cl(s,.85,1.6),barrow:bar,load:ld})}}
   // Kran zuletzt (liegt über allem)
   if((Ly.tower||Ly.mobile)&&p>.28&&p<.97)consCrane(g,Ly,t,seed,p);
   g.restore()}
