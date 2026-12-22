@@ -15,11 +15,11 @@ function roadSnow(g){const D=SNOWD();if(D<.05||!A||!A.ROAD)return;
   g.restore()}
 
 /* ================= Schneeräumung =================
-   Liegender Schnee bremst Autos bis zu 20 %. Räumfahrzeuge fahren frei (ohne Wechselwirkung mit dem Verkehr, bremsen also nie jemanden)
+   Liegender Schnee bremst Autos bis zu 12 %. Räumfahrzeuge fahren frei (ohne Wechselwirkung mit dem Verkehr, bremsen also nie jemanden)
    die Strassen mit dem meisten Schnee ab; e.clr (0..1) = geräumter Anteil, der Schnee kommt in ca. 200 s zurück. */
 const plows=[];let plowAcc=0;
 const snowCover=e=>SNOWD()*(1-(e.clr||0));
-const snowSlow=e=>1-.2*snowCover(e);
+const snowSlow=e=>1-.12*snowCover(e);
 function plowMark(e){const b=ebox(e);dRects.push({x0:b[0],y0:b[1],x1:b[2],y1:b[3]})}
 function plowSetClr(e,v){e.clr=v;const q=Math.round(v*4);if(q!==e._cq){e._cq=q;plowMark(e)}}
 function plowNext(p,node){let best=null,bc=.2;for(const e of adj.get(node.id)||[]){if(e===p.e)continue;const c=snowCover(e)+Math.random()*.1;if(c>bc){bc=c;best=e}}return best}
