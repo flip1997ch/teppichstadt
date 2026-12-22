@@ -39,7 +39,7 @@ function brPoly(cx,cy,self,lim){
   if(!P)return brF('keineForm');
   const soft=H.filter(h=>h.soft&&polyBoxHit(P,h.B,1)).map(h=>h.b);
   const ar=polyArea(P);if(ar<.14*Math.PI*rmax*rmax)return brF('unkompakt'); // keine schmale Zacken-Form
-  return{P,area:ar,soft,F:pts.map(p=>[Math.round(p[0]*10)/10,Math.round(p[1]*10)/10])}}
+  return{P,lim:!!lim,area:ar,soft,F:pts.map(p=>[Math.round(p[0]*10)/10,Math.round(p[1]*10)/10])}}
 function brDims(b){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of b.poly){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}
   b.x=(x0+x1)/2;b.y=(y0+y1)/2;b.w=x1-x0;b.d=y1-y0;b.pw=b.w;b.pd=b.d;b.a=-Math.PI/2;b.fixedA=true}
 const brOpt=b=>({lv:b.lv,seed:b.seed,fam:b.fam??undefined,cham:b.bo?b.bo.c:.5,free:b.bo&&b.bo.free});
@@ -59,7 +59,8 @@ function brMake(o){
    Eine Fläche mit zu grossem Hof wird nicht als Block bebaut (normale Häuser, oder der Spieler baut eine Strasse durch, dann teilt brSplit sie).
    Eine Gasse statt Strasse zum Teilen gibt es bewusst nicht. */
 const BR_HOFMAX=40,BR_STRASSE=.85;BR.cfg={open:.35,road:.4}; // vorläufig mild; streng (open 0, road BR_STRASSE) ergab in Test-Spielständen 0 Blöcke
-function brParts(o){const f=A.blockPolyFit(o.P,1);return f.ok&&f.inner+14<=BR_HOFMAX?[o]:[]}
+function brParts(o){const f=A.blockPolyFit(o.P,1);if(!f.ok||f.inner+14>BR_HOFMAX)return[];
+  return o.lim||o.P.length-brFree(o.P).length>=2?[o]:[]} // Strasse auf mindestens zwei Seiten (Philipp 22.12.)
 function brMakeAll(o){const L=brParts(o),seen=new Set(),made=[];
   for(const q of L){const ids=q.soft.filter(b=>!seen.has(b.id));q.soft.forEach(b=>seen.add(b.id));q.soft=ids;made.push(brMake(q))}return made}
 /* Strasse durch einen Block gebaut (Philipp 18.12.): der Block wird entfernt und die Teilflächen schliessen sich als neue Blöcke.

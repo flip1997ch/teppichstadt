@@ -67,7 +67,7 @@ function bpLayout(pg,o={}){const lv=Math.max(1,Math.min(3,o.lv|0||1)),seed=o.see
   // Innenhof
   const Y=bpInset(Q,Q.map(()=>2.4)),ok=Y.length>=3&&bpArea(Y)>8&&bpSimple(Y),yard=ok?Y:Q,pole=bpPole(yard,2.5);
   const kinds=pole[2]>=15?(r()<.4?'fountain':r()<.6?'play':'garden'):pole[2]>=9?'garden':'lawn';
-  const res={P,Q,D,C,parcels,corners,tower,lv,seed,yard,pole,yardKind:kinds,fam:o.fam,r,
+  const res={opn,P,Q,D,C,parcels,corners,tower,lv,seed,yard,pole,yardKind:kinds,fam:o.fam,r,
     // Hofdaten für ANIM: Mitte, Radius, Bänke (x,y,a), Gehpunkte
     benches:[],trees:[]};
   // Bänke am Hofrand und Bäume
@@ -130,7 +130,8 @@ function bpAwning(g,p,k){const u=.5,c=bpL(p.q,u,0),w=Math.min(10,p.len-3),e=[p.e
 function blockPoly(g,pg,o={}){const L=bpLayout(pg,o);
   const S=SEASON,P=L.P,Q=L.Q,r=L.r;g.save();g.lineJoin='round';g.lineCap='round';
   // Grundfläche (Pflaster der Parzellen)
-  bpFill(g,P,bpMix('#d9d0bb','#f1f4f7',S.snow*.7));g.strokeStyle='rgba(60,50,35,.25)';g.lineWidth=1;poly(g,P);g.closePath();g.stroke();
+  if(L.opn.some(Boolean)){const lw=bpMix(bpMix(lighten(PAL.grass,.06),'#c4b25e',S.fall*.35),'#eef3f6',S.snow*.85);bpFill(g,P,lw)} // Seiten ohne Strasse: Garten bis zur Kante, kein Pflasterrand
+  else{bpFill(g,P,bpMix('#d9d0bb','#f1f4f7',S.snow*.7));g.strokeStyle='rgba(60,50,35,.25)';g.lineWidth=1;poly(g,P);g.closePath();g.stroke()}
   // Innenhof: Rasen, Hecke, Details
   const Y=L.yard;let lawn=bpMix(lighten(PAL.grass,.06),'#c4b25e',S.fall*.35);lawn=bpMix(lawn,'#eef3f6',S.snow*.85);
   const pv0=bpMix('#d6cdb9','#f1f4f7',S.snow*.7);bpFill(g,Q,pv0);bpFill(g,Y,pv0);
