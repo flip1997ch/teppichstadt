@@ -86,7 +86,7 @@ function stepCars(dt){
   for(const c of cars){
     c.time+=dt;c.age+=dt;
     const L=c.legs[c.li],e=EM.get(L.e);if(!e||!c.legs.every(K=>EM.get(K.e))){c.dead=true;continue}
-    const v=SPEED[e.lv]*(c.kind==='tractor'?.72:c.kind==='truck'||c.kind==='bus'?.85:1);
+    const v=SPEED[e.lv]*(c.kind==='tractor'?.72:c.kind==='truck'||c.kind==='bus'?.85:1)*snowSlow(e);
     const A=ahead.get(c),lim=A&&A.legs[A.li]===L?Infinity:A?A.p-gapOf(A):Infinity;
     const lim2=A?A.p-gapOf(A):Infinity;
     if(c.tn&&(c.tn.li!==c.li||c.p>=c.tn.pe))c.tn=null;
