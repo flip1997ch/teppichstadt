@@ -102,8 +102,8 @@ function newMap(seed,size){
 }
 function mkB(t,x,y){return{id:bid++,t,lv:1,x,y,a:0,col:ri(6),del:0,born:now,rt:RNG(),cargo:0,acc:null,g:.7,seed:RNG()*1e4|0}}
 const SUBT={baeckerei:'BA',metzgerei:'ME',supermarkt:'UH'};
-const SL=[0,1,3,4],artT=b=>b.sub&&A?SUBT[b.sub]:b.t==='Z'?'ZO':b.t==='D'&&b.lv>=2&&A?'H':b.t,artL=b=>b.sub&&A?1:b.t==='F'&&A?Math.min(b.lv,A.variants&&A.variants('F',3)?3:2):b.t==='S'&&A?SL[Math.min(3,b.lv)]:b.t==='HF'&&A?(A.variants&&A.variants('HF',2)?Math.min(2,b.lv):1):b.lv;
-const sz=b=>{if(b.t==='X')return[b.w||60,b.d||36];if(b.t==='F'&&b.fu&&A&&A.FARM_UP)return[A.FARM_UP.w,A.FARM_UP.h];if(b.poly&&b.pw)return[b.pw,b.pd];if(A&&A.size)try{return A.size(artT(b),artL(b),b.seed)}catch(e){}return SIZE[b.t][Math.min(b.lv,SIZE[b.t].length)-1]};
+const SL=[0,1,3,4],artT=b=>b.sub&&A?SUBT[b.sub]:b.t==='Z'?'ZO':b.t==='D'&&b.lv>=2&&A?'H':b.t,artL=b=>b.sub&&A?1:b.t==='F'&&A?(A.farmBuild&&b.fu!==1?1:Math.min(b.lv,A.variants&&A.variants('F',3)?3:2)):b.t==='S'&&A?SL[Math.min(3,b.lv)]:b.t==='HF'&&A?(A.variants&&A.variants('HF',2)?Math.min(2,b.lv):1):b.lv;
+const sz=b=>{if(b.t==='X')return[b.w||60,b.d||36];if(b.t==='F'&&b.fu&&A&&A.FARM_UP){const Q=b.fu>=2&&A.FARM_ADD?A.FARM_ADD:A.FARM_UP;return[Q.w,Q.h]}if(b.poly&&b.pw)return[b.pw,b.pd];if(A&&A.size)try{return A.size(artT(b),artL(b),b.seed)}catch(e){}return SIZE[b.t][Math.min(b.lv,SIZE[b.t].length)-1]};
 const rad=b=>{const [w,d]=sz(b);return hyp(w,d)/2*.85};
 function clearTrees(x,y,r){const n=trees.length;trees=trees.filter(t=>hyp(t.x-x,t.y-y)>r+t.r*.5);if(trees.length!==n)markR(x,y,r+20)}
 function farmOk(x,y){if(x<60||y<60||x>WW-60||y>HH-60||isWater(x,y,60)||isRock(x,y,70)||onHill(x,y))return false;
@@ -116,12 +116,16 @@ function fieldOk(x,y,w,h,a,self){const cs=corners({x,y,w,d:h,rot:a});
     for(const e of edges)if(nearestOn(e.pts,e.cum,px,py).d<HW[e.lv]+4)return false;if(rails&&nearestOn(rails.pts,rails.cum,px,py).d<14)return false}
   for(const b of blds)if(b!==self&&hyp(b.x-x,b.y-y)<rad(b)+Math.min(w,h)/2+4)return false;
   for(const f of fields)if(boxHit({x,y,w,d:h,rot:a},{x:f.x,y:f.y,w:f.w,d:f.h,rot:f.a},3))return false;return true}
+/* Felder rund um einen Hof ansetzen (neuer Hof, verschobener Hof) */
+function farmFields(f,n,tries=1){const x=f.x,y=f.y,c=ri(11),fr=rad(f);let got=0;
+  for(let t=0;t<tries&&got<n;t++){const base=rnd(0,6.28),big=n<3?1.15:1;
+    for(let k=0;k<n&&got<n;k++){const ang=base+k*(6.28/n)+rnd(-.25,.25),w=rnd(82,124)*big,h=rnd(56,84)*big,dist=fr+h/2+rnd(6,14);
+      const fx=x+Math.cos(ang)*dist,fy=y+Math.sin(ang)*dist,fa=ang+Math.PI/2,nf={x:fx,y:fy,w,h,tw:w,th:h,a:fa,c:(c+k*3)%11,f:f.id,sd:rnd(0,100)};
+      if(growField(nf,null,.45)){fields.push(nf);got++}}}
+  return got}
 function placeFarm(x,y){
   const f=mkB('F',x,y);f.a=rnd(0,6.28);blds.push(f);clearTrees(x,y,70);
-  const n=2+ri(2),base=rnd(0,6.28),c=ri(11),big=n<3?1.15:1,fr=rad(f);
-  for(let k=0;k<n;k++){const ang=base+k*(6.28/n)+rnd(-.25,.25),w=rnd(82,124)*big,h=rnd(56,84)*big,dist=fr+h/2+rnd(6,14);
-    const fx=x+Math.cos(ang)*dist,fy=y+Math.sin(ang)*dist,fa=ang+Math.PI/2,nf={x:fx,y:fy,w,h,tw:w,th:h,a:fa,c:(c+k*3)%11,f:f.id,sd:rnd(0,100)};
-    if(growField(nf,null,.45))fields.push(nf)}
+  farmFields(f,2+ri(2));
   clearTrees(x,y,105);
   poof(x,y,1);snd('gebaeude',{typ:'F',x,y});dirty=netDirty=true;
 }
