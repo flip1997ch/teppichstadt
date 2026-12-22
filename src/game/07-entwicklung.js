@@ -277,11 +277,12 @@ function swNudge(){let n=0;const todo=[];
 
 /* Philipp 18.12.: Sondergebäude (Gemeindehaus-Stufen, Hafen, Bahnhof) wachsen nie über Strassen: Gebäude (lv schon erhöht) rückt
    von der Strasse weg nach hinten bzw. seitlich, Felder passen sich an. Ohne freien Platz bleibt es am alten Ort. */
-function msGrowFit(b){const e=b.acc&&EM.get(b.acc.e);if(!e)return;const [bw,bd]=sz(b),r=bd/2,q=nearestOn(e.pts,e.cum,b.x,b.y),p0=at(e.pts,e.cum,q.s),
-    side=Math.sign((b.x-p0[0])*-p0[3]+(b.y-p0[1])*p0[2])||1,base=HW[e.lv]+(e.lv>=2?SWGAP:2)+r;
+function msGrowFit(b){const e=b.acc&&EM.get(b.acc.e);const [bw,bd]=sz(b),r=bd/2,q=e&&nearestOn(e.pts,e.cum,b.x,b.y),p0=e&&at(e.pts,e.cum,q.s),
+    side=e?Math.sign((b.x-p0[0])*-p0[3]+(b.y-p0[1])*p0[2])||1:1,base=e?HW[e.lv]+(e.lv>=2?SWGAP:2)+r:0;
   const box=(x,y)=>({x,y,w:bw,d:bd,rot:b.a+Math.PI/2});let pick=null;fbSkipFields=true;
-  try{if(fitsBox(box(b.x,b.y),b)&&q.d>=base-3)pick={x:b.x,y:b.y};
-    for(const db of[0,8,16,26,38,52])for(const ds of[0,14,-14,28,-28,45,-45]){if(pick)break;const p=at(e.pts,e.cum,clamp(q.s+ds,0,e.len)),x=p[0]-p[3]*(base+db)*side,y=p[1]+p[2]*(base+db)*side;if(fitsBox(box(x,y),b))pick={x,y}}}
+  try{if(fitsBox(box(b.x,b.y),b)&&(!e||q.d>=base-3))pick={x:b.x,y:b.y};
+    if(e)for(const db of[0,8,16,26,38,52])for(const ds of[0,14,-14,28,-28,45,-45]){if(pick)break;const p=at(e.pts,e.cum,clamp(q.s+ds,0,e.len)),x=p[0]-p[3]*(base+db)*side,y=p[1]+p[2]*(base+db)*side;if(fitsBox(box(x,y),b))pick={x,y}}
+    for(let R=8;R<=90&&!pick;R+=8)for(let k=0;k<16&&!pick;k++){const an=k*Math.PI/8,x=b.x+Math.cos(an)*R,y=b.y+Math.sin(an)*R;if(fitsBox(box(x,y),b))pick={x,y}}} // Fallback: Gebäude ohne Zufahrt (z. B. Gemeindehaus an der Kreuzung) ringsum suchen
   finally{fbSkipFields=false}
   if(!pick)return;if(pick.x!==b.x||pick.y!==b.y){markB(b);b.x=pick.x;b.y=pick.y;markB(b)}clearTrees(b.x,b.y,Math.max(bw,bd)/2+3);
   fieldsFix(f=>hyp(f.x-b.x,f.y-b.y)<Math.max(f.w,f.h)*.5+Math.max(bw,bd)/2+20);netDirty=true}
