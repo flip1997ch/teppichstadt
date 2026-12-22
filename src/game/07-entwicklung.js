@@ -45,8 +45,9 @@ function lot(e,s,side,r,extra=0){const p=at(e.pts,e.cum,s),off=HW[e.lv]+(e.lv>=2
 function hubEdges(){return edges.filter(e=>hub.has(compOf.get(e.a)))}
 function findLot(t,HE,mkt){let bestL=null;
   for(let k=0;k<200;k++){const e=HE[ri(HE.length)];if(e.len<30)continue;const s=rnd(12,e.len-12),side=Math.random()<.5?1:-1,seed=Math.random()*1e4|0,r=rad({t,lv:1,seed});
-    if(t==='T'&&e.lv<3)continue;const [bw,bd]=sz({t,lv:1,seed}),[x,y,ax,ay]=lot(e,s,side,bd/2,HW[3]+7-HW[e.lv]-(e.lv>=2?SWGAP:2)),dd=hyp(x-mkt.x,y-mkt.y);if(dd>(t==='T'||t==='SA'?400:t==='E'||t==='G'||t==='P'?260:t==='Z'?300+msFail*25:t==='FP'?480+msFail*40:t==='A'?220+msFail*25:t==='K'?170+msFail*25:170)||(t==='SA'&&dd<140)||!fitsBox({x,y,w:bw,d:bd,rot:Math.atan2(ay-y,ax-x)+Math.PI/2}))continue;
-    if(!bestL||dd<bestL.dd)bestL={x,y,ax,ay,seed,r,dd}}
+    if(t==='T'&&e.lv<3)continue;const [bw,bd]=sz({t,lv:1,seed}),[x,y,ax,ay]=lot(e,s,side,bd/2,HW[3]+7-HW[e.lv]-(e.lv>=2?SWGAP:2)),dd=hyp(x-mkt.x,y-mkt.y);if(dd>(t==='T'?400:t==='SA'?400+msFail*30:t==='E'||t==='G'||t==='P'?260:t==='Z'?300+msFail*25:t==='FP'?480+msFail*40:t==='A'?220+msFail*25:t==='K'?170+msFail*25:170)||(t==='SA'&&dd<140)||!fitsBox({x,y,w:bw,d:bd,rot:Math.atan2(ay-y,ax-x)+Math.PI/2}))continue;
+    const sc=t==='SA'?dd+8*Math.min(14,treesNear({x,y})):-dd; // Sägewerk: am Rand, nahe am Wald
+    if(!bestL||sc>bestL.sc)bestL={x,y,ax,ay,seed,r,dd,sc}}
   return bestL}
 function develop(){
   const fs=farms(),lf=fs.filter(linked).length,pop=popTotal();
@@ -73,7 +74,7 @@ function develop(){
       const b=mkB(t,c[0],c[1]);b.seed=c[4];b.back=c[5]||0;b.fam=famAt(c[0],c[1]);b.a=Math.atan2(c[3]-c[1],c[2]-c[0]);b.cons={need:t==='R'?1:2,sent:0,got:0,t0:now};blds.push(b);snd('baustelle',{x:b.x,y:b.y});clearTrees(b.x,b.y,rad(b)+4);poof(b.x,b.y,0);netDirty=true;
     }
   }
-  if(mkt&&HE.length){const want=[['SA',60,'Eine Sägerei ist entstanden. Holzfäller liefern ihr doppelt so viel Holz wie dem Markt.'],].concat(G.station?[['G',280,'Ein Park ist entstanden.'],['T',320,'An der Hauptstrasse steht jetzt eine Tankstelle.'],['P',450,'Die Stadt baut ein Parkhaus.']]:[]);
+  if(mkt&&HE.length){const want=[].concat(G.station?[['G',280,'Ein Park ist entstanden.'],['T',320,'An der Hauptstrasse steht jetzt eine Tankstelle.'],['P',450,'Die Stadt baut ein Parkhaus.']]:[]);
     for(const [t,need,msg] of want){if(pop<need||blds.some(b=>b.t===t))continue;
       const L=findLot(t,HE,mkt);
       if(L){const b=mkB(t,L.x,L.y);b.seed=L.seed;b.a=Math.atan2(L.ay-L.y,L.ax-L.x);blds.push(b);clearTrees(L.x,L.y,L.r+4);poof(L.x,L.y,1);snd('gebaeude',{typ:t,x:L.x,y:L.y});toast(msg);netDirty=true;break}}}
@@ -185,7 +186,7 @@ function spawnTo(src,dst,kind,cargo){
   let ideal=0;for(const L of legs)ideal+=(L.p1-L.p0)/SPEED[EM.get(L.e).lv];
   const c={cargo,legs,li:0,p:L0.p0,lane:0,kind,src,dst,col:CARC[ri(8)],wait:0,time:0,ideal:Math.max(.5,ideal),age:0,dx:src.acc.x,dy:src.acc.y,da:0,res:null,site:true};
   placeCar(c,true);cars.push(c);return true}
-/* Baustellen beliefern: Bretter von der Sägerei, sonst aus dem Lager am Markt */
+/* Baustellen beliefern: Bretter von der Sägewerk, sonst aus dem Lager am Markt */
 function supplySites(){
   const mkt=byId(G.market),dock=byId(G.dock);
   const hfOn=blds.some(o=>o.t==='HF'&&linked(o)&&!isSite(o)&&o.acc); // Holzfäller bringt die Bretter selbst (Philipp 18.12.)

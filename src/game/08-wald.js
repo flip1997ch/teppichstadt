@@ -30,7 +30,7 @@ function resolveOverlaps(){let moved=0,gone=0;
     if(!ok){h.dead=1;gone++}}
   if(gone)blds=blds.filter(b=>!b.dead);if(moved||gone){calcNet();dirty=true}return[moved,gone]}
 /* Holzfäller: genau 1 Lastwagen mit Rückfahrt (Philipp 18.12.). Er fährt Baustellen mit Brettern an (Vorrang), sonst bringt er Stämme.
-   Ohne Holzfäller liefern weiter Sägerei/Markt/Anlegestelle die Bretter (supplySites). */
+   Ohne Holzfäller liefern weiter Sägewerk/Markt/Anlegestelle die Bretter (supplySites). */
 const hfCar=b=>cars.find(c=>c.farm===b&&!c.dead);
 function hfSend(b){if(!linked(b)||!b.acc||hfCar(b)||cars.length>240)return false;
   let dst=null,cargo='logs',load=Math.min(b.store||0,9);

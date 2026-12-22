@@ -12,8 +12,8 @@ function tipText(x,y){
   const b=pickB(x,y);
   if(b){let s=`<b>${b.sub?SUBN[b.sub]:TYPEN[b.t][Math.min(b.lv,TYPEN[b.t].length)-1]}</b>`;
     if(b.sub)s+='<br>War früher ein Bauernhof. Höfe liefern hierher Nahrung.';
-    if(b.t==='HF')s+=linked(b)?(blds.some(o=>o.t==='SA'&&linked(o))?'<br>Liefert Stämme an die Sägerei (bis +3 Holz pro Fuhre).':'<br>Liefert Holz an den Markt (bis +2 pro Fuhre). Eine Sägerei bringt mehr.')+`<br>Wald in der Nähe: ${Math.round(forestF(b)*100)} %. Je kleiner der Wald, desto weniger Holz.`+(b.lv>=2?'<br>Forsthaus: pflanzt junge Bäume nach.':'<br>Gefällte Bäume wachsen langsam nach. Ab 150 Einwohnern wird daraus ein Forsthaus, das nachpflanzt.'):'<br>Noch nicht verbunden. Zieh einen Weg bis zum Holzfäller.';
-    if(b.t==='SA')s+='<br>Verarbeitet Stämme der Holzfäller zu Brettern.';
+    if(b.t==='HF')s+=linked(b)?(blds.some(o=>o.t==='SA'&&linked(o))?'<br>Liefert Stämme ans Sägewerk, das daraus mehr Bretter sägt.':'<br>Sägt von Hand und liefert Bretter an den Markt (bis +2 pro Fuhre). Ein Sägewerk bringt mehr, es kommt bei 150 Einwohnern.')+`<br>Wald in der Nähe: ${Math.round(forestF(b)*100)} %. Je kleiner der Wald, desto weniger Holz.`+(b.lv>=2?'<br>Forsthaus: pflanzt junge Bäume nach.':'<br>Gefällte Bäume wachsen langsam nach. Ab 150 Einwohnern wird daraus ein Forsthaus, das nachpflanzt.'):'<br>Noch nicht verbunden. Zieh einen Weg bis zum Holzfäller.';
+    if(b.t==='SA')s+=`<br>Sägt die Stämme der Holzfäller zu Brettern.<br>Stämme im Lager: ${b.logs||0} / ${SA_LOGCAP}<br>Bretter im Lager: ${b.store||0} / ${SA_STORECAP}`;
     if(b.t==='M')s+=`<br>Nahrungslager: ${Math.floor(G.res.food)} · Jedes neue Haus braucht ${FOOD_R}.`;
     if(b.t==='R'||b.t==='X')s+=` · ${popOf(b)} Einwohner`;
     if(b.merging)s+='<br>Wird mit den Nachbarhäusern zu einem Stadtblock umgebaut.';
