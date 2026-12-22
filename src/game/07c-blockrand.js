@@ -49,6 +49,27 @@ function brMake(o){
   nb.fam=famAt(nb.x,nb.y);nb.pop=Math.max(60,Math.round(o.area/60/10)*10);
   nb.cons={need:clamp(3+o.soft.length,4,9),sent:0,got:0,t0:now,merge:o.soft.map(b=>b.id)};
   for(const b of o.soft)b.merging=true;blds.push(nb);{const P=nb.poly;trees=trees.filter(t=>!pip(P,t.x,t.y))}return nb}
+/* Zu grosse Flächen teilen (Philipp 22.12.: Blöcke zu gross, Hof in der Mitte zu leer). Ein Hof darf höchstens Radius BR_HOFMAX haben,
+   sonst wird die Fläche quer zur Längsachse in zwei Hälften geteilt. Zwischen den Hälften bleibt eine Gasse (2*BR_GASSE, vom Pflaster gefüllt).
+   Jede Hälfte wird mit brPoly(...,lim) neu bestimmt (Rand = Strasse oder Gasse), grosse Hälften werden weiter geteilt. */
+const BR_HOFMAX=40,BR_GASSE=5,BR_MINFLAECHE=1800;
+function brClip(P,u,c,s,off){const R=[],f=p=>s*((p[0]-c[0])*u[0]+(p[1]-c[1])*u[1])-off;
+  for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],fa=f(a),fb=f(b);if(fa>=0)R.push(a);
+    if((fa>=0)!==(fb>=0)){const t=fa/(fa-fb);R.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}return R}
+function brParts(o,depth=0){
+  const f=A.blockPolyFit(o.P,1),hof=f.ok?f.inner+14:0;
+  if(f.ok&&hof<=BR_HOFMAX||depth>=2)return f.ok?[o]:[];
+  const F=o.F;let cx=0,cy=0;for(const p of F){cx+=p[0];cy+=p[1]}cx/=F.length;cy/=F.length;
+  let sxx=0,syy=0,sxy=0;for(const p of F){const dx=p[0]-cx,dy=p[1]-cy;sxx+=dx*dx;syy+=dy*dy;sxy+=dx*dy}
+  const ang=.5*Math.atan2(2*sxy,sxx-syy),u=[Math.cos(ang),Math.sin(ang)],c=[cx,cy],out=[];
+  for(const s of[-1,1]){const H=brClip(F,u,c,s,BR_GASSE);if(H.length<3||polyArea(H)<BR_MINFLAECHE)continue;
+    let hx=0,hy=0;for(const p of H){hx+=p[0];hy+=p[1]}hx/=H.length;hy/=H.length;
+    if(!pip(H,hx,hy)){const q=H.reduce((m,p)=>(!m||hyp(p[0]-hx,p[1]-hy)<hyp(m[0]-hx,m[1]-hy)?p:m),null);hx=(hx+q[0])/2;hy=(hy+q[1])/2}
+    const o2=brPoly(hx,hy,null,H);if(!o2||o2.area<BR_MINFLAECHE||o2.soft.some(h=>h.t==='X'))continue;
+    for(const q of brParts(o2,depth+1))out.push(q)}
+  return out}
+function brMakeAll(o){const L=brParts(o),seen=new Set(),made=[];
+  for(const q of L){const ids=q.soft.filter(b=>!seen.has(b.id));q.soft.forEach(b=>seen.add(b.id));q.soft=ids;made.push(brMake(q))}return made}
 /* Strasse durch einen Block gebaut (Philipp 18.12.): der Block wird entfernt und die Teilflächen schliessen sich als neue Blöcke.
    Zu kleine Reste bekommen keinen Block und werden wieder normal bebaut. */
 function brCut(b){const P=b.poly;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of P){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}
@@ -62,7 +83,7 @@ function brSplit(){
     const seen=[];let made=0;
     for(let x=x0+6;x<x1&&made<3;x+=12)for(let y=y0+6;y<y1&&made<3;y+=12){if(!pip(P,x,y)||seen.some(Q=>pip(Q,x,y)))continue;
       const o=brPoly(x,y,null,P);if(!o)continue;seen.push(o.P);if(o.area<600||!A.blockPolyFit(o.P,1).ok||o.soft.some(h=>h.t==='X'))continue;
-      brMake(o);made++}
+      brMakeAll(o).length&&made++}
     toast(made?'Der Häuserblock wurde durch die neue Strasse geteilt und schliesst sich an beiden Seiten neu.':'Der Häuserblock musste der neuen Strasse weichen.');
     return}}
 function brTick(mkt,pop){
@@ -78,13 +99,13 @@ function brTick(mkt,pop){
   const S=BR.scan;let n=0;
   while(S.i<S.c.length&&n<5){const [x,y]=S.c[S.i++];if(S.seen.some(P=>pip(P,x,y)))continue;n++;
     const o=brPoly(x,y,null);if(!o)continue;S.seen.push(o.P);
-    const f=A.blockPolyFit(o.P,1);if(!f.ok){brF('hofFit');continue}if(o.area>30000){brF('zuGross');continue}if(o.soft.length>14){brF('zuVieleHaeuser');continue}
+    const f=A.blockPolyFit(o.P,1);if(!f.ok){brF('hofFit');continue}if(o.area>45000){brF('zuGross');continue}if(o.soft.length>14){brF('zuVieleHaeuser');continue}
     if(o.soft.some(b=>b.t==='X')){brF('altBlock');continue}
     const d=hyp(x-mkt.x,y-mkt.y),sc=o.area*(1.4-d/330)-o.soft.length*40;if(!S.best||sc>S.best.sc)S.best={sc,x,y}}
   if(S.i<S.c.length)return false;
   BR.scan=null;BR.next=now+(S.best?90:240);if(!S.best)return false;
   const o=brPoly(S.best.x,S.best.y,null);if(!o||!A.blockPolyFit(o.P,1).ok||sitesActive()>=maxSites())return false;
-  const nb=brMake(o);
+  const L=brMakeAll(o);if(!L.length){brF('keineTeile');return false}const nb=L[0];
   brF('blockGestartet');snd('baustelle',{x:nb.x,y:nb.y});toast('Im Zentrum entsteht ein Häuserblock.');netDirty=true;return true}
 
 /* Zeichnen: Gehweg-Pflaster füllt die genaue Fläche bis zur Strasse (ein paar px über die Kante, damit kein grüner Streifen bleibt),
