@@ -5,6 +5,10 @@
 const FARM_ADD={w:140,h:112};
 function farmBase(seed){const[bw,bh]=size('F',1,seed);return{bw,bh,oy:-FARM_ADD.h/2+7+bh/2}}
 function farmBaseChimney(seed){const B=farmBase(seed),c=chimney('F',1,seed)[0];return c?[c[0],c[1]+B.oy]:[-10,B.oy-4]}
+// Rotorblätter des Hof-Windrads um den Ursprung (Nabe), Winkel aus t (Sekunden). Das Spiel zeichnet sie bewegt mit farmBuild({noBlades:true}).
+function windBlades(g,t){g.save();g.rotate(t*1.4);for(let k=0;k<3;k++){g.rotate(2.094);g.fillStyle=PAL.shadow;g.beginPath();g.ellipse(9+3,3,9,1.3,0,0,7);g.fill();g.fillStyle='#f4f4f0';g.beginPath();g.ellipse(9,0,9,1.2,0,0,7);g.fill();g.fillStyle='#c8553d';g.fillRect(16.5,-.9,1.5,1.8)}circ(g,0,0,1.4,'#dcdcd6');g.restore()}
+// Nabe des Windrads im Hofsystem (Ursprung = Hofmitte, Front -y), mit Spiegelung je Hof
+function farmWind(seed){const V=farmVar(seed),x=-FARM_ADD.w/2+8-1,y=-FARM_ADD.h/2+12-1;return[V.mir?-x:x,y]}
 function farmBuild(g,o={}){const U=new Set(o.ups||[]),seed=o.seed||1,a0=o.a||0,t=o.t||0,V=farmVar(seed),B=farmBase(seed),r=rng(seed*131+7);
   const{bw,bh,oy}=B,hw=FARM_ADD.w/2,fy=-FARM_ADD.h/2;
   // Zufahrt von der Strasse zum Grundhof
@@ -30,13 +34,13 @@ function farmBuild(g,o={}){const U=new Set(o.ups||[]),seed=o.seed||1,a0=o.a||0,t
   // Hofladen vorne rechts an der Strasse
   if(U.has('hofladen')){const lx=bw/2+7,ly=fy+7;pad(lx-3,ly-6,28,16);gable(g,lx,ly,12,7,'#c8553d',a,'x',2.5);awning(g,lx,ly-2.2,12,2.4,SCOL[V.awn],a);
     for(let i=0;i<4;i++)circ(g,lx+1.5+i*3,ly-1.2,.9,GOODS[i]);cart(g,lx+14,ly,'#e0a63a',a);
-    for(let i=0;i<2;i++){g.save();g.translate(lx+6+i*5+Math.sin(t*.9+i)*1,ly+10+i*.8);g.rotate(1.2+i*2.5);g.scale(.8,.8);animal(g,'goose',{seed:i+8,t,a:a+1.2+i*2.5});g.restore()}
+    if(!o.noAnimals)for(let i=0;i<2;i++){g.save();g.translate(lx+6+i*5+Math.sin(t*.9+i)*1,ly+10+i*.8);g.rotate(1.2+i*2.5);g.scale(.8,.8);animal(g,'goose',{seed:i+8,t,a:a+1.2+i*2.5});g.restore()}
     sign(g,lx-4,ly+3,'#f6e7c8',a,(x,y)=>{circ(g,x,y,1.2,'#d8453a')})}
   // Hinterer Streifen: Kuhstall mit Weide (links), Gewächshaus (Mitte), Scheune mit Auslauf (rechts)
   if(U.has('stall')){const sx=-hw;g.save();g.translate(sx,bt);
     g.fillStyle=lighten(PAL.grass,.06);rr(g,0,15,46,19,3);g.fill();paddock(g,0,15,46,19,a);
-    for(let i=0;i<3;i++){g.save();g.translate(8+i*13+Math.sin(t*.3+i)*2,22+(i%2)*6);g.rotate(.4+i*1.7+Math.sin(t*.2+i)*.3);animal(g,'cow',{seed:i+3,t:t*.2,a:a+.4+i*1.7});g.restore()}
-    for(let i=0;i<2;i++){g.save();g.translate(34+i*6+Math.sin(t*.25+i)*1.5,19+i*8);g.rotate(2.2+i*2.4);g.scale(.8,.8);animal(g,'sheep',{seed:i+11,t:t*.2,a:a+2.2+i*2.4});g.restore()}
+    if(!o.noAnimals)for(let i=0;i<3;i++){g.save();g.translate(8+i*13+Math.sin(t*.3+i)*2,22+(i%2)*6);g.rotate(.4+i*1.7+Math.sin(t*.2+i)*.3);animal(g,'cow',{seed:i+3,t:t*.2,a:a+.4+i*1.7});g.restore()}
+    if(!o.noAnimals)for(let i=0;i<2;i++){g.save();g.translate(34+i*6+Math.sin(t*.25+i)*1.5,19+i*8);g.rotate(2.2+i*2.4);g.scale(.8,.8);animal(g,'sheep',{seed:i+11,t:t*.2,a:a+2.2+i*2.4});g.restore()}
     gable(g,1,0,40,13,ROOFS[V.roof],a,'x',3.5);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(3,6,36,1);for(const x of[9,21,33])box(g,x-1.6,4.6,3.2,3.2,'#c4c9cb',a,1);
     g.fillStyle='#8a5a3a';g.fillRect(42,3,1.4,7);dung(g,40,-4,a);g.restore()}
   if(U.has('garten')){const gx=-22;pad(gx-2,bt-2,44,22);greenhouse(g,gx,bt,18,14,a);beds(g,gx+20,bt+1,20,12,r)}
@@ -47,9 +51,22 @@ function farmBuild(g,o={}){const U=new Set(o.ups||[]),seed=o.seed||1,a0=o.a||0,t
     g.fillStyle='#e2c46e';g.fillRect(bx+bw2/2-2,by+2,4,3);wrapBales(g,bx+4,by+bh2+4,3,a);
     // Auslauf neben der Scheune: Schweine und Ziege
     const px=bx+bw2+2,py=by;g.fillStyle=lighten(PAL.grass,.04);rr(g,px,py,20,22,3);g.fill();paddock(g,px,py,20,22,a);
-    g.save();g.translate(px+8+Math.sin(t*.4)*1.5,py+7);g.rotate(.7);animal(g,'pig',{seed:5,t:t*.2,a:a+.7});g.restore();g.save();g.translate(px+14,py+13+Math.sin(t*.3)*1.2);g.rotate(-2.2);animal(g,'pig',{seed:6,t:t*.2,a:a-2.2});g.restore();
-    g.save();g.translate(px+6,py+17);g.rotate(1.9);g.scale(.85,.85);animal(g,'goat',{seed:7,t:t*.2,a:a+1.9});g.restore()}
+    if(!o.noAnimals){g.save();g.translate(px+8+Math.sin(t*.4)*1.5,py+7);g.rotate(.7);animal(g,'pig',{seed:5,t:t*.2,a:a+.7});g.restore();g.save();g.translate(px+14,py+13+Math.sin(t*.3)*1.2);g.rotate(-2.2);animal(g,'pig',{seed:6,t:t*.2,a:a-2.2});g.restore();
+    g.save();g.translate(px+6,py+17);g.rotate(1.9);g.scale(.85,.85);animal(g,'goat',{seed:7,t:t*.2,a:a+1.9});g.restore()}}
   // Windrad vorne links
   if(U.has('windrad')){const wx=-hw+8,wy=fy+12;shadowCirc(g,wx,wy,2.6,a,8);circ(g,wx,wy,2.6,'#e8e8e4');circ(g,wx,wy,1.2,'#c4c9cb');
-    g.save();g.translate(wx-1,wy-1);g.rotate(t*1.4);for(let k=0;k<3;k++){g.rotate(2.094);g.fillStyle=PAL.shadow;g.beginPath();g.ellipse(9+3,3,9,1.3,0,0,7);g.fill();g.fillStyle='#f4f4f0';g.beginPath();g.ellipse(9,0,9,1.2,0,0,7);g.fill();g.fillStyle='#c8553d';g.fillRect(16.5,-.9,1.5,1.8)}circ(g,0,0,1.4,'#dcdcd6');g.restore()}
+    if(!o.noBlades){g.save();g.translate(wx-1,wy-1);windBlades(g,t);g.restore()}}
+  g.restore()}
+// Bewegte Tiere des Hofs (Kühe, Schafe, Schweine, Ziege, Gänse), gleiche Plätze wie farmBuild. Das Spiel zeichnet sie jedes Bild neu
+// und ruft farmBuild mit noAnimals:true auf. t = Sekunden. Zeichnet um den Ursprung (Hofmitte), Front -y.
+function farmAnimals(g,o={}){const U=new Set(o.ups||[]),seed=o.seed||1,a0=o.a||0,t=o.t||0,V=farmVar(seed),{bw,bh,oy}=farmBase(seed),hw=FARM_ADD.w/2,fy=-FARM_ADD.h/2,bt=oy+bh/2+5,m=V.mir,a=m?-a0-Math.PI/2:a0;
+  g.save();if(m)g.scale(-1,1);
+  if(U.has('stall')){g.save();g.translate(-hw,bt);
+    for(let i=0;i<3;i++){g.save();g.translate(8+i*13+Math.sin(t*.3+i)*2,22+(i%2)*6);g.rotate(.4+i*1.7+Math.sin(t*.2+i)*.3);animal(g,'cow',{seed:i+3,t:t*.2,a:a+.4+i*1.7});g.restore()}
+    for(let i=0;i<2;i++){g.save();g.translate(34+i*6+Math.sin(t*.25+i)*1.5,19+i*8);g.rotate(2.2+i*2.4);g.scale(.8,.8);animal(g,'sheep',{seed:i+11,t:t*.2,a:a+2.2+i*2.4});g.restore()}g.restore()}
+  if(U.has('hofladen')){const lx=bw/2+7,ly=fy+7;
+    for(let i=0;i<2;i++){g.save();g.translate(lx+6+i*5+Math.sin(t*.9+i)*1,ly+10+i*.8);g.rotate(1.2+i*2.5);g.scale(.8,.8);animal(g,'goose',{seed:i+8,t,a:a+1.2+i*2.5});g.restore()}}
+  if(U.has('scheune')){const px=22+28+2,py=bt-1;
+    g.save();g.translate(px+8+Math.sin(t*.4)*1.5,py+7);g.rotate(.7);animal(g,'pig',{seed:5,t:t*.2,a:a+.7});g.restore();g.save();g.translate(px+14,py+13+Math.sin(t*.3)*1.2);g.rotate(-2.2);animal(g,'pig',{seed:6,t:t*.2,a:a-2.2});g.restore();
+    g.save();g.translate(px+6,py+17);g.rotate(1.9);g.scale(.85,.85);animal(g,'goat',{seed:7,t:t*.2,a:a+1.9});g.restore()}
   g.restore()}
