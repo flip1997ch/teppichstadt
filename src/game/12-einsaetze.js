@@ -78,6 +78,8 @@ function crowdTick(){try{if(!life||!ANIM.crowd||!ANIM.path)return;const pop=popT
 function initLife(){life=null;szE=null;crowdE=null;crowdSig='';sleds=[];lampE=null;lampSig='';einE=null;if(einDone)try{einDone()}catch(e){}einDone=null;try{if(window.ANIM&&ANIM.blocks)ANIM.blocks.length=0}catch(e){}try{if(!window.ANIM||!ANIM.life)return;life=ANIM.life();
   const tr=[];for(let k=0;k<trees.length;k+=Math.max(1,Math.floor(trees.length/(MOB?100:240))))tr.push([trees[k].x,trees[k].y]);
   if(ANIM.season){szE=ANIM.season({W:WW,H:HH,trees:tr});life.add(szE)}
+  if(ANIM.regen)life.add(ANIM.regen({wetter:WEATHER.get,view:()=>({x:cam.x,y:cam.y,w:VW/cam.z,h:VH/cam.z,z:cam.z}),leute:()=>crowdE?crowdE.c.ppl:[],pfuetzen}));
+  if(ANIM.wolken)life.add(ANIM.wolken({W:WW,H:HH,wetter:WEATHER.get,view:()=>({x:cam.x,y:cam.y,w:VW/cam.z,h:VH/cam.z,z:cam.z}),n:MOB?4:7}));
   /* Windräder der Höfe drehen sich (Philipp 22.12.): Turm steckt im Hofbild, die Flügel zeichnet diese Ebene */
   if(A&&A.windBlades&&A.farmWind)life.add({layer:'over',kind:'windrad',t:0,step(dt){this.t+=dt*(ANIM.reduced?0:1)},draw(g){for(const b of blds){if(b.t!=='F'||b.fu<2||b.cons||!hofHas(b,'windrad'))continue;
     const q=b.a+Math.PI/2,[hx,hy]=A.farmWind(b.seed);g.save();g.translate(b.x+hx*Math.cos(q)-hy*Math.sin(q),b.y+hx*Math.sin(q)+hy*Math.cos(q));g.rotate(q);A.windBlades(g,this.t+b.seed*1.7);g.restore()}}});

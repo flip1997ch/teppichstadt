@@ -66,6 +66,7 @@ addEventListener('keydown',e=>{try{window.SND&&SND.start()}catch(_){}
   else if(k==='v')ovB.onclick();
   else if(k==='f'){pfShow=!pfShow;perfShow(0)}
   else if(k==='n'){const h=DAYC.skip();try{window.SND&&SND.setTageszeit&&SND.setTageszeit(h)}catch(_){}toast(`Tageszeit zum Testen: ${Math.floor(h)} Uhr. Taste N springt 3 Stunden weiter.`)}
+  else if(k==='w'){WEATHER.cycle();toast('Wetter zum Testen: '+WEATHER.get().art+'. Taste W blättert weiter.')}
   else if(k==='j'){const q=SEASON.cycle();toast(`Jahreszeit zum Testen: ${q.label}. Taste J blättert weiter.`)}
   else if(k==='+'||k==='=')zoomBy(1.25);else if(k==='-')zoomBy(.8);else if(k==='0'){cam.z=zMin();camMoved()}
   else if(k.startsWith('arrow')){const s=90/cam.z;if(k==='arrowleft')cam.x-=s;if(k==='arrowright')cam.x+=s;if(k==='arrowup')cam.y-=s;if(k==='arrowdown')cam.y+=s;e.preventDefault();camMoved()}else if(k===' '){e.preventDefault();spB.onclick()}});
