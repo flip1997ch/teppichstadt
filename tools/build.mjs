@@ -2,7 +2,7 @@
 // Jede Zeile "<!-- @include pfad -->" wird durch den Inhalt von src/pfad ersetzt.
 // Danach wird jedes <script> auf Syntaxfehler geprüft (Build bricht dann ab).
 // Aufruf: node tools/build.mjs   (keine Abhängigkeiten)
-import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, cpSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
@@ -44,5 +44,8 @@ try { sha = execSync('git rev-parse --short HEAD', { cwd: root }).toString().tri
 const stamp = `${sha} · ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC`;
 out = out.replaceAll('@BUILD@', stamp);
 writeFileSync(join(root, 'dist', 'index.html'), out);
+// Icons und Web-App-Manifest (src/assets/icon/* -> dist/icon/*, manifest.webmanifest -> dist/)
+cpSync(join(src, 'assets', 'icon'), join(root, 'dist', 'icon'), { recursive: true });
+cpSync(join(src, 'assets', 'manifest.webmanifest'), join(root, 'dist', 'manifest.webmanifest'));
 const hash = createHash('sha1').update(out).digest('hex').slice(0, 8);
 console.log(`dist/index.html  ${(out.length / 1024).toFixed(0)} KB  ${n} Skripte ok  sha1 ${hash}`);
