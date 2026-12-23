@@ -9,7 +9,7 @@ const A=ANIM,clamp=A.clamp||((v,a,b)=>Math.max(a,Math.min(b,v)));
 const hash=n=>{n=Math.sin(n*127.1+311.7)*43758.5453;return n-Math.floor(n)};
 const SCHIRM=['#d8574a','#3f7fbf','#e3b23c','#4fa07a','#8a62b8','#e8e3d6','#d9883a'];
 A.regen=({wetter,view,leute,pfuetzen})=>{
-  const e={layers:['over','air'],kind:'regen',t:0,k:0,nass:0,ring:[],ringT:0,
+  const e={layers:['ground','over','air'],kind:'regen',t:0,k:0,nass:0,ring:[],ringT:0,
     step(dt){this.t+=dt;const w=wetter(),ziel=w&&w.art==='regen'?w.staerke:0;
       this.k+=(ziel-this.k)*Math.min(1,dt*.6);                    // Regen setzt weich ein und aus
       this.nass+=(this.k>.05?(1-this.nass)*dt*.12:-this.nass*dt*.03); // Boden bleibt noch eine Weile nass
@@ -18,14 +18,14 @@ A.regen=({wetter,view,leute,pfuetzen})=>{
       for(const r of this.ring)r.t+=dt;this.ring=this.ring.filter(r=>r.t<.9)},
     draw(g,layer){
       if(this.nass<.02&&this.k<.02)return;const v=view();
-      if(layer==='over'){
-        const nk=this.nass;g.save();
+      if(layer==='ground'||layer==='over'){
+        if(layer==='ground'){const nk=this.nass;g.save();
         for(const p of pfuetzen()){if(p.x<v.x-8||p.y<v.y-8||p.x>v.x+v.w+8||p.y>v.y+v.h+8)continue;
           const a=clamp((nk-p.a)*3,0,1);if(a<=0)continue;const r=p.r*(.6+.4*a);
           g.globalAlpha=a*.9;g.fillStyle='rgba(60,72,84,.55)';g.beginPath();g.ellipse(p.x,p.y,r*1.1,r*.8,p.w||0,0,7);g.fill();     // nasser Rand
           g.fillStyle='rgba(150,176,198,.75)';g.beginPath();g.ellipse(p.x,p.y,r*.92,r*.65,p.w||0,0,7);g.fill();                   // Himmelsspiegelung
           g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.ellipse(p.x-r*.25,p.y-r*.2,r*.3,r*.12,p.w||0,0,7);g.fill()}
-        g.restore();
+        g.restore();return}   // Pfützen liegen am Boden, unter den Autos
         if(this.k>.05){g.save();g.lineWidth=.7/Math.max(.6,v.z);
           for(const r of this.ring){const f=r.t/.9;g.strokeStyle=`rgba(255,255,255,${.55*(1-f)})`;g.beginPath();g.ellipse(r.x,r.y,1+f*5,.7+f*3.5,0,0,7);g.stroke()}
           g.restore()}
