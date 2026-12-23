@@ -47,7 +47,7 @@ function mvHofArrive(b,n){const B=farmBox(b);if(b.fu)fieldsFix(f=>fieldHitBox(f,
 function mvCommit(b,s){
   const nF=b.t==='F'?mvHofLeave(b):0;
   markB(b);if(b.t==='M'){b.poly=null;b.pw=b.pd=null;b.pr=null}if(b.t==='K'){b.kh=null;b._gk=null}
-  b.x=s.x;b.y=s.y;b.a=s.a;b.fixedA=true;b.acc=null;b.born=now;
+  if(s.seed!=null)b.seed=s.seed;b.x=s.x;b.y=s.y;b.a=s.a;b.fixedA=true;b.acc=null;b.born=now;
   const B=boxOf(b);fieldsFix(f=>fieldHitBox(f,B,2),[B]);clearTrees(b.x,b.y,rad(b)+8);markB(b);poof(b.x,b.y,1);
   if(b.t==='M'){const o=mktPoly(b.x,b.y,b.lv,b,false);if(o&&o.area>=MKT_A[b.lv]*.6)mktApply(b,o);else{b.poly=mktRectPoly(b);b.pr=Math.min(...sz(b))/2;mktDims(b)}}
   if(b.t==='K')khTick();dirty=netDirty=true;calcNet();rerouteAll();snd('upgrade',{spieler:true});toast(`${MV_NAME[b.t]||'Gebäude'} steht an neuem Platz.`,b);if(b.t==='F')mvHofArrive(b,nF);save();closeVm();mvEl.style.transform='';mvEl.style.bottom='auto'}
@@ -64,7 +64,7 @@ function mvDraw(){if(mvPend&&!mvPend.gone&&!mv){const b=mvPend.b,el=performance.
   if(!mv||!mv.armed)return;const s=mv.spot;if(!s)return;const b=mv.b;
   ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.a+Math.PI/2);ctx.fillStyle=s.ok?'#7ddc8a55':'#ef444455';ctx.strokeStyle=s.ok?'#c8f7d0':'#ef4444';ctx.lineWidth=2;ctx.setLineDash([6,4]);
   ctx.beginPath();ctx.rect(-s.w/2,-s.d/2,s.w,s.d);ctx.fill();ctx.stroke();ctx.restore();
-  try{const g={...b,x:s.x,y:s.y,a:s.a,poly:null,kh:null,cons:null,_pl:null};ctx.save();ctx.globalAlpha=s.ok?.78:.4;drawB(ctx,g,1);ctx.restore()}catch(e){}
+  try{const g={...b,seed:s.seed!=null?s.seed:b.seed,x:s.x,y:s.y,a:s.a,poly:null,kh:null,cons:null,_pl:null};ctx.save();ctx.globalAlpha=s.ok?.78:.4;drawB(ctx,g,1);ctx.restore()}catch(e){}
   ctx.save();ctx.strokeStyle='#ffffffbb';ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(b.x,b.y,rad(b)+4,0,7);ctx.stroke();ctx.restore()}
 /* ===== Direktes Ziehen (Maus, Werkzeug «Ansehen»): Gebäude festhalten, ziehen, loslassen =====
    Ohne Ziehen bleibt es beim Klick (Menü). Kein Platz beim Loslassen: Gebäude bleibt, wo es war. Esc bricht ab. */
