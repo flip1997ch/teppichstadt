@@ -1,7 +1,7 @@
 /* ================= Sport: Sportplätze und Stadien (Philipp 23.12.2026) =================
    Sportplätze (Bolzplatz, Tennis, Basketball, Laufbahn) entstehen von selbst an Strassen, sofort fertig, ohne Wirkung.
    Die drei Stadien (Fussball, American Football, Dachstadion) wählt man an Einwohner-Schwellen (SP_POP) im selben Fenster wie die Dienste,
-   je einmal. Sie stehen immer ungedreht (b.a=-PI/2, fixedA), damit Schatten und Eingänge stimmen, und werden wie Meilensteine gebaut.
+   je einmal. Sie drehen sich zur Strasse (b.a, fixedA; Schatten fallen dank ART.sport(…,a) trotzdem immer nach rechts unten) und werden wie Meilensteine gebaut.
    Spieltage (ohne gespeicherten Zustand): alle SP_CYC Sekunden SP_DUR Sekunden lang, je Stadion versetzt. Wirkung: Steuern +4 %, Wachstum +3 %
    je Stadion im Spiel, dazu fahren Besucher ans Stadion (rate). Das Dachstadion schliesst bei Regen/Schnee, Regen = Schirme im Publikum.
    Bewegte Teile (Spieler, Ball, Dach, Anzeige, Fahnen) und Flutlicht zeichnet spLife als Ebene, das ruhige Bild kommt aus ART.building. */
@@ -31,8 +31,8 @@ function spClear(Bx){const nx=Math.max(2,Math.ceil(Bx.w/28)),ny=Math.max(2,Math.
   for(let i=0;i<=nx;i++)for(let j=0;j<=ny;j++){const ox=(i/nx-.5)*(Bx.w+8),oy=(j/ny-.5)*(Bx.d+8),cr=Math.cos(Bx.rot||0),sr=Math.sin(Bx.rot||0),px=Bx.x+ox*cr-oy*sr,py=Bx.y+ox*sr+oy*cr;if(isWater(px,py,2)||isRock(px,py,3))return false;if(rails&&nearestOn(rails.pts,rails.cum,px,py).d<16)return false}
   return true}
 const spFits=(Bx,self)=>fitsBox(Bx,self)&&spClear(Bx);
-/* Kleine Felder drehen sich zur Strasse (Eingang +y zeigt zum Weg), Stadien bleiben ungedreht */
-const spAng=(T,x,y,ax,ay)=>SP_SMALL.includes(T)?Math.atan2(ay-y,ax-x)-Math.PI:-Math.PI/2;
+/* Alles Sportliche dreht sich zur Strasse: Eingang und Parkplatz (+y) zeigen zum Weg, kein Raster */
+const spAng=(T,x,y,ax,ay)=>Math.atan2(ay-y,ax-x)-Math.PI;
 /* Platzsuche: ungedrehte Box an einer Strasse im Ortskern, sonst freier Platz nahe einer Strasse (dann muss der Spieler sie verbinden) */
 function spLot(T){const HE=hubEdges(),mkt=byId(G.market);if(!mkt||!HE.length)return null;const small=SP_SMALL.includes(T),fl=G.spFail||0;let best=null;
   const lim=small?280+fl*30:560+fl*50;
@@ -102,7 +102,7 @@ function spLife(){
   life.add({layer:'over',kind:'sport',t:0,
     step(dt){this.t+=dt*(ANIM.reduced?0:1);const w=WEATHER.get(),want=w.art==='klar'||w.staerke<.25?1:0;for(const b of blds)if(b.t==='DS'){const o=b.open==null?1:b.open;b.open=o+Math.max(-1,Math.min(1,want-o))*Math.min(1,dt*.12)}},
     draw(g){if(cam.z<.45)return;const r=rect(),w=WEATHER.get(),rain=w.art==='regen'?w.staerke:0;
-      for(const b of blds){if(!vis(b,r))continue;g.save();g.translate(b.x,b.y);g.rotate((b.a||0)+Math.PI/2);try{A.sport(g,b.t,b.seed,0,{t:this.t+(b.seed||0)*.37,mode:'dyn',open:b.open==null?1:b.open,rain})}catch(e){}g.restore()}}});
+      for(const b of blds){if(!vis(b,r))continue;g.save();g.translate(b.x,b.y);g.rotate((b.a||0)+Math.PI/2);try{A.sport(g,b.t,b.seed,(b.a||0)+Math.PI/2,{t:this.t+(b.seed||0)*.37,mode:'dyn',open:b.open==null?1:b.open,rain})}catch(e){}g.restore()}}});
   life.add({layer:'light',kind:'sport-licht',t:0,step(){},
     draw(g){if(cam.z<.45||!A.DAY||A.DAY.lightsOn<.03)return;const r=rect();
-      for(const b of blds){if(!vis(b,r))continue;g.save();g.translate(b.x,b.y);g.rotate((b.a||0)+Math.PI/2);try{A.sport(g,b.t,b.seed,0,{mode:'light',open:b.open==null?1:b.open})}catch(e){}g.restore()}}})}
+      for(const b of blds){if(!vis(b,r))continue;g.save();g.translate(b.x,b.y);g.rotate((b.a||0)+Math.PI/2);try{A.sport(g,b.t,b.seed,(b.a||0)+Math.PI/2,{mode:'light',open:b.open==null?1:b.open})}catch(e){}g.restore()}}})}
