@@ -49,7 +49,7 @@ function spPlace(T,L){const b=mkB(T,L.x,L.y);b.seed=L.seed;b.a=-Math.PI/2;b.fixe
 function spStart(T){
   if(msSite()){toast('Es läuft schon ein Bau. Danach geht es weiter.');return false}
   if(spPend()<=0||blds.some(b=>b.t===T))return false;
-  const L=spLot(T);if(!L){G.spFail=(G.spFail||0)+1;toast(`Für das ${SP_N[T]} fand sich noch kein Platz. Baue am Stadtrand eine Strasse oder schaffe Platz und versuche es nochmals.`);return false}
+  const L=spLot(T);if(!L){G.spFail=(G.spFail||0)+1;toast(`Für das ${SP_N[T]} fand sich noch kein Platz. Der Punkt bleibt dir erhalten. Zieh am Stadtrand eine Strasse in freies Land und versuche es nochmals.`);if(dnOpenQ()&&dmMode==='sp')spUpdate();return false}
   const m=MSD[T+'1'],b=spPlace(T,L);b.cons=consFor(m);G.spUsed=(G.spUsed||0)+1;G.spFail=0;
   snd('baustelle',{x:b.x,y:b.y});poof(b.x,b.y,0);
   toast(L.free?`${m.name}: Die Baustelle steht etwas abseits. Verbinde sie mit einer Strasse, dann kommen die Bretter.`:`${m.name} wird gebaut. Die Bretter kommen vom Markt.`,b);netDirty=true;save();return true}
@@ -68,6 +68,7 @@ function spSpot(x,y,b){const A0=-Math.PI/2,q=nearEdge(x,y,SP_T.includes(b.t)?260
 function spUpdate(){const L=$('dmL'),n=spPend(),site=msSite();L.innerHTML='';$('dmT').textContent='Neues Stadion';
   const nx=SP_POP.find(p=>p>popTotal());
   $('dmI').textContent=n>0?(n>1?`Du hast ${n} Stadion-Punkte. Ein Punkt baut ein Stadion, die anderen bleiben dir erhalten.`:'Du hast einen Stadion-Punkt. Er baut ein Stadion.'):(spBuilt()>=SP_T.length?'Alle drei Stadien stehen.':'Gerade ist kein Punkt frei.'+(nx?` Der nächste kommt bei ${nx} Einwohnern.`:''));
+  if(n>0&&(G.spFail||0)>0)$('dmI').textContent+=' Zuletzt fand sich kein Platz für ein Stadion: Zieh am Stadtrand eine Strasse in freies Land oder verschiebe ein Gebäude, dann klappt es. Der Punkt bleibt erhalten.';
   for(const T of SP_T){const built=blds.find(b=>b.t===T),ok=!built&&n>0&&!site,bt=document.createElement('button');bt.className='rmB dmC'+(ok?' ok':'');
     const cv=document.createElement('canvas');cv.width=96;cv.height=72;bt.appendChild(cv);
     const sp=document.createElement('span');sp.innerHTML=`<b>${SP_N[T]}</b><small>${SP_I[T].tag}</small><small class="ef">${built?(built.cons?'Wird gebaut':'Steht schon'):SP_I[T].eff}</small>`;bt.appendChild(sp);

@@ -378,7 +378,7 @@ function render(){
   if(life)try{life.draw(ctx,'air')}catch(e){}
   try{window.ANIM&&ANIM.fx&&ANIM.fx.draw(ctx)}catch(e){}
   const pulse=(now*1.2)%1,anyF=farms().some(linked);
-  for(const b of blds)if(b.t==='F'&&!linked(b)||b.t==='HF'&&!b.cons&&!b.dead&&!linked(b)||b.t==='D'&&!anyF){ctx.strokeStyle=`rgba(255,255,255,${.9*(1-pulse)})`;ctx.lineWidth=2.5;{let rx=b.x,ry=b.y;if(b.t==='F'&&b.fu>=2&&A&&A.farmBase){const o=A.farmBase(b.seed).oy,q=b.a+Math.PI/2;rx-=o*Math.sin(q);ry+=o*Math.cos(q)}ctx.beginPath();ctx.arc(rx,ry,22+pulse*22,0,7);ctx.stroke()}}
+  for(const b of blds)if(b.t==='F'&&!linked(b)||b.t==='HF'&&!b.cons&&!b.dead&&!linked(b)||SP_T.includes(b.t)&&!b.cons&&!linked(b)||b.t==='D'&&!anyF){ctx.strokeStyle=`rgba(255,255,255,${.9*(1-pulse)})`;ctx.lineWidth=2.5;{let rx=b.x,ry=b.y;if(b.t==='F'&&b.fu>=2&&A&&A.farmBase){const o=A.farmBase(b.seed).oy,q=b.a+Math.PI/2;rx-=o*Math.sin(q);ry+=o*Math.cos(q)}ctx.beginPath();ctx.arc(rx,ry,22+pulse*22,0,7);ctx.stroke()}}
   for(const p of parts){if(p.t<0)continue;
     if(p.k===0){ctx.fillStyle=`rgba(235,228,210,${.8*(1-p.t)})`;for(let k=0;k<5;k++){const a=k*1.26;ctx.beginPath();ctx.arc(p.x+Math.cos(a)*p.t*12,p.y+Math.sin(a)*p.t*12,3*(1-p.t)+1,0,7);ctx.fill()}}
     else if(p.k===1){ctx.strokeStyle=`rgba(255,255,255,${1-p.t})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,10+p.t*22,0,7);ctx.stroke()}
