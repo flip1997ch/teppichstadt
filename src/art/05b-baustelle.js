@@ -29,7 +29,8 @@ function consLayout(w,h,poly,seed){
   const F=P.map(p=>[cx+(p[0]-cx)*(hw+3)/hw,cy+(p[1]-cy)*(hh+3)/hh]);
   let gi=0,gy=1e9;for(let i=0;i<F.length;i++){const m=(F[i][1]+F[(i+1)%F.length][1])/2;if(m<gy){gy=m;gi=i}}
   const ga=F[gi],gb=F[(gi+1)%F.length],gate=[(ga[0]+gb[0])/2,(ga[1]+gb[1])/2];
-  Ly={ex,P,F,gi,gate,mid,cr,pile,pile2,cab2,cab,mix,mound,exc,lamp,L,tower,mobile,hw,hh,cx,cy,area,s,
+  const lampF=F[(gi+2)%F.length];
+  Ly={ex,P,F,gi,gate,mid,cr,pile,pile2,cab2,cab,mix,mound,exc,lamp:lampF,L,tower,mobile,hw,hh,cx,cy,area,s,
     nw:cl(Math.round(Math.sqrt(area)/7),1,9),cabCol:['#3d74c8','#e0a63a','#4f9c8f','#c8553d','#e8e4da'][seed%5],exOn:area>=250};
   CONS_L.set(key,Ly);return Ly}
 // Bauarbeiter von oben: Schatten, Arme, Weste, Helm. pose walk|carry|hammer|stand|dig
@@ -185,7 +186,7 @@ function construction(g,w,h,progress=.5,t=0,a=0,o={}){
   // Torpfosten, Kegel, Schild
   {const[mx,my]=Ly.gate;if(!lite){cone(g,mx-5.5,my+1.2,1.1,'#ef7a2a',a,1);cone(g,mx+5.5,my+1.2,1.1,'#ef7a2a',a,1);g.fillStyle=PAL.shadow;g.fillRect(mx+7.4,my-1.2,3.4,2.4);g.fillStyle='#fff';g.fillRect(mx+6.6,my-2,3.4,2.4);g.fillStyle='#d33';g.fillRect(mx+6.6,my-2,3.4,.7)}}
   // blinkende Baulampe
-  {const[lx,ly]=Ly.lamp;circ(g,lx,ly,.9,'#4a4f54');const bl=.5+.5*Math.sin(t*5);circ(g,lx,ly,.7,'#ff9a2a');if(!lite){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.35*bl;circ(g,lx,ly,3.4,'#ff9a2a');g.restore()}}
+  {const[lx,ly]=Ly.lamp;circ(g,lx,ly,.9,'#4a4f54');const bl=.5+.5*Math.sin(t*5);circ(g,lx,ly,.7,'#ff9a2a');if(!lite){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.35*bl;circ(g,lx,ly,2.4,'#ff9a2a');g.restore()}}
   // Kran zuletzt (liegt über allem)
   if((Ly.tower||Ly.mobile)&&p>.28&&p<.97)consCrane(g,Ly,t,seed,p);
   g.globalAlpha=1;
