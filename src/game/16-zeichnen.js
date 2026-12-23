@@ -17,7 +17,7 @@ function drawRoadsArt(g){
     for(const ln of A.ROAD[e.lv].lines){polyPath(g,A.offset(p,ln.off));g.setLineDash(ln.dash||[]);g.strokeStyle=ln.col;g.lineWidth=ln.lw;g.stroke()}g.setLineDash([])}
   g.restore();
   if(A.roadwear){const rw=[];for(const e of edges)if(e.lv===1)rw.push({id:e.id,lv:e.lv,pts:trimmed(e,trm(e.a,8),trm(e.b,8))});A.roadwear(g,rw)}
-  for(const n of nodes){const es=adj.get(n.id)||[];if(n.k==='R'){let m=1;for(const e of es)m=Math.max(m,e.lv);A.roundabout(g,n.x,n.y,Math.max(2,m),RR(n),es.map(e=>edgeAng(n,e)));
+  for(const n of nodes){const es=adj.get(n.id)||[];if(n.k==='R'){let m=1;for(const e of es)m=Math.max(m,e.lv);A.roundabout(g,n.x,n.y,Math.max(2,m),RR(n));
     for(const e of es){if(e.lv<2||e.len<RFOOT(n)+12)continue;const s=e.a===n.id?RFOOT(n)-3:e.len-RFOOT(n)+3,r=at(e.pts,e.cum,s);A.zebra(g,r[0],r[1],Math.atan2(r[3],r[2]),e.lv)}continue}
     if(es.length<3)continue;
     for(const e of es){if(e.lv<2||e.len<30)continue;const s=e.a===n.id?HW[3]+2:e.len-HW[3]-2,r=at(e.pts,e.cum,s);A.zebra(g,r[0],r[1],Math.atan2(r[3],r[2]),e.lv);

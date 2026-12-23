@@ -86,7 +86,7 @@ const PAL={
   ui:{bg:'#111417',pan:'#1a1e22',line:'#2a3036',ink:'#eef1f3',mute:'#8d969e',acc:'#4ade80',warn:'#facc15',bad:'#f87171'}
 };
 const ROAD={
-  1:{name:'Feldweg',w:12,edge:PAL.path2,ew:2,body:PAL.path,lines:[{off:0,lw:2.6,col:'rgba(136,173,92,.8)',dash:null}],lanes:[3]},
+  1:{name:'Feldweg',w:12,edge:PAL.path2,ew:2,body:PAL.path,lines:[],lanes:[3]},
   2:{name:'Strasse',w:20,edge:PAL.curb,ew:3,body:PAL.road,lines:[{off:0,lw:1.4,col:PAL.line,dash:[6,6]}],lanes:[5]},
   3:{name:'Hauptstrasse',w:28,edge:PAL.curb,ew:3,body:PAL.main,lines:[
      {off:-1.6,lw:1.1,col:PAL.line,dash:null},{off:1.6,lw:1.1,col:PAL.line,dash:null},
