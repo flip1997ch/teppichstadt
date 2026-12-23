@@ -61,25 +61,28 @@ $('vmGo').onclick=()=>{if(!mv)return;
   const s=mv.spot,b=mv.b;if(!s||!s.ok||!blds.includes(b)){snd('fehler');return}
   mvCommit(b,s)};
 /* Vorschau: das echte Gebäude halbtransparent am gewählten Platz, darunter Grundfläche grün/rot */
-function mvDraw(){if(!mv||!mv.armed)return;const s=mv.spot;if(!s)return;const b=mv.b;
+function mvDraw(){if(mvPend&&mvPend.ready&&!mv){const b=mvPend.b,k=(performance.now()%700)/700;ctx.save();ctx.strokeStyle='#ffffffdd';ctx.lineWidth=2.5;ctx.setLineDash([5,4]);ctx.beginPath();ctx.arc(b.x,b.y,rad(b)+5+k*4,0,7);ctx.stroke();ctx.restore()} // Zeichen: jetzt greifbar
+  if(!mv||!mv.armed)return;const s=mv.spot;if(!s)return;const b=mv.b;
   ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.a+Math.PI/2);ctx.fillStyle=s.ok?'#7ddc8a55':'#ef444455';ctx.strokeStyle=s.ok?'#c8f7d0':'#ef4444';ctx.lineWidth=2;ctx.setLineDash([6,4]);
   ctx.beginPath();ctx.rect(-s.w/2,-s.d/2,s.w,s.d);ctx.fill();ctx.stroke();ctx.restore();
   try{const g={...b,x:s.x,y:s.y,a:s.a,poly:null,kh:null,cons:null,_pl:null};ctx.save();ctx.globalAlpha=s.ok?.78:.4;drawB(ctx,g,1);ctx.restore()}catch(e){}
   ctx.save();ctx.strokeStyle='#ffffffbb';ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(b.x,b.y,rad(b)+4,0,7);ctx.stroke();ctx.restore()}
 /* ===== Direktes Ziehen (Maus, Werkzeug «Ansehen»): Gebäude festhalten, ziehen, loslassen =====
    Ohne Ziehen bleibt es beim Klick (Menü). Kein Platz beim Loslassen: Gebäude bleibt, wo es war. Esc bricht ab. */
-let mvPend=null;
+let mvPend=null;const MV_HOLD=400; // ms Halten, bis ein Gebäude greifbar ist (Philipp 23.12.)
+function mvPendEnd(){if(mvPend&&mvPend.tm)clearTimeout(mvPend.tm);mvPend=null;if(!mv)cv.style.cursor=''}
 function mvDragBegin(b){mv={b,spot:null,armed:true,drag:true};tip.style.display='none';cv.style.cursor='grabbing'}
-function mvPressMouse(e,wx,wy){const b=pickB(wx,wy);if(mv||!mvAble(b))return false;mvPend={b,x:e.clientX,y:e.clientY,wx,wy};return true}
+function mvPressMouse(e,wx,wy){const b=pickB(wx,wy);if(mv||!mvAble(b))return false;mvPend={b,x:e.clientX,y:e.clientY,wx,wy,ready:false,gone:false};const pd=mvPend;pd.tm=setTimeout(()=>{if(mvPend===pd&&!pd.gone){pd.ready=true;cv.style.cursor='grab';snd('klick')}},MV_HOLD);return true}
 function mvDragMove(e,wx,wy){
-  if(mvPend&&!mv&&hyp(e.clientX-mvPend.x,e.clientY-mvPend.y)>6){mvDragBegin(mvPend.b)}
+  if(mvPend&&!mv&&hyp(e.clientX-mvPend.x,e.clientY-mvPend.y)>6){if(mvPend.ready)mvDragBegin(mvPend.b);else mvPend.gone=true} // zu früh gezogen: nichts verschieben
+  if(mvPend&&mvPend.gone)return true
   if(mv&&mv.drag){mvHandle(wx,wy,true);return true}
   if(mv&&mv.armed&&e.pointerType==='mouse'){mvHandle(wx,wy,true);return true}
   return false}
 function mvRelease(e){
   if(mv&&mv.drag){const s=mv.spot,b=mv.b;cv.style.cursor='';
     if(s&&s.ok&&blds.includes(b)){mvCommit(b,s)}else{snd('fehler');toast('Hier ist kein Platz, das Gebäude bleibt stehen.')}
-    mv=null;mvPend=null;return}
-  if(mvPend){const p=mvPend;mvPend=null;tInfo(p.x,p.y)}}
+    mv=null;mvPendEnd();return}
+  if(mvPend){const p=mvPend,gone=p.gone;mvPendEnd();if(!gone)tInfo(p.x,p.y)}}
 cv.addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&e.button===0)mvRelease(e)});
-cv.addEventListener('pointercancel',()=>{if(mv&&mv.drag){mv=null;cv.style.cursor=''}mvPend=null});
+cv.addEventListener('pointercancel',()=>{if(mv&&mv.drag){mv=null;cv.style.cursor=''}mvPendEnd()});
