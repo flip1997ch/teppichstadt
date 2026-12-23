@@ -66,6 +66,7 @@ function dnUpdate(){const L=$('dmL'),n=dnPend(),site=msSite();L.innerHTML='';
     else{const soon=DN[T].soon[nx-1],nw=DN[T].now&&DN[T].now[nx-1];
       sp.innerHTML=`<b>${DN[T].n} · ${cur?'Stufe '+nx:'neu'}</b><small>${DN[T].st[nx-1]}</small><small class="ef">${DN[T].eff.replace('{p}',Math.round(DN[T].pc*nx*100)+' %')}</small>`+(nw?`<small class="ef">${nw}</small>`:'')+(soon?`<small class="sn">Bald: ${soon}</small>`:'')}
     bt.appendChild(sp);
+    {const w=document.createElement('img');w.className='dmW';w.alt='';w.src=A.filzUrl({FW:'feuerwehr',PO:'polizei',KH:'krankenhaus'}[T]);bt.appendChild(w)}
     if(!full){const em=document.createElement('em');em.textContent=`${DN_WOOD[nx-1]} Holz`;bt.appendChild(em)}
     const g=cv.getContext('2d');try{const l=Math.min(5,full?5:nx),[w,h]=A.size(T,l,1),s=Math.min(90/w,66/h);g.translate(48,36);g.scale(s,s);A.building(g,T,l,1,0)}catch(e){}
     bt.onclick=()=>{if(!ok){snd('klick');toast(site?'Es läuft schon ein Bau.':n<=0?'Kein Dienstpunkt frei.':'');return}

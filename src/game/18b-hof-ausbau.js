@@ -92,7 +92,7 @@ function hofBuy(b,id){const u=HOF_UP.find(q=>q.id===id);if(!u||hofHas(b,id))retu
   if(money<pr){snd('fehler');toast(`Dafür fehlen noch ${fr(pr-money)}.`);return}
   if(!hofFit(b)){snd('fehler');toast('Rund um den Hof ist zu wenig Platz für den Ausbau. Verlege Wege oder Häuser direkt am Hof, dann klappt es.');return}
   money-=pr;markB(b);hofUps(b).push(id);b.lv=hofLv(b);markB(b);netDirty=true;poof(b.x,b.y,1);snd('upgrade',{x:b.x,y:b.y,spieler:true});
-  if(id==='stall')hofWeide(b);toast(`${HOF_N[id]} gebaut: ${u.w}.`,b);save();hmUpdate()}
+  if(id==='stall')hofWeide(b);snd('klick');save();hmUpdate()}
 /* Linksklick/Tippen: Traktor sofort losschicken. Das Menü öffnet sich per Rechtsklick, auf Touch durch langes Drücken. */
 function hofClick(b){if(hofReady(b)&&hofSend(b,true)){snd('klick');return}
   if(hofCar(b))return;

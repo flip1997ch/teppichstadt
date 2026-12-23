@@ -368,3 +368,12 @@ body.menu .glass,body.menu #toasts{visibility:hidden}
 .rmH b{min-width:0}
 #rmF,#hmR,#tm input[type=range]{color-scheme:light;accent-color:var(--fg)}
 #inst{width:320px}
+/* Filz-Wappen auf den Dienste-Karten: runde Scheibe über der Ecke des Gebäudebilds */
+#dm .dmC{position:relative}#dm .dmW{position:absolute;left:-6px;top:-8px;width:40px;height:40px;padding:4px;border-radius:50%;background:var(--cream2);box-shadow:inset 0 0 0 2.5px var(--fg),0 2px 5px rgba(0,0,0,.3)}
+/* Regler hell, mit grünem Anteil links vom Griff */
+:is(#rm,#hm,#tm,#menu,#dm) input[type=range]{-webkit-appearance:none;appearance:none;height:22px;background:transparent;cursor:pointer}
+:is(#rm,#hm,#tm,#menu,#dm) input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:rgba(42,36,24,.16)}
+:is(#rm,#hm,#tm,#menu,#dm) input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-7px;border-radius:50%;background:#fff;border:3px solid var(--fg);box-shadow:0 1px 4px rgba(0,0,0,.35)}
+:is(#rm,#hm,#tm,#menu,#dm) input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:rgba(42,36,24,.16)}
+:is(#rm,#hm,#tm,#menu,#dm) input[type=range]::-moz-range-progress{height:8px;border-radius:4px;background:var(--fg)}
+:is(#rm,#hm,#tm,#menu,#dm) input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--fg)}
