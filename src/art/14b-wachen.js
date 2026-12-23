@@ -15,7 +15,8 @@ function fenster(g,x,y,w,h,col='#bcd7e6'){g.fillStyle='#4a4f55';g.fillRect(x-.4,
 function schild(g,x,y,w,pol){shadowRect(g,x,y,w,3.2,0,1,.6);g.fillStyle=pol?'#2f5fae':'#c8453a';rr(g,x,y,w,3.2,.8);g.fill();g.fillStyle='#f6f2e4';
   for(let k=1.2;k<w-1.2;k+=1.9)g.fillRect(x+k,y+1.1,1,1)}
 function hydrant(g,x,y){circ(g,x,y,1.5,PAL.shadow);circ(g,x-.2,y-.2,1.2,'#d8453a');circ(g,x-.5,y-.5,.5,'#f2a89f')}
-function fahne(g,x,y,col,a,t=0){shadowRect(g,x-.5,y-.5,1,9,a,2,.3);circ(g,x,y,1.2,'#8d969e');const w=Math.sin(t*3)*.8;g.fillStyle=col;poly(g,[[x,y],[x+7,y+1.2+w],[x+6,y+3.6],[x,y+3]]);g.fill()}
+function fahne(g,x,y,col,a,t=0){shadowRect(g,x-.5,y-.5,1,9,a,2,.3);circ(g,x,y,1.2,'#8d969e');const N=6,top=[],bot=[];for(let k=0;k<=N;k++){const f=k/N,w=Math.sin(t*4.5-f*5.5)*(.3+1.5*f)*(1+.3*Math.sin(t*1.3));top.push([x+f*7.2*(1-.06*Math.abs(w)),y+.3+f*.9+w]);bot.push([x+f*7.2*(1-.06*Math.abs(w)),y+3.3+f*.4+w])}
+  g.fillStyle=col;poly(g,[...top,...bot.reverse()]);g.fill();g.strokeStyle=darken(col,.3);g.lineWidth=.35;poly(g,[...top]);g.stroke()}
 function platte(g,w,h,r=6){g.fillStyle='#cbc3ae';rr(g,-w/2,-h/2,w,h,r);g.fill();stitch(g,-w/2+1.5,-h/2+1.5,w-3,h-3,r-1)}
 function warn(g,x,y,w,h){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.fillStyle='#f4f1e8';g.fillRect(x,y,w,h);g.fillStyle='#c8453a';for(let k=-h;k<w;k+=3){poly(g,[[x+k,y+h],[x+k+1.5,y+h],[x+k+1.5+h,y],[x+k+h,y]]);g.fill()}g.restore()}
 function kegel(g,x,y){circ(g,x+.4,y+.4,1.1,PAL.shadow);circ(g,x,y,1,'#e8742a');circ(g,x,y,.45,'#f6f2e4')}
