@@ -81,7 +81,7 @@ function farmBuy(){const n=farms().length;
   snd('fehler');toast('Gerade ist kein freier Platz für einen Hof zu finden. Versuche es später noch einmal.')}
 const fbEl=$('farmBuy');
 function farmBtnUpdate(){if(!fbEl)return;fbEl.style.display='';
-  const n=farms().length,ok=n<farmAllowed();fbEl.innerHTML=`Hof kaufen<small>${ok?fr(farmPrice()):'ab '+n*25+' Einw.'}</small>`;fbEl.classList.toggle('dis',!ok||money<farmPrice())}
+  const n=farms().length,ok=n<farmAllowed();fbEl.innerHTML=`<img class="ti" alt="" src="${A.filzUrl('hofkaufen')}">Hof kaufen<small>${ok?fr(farmPrice()):'ab '+n*25+' Einw.'}</small>`;fbEl.classList.toggle('dis',!ok||money<farmPrice())}
 if(fbEl){fbEl.onclick=farmBuy;setInterval(farmBtnUpdate,700)}
 /* Weide: Mit dem Kuhstall bekommt der Hof eine eigene Weide (sein grösstes Feld, eingezäunt). Nur dort stehen Kühe. */
 function hofWeide(b){if(!hofHas(b,'stall'))return;const mine=fields.filter(f=>f.f===b.id);if(!mine.length)return;

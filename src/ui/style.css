@@ -435,3 +435,20 @@ body[data-tool]:not([data-tool="0"]):not([data-tool="4"]) #c{cursor:var(--z-zeic
 button:not(:disabled),[role=button],a[href],label,input[type=range],.goal,#mkBuy,#dnBuy,#spBuy,.hasAt,.rmB,.tool,#dm .dmC.ok{cursor:var(--z-klick)!important}
 button:disabled,.tool.lock,.rmB:disabled{cursor:var(--z-verboten)!important}
 }
+
+/* ===== Bauknopf (Variante B): Werkzeuge klappen über einem runden Knopf auf ===== */
+.bau{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:62px;height:62px;border-radius:50%;border:0;padding:0;background:var(--cream);box-shadow:inset 0 0 0 3px var(--fg),0 8px 22px rgba(0,0,0,.35);z-index:4;display:grid;place-items:center}
+.bau img{width:44px;height:44px;display:block}.bau.act{background:#e3f3e8}
+.h-dock{display:none;bottom:92px!important;padding:8px;gap:4px;z-index:4}.h-dock.open{display:flex}
+#tools .tool{width:92px;font-size:12px!important;gap:2px;padding:6px 6px 5px;min-height:0}
+#tools .tool .ti{width:52px;height:52px;border-radius:50%;background:var(--cream2);padding:3px}
+#tools .tool kbd,#tools .tool .tipx{display:none}
+#tools .tool[data-t="2"],#tools .tool[data-t="3"],#tools .tool[data-t="4"]{display:none!important}
+#tools .tool[data-t="1"]{order:1}#tools .tool[data-t="7"]{order:2}#tools .tool[data-t="6"]{order:3}#tools .tool[data-t="0"]{order:4}#farmBuy{order:5}
+#tools .tool small{color:#2f7d4a;font-weight:700;font-size:11px}
+#tools .tool.lock .ti{filter:grayscale(1) brightness(.8);opacity:.6}
+#tools .tool.lock .lk{top:38px}
+#farmBuy.dis .ti{filter:grayscale(.7);opacity:.7}
+.dsep{display:none}
+/* schmale Bildschirme: Leisten oben links, Mitte, rechts teilen sich die Breite */
+@media (max-width:1000px){.h-res{left:252px;transform:none}.h-time{right:8px;top:8px!important}.h-time button{width:36px;height:36px}}
