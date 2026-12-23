@@ -10,7 +10,7 @@ const DN={
   FW:{n:'Feuerwehr',tag:'Brandschutz',st:['Feuerschuppen','Feuerwache','Wache mit Drehleiter','Hauptwache','Feuerwehrzentrale'],
     eff:'Lager (Holz, Höfe) fassen {p} mehr',pc:.1,soon:['','','Drehleiter: Hochhäuser im Zentrum','Löschboot: Exportboot bringt mehr','Einsätze mit Löschfahrzeugen und Helikopter']},
   PO:{n:'Polizei',tag:'Sicherheit',st:['Dorfposten','Polizeiposten','Revier','Hauptwache','Polizeizentrale'],
-    eff:'Steuern {p} höher',pc:.04,now:['','','Verkehrskontrolle: Kreuzungen werden schneller','Leitstelle: 20 % weniger Stau, Einsatzfahrzeuge mit Sirene haben freie Fahrt','Verkehrsleitzentrale: 35 % weniger Stau'],soon:['','','','','Einsätze mit Streifenwagen und Helikopter']},
+    eff:'Steuern {p} höher',pc:.04,now:['','','Verkehrskontrolle: Kreuzungen werden schneller','Leitstelle: Kreuzungen noch schneller, Einsatzfahrzeuge mit Sirene haben freie Fahrt','Verkehrsleitzentrale: Kreuzungen am schnellsten'],soon:['','','','','Einsätze mit Streifenwagen und Helikopter']},
   KH:{n:'Krankenhaus',tag:'Gesundheit',st:['Dorfpraxis','Landspital','Spital','Kantonsspital','Zentrumsspital'],
     eff:'Neue Häuser wachsen {p} schneller',pc:.05,soon:['','','Familienhäuser mit mehr Bewohnern','Die Stadt wächst auch offline besser','Rettungshelikopter und Krankenwagen im Einsatz']}};
 const DN_T=['FW','PO','KH'];
