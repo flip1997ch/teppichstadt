@@ -13,7 +13,8 @@ const SP_I={FS:{wood:220,dur:300,tag:'Rasen, Flutlicht und La-Ola',eff:'Spieltag
   DS:{wood:320,dur:420,tag:'Dach schliesst bei Regen und Schnee',eff:'Spieltage: mehr Steuern und Wachstum, Besucher fahren an, Dach schützt vor Wetter'}};
 for(const T of SP_ALL)TYPEN[T]=[SP_N[T]];
 for(const T of SP_T)MSD[T+'1']={id:T+'1',name:SP_N[T],wood:SP_I[T].wood,dur:SP_I[T].dur,unl:SP_I[T].eff};
-const SP_FIELDS=[['BZ',70,2,'Kinder haben einen Bolzplatz gebaut.'],['TE',160,2,'Am Rand der Strasse entsteht ein Tennisplatz.'],['BB',230,2,'Die Jugend hat ein Basketballfeld bekommen.'],['LB',520,1,'Ein Sportplatz mit Laufbahn ist entstanden.']];
+/* need = Einwohner für das 1., 2. Feld dieser Art (Philipp 23.12.: bei 150 EW waren 2 Bolzplätze zu viel) */
+const SP_FIELDS=[['BZ',[70,380],2,'Kinder haben einen Bolzplatz gebaut.'],['TE',[170,520],2,'Am Rand der Strasse entsteht ein Tennisplatz.'],['BB',[250,650],2,'Die Jugend hat ein Basketballfeld bekommen.'],['LB',[520],1,'Ein Sportplatz mit Laufbahn ist entstanden.']];
 const spBuilt=()=>SP_T.filter(T=>blds.some(b=>b.t===T)).length;
 const spEarned=pop=>{let n=0;for(const p of SP_POP)if(pop>=p)n++;return n};
 const spPend=()=>Math.max(0,Math.min(spEarned(popTotal())-(G.spUsed||0),SP_T.length-spBuilt()));
@@ -85,7 +86,7 @@ function spTick(pop,HE,mkt){
   // Spieltag beginnt: einmal melden
   for(const b of blds)if(SP_T.includes(b.t)){const m=spMatch(b);if(m&&!b._m)toast(`Spieltag im ${SP_N[b.t]}! Besucher fahren an, die Steuern steigen leicht.`,b);b._m=m?1:0}
   // Sportplätze entstehen von selbst
-  if(now-(G.spField||-999)>75&&!msSite()){for(const[T,need,max,msg]of SP_FIELDS){if(pop<need||blds.filter(b=>b.t===T).length>=max)continue;
+  if(now-(G.spField||-999)>75&&!msSite()){for(const[T,need,max,msg]of SP_FIELDS){const have=blds.filter(b=>b.t===T).length;if(have>=max||pop<need[have])continue;
       const L=spLot(T);G.spField=now;if(L){const b=spPlace(T,L);poof(L.x,L.y,1);snd('gebaeude',{typ:T,x:L.x,y:L.y});toast(msg,b);netDirty=true}break}}
   // neuer Stadion-Punkt: Fenster einmal von selbst öffnen, wenn ruhig
   const e=Math.min(spEarned(pop),SP_T.length);if(e<=0||(G.spAsk||0)>=e||msSite()||spPend()<=0)return;
