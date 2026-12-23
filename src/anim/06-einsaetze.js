@@ -15,7 +15,7 @@
 (()=>{
 const A=ANIM,clamp=A.clamp,TAU=Math.PI*2,lerp=(a,b,f)=>a+(b-a)*f;
 const rnd=(a,b)=>a+Math.random()*(b-a);
-const blocks=A.blocks=A.blocks||[];
+const blocks=A.blocks=A.blocks||[],sirens=A.sirens=A.sirens||[];
 const block=(x,y,r=30)=>{const b={x,y,r};blocks.push(b);return b};
 const unblock=b=>{const i=blocks.indexOf(b);if(i>=0)blocks.splice(i,1)};
 
@@ -25,7 +25,8 @@ A.join=(...ps)=>{const pts=[];for(const p of ps)for(const [i,q] of p.pts.entries
 // Einsatzfahrzeug: fährt eine Route, parkt mit Blaulicht, fährt zurück
 function Veh(typ,route,o={}){
   const v={typ,route,m:A.mover(route,{vmax:o.v||75,lane:A.lane(2)}),ph:'drive',siren:o.siren!==false,t:0,ex:{},
-    step(dt){this.t+=dt;if(this.ph==='drive'||this.ph==='back'){this.m.step(dt);if(this.m.done)this.ph=this.ph==='drive'?'park':'gone'}},
+    step(dt){this.t+=dt;if(this.ph==='drive'||this.ph==='back'){this.m.step(dt);if(this.m.done)this.ph=this.ph==='drive'?'park':'gone'}
+      const on=this.siren&&this.ph==='drive',i=sirens.indexOf(this.sq);if(on){if(i<0)sirens.push(this.sq={x:0,y:0});this.sq.x=this.m.x;this.sq.y=this.m.y}else if(i>=0)sirens.splice(i,1)},
     go(p,siren=false){this.m=A.mover(p,{vmax:siren?75:60,lane:A.lane(2)});this.ph='drive';this.siren=siren},
     back(){this.m=A.mover(this.route.reversed(),{vmax:60,lane:A.lane(2)});this.ph='back';this.siren=false},
     get parked(){return this.ph==='park'},get gone(){return this.ph==='gone'},
