@@ -117,8 +117,17 @@ function construction(g,w,h,progress=.5,t=0,a=0,o={}){
     consPath(g,P);g.fillStyle='#d3c7ab';g.fill();g.strokeStyle='#a89a7a';g.lineWidth=.6;g.stroke();
     g.save();consPath(g,P);g.clip();g.strokeStyle='rgba(120,100,70,.35)';g.lineWidth=.4;for(let y=Ly.cy-Ly.hh;y<Ly.cy+Ly.hh;y+=1.8*(1.5-k*.5)){g.beginPath();g.moveTo(Ly.cx-Ly.hw,y);g.lineTo(Ly.cx+Ly.hw,y);g.stroke()}g.restore();
     consPath(g,I);g.fillStyle=k<1?'#8f8366':'#9b6f45';g.fill();
-    if(k2>0){g.save();consPath(g,I);g.clip();g.fillStyle='#b98a58';g.fillRect(Ly.cx-Ly.hw,Ly.cy-Ly.hh,Ly.hw*2*k2,Ly.hh*2);g.strokeStyle='rgba(90,55,25,.55)';g.lineWidth=.5;for(let x=Ly.cx-Ly.hw;x<Ly.cx-Ly.hw+Ly.hw*2*k2;x+=2.4){g.beginPath();g.moveTo(x,Ly.cy-Ly.hh);g.lineTo(x,Ly.cy+Ly.hh);g.stroke()}
-      g.fillStyle='rgba(255,255,255,.18)';g.fillRect(Ly.cx-Ly.hw,Ly.cy-Ly.hh,Ly.hw*2*k2,Ly.hh*.5);g.restore();consPath(g,I);g.strokeStyle='#7a5430';g.lineWidth=.6;g.stroke()}}
+    if(k2>0){ // Dachstuhl: erst Sparren mit Firstbalken (innen dunkel), dann Ziegel mit Firstlinie
+      const vert=Ly.hh>Ly.hw*1.05,A=vert?Ly.hh:Ly.hw,B=vert?Ly.hw:Ly.hh,kr=cl(k2*2,0,1),kc=cl(k2*2-1,0,1);
+      g.save();consPath(g,I);g.clip();g.translate(Ly.cx,Ly.cy);if(vert)g.rotate(Math.PI/2);
+      g.fillStyle='#4f4636';g.fillRect(-A,-B,A*2,B*2);
+      g.strokeStyle='#d6ae72';g.lineWidth=.9;for(let x=-A;x<-A+A*2*kr;x+=2.4){g.beginPath();g.moveTo(x,-B);g.lineTo(x,B);g.stroke()}
+      g.lineWidth=1.3;g.strokeStyle='#e6c284';g.beginPath();g.moveTo(-A,0);g.lineTo(-A+A*2*kr,0);g.stroke();
+      if(kc>0){const L2=A*2*kc;g.fillStyle='#d0683f';g.fillRect(-A,-B,L2,B);g.fillStyle='#a84e30';g.fillRect(-A,0,L2,B);
+        g.strokeStyle='rgba(70,25,10,.4)';g.lineWidth=.35;for(let y=-B+1.5;y<B;y+=1.5){if(Math.abs(y)<.4)continue;g.beginPath();g.moveTo(-A,y);g.lineTo(-A+L2,y);g.stroke()}
+        g.strokeStyle='#ee9a6a';g.lineWidth=1.1;g.beginPath();g.moveTo(-A,0);g.lineTo(-A+L2,0);g.stroke();
+        g.fillStyle='rgba(0,0,0,.25)';g.fillRect(-A+L2-.8,-B,.8,B*2)}
+      g.restore();consPath(g,I);g.strokeStyle='#7a5430';g.lineWidth=.6;g.stroke()}}
   g.globalAlpha=fa;
   // Erdhaufen (wächst beim Aushub), Sand
   if(!up){const[mx,my]=Ly.mound,mr0=(1.6+Math.min(p/.3,1)*3.2)*s*(Ly.area<400?.7:1),mr=Math.min(mr0,Ly.mound[2]+.8);circ(g,mx+1,my+1,mr,PAL.shadow);circ(g,mx,my,mr,'#9c8560');circ(g,mx-mr*.25,my-mr*.3,mr*.55,'#b69f78')}
