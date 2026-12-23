@@ -6,7 +6,8 @@
    · 'light' = Nachtlicht (nach ART.nightTint) · sonst alles zusammen. open 0..1 = Dach offen (nur DS).
    Keine echten Vereine, keine Schrift ausser Spielstand-Ziffern. */
 const SPW={BZ:[52,34],TE:[54,34],BB:[38,30],LB:[104,74],FS:[156,120],AF:[150,112],DS:[170,138]};
-const sportSize=t=>SPW[t]||[40,30];
+const SGROSS={FS:1.3,AF:1.3,DS:1.3};   // Stadien 30 % grösser als gezeichnet (Philipp 23.12.)
+const sportSize=t=>{const w=SPW[t]||[40,30],k=SGROSS[t]||1;return[Math.round(w[0]*k),Math.round(w[1]*k)]};
 const PI=Math.PI,FAHNEN=[-60,-47,-34,34,47,60];
 const DIG=['111101101101111','010110010010111','111001111100111','111001111001111','101101111001001','111100111001111','111100111101111','111001010010010','111101111101111','111101111001111'];
 function sRRect(g,x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,Math.max(.5,r))}
@@ -183,7 +184,7 @@ function sWelle(g,W,H,R,t,up,lo,i0,jubel){
   if(jubel){const a=.14+.14*Math.sin(t*22);sRing(g,W,H,R,cm1+1.6,up-3.6,`rgba(255,255,235,${a})`,[1.1,1.7],t*5);sRing(g,W,H,R,cm2,lo-.6,`rgba(255,240,200,${a})`,[1.3,1.4],-t*5)}}
 
 const ART_TREE=(g,r,seed)=>tree(g,r,seed,0);
-function sport(g,typ,seed=1,a=0,o={}){g.save();
+function sport(g,typ,seed=1,a=0,o={}){g.save();const kk=SGROSS[typ]||1;if(kk!==1)g.scale(kk,kk);
   switch(typ){case'FS':sFS(g,seed,o);break;case'AF':sAF(g,seed,o);break;case'DS':sDS(g,seed,o);break;
     case'BZ':sBZ(g,seed,o);break;case'TE':sTE(g,seed,o);break;case'BB':sBB(g,seed,o);break;case'LB':sLB(g,seed,o);break}
   g.restore()}
