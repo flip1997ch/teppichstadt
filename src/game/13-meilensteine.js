@@ -38,7 +38,7 @@ const fmtT=r=>`${Math.floor(r/60)}:${String(Math.floor(r%60)).padStart(2,'0')}`;
 let msFail=0;
 /* Liegt eine Strasse über einer Meilenstein-Baustelle (alter Spielstand), wird die Baustelle auf ein freies Grundstück verschoben, nie gelöscht */
 function msRescue(b,HE,mkt){
-  if(!/^(FP|SA|[KEZ])$|^A$/.test(b.t)||b.poly||b.cons.up||!mkt||!HE.length)return;
+  if(!/^(FP|SA|FW|PO|KH|[KEZ])$|^A$/.test(b.t)||b.poly||b.cons.up||!mkt||!HE.length)return;
   const Bx=boxOf(b);if(!edges.some(e=>roadInBox(e,Bx,HW[e.lv]-1)))return;
   const L=findLot(b.t,HE,mkt);if(!L)return;
   b.x=L.x;b.y=L.y;b.seed=L.seed;b.a=Math.atan2(L.ay-L.y,L.ax-L.x);b.acc=null;b.cons.noAcc=0;
@@ -105,6 +105,7 @@ function msStart(m,mkt,HE){
 function msDone(b,c){const m=MSD[c.ms]||{name:'Bau'};msJust={id:c.ms,t:now};if(!G.ms.includes(c.ms))G.ms.push(c.ms);b.cons=null;b.born=now;b.needW=0;let msg=`${m.name} ist fertig.`;
   if(c.ms==='M'){G.market=b.id;G.mSite=0;G.mBuy=0;G.res.food=Math.max(G.res.food,20);G.res.wood=Math.max(G.res.wood,20);msg='Der Dorfmarkt ist fertig. Neu: Strasse und Bäume. Häuser brauchen ab jetzt Nahrung von den Höfen.'}
   else if(c.ms==='A'){G.civic=b.id;G.tax=0;if(!G.market)msg=`${m.name} ist fertig. Klicke darauf, um Steuern einzusammeln. Neu: Dorfmarkt kaufen (${MKT_PREIS}).`}
+  else if(/^(FW|PO|KH)\d$/.test(c.ms))dnDone(b,c);
   else if(/^A\d$/.test(c.ms)){b.lv=+c.ms[1];msGrowFit(b);dropHouses(boxOf(b),b)}
   else if(/^K[23]$/.test(c.ms)){b.lv=+c.ms[1];msGrowFit(b);dropHouses(boxOf(b),b);b._gk=null}
   else if(c.ms==='FP2'){b.lv=2;msGrowFit(b);dropHouses(boxOf(b),b)}

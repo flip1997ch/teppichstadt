@@ -14,6 +14,7 @@ volEl.oninput=()=>{try{window.SND&&(SND.start(),SND.setLautstaerke({master:volEl
 {const WIN={
   rm:{el:rmEl,open:()=>rmEl.style.display==='block',close:()=>closeRoadMenu()},
   hm:{el:hmEl,open:()=>hmEl.style.display==='block',close:()=>closeFarmMenu()},
+  dm:{el:dmEl,open:()=>dmEl.style.display==='block',close:()=>closeDn()},
   vm:{el:mvEl,open:()=>mvEl.style.display==='block',close:()=>closeVm(),keep:()=>!!(mv&&mv.armed)}, // «Hier hin»-Wahl braucht die Karte
   help:{el:$('help'),open:()=>$('help').style.display==='flex',close:()=>{$('help').style.display='none'}},
   dlg:{el:dlg,open:()=>dlg.style.display==='flex',close:()=>{dlg.style.display='none'}},
@@ -25,7 +26,7 @@ volEl.oninput=()=>{try{window.SND&&(SND.start(),SND.setLautstaerke({master:volEl
   for(const k in WIN)obs.observe(WIN[k].el,{attributes:true,attributeFilter:['style','hidden']});
   // Klick daneben: nur schliessen, keine Aktion auf der Karte
   document.addEventListener('pointerdown',e=>{
-    const t=e.target;if(t.closest&&t.closest('#rm,#hm,#vm,#pop,#help>div,#dlg>div,#menu>div'))return;
+    const t=e.target;if(t.closest&&t.closest('#rm,#hm,#dm,#dnBuy,#vm,#pop,#help>div,#dlg>div,#menu>div'))return;
     if(t!==cv&&t!==$('help')&&t!==dlg)return;
     let any=false;for(const k in WIN){const w=WIN[k];if(w.open()&&!(w.keep&&w.keep())){any=true;w.close()}}
     if(any&&t===cv){e.preventDefault();e.stopImmediatePropagation()}},true);
