@@ -92,6 +92,7 @@ function rerouteAll(){
   cars=cars.filter(c=>{if(c.dead){carLost(c);poof(c.dx,c.dy,0);return false}return true});
 }
 function stepCars(dt){
+  const poL=dnLv('PO'),sir=poL>=4&&window.ANIM&&ANIM.sirens&&ANIM.sirens.length?ANIM.sirens:null; // Polizei: St.3 Kreuzungen schneller, St.4-5 weniger Stau, Einsatzfahrzeuge mit Sirene haben freie Fahrt
   for(const n of nodes)if(n.k==='L'){n.t=(n.t||0)+dt;n.dem=[0,0]}
   for(const c of cars){if(c.rb)continue;const L=c.legs[c.li],e=EM.get(L.e);if(!e||c.li===c.legs.length-1)continue;const n=NM.get(L.dir>0?e.b:e.a);if(!n||n.k!=='L'||!n.grp)continue;if(L.p1-c.p<80)n.dem[n.grp.get(e.id)||0]++}
   /* Bedarfsampel: Grün bleibt, solange nur eine Richtung Verkehr hat; Wechsel nach min. 2.5 s, spätestens nach 8 s */
@@ -116,6 +117,7 @@ function stepCars(dt){
       {const n=rb.n,th=rb.th,ps=legStart(L);try{c.tn=mkTurn([n.x+Math.cos(th)*rb.r,n.y+Math.sin(th)*rb.r,Math.sin(th),-Math.cos(th)],L,ps,c.lane,c.li)}catch(_){c.tn=null}
       c.rb=null;c.p=ps;continue}}
     let want=c.p+v*dt;const end=legEnd(c);if(c.xw){c.xw=false;c.red=false}
+    if(sir&&!c.rb)for(const q of sir){const ux=c.dx-q.x,uy=c.dy-q.y,fw=ux*Math.cos(q.a)+uy*Math.sin(q.a),sd=Math.abs(-ux*Math.sin(q.a)+uy*Math.cos(q.a));if(fw<4||fw>46||sd>9)continue;want=c.p;c.red=true;c.xw=true;break}
     {const BK=window.ANIM&&ANIM.blocks;if(BK&&BK.length&&!c.rb){const ax=c.dx+Math.cos(c.da)*16,ay=c.dy+Math.sin(c.da)*16;for(const b of BK)if(hyp(ax-b.x,ay-b.y)<b.r){want=c.p;c.red=true;c.xw=true;break}}}
     if(end-c.p<40&&c.wait>.5&&c.li+1<c.legs.length){const nn=NM.get(L.dir>0?e.b:e.a);if(nn&&!nn.k)(nn.ap||(nn.ap={}))[e.id]=now}
     if(e.xs&&e.xs.length)for(const x of e.xs){if(!x.shut||x.lv>=3)continue;const pc=(L.dir>0?x.s:e.len-x.s)-HW[3]-7;if(c.p<=pc+.5&&want>pc&&pc<end){want=Math.max(c.p,pc);c.red=true;c.xw=true}}
@@ -138,7 +140,7 @@ function stepCars(dt){
         }else{
         const light=node.k==='L',myG=light&&node.grp?(node.grp.get(e.id)||0):0,green=!light||lightState(node,e)===2||!(node.by||[]).some(x=>!x.dead&&x.res===node&&x!==c);
         const ncap=light?6:adj.get(node.id).some(x=>x.lv===3)?2:1,held=(node.by||[]).filter(x=>x!==c&&!x.dead&&x.res===node);node.by=held;
-        const gk=light?'g'+(node.grp&&node.grp.get(e.id)||0)+e.id:'u',hw0=light?.3:[0,.45,.35,.28][Math.max(...adj.get(node.id).map(x=>x.lv))];if(!node.lastIn)node.lastIn={};
+        const gk=light?'g'+(node.grp&&node.grp.get(e.id)||0)+e.id:'u',hw0=(light?.3:[0,.45,.35,.28][Math.max(...adj.get(node.id).map(x=>x.lv))])*[1,1,1,.75,.65,.55][poL];if(!node.lastIn)node.lastIn={};
         let nAp=0;if(!light&&node.ap)for(const k in node.ap)if(now-node.ap[k]<.3)nAp++;const hw=hw0*(1+.35*Math.max(0,nAp-1)); // ungeregelt: Andrang aus mehreren Richtungen bremst (Rechts-vor-links)
         const free=green&&laneFree(N.e,N.dir,lane,legStart(N),gapOf(c)+2)&&(!big||held.length<ncap&&now-(node.lastIn[gk]||-9)>=hw);
         c.red=light&&!green;

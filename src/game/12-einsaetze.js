@@ -27,7 +27,7 @@ function einPick(){const mk=byId(G.market);if(!mk)return null;const town=edges.f
       return{kind,art:'sanitaet',x:q[0],y:q[1],ent:E.velo({route:r,spot:{x:q[0],y:q[1],a:Math.atan2(q[3],q[2])}})}}
   }catch(err){console.warn('einsatz',kind,err)}}return null}
 function einTick(dt){if(!life||!window.ANIM||!ANIM.einsatz)return;
-  if(einE){if(!life.ents.includes(einE)){einE=null;if(einDone)try{einDone()}catch(e){}einDone=null;if(ANIM.blocks)ANIM.blocks.length=0;einT=rnd(180,360)}return}
+  if(einE){if(!life.ents.includes(einE)){einE=null;if(einDone)try{einDone()}catch(e){}einDone=null;if(ANIM.blocks){ANIM.blocks.length=0;if(ANIM.sirens)ANIM.sirens.length=0};einT=rnd(180,360)}return}
   if(popTotal()<40||(einT-=dt)>0)return;einT=rnd(40,80);if(life.busy&&life.busy('event'))return;
   const P=einPick();if(!P)return;einE=life.add(P.ent);einDone=P.done||null;einT=rnd(180,360);
   try{window.SND&&SND.play('einsatz',{art:P.art,x:P.x,y:P.y})}catch(e){}}
@@ -78,7 +78,7 @@ function crowdTick(){try{if(!life||!ANIM.crowd||!ANIM.path)return;const pop=popT
       crowdE={layer:'ground',kind:'crowd',c,step(dt){c.step(dt)},draw(g){if(ANIM.bench)for(const b of baenke)ANIM.bench(g,b.x,b.y,b.a);c.draw(g)}};crowdE.wsig=wsig;life.add(crowdE)}}
   if(crowdE){const h=DAYC.h(),night=h<6||h>=21;crowdE.c.max=Math.round(Math.min(MOB?24:40,pop/10)*(night?.3:1))}
 }catch(e){console.warn('crowd',e);crowdE=null}}
-function initLife(){life=null;szE=null;crowdE=null;crowdSig='';sleds=[];lampE=null;lampSig='';einE=null;if(einDone)try{einDone()}catch(e){}einDone=null;try{if(window.ANIM&&ANIM.blocks)ANIM.blocks.length=0}catch(e){}try{if(!window.ANIM||!ANIM.life)return;life=ANIM.life();
+function initLife(){life=null;szE=null;crowdE=null;crowdSig='';sleds=[];lampE=null;lampSig='';einE=null;if(einDone)try{einDone()}catch(e){}einDone=null;try{if(window.ANIM&&ANIM.blocks){ANIM.blocks.length=0;if(ANIM.sirens)ANIM.sirens.length=0}}catch(e){}try{if(!window.ANIM||!ANIM.life)return;life=ANIM.life();
   const tr=[];for(let k=0;k<trees.length;k+=Math.max(1,Math.floor(trees.length/(MOB?100:240))))tr.push([trees[k].x,trees[k].y]);
   if(ANIM.season){szE=ANIM.season({W:WW,H:HH,trees:tr});life.add(szE)}
   if(ANIM.regen)life.add(ANIM.regen({wetter:WEATHER.get,view:()=>({x:cam.x,y:cam.y,w:VW/cam.z,h:VH/cam.z,z:cam.z}),leute:()=>crowdE?crowdE.c.ppl:[],pfuetzen}));

@@ -10,7 +10,7 @@ const DN={
   FW:{n:'Feuerwehr',tag:'Brandschutz',st:['Feuerschuppen','Feuerwache','Wache mit Drehleiter','Hauptwache','Feuerwehrzentrale'],
     eff:'Lager (Holz, Höfe) fassen {p} mehr',pc:.1,soon:['','','Drehleiter: Hochhäuser im Zentrum','Löschboot: Exportboot bringt mehr','Einsätze mit Löschfahrzeugen und Helikopter']},
   PO:{n:'Polizei',tag:'Sicherheit',st:['Dorfposten','Polizeiposten','Revier','Hauptwache','Polizeizentrale'],
-    eff:'Steuern {p} höher',pc:.04,soon:['','','Verkehrskontrolle: Kreuzungen werden schneller','Leitstelle: weniger Stau, Einsatzfahrzeuge haben freie Fahrt','Einsätze mit Streifenwagen und Helikopter']},
+    eff:'Steuern {p} höher',pc:.04,now:['','','Verkehrskontrolle: Kreuzungen werden schneller','Leitstelle: Kreuzungen noch schneller, Einsatzfahrzeuge mit Sirene haben freie Fahrt','Verkehrsleitzentrale: Kreuzungen am schnellsten'],soon:['','','','','Einsätze mit Streifenwagen und Helikopter']},
   KH:{n:'Krankenhaus',tag:'Gesundheit',st:['Dorfpraxis','Landspital','Spital','Kantonsspital','Zentrumsspital'],
     eff:'Neue Häuser wachsen {p} schneller',pc:.05,soon:['','','Familienhäuser mit mehr Bewohnern','Die Stadt wächst auch offline besser','Rettungshelikopter und Krankenwagen im Einsatz']}};
 const DN_T=['FW','PO','KH'];
@@ -63,8 +63,8 @@ function dnUpdate(){const L=$('dmL'),n=dnPend(),site=msSite();L.innerHTML='';
     const cv=document.createElement('canvas');cv.width=96;cv.height=72;bt.appendChild(cv);
     const sp=document.createElement('span');
     if(full)sp.innerHTML=`<b>${DN[T].n}</b><small>Voll ausgebaut: ${DN[T].st[4]}</small>`;
-    else{const soon=DN[T].soon[nx-1];
-      sp.innerHTML=`<b>${DN[T].n} · ${cur?'Stufe '+nx:'neu'}</b><small>${DN[T].st[nx-1]}</small><small class="ef">${DN[T].eff.replace('{p}',Math.round(DN[T].pc*nx*100)+' %')}</small>`+(soon?`<small class="sn">Bald: ${soon}</small>`:'')}
+    else{const soon=DN[T].soon[nx-1],nw=DN[T].now&&DN[T].now[nx-1];
+      sp.innerHTML=`<b>${DN[T].n} · ${cur?'Stufe '+nx:'neu'}</b><small>${DN[T].st[nx-1]}</small><small class="ef">${DN[T].eff.replace('{p}',Math.round(DN[T].pc*nx*100)+' %')}</small>`+(nw?`<small class="ef">${nw}</small>`:'')+(soon?`<small class="sn">Bald: ${soon}</small>`:'')}
     bt.appendChild(sp);
     if(!full){const em=document.createElement('em');em.textContent=`${DN_WOOD[nx-1]} Holz`;bt.appendChild(em)}
     const g=cv.getContext('2d');try{const l=Math.min(5,full?5:nx),[w,h]=A.size(T,l,1),s=Math.min(90/w,66/h);g.translate(48,36);g.scale(s,s);A.building(g,T,l,1,0)}catch(e){}
