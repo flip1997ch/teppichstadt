@@ -378,3 +378,10 @@ body.menu .glass,body.menu #toasts{visibility:hidden}
 :is(#rm,#hm,#tm,#menu,#dm) input[type=range]::-moz-range-progress{height:8px;border-radius:4px;background:var(--fg)}
 :is(#rm,#hm,#tm,#menu,#dm) input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--fg)}
 #hm .hmUp>span{min-width:0;flex:1}#hm .hmUp em{flex:none;margin-left:8px}
+
+/* Fenster im Filz-Stil (warm): Auswahl grün und lesbar, Eingabefeld hell */
+#dlg>div #dSize button{background:rgba(42,36,24,.08);color:var(--fi);border:1.5px solid var(--fl);border-radius:12px;min-height:40px}
+#dlg>div #dSize button.on{background:var(--fg);color:#fff;border-color:var(--fg);font-weight:700}
+#dlg>div #dSeed{background:var(--cream2);color:var(--fi);border:1.5px solid var(--fl);border-radius:12px}
+#dlg>div #dSeed::placeholder{color:var(--fm);opacity:.8}
+#dlg>div #dSeed:focus{outline:2px solid var(--fg);outline-offset:1px}
