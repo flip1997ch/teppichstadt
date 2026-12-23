@@ -185,4 +185,21 @@ function wacheKH(g,st,a,o){const t=o.t||0,W='#eef0f0',T='#4f9c8f',F=o.fahrzeuge!
   g.save();g.translate(52,6);helipad(g,10);heli(g,{model:'rescue',alt:0,a:-1.9,t});g.restore();
   if(F){auto(g,'ambulance',-48,-49,-Math.PI/2,{t});auto(g,'ambulance',-34,-49,-Math.PI/2,{t:t+.4});auto(g,'ambulance',-20,-49,-Math.PI/2,{t:t+.8});auto(g,'van',-6,-49,-Math.PI/2,{col:'#eef0f0'})}}
 function parkBankKH(g,x,y){g.fillStyle=PAL.shadow;g.fillRect(x+.6,y+.6,7,2);g.fillStyle='#9a6b3f';g.fillRect(x,y,7,2);g.fillStyle='#7a5230';g.fillRect(x,y,7,.6)}
-function wache(g,typ,st,seed,a=0,o={}){g.save();(typ==='FW'?wacheFW:typ==='KH'?wacheKH:wachePO)(g,Math.max(1,Math.min(5,st|0)),a,o);g.restore()}
+
+/* Liebe zum Detail für Feuerwehr und Polizei: Beete, Solardächer, Klimageräte, Menschen, Hunde (nach dem Gebäude gezeichnet) */
+function dekoWache(g,typ,st,a,t){const sp=(x,y,age,sd,o={})=>leute(g,x,y,age,sd,{t,...o});
+  if(typ==='FW'){
+    if(st===1){beet(g,-17,13,10,3.5,11);beet(g,5,13,10,3.5,12);hund(g,18,7,2.6,t,true);sp(9,-20,'adult',101,{pose:'walk',rot:3.14})}
+    if(st===2){beet(g,-24,17,16,4,13);beet(g,8,17,14,4,14);hund(g,22,19,3.6,t,true);sp(-21,-21,'adult',102);sp(28,5,'kid',103,{s:.9,rot:1.57,pose:'walk'})}
+    if(st===3){solar(g,-29,-5,22,6,a);solar(g,-4,-5,16,6,a);beet(g,-30,23,22,4,15);sp(2,-24,'adult',104);sp(8,-25,'adult',105);hund(g,36,14,3.14,t,true);sp(37,-6,'kid',106,{s:.9,pose:'walk',rot:1.57})}
+    if(st===4){solar(g,-36,-6,24,8,a);solar(g,-9,-6,24,8,a);beet(g,-40,29,30,5,16);beet(g,2,29,22,5,17);sp(-30,22,'adult',107,{pose:'walk',rot:0});sp(-26,23,'adult',108,{pose:'walk',rot:0});hund(g,-44,4,.3,t,true);sp(46,12,'senior',109,{aid:'cane',pose:'walk',rot:1.57})}
+    if(st===5){solar(g,-50,-8,28,8,a);solar(g,-18,-8,26,8,a);beet(g,-10,38,20,5,18);beet(g,12,38,16,5,19);hund(g,30,31,3.4,t,true);sp(-58,20,'kid',110,{s:.9});sp(-58,8,'senior',111,{aid:'cane',pose:'walk',rot:1.57});sp(0,-25,'adult',112);sp(6,-25,'adult',113)}
+  }else if(typ==='PO'){
+    if(st===1){beet(g,-14,11,10,3.5,21);beet(g,4,11,10,3.5,22);hund(g,16,3,3.1,t);sp(-17,-4,'adult',121)}
+    if(st===2){beet(g,-22,17,18,3.6,23);beet(g,4,17,16,3.6,24);sp(25,2,'kid',122,{s:.9,pose:'walk',rot:1.57});hund(g,24,-5,1.2,t)}
+    if(st===3){solar(g,-30,2,16,8,a);klima(g,-20,-5,a,t);klima(g,-12,-5,a,t);beet(g,-30,19,26,3.6,25);sp(26,-23,'adult',123);sp(30,-22,'adult',124)}
+    if(st===4){solar(g,-35,-3,24,8,a);klima(g,-30,-9,a,t);klima(g,-22,-9,a,t);sp(30,-27,'adult',125);sp(34,-26,'adult',126);sp(43,-10,'senior',127,{aid:'cane',pose:'walk',rot:1.57});hund(g,43,-4,1.5,t)}
+    if(st===5){solar(g,-46,-17,24,10,a);klima(g,-40,2,a,t);klima(g,-33,2,a,t);beet(g,-26,25,34,4,26);sp(48,26,'adult',128);sp(32,-28,'adult',129);sp(35,-27,'kid',130,{s:.9});hund(g,38,-24,.5,t)}
+  }
+}
+function wache(g,typ,st,seed,a=0,o={}){g.save();const S5=Math.max(1,Math.min(5,st|0));(typ==='FW'?wacheFW:typ==='KH'?wacheKH:wachePO)(g,S5,a,o);if(typ!=='KH')dekoWache(g,typ,S5,a,o.t||0);g.restore()}
