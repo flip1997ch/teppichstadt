@@ -29,13 +29,18 @@ function glow(g,x,y,r,col='#ffd98a',k=1){if(k<=.01)return;g.save();g.globalCompo
 function winShare(h){if(h>=17&&h<23)return .75-(h-17)*.05;if(h>=23||h<5)return .18;if(h<7.5)return .45;return .1}
 // Fenster eines Gebäudes (gleiche Transformation wie building). o={time (s), share}
 function windows(g,t,l,seed,a=0,o={}){const k=DAY.lightsOn;if(k<.02)return;const[w,h]=size(t,l,seed);const time=o.time||0,share=o.share??winShare(DAY.h);
-  const office='BPA'.includes(t[0])&&t.length<=2,step=office?4:Math.max(7,w/3),warm=office?'#fff1c8':'#ffcf7a';g.save();g.globalCompositeOperation='lighter';
+  const office=('BPA'.includes(t[0])&&t.length<=2)||t==='HH',step=office?4:Math.max(7,w/3),warm=office?'#fff1c8':'#ffcf7a';g.save();g.globalCompositeOperation='lighter';
   const edge=(x0,y0,x1,y1,side)=>{const L=Math.hypot(x1-x0,y1-y0),n=Math.max(1,Math.floor(L/step));for(let i=0;i<n;i++){const f=(i+.5)/n,x=x0+(x1-x0)*f,y=y0+(y1-y0)*f;
       const on=hash(seed,i+side*31,Math.floor(time/(25+hash(seed,i,side)*50)))<share;if(!on)continue;const fl=office?1:.85+.15*Math.sin(time*2+i);
       g.fillStyle=`rgba(255,215,140,${(.9*k*fl).toFixed(3)})`;if(side%2===0)g.fillRect(x-1.3,y-.7,2.6,1.4);else g.fillRect(x-.7,y-1.3,1.4,2.6);
       const[nx,ny]=side===0?[0,-1]:side===1?[1,0]:side===2?[0,1]:[-1,0];blob(g,x+nx*2.5,y+ny*2.5,office?4:6,'#ffc469','f',(office?.18:.3)*k)}};
   edge(-w/2+1,-h/2,w/2-1,-h/2,0);edge(w/2-1,h/2,-w/2+1,h/2,2);if(office||h>26){edge(w/2,-h/2+1,w/2,h/2-1,1);edge(-w/2,h/2-1,-w/2,-h/2+1,3)}
   if(office&&w>20)for(let i=0;i<w*h/40;i++){if(hash(seed,i,99+Math.floor(time/40))>share*.6)continue;const x=-w/2+3+hash(seed,i,1)*(w-6),y=-h/2+3+hash(seed,i,2)*(h-6);g.fillStyle=`rgba(255,240,200,${(.25*k).toFixed(3)})`;g.fillRect(x,y,1.4,1.4)}
+  if(t==='HH'){const sp=spec(t,l,seed);if(sp.lights)for(const q of sp.lights){const kk=k; // Hochhaus: Oberlichter leuchten, Eckleuchten, Warnlicht blinkt
+      if(q[0]==='s'){g.fillStyle=`rgba(200,235,255,${(.55*kk).toFixed(3)})`;g.fillRect(q[1],q[2],q[3],q[4]);blob(g,q[1]+q[3]/2,q[2]+q[4]/2,9,'#9fd2ff','l',.35*kk)}
+      else if(q[0]==='l'){circ(g,q[1],q[2],.9,`rgba(255,235,170,${kk.toFixed(3)})`);blob(g,q[1],q[2],6,'#ffd98a','l',.4*kk)}
+      else{const on=Math.sin(time*3.2+q[1])>.1?1:.15;circ(g,q[1],q[2],1.1,`rgba(255,70,50,${(on*kk).toFixed(3)})`);blob(g,q[1],q[2],8,'#ff3a28','g',.55*on*kk)}}
+    const[w2,h2]=size(t,l,seed);blob(g,0,0,Math.max(w2,h2)*.8,'#ffcf7a','f',.2*k)}   // Lichtschein rund um den Turm
   g.restore()}
 // Strassenlaterne: Mast mit Leuchte. Tagsüber sichtbar, nachts Lichtkreis. Ursprung = Mastfuss, Leuchte bei +y (über der Fahrbahn)
 function lamp(g,a=0,o={}){const reach=o.reach??4;const[sx,sy]=sv(a,6);if(o.part!=='light'){g.strokeStyle=PAL.shadow;g.lineWidth=.8;g.beginPath();g.moveTo(sx,sy);g.lineTo(sx,reach+sy);g.stroke();
