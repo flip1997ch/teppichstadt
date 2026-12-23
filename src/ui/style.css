@@ -305,8 +305,9 @@ body.menu .glass,body.menu #toasts{visibility:hidden}
 #dm .dmC.ok{border-color:rgba(74,222,128,.5);cursor:pointer}#dm .dmC.ok:hover{background:rgba(74,222,128,.08)}#dm .dmC.ok em{background:rgba(74,222,128,.2);color:#4ade80}
 #dm .dmC:not(.ok){opacity:.7}
 #dnBuy{position:fixed;left:16px;top:60px;z-index:3;width:330px;box-shadow:0 8px 28px rgba(0,0,0,.28);cursor:pointer}#dnBuy[hidden]{display:none}
-@media (max-width:1100px) and (min-height:521px){#dnBuy{top:116px}}
-@media (max-width:700px){#dm .dmC{grid-template-columns:72px 1fr auto}#dm .dmC canvas{width:72px;height:54px}#dnBuy{left:10px;top:50px;width:min(300px,38vw);min-height:34px;padding:6px 8px}}
+#spBuy{position:fixed;left:16px;top:108px;z-index:3;width:330px;box-shadow:0 8px 28px rgba(0,0,0,.28);cursor:pointer}#spBuy[hidden]{display:none}
+@media (max-width:1100px) and (min-height:521px){#dnBuy{top:116px}#spBuy{top:164px}}
+@media (max-width:700px){#dm .dmC{grid-template-columns:72px 1fr auto}#dm .dmC canvas{width:72px;height:54px}#dnBuy{left:10px;top:50px;width:min(300px,38vw);min-height:34px;padding:6px 8px}#spBuy{left:10px;top:92px;width:min(300px,38vw);min-height:34px;padding:6px 8px}}
 /* Testmenü (Taste T oder 5x auf «Version» in der Hilfe): Seitenfenster, Karte bleibt bedienbar */
 #tm{position:fixed;top:56px;right:10px;width:min(300px,92vw);max-height:calc(100vh - 70px);overflow:auto;z-index:6;display:none;padding:12px;gap:10px;font-size:13px}
 #tm h3{margin:0;font-size:15px;font-weight:600}#tm h3 small{font-weight:400;color:var(--mute);font-size:11px;margin-left:6px}

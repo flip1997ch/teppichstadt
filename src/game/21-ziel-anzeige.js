@@ -58,7 +58,7 @@ function ui(){
   if(ep!==lastEp){if(lastEp>=0&&ep>lastEp&&ep===1)toast('Aus dem Einzelhof wird ein Weiler.');if(lastEp>=0&&ep===4)toast('Dein Ort ist jetzt eine Stadt.');lastEp=ep;try{window.SND&&SND.setEpoche(ep)}catch(e){}}
   goalUI(pop,lf,ep);tutUI(pop,lf);tipsUI(pop,lf);
   {const mb=$('mkBuy'),show=!G.market&&!G.mBuy&&!msSite()&&(G.ms||[]).includes('A');mb.hidden=!show;if(show){mb.textContent=`Dorfmarkt kaufen · ${fr(MKT_PREIS)}`;mb.disabled=money<MKT_PREIS}}
-  dnUi();
+  dnUi();spUi();
   toolBtns.forEach(b=>{const t=+b.dataset.t,o=isOpen(t);b.classList.toggle('lock',!o);b.setAttribute('aria-disabled',String(!o));const tx=b.querySelector('.tipx');if(tx)tx.textContent=o?TOOLTIP[t]:lockWhy(t)});
   if(A&&!window.__icDone){window.__icDone=1;hudIcons()}
 }

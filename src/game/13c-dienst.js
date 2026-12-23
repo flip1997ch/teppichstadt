@@ -24,7 +24,7 @@ const dnEarned=pop=>{let n=0;for(const p of DN_POP)if(pop>=p)n++;return n};
 const dnPend=()=>Math.max(0,dnEarned(popTotal())-(G.dnUsed||0));
 /* Wirkungen */
 const dnPct=T=>DN[T].pc*dnLv(T);
-const dnStore=()=>1+dnPct('FW'),dnTax=()=>1+dnPct('PO'),dnGrow=()=>dnPct('KH');
+const dnStore=()=>1+dnPct('FW'),dnTax=()=>1+dnPct('PO')+spTaxB(),dnGrow=()=>dnPct('KH')+spGrowB();
 /* Platzsuche: freier Platz an einer Strasse im Ortskern. Ist dichtes Gebiet voll, darf ein Platz gewählt werden, auf dem wenige Wohnhäuser weichen müssen
    (hit = diese Häuser, der Spieler bestätigt das im Fenster). */
 function dnPlan(T){const HE=hubEdges(),mkt=byId(G.market);if(!mkt||!HE.length)return null;let best=null;
@@ -54,12 +54,12 @@ function dnStart(T,plan){
   toast(cur===0?(plan&&plan.free?`${m.name}: Die Baustelle steht etwas abseits. Verbinde sie mit einer Strasse, dann kommen die Bretter.`:`${m.name} wird gebaut. Die Bretter kommen vom Markt.`):`Die ${DN[T].n} wird ausgebaut: ${m.name}.`,b);netDirty=true;save();return true}
 function dnDone(b,c){dnMemo.t=-9;b.lv=+c.ms[2];if(c.up){msGrowFit(b);dropHouses(boxOf(b),b)}}
 /* Fenster: drei Karten mit Bild, Stufe, Wirkung */
-const dmEl=$('dm');
+const dmEl=$('dm');let dmMode='dn';   // 'dn' = Dienste, 'sp' = Stadien (13d-sport.js), dasselbe Fenster
 const dnOpenQ=()=>dmEl.style.display==='block';
 function closeDn(){dmEl.style.display='none'}
 function openDn(){if(!blds.length)return;dnUpdate();dmEl.style.display='block';
   const w=dmEl.offsetWidth,h=dmEl.offsetHeight;dmEl.style.left=Math.max(8,(innerWidth-w)/2)+'px';dmEl.style.top=Math.max(8,(innerHeight-h)/2)+'px';snd('klick')}
-function dnUpdate(){const L=$('dmL'),n=dnPend(),site=msSite();L.innerHTML='';
+function dnUpdate(){if(dmMode==='sp')return spUpdate();$('dmT').textContent='Neuer Dienst';const L=$('dmL'),n=dnPend(),site=msSite();L.innerHTML='';
   $('dmI').textContent=n>0?(n>1?`Du hast ${n} Dienstpunkte. Ein Punkt baut oder erweitert ein Gebäude, die anderen bleiben dir erhalten.`:'Du hast einen Dienstpunkt. Er baut oder erweitert ein Gebäude.'):'Gerade ist kein Dienstpunkt frei. Der nächste kommt bei '+(DN_POP.find(p=>p>popTotal())||'-')+' Einwohnern.';
   for(const T of DN_T){const cur=dnLv(T),nx=cur+1,full=nx>5;
     const bt=document.createElement('button'),ok=!full&&n>0&&!site;bt.className='rmB dmC'+(ok?' ok':'');
@@ -83,7 +83,7 @@ $('dmX').onclick=closeDn;
 /* Knopf auf dem Bildschirm und Fenster einmal pro neuem Punkt */
 function dnUi(){const bt=$('dnBuy');if(!bt)return;const n=dnPend(),show=n>0&&!!G.market&&!msSite()&&(G.ms||[]).includes('A');bt.hidden=!show;if(show)bt.textContent=n>1?`Dienst wählen · ${n} Punkte`:'Dienst wählen · 1 Punkt';
   if(dnOpenQ())dnUpdate()}
-$('dnBuy').addEventListener('click',e=>{e.stopPropagation();dnOpenQ()?closeDn():openDn()});
+$('dnBuy').addEventListener('click',e=>{e.stopPropagation();dnOpenQ()&&dmMode==='dn'?closeDn():(dmMode='dn',openDn())});
 function dnTick(pop){
   const e=dnEarned(pop);if(e<=0||!G.market)return;
   if((G.dnAsk||0)>=e)return;
@@ -92,4 +92,4 @@ function dnTick(pop){
   const v=id=>{const n=$(id);return n&&(n.style.display==='flex'||n.style.display==='block')};
   const frei=!document.body.classList.contains('menu')&&!$('start').classList.contains('on')&&!tutEl.classList.contains('on')&&!v('aw')&&!v('menu')&&!v('help')&&!v('dlg')&&!v('rm')&&!v('hm')&&!v('vm')&&!v('bm')&&!v('dm');
   if(!frei)return;
-  G.dnAsk=e;openDn();toast(dnPend()>1?'Neue Dienstpunkte: Wähle, welches Gebäude als Nächstes entstehen soll.':'Ein Dienstpunkt ist frei: Wähle ein Gebäude.')}
+  G.dnAsk=e;dmMode='dn';openDn();toast(dnPend()>1?'Neue Dienstpunkte: Wähle, welches Gebäude als Nächstes entstehen soll.':'Ein Dienstpunkt ist frei: Wähle ein Gebäude.')}

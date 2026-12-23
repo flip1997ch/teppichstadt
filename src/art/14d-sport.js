@@ -450,3 +450,6 @@ function sLB(g,seed,o){const t=o.t||0,mode=o.mode,sn=sSnow(),TW=96,TH=54,TR=27,l
   const w=(Math.floor(t/3.4)%2),p=(t%3.4)/3.4;
   const jump=tm=>{const c=((tm%5)/5),x=-52+Math.min(1,c/.7)*17+(c>.7?(c-.7)/.3*5:0);return[x,-12.9+(c>.7?Math.sin((c-.7)/.3*PI)*0:0)]};
   sBahn(g,jump,t,'#d9483a',{face:0,k:.95});sFig(g,34,-7,PI/2,'#f2efe6',0,0,{k:.9,hair:'#8a8a8a'});sFig(g,-34,-17.5,0,'#e8892a',0,0,{k:.9})}
+
+/* Eintrag für ART.building/size: Typ BZ/TE/BB/LB/FS/AF/DS, Stufe 1. Gebaut wird nur der ruhende Teil (mode 'static'); Spieler, Ball, Dach, Anzeige zeichnet das Spiel als bewegte Ebene. Immer ungedreht (Schatten!). */
+for(const T of Object.keys(SPW)){const[w,h]=sportSize(T);VAR[T+'1']=[r=>{const sd=Math.floor(r()*9000)+1;return{w,h,chim:[],draw:(g,a)=>sport(g,T,sd,0,{mode:'static'})}}]}
