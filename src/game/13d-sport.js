@@ -13,7 +13,8 @@ const SP_I={FS:{wood:220,dur:300,tag:'Rasen, Flutlicht und La-Ola',eff:'Spieltag
   DS:{wood:320,dur:420,tag:'Dach schliesst bei Regen und Schnee',eff:'Spieltage: mehr Steuern und Wachstum, Besucher fahren an, Dach schützt vor Wetter'}};
 for(const T of SP_ALL)TYPEN[T]=[SP_N[T]];
 for(const T of SP_T)MSD[T+'1']={id:T+'1',name:SP_N[T],wood:SP_I[T].wood,dur:SP_I[T].dur,unl:SP_I[T].eff};
-const SP_FIELDS=[['BZ',70,2,'Kinder haben einen Bolzplatz gebaut.'],['TE',160,2,'Am Rand der Strasse entsteht ein Tennisplatz.'],['BB',230,2,'Die Jugend hat ein Basketballfeld bekommen.'],['LB',520,1,'Ein Sportplatz mit Laufbahn ist entstanden.']];
+/* need = Einwohner für das 1., 2. Feld dieser Art (Philipp 23.12.: bei 150 EW waren 2 Bolzplätze zu viel) */
+const SP_FIELDS=[['BZ',[70,380],2,'Kinder haben einen Bolzplatz gebaut.'],['TE',[170,520],2,'Am Rand der Strasse entsteht ein Tennisplatz.'],['BB',[250,650],2,'Die Jugend hat ein Basketballfeld bekommen.'],['LB',[520],1,'Ein Sportplatz mit Laufbahn ist entstanden.']];
 const spBuilt=()=>SP_T.filter(T=>blds.some(b=>b.t===T)).length;
 const spEarned=pop=>{let n=0;for(const p of SP_POP)if(pop>=p)n++;return n};
 const spPend=()=>Math.max(0,Math.min(spEarned(popTotal())-(G.spUsed||0),SP_T.length-spBuilt()));
@@ -22,39 +23,53 @@ const spMatch=b=>SP_T.includes(b.t)&&!b.cons&&!b.dead&&((now+(b.seed||0)*.73)%SP
 let spMemo={t:-9,n:0};
 const spN=()=>{if(now-spMemo.t>=1||now<spMemo.t){let n=0;for(const b of blds)if(spMatch(b))n++;spMemo={t:now,n}}return spMemo.n};
 const spTaxB=()=>.04*spN(),spGrowB=()=>.03*spN(),spRate=b=>spMatch(b)?.25*VERKEHR:0;
+/* Stadien haben einen Parkplatz; er liegt auf der Seite zur Strasse (Seite hängt am seed, siehe ART.sportPk) */
+const spPk=(x,y,ax,ay)=>Math.abs(ay-y)>=Math.abs(ax-x)?(ay>y?0:1):(ax>x?3:2);
+function spSeedFor(T,seed,x,y,ax,ay){if(!SP_T.includes(T))return seed;const pk=spPk(x,y,ax,ay);return ART.sportPk(T,seed)===pk?seed:ART.sportSeed(T,pk,seed+1)}
+/* fitsBox prüft Gleise nur an den Ecken: Stadien dürfen auch mit der Kante nicht auf Gleis, Wasser oder Fels liegen */
+function spClear(Bx){const nx=Math.max(2,Math.ceil(Bx.w/28)),ny=Math.max(2,Math.ceil(Bx.d/28));
+  for(let i=0;i<=nx;i++)for(let j=0;j<=ny;j++){const px=Bx.x+(i/nx-.5)*(Bx.w+8),py=Bx.y+(j/ny-.5)*(Bx.d+8);if(isWater(px,py,2)||isRock(px,py,3))return false;if(rails&&nearestOn(rails.pts,rails.cum,px,py).d<16)return false}
+  return true}
+const spFits=(Bx,self)=>fitsBox(Bx,self)&&spClear(Bx);
 /* Platzsuche: ungedrehte Box an einer Strasse im Ortskern, sonst freier Platz nahe einer Strasse (dann muss der Spieler sie verbinden) */
 function spLot(T){const HE=hubEdges(),mkt=byId(G.market);if(!mkt||!HE.length)return null;const small=SP_SMALL.includes(T),fl=G.spFail||0;let best=null;
   const lim=small?280+fl*30:560+fl*50;
-  for(let k=0;k<(small?160:320);k++){const e=HE[ri(HE.length)];if(e.len<30)continue;const s=rnd(12,e.len-12),side=Math.random()<.5?1:-1,seed=Math.random()*1e4|0,[bw,bd]=sz({t:T,lv:1,seed}),
+  for(let k=0;k<(small?160:320);k++){const e=HE[ri(HE.length)];if(e.len<30)continue;const s=rnd(12,e.len-12),side=Math.random()<.5?1:-1,seed0=Math.random()*1e4|0;let seed=seed0,[bw,bd]=sz({t:T,lv:1,seed});const
     [x,y,ax,ay]=lot(e,s,side,hyp(bw,bd)/2*.9,4),dd=hyp(x-mkt.x,y-mkt.y);if(dd>lim||dd<(small?50:140))continue;
-    if(!fitsBox({x,y,w:bw+6,d:bd+6,rot:0}))continue;const sc=small?-dd:dd;if(!best||sc>best.sc)best={x,y,ax,ay,seed,r:hyp(bw,bd)/2*.85,sc}}
+    seed=spSeedFor(T,seed0,x,y,ax,ay);[bw,bd]=sz({t:T,lv:1,seed});
+    if(!spFits({x,y,w:bw+6,d:bd+6,rot:0}))continue;const sc=small?-dd:dd;if(!best||sc>best.sc)best={x,y,ax,ay,seed,r:hyp(bw,bd)/2*.85,sc}}
   return best||spFree(T)}
 function spFree(T){const mkt=byId(G.market);if(!mkt||!edges.length)return null;const small=SP_SMALL.includes(T);let best=null;
   for(let k=0;k<(small?200:600);k++){const an=Math.random()*6.283,rr=rnd(100,small?420:760),x=mkt.x+Math.cos(an)*rr,y=mkt.y+Math.sin(an)*rr;if(x<80||y<80||x>WW-80||y>HH-80)continue;
     let bq=null;for(const e of edges){const q=nearestOn(e.pts,e.cum,x,y);if(!bq||q.d<bq.d){bq=q;bq.e=e}}
-    const seed=Math.random()*1e4|0,[bw,bd]=sz({t:T,lv:1,seed}),R=hyp(bw,bd)/2;if(!bq||bq.d<R*.6+10||bq.d>R+small*0+170)continue;
-    if(!fitsBox({x,y,w:bw+6,d:bd+6,rot:0}))continue;const pt=at(bq.e.pts,bq.e.cum,bq.s),sc=-bq.d-rr*.1;if(!best||sc>best.sc)best={x,y,ax:pt[0],ay:pt[1],seed,r:R*.85,sc,free:1}}
+    const seed0=Math.random()*1e4|0,[bw0,bd0]=sz({t:T,lv:1,seed:seed0}),R=hyp(bw0,bd0)/2;if(!bq||bq.d<R*.6+10||bq.d>R+small*0+170)continue;
+    const pt=at(bq.e.pts,bq.e.cum,bq.s),seed=spSeedFor(T,seed0,x,y,pt[0],pt[1]),[bw,bd]=sz({t:T,lv:1,seed});
+    if(!spFits({x,y,w:bw+6,d:bd+6,rot:0}))continue;sc=-bq.d-rr*.1;if(!best||sc>best.sc)best={x,y,ax:pt[0],ay:pt[1],seed,r:R*.85,sc,free:1}}
   return best}
 function spPlace(T,L){const b=mkB(T,L.x,L.y);b.seed=L.seed;b.a=-Math.PI/2;b.fixedA=true;blds.push(b);clearTrees(L.x,L.y,L.r+6);return b}
 function spStart(T){
   if(msSite()){toast('Es läuft schon ein Bau. Danach geht es weiter.');return false}
   if(spPend()<=0||blds.some(b=>b.t===T))return false;
-  const L=spLot(T);if(!L){G.spFail=(G.spFail||0)+1;toast(`Für das ${SP_N[T]} fand sich noch kein Platz. Baue am Stadtrand eine Strasse oder schaffe Platz und versuche es nochmals.`);return false}
+  const L=spLot(T);if(!L){G.spFail=(G.spFail||0)+1;toast(`Für das ${SP_N[T]} fand sich noch kein Platz. Der Punkt bleibt dir erhalten. Zieh am Stadtrand eine Strasse in freies Land und versuche es nochmals.`);if(dnOpenQ()&&dmMode==='sp')spUpdate();return false}
   const m=MSD[T+'1'],b=spPlace(T,L);b.cons=consFor(m);G.spUsed=(G.spUsed||0)+1;G.spFail=0;
   snd('baustelle',{x:b.x,y:b.y});poof(b.x,b.y,0);
   toast(L.free?`${m.name}: Die Baustelle steht etwas abseits. Verbinde sie mit einer Strasse, dann kommen die Bretter.`:`${m.name} wird gebaut. Die Bretter kommen vom Markt.`,b);netDirty=true;save();return true}
 function spDone(b,c){b.lv=1;spMemo.t=-9}
 /* Verschieben (18c-verschieben.js): ungedreht, der Spieler wählt den Platz selbst. Passt die Box an die Zeigerstelle und ist ein Weg in der Nähe, gilt sie;
    sonst wird ein Platz direkt an der nächsten Strasse gesucht. */
-function spSpot(x,y,b){const [w,d]=sz(b),A0=-Math.PI/2,R=hyp(w,d)/2*.9,no={x,y,a:A0,w,d,ok:false},q=nearEdge(x,y,SP_T.includes(b.t)?260:150);if(!q)return no;
-  const fit=(px,py)=>fitsBox({x:px,y:py,w:w+6,d:d+6,rot:0},b);
-  if(fit(x,y))return{x,y,a:A0,w,d,ok:true};
-  for(const ds of [0,-10,10,-20,20,-34,34,-50,50,-70,70])for(const side of [1,-1]){const s=q.s+ds;if(s<4||s>q.e.len-4)continue;const[nx,ny]=lot(q.e,s,side,R,4);if(fit(nx,ny))return{x:nx,y:ny,a:A0,w,d,ok:true}}
+function spSpot(x,y,b){const A0=-Math.PI/2,q=nearEdge(x,y,SP_T.includes(b.t)?260:150);let[w,d]=sz(b);const no={x,y,a:A0,w,d,ok:false};if(!q)return no;
+  /* Seed (und damit Parkplatzseite) je Position neu wählen: Parkplatz zeigt zur nächsten Strasse */
+  const mk=(px,py)=>{const pt=at(q.e.pts,q.e.cum,nearestOn(q.e.pts,q.e.cum,px,py).s),seed=spSeedFor(b.t,b.seed||1,px,py,pt[0],pt[1]),[ww,dd]=sz({t:b.t,lv:b.lv||1,seed});return{seed,w:ww,d:dd}};
+  const fit=(px,py)=>{const m=mk(px,py);return spFits({x:px,y:py,w:m.w+6,d:m.d+6,rot:0},b)?m:null};
+  let m=fit(x,y);if(m)return{x,y,a:A0,w:m.w,d:m.d,seed:m.seed,ok:true};
+  const R=hyp(w,d)/2*.9;
+  for(const ds of [0,-10,10,-20,20,-34,34,-50,50,-70,70])for(const side of [1,-1]){const s=q.s+ds;if(s<4||s>q.e.len-4)continue;const[nx,ny]=lot(q.e,s,side,R,4);m=fit(nx,ny);if(m)return{x:nx,y:ny,a:A0,w:m.w,d:m.d,seed:m.seed,ok:true}}
   return no}
 /* Fenster (dasselbe wie die Dienste) */
 function spUpdate(){const L=$('dmL'),n=spPend(),site=msSite();L.innerHTML='';$('dmT').textContent='Neues Stadion';
   const nx=SP_POP.find(p=>p>popTotal());
   $('dmI').textContent=n>0?(n>1?`Du hast ${n} Stadion-Punkte. Ein Punkt baut ein Stadion, die anderen bleiben dir erhalten.`:'Du hast einen Stadion-Punkt. Er baut ein Stadion.'):(spBuilt()>=SP_T.length?'Alle drei Stadien stehen.':'Gerade ist kein Punkt frei.'+(nx?` Der nächste kommt bei ${nx} Einwohnern.`:''));
+  if(n>0&&(G.spFail||0)>0)$('dmI').textContent+=' Zuletzt fand sich kein Platz für ein Stadion: Zieh am Stadtrand eine Strasse in freies Land oder verschiebe ein Gebäude, dann klappt es. Der Punkt bleibt erhalten.';
   for(const T of SP_T){const built=blds.find(b=>b.t===T),ok=!built&&n>0&&!site,bt=document.createElement('button');bt.className='rmB dmC'+(ok?' ok':'');
     const cv=document.createElement('canvas');cv.width=96;cv.height=72;bt.appendChild(cv);
     const sp=document.createElement('span');sp.innerHTML=`<b>${SP_N[T]}</b><small>${SP_I[T].tag}</small><small class="ef">${built?(built.cons?'Wird gebaut':'Steht schon'):SP_I[T].eff}</small>`;bt.appendChild(sp);
@@ -71,7 +86,7 @@ function spTick(pop,HE,mkt){
   // Spieltag beginnt: einmal melden
   for(const b of blds)if(SP_T.includes(b.t)){const m=spMatch(b);if(m&&!b._m)toast(`Spieltag im ${SP_N[b.t]}! Besucher fahren an, die Steuern steigen leicht.`,b);b._m=m?1:0}
   // Sportplätze entstehen von selbst
-  if(now-(G.spField||-999)>75&&!msSite()){for(const[T,need,max,msg]of SP_FIELDS){if(pop<need||blds.filter(b=>b.t===T).length>=max)continue;
+  if(now-(G.spField||-999)>75&&!msSite()){for(const[T,need,max,msg]of SP_FIELDS){const have=blds.filter(b=>b.t===T).length;if(have>=max||pop<need[have])continue;
       const L=spLot(T);G.spField=now;if(L){const b=spPlace(T,L);poof(L.x,L.y,1);snd('gebaeude',{typ:T,x:L.x,y:L.y});toast(msg,b);netDirty=true}break}}
   // neuer Stadion-Punkt: Fenster einmal von selbst öffnen, wenn ruhig
   const e=Math.min(spEarned(pop),SP_T.length);if(e<=0||(G.spAsk||0)>=e||msSite()||spPend()<=0)return;

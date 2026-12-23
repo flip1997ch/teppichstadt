@@ -7,7 +7,12 @@
    Keine echten Vereine, keine Schrift ausser Spielstand-Ziffern. */
 const SPW={BZ:[52,34],TE:[54,34],BB:[38,30],LB:[104,74],FS:[156,120],AF:[150,112],DS:[170,138]};
 const SGROSS={FS:1.3,AF:1.3,DS:1.3};   // Stadien 30 % grösser als gezeichnet (Philipp 23.12.)
-const sportSize=t=>{const w=SPW[t]||[40,30],k=SGROSS[t]||1;return[Math.round(w[0]*k),Math.round(w[1]*k)]};
+const SPP=32;   // Tiefe des Parkplatzes bei den Stadien (vor der Vergrösserung); er liegt auf der Seite, die zur Strasse zeigt (pk 0 unten, 1 oben, 2 links, 3 rechts)
+/* Die Variante (pk) wird wie bei jedem ART-Gebäude aus dem seed gewürfelt; sportSeed sucht einen seed mit gewünschter Seite */
+function sportPk(t,seed){if(!SGROSS[t])return 0;const r=rng(seed*9973+17+t.charCodeAt(0));r();r();return(r()*4)|0}
+function sportSeed(t,pk,from=1){for(let s=from;s<from+600;s++)if(sportPk(t,s)===pk)return s;return from}
+const sportSize=(t,pk=0)=>{const w=SPW[t]||[40,30],k=SGROSS[t]||1;let W=w[0],H=w[1];if(SGROSS[t]){if(pk<2)H+=SPP;else W+=SPP}return[Math.round(W*k),Math.round(H*k)]};
+function sParkplatz(g,W,H,pk,seed){const P=SPP,c=[[0,H/2],[0,-H/2],[-W/2,0],[W/2,0]][pk];g.save();g.translate(c[0],c[1]);if(pk>1)g.rotate(PI/2);const w=pk>1?H:W;parking(g,-w/2,-P/2,w,P,{seed:seed+5,fill:.62,trees:false});g.restore()}
 const PI=Math.PI,FAHNEN=[-60,-47,-34,34,47,60];
 const DIG=['111101101101111','010110010010111','111001111100111','111001111001111','101101111001001','111100111001111','111100111101111','111001010010010','111101111101111','111101111001111'];
 function sRRect(g,x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,Math.max(.5,r))}
@@ -185,6 +190,7 @@ function sWelle(g,W,H,R,t,up,lo,i0,jubel){
 
 const ART_TREE=(g,r,seed)=>tree(g,r,seed,0);
 function sport(g,typ,seed=1,a=0,o={}){g.save();const kk=SGROSS[typ]||1;if(kk!==1)g.scale(kk,kk);
+  if(SGROSS[typ]){const pk=o.pk!=null?o.pk:sportPk(typ,seed),[W0,H0]=SPW[typ],off=[[0,-SPP/2],[0,SPP/2],[SPP/2,0],[-SPP/2,0]][pk];if(o.mode!=='dyn'&&o.mode!=='light')sParkplatz(g,W0,H0,pk,seed);g.translate(off[0],off[1])}
   switch(typ){case'FS':sFS(g,seed,o);break;case'AF':sAF(g,seed,o);break;case'DS':sDS(g,seed,o);break;
     case'BZ':sBZ(g,seed,o);break;case'TE':sTE(g,seed,o);break;case'BB':sBB(g,seed,o);break;case'LB':sLB(g,seed,o);break}
   g.restore()}
@@ -452,4 +458,4 @@ function sLB(g,seed,o){const t=o.t||0,mode=o.mode,sn=sSnow(),TW=96,TH=54,TR=27,l
   sBahn(g,jump,t,'#d9483a',{face:0,k:.95});sFig(g,34,-7,PI/2,'#f2efe6',0,0,{k:.9,hair:'#8a8a8a'});sFig(g,-34,-17.5,0,'#e8892a',0,0,{k:.9})}
 
 /* Eintrag für ART.building/size: Typ BZ/TE/BB/LB/FS/AF/DS, Stufe 1. Gebaut wird nur der ruhende Teil (mode 'static'); Spieler, Ball, Dach, Anzeige zeichnet das Spiel als bewegte Ebene. Immer ungedreht (Schatten!). */
-for(const T of Object.keys(SPW)){const[w,h]=sportSize(T);VAR[T+'1']=[r=>{const sd=Math.floor(r()*9000)+1;return{w,h,chim:[],draw:(g,a)=>sport(g,T,sd,0,{mode:'static'})}}]}
+for(const T of Object.keys(SPW))VAR[T+'1']=(SGROSS[T]?[0,1,2,3]:[0]).map(k=>r=>{const sd=Math.floor(r()*9000)+1,[w,h]=sportSize(T,k);return{w,h,chim:[],draw:(g,a)=>sport(g,T,sd,0,{mode:'static',pk:k})}});
