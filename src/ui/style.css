@@ -301,3 +301,12 @@ body.menu .glass,body.menu #toasts{visibility:hidden}
 /* App-Installieren-Hinweis (27-installieren.js): unten links, damit er das Tutorial (rechts) nicht verdeckt */
 #inst{position:fixed;left:16px;bottom:96px;width:290px;display:none;z-index:6;font-size:13.5px;line-height:1.45;color:#c9ced3}#inst p{margin:0 0 10px}
 #inst .tb{display:flex;justify-content:space-between;align-items:center;gap:8px}#inst .tb button:not(.go){background:none;border:0;color:var(--mute);font-size:12.5px;cursor:pointer;padding:8px 4px}#inst .tb .go{min-height:36px}
+
+/* Testmenü (Taste T oder 5x auf «Version» in der Hilfe): Seitenfenster, Karte bleibt bedienbar */
+#tm{position:fixed;top:56px;right:10px;width:min(300px,92vw);max-height:calc(100vh - 70px);overflow:auto;z-index:6;display:none;padding:12px;gap:10px;font-size:13px}
+#tm h3{margin:0;font-size:15px;font-weight:600}#tm h3 small{font-weight:400;color:var(--mute);font-size:11px;margin-left:6px}
+#tm .tmg{display:grid;gap:6px}#tm .tmg>small{color:var(--mute);font-size:11px}
+#tm .tmb{display:flex;flex-wrap:wrap;gap:6px}
+#tm button{border:0;background:var(--btn-sec);color:var(--ink);border-radius:9px;font:inherit;padding:7px 10px;cursor:pointer}
+#tm button.on{background:rgba(74,222,128,.28)}#tm button:hover{filter:brightness(1.2)}
+#tm .mrow{display:flex;align-items:center;gap:8px}#tm .mrow input{flex:1;min-width:0;accent-color:var(--acc)}#tm .mrow label,#tm .mrow span{font-size:12px;color:var(--mute)}

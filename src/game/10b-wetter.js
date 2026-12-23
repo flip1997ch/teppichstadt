@@ -28,7 +28,12 @@ const WEATHER=(()=>{
   let target=.8,sndT=0;
   function cycle(){if(nebOv){nebOv=false;neb=0;bogT=1e9;return}if(bogT>1e8){bogT=0;over='klar';ziel='klar';art='klar';st=0;return}
     if(over==='schnee'){nebOv=true;over='klar';ziel='klar';art='klar';st=0;return}const o=['klar','regen','schnee'];over=o[(o.indexOf(over===null?art:over)+1)%3];ziel=over;art=over==='klar'?art:over;target=.8}
-  return{tick,cycle,get:()=>({art:st>.01?art:'klar',staerke:st}),nebel:()=>neb,bogen:()=>bogK,clear(){over=null}}})();
+  /* Testmenü: 'auto'|'klar'|'regen'|'schnee'|'nebel'|'bogen' */
+  function set(w){nebOv=false;neb=0;bogT=0;bogK=0;if(w==='auto'){over=null;left=rnd(25,70);return}
+    over='klar';ziel='klar';
+    if(w==='regen'||w==='schnee'){over=ziel=art=w;target=.8;st=Math.max(st,.01)}
+    else if(w==='nebel'){nebOv=true;neb=.8}else if(w==='bogen')bogT=1e9}
+  return{tick,cycle,set,get:()=>({art:st>.01?art:'klar',staerke:st}),nebel:()=>neb,bogen:()=>bogK,clear(){over=null}}})();
 window.WEATHER=WEATHER;
 /* Pfützen: feste Plätze an den Strassenrändern, erst bei längerem Regen sichtbar (a = Schwelle der Nässe) */
 let pfuSig='',pfuL=[];

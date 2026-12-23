@@ -16,7 +16,9 @@ const SEASON=(()=>{const N=['fruehling','sommer','herbst','winter'],LBL=['Frühl
     try{if(A&&A.setSeason)A.setSeason(s)}catch(e){}try{window.SND&&SND.setJahreszeit&&SND.setJahreszeit(s)}catch(e){}try{window.ANIM&&ANIM.setSeason&&ANIM.setSeason(s)}catch(e){}treeSpr.clear();treeSprS.clear();forestClear();
     for(const f of subs)try{f(s)}catch(e){}if(force)terrDirty=dirty=true;else seasonRebake()}
   function cycle(){override=override===null?(calc().idx+1)%4:(override+1)%4;tick(true);return calc()}
-  function clear(){override=null;tick(true)}
-  return{get,tick,cycle,clear,on:f=>subs.push(f),NAMES:N}})();
+  function clear(){override=null;schneeQ=null;tick(true)}
+  /* Testmenü: Jahreszeit festlegen (idx 0..3 oder null = Auto), Schneehöhe 0..1 oder null */
+  function set(idx,sn){override=idx;schneeQ=(sn===undefined||sn===null)?null:+sn;tick(true);return calc()}
+  return{get,tick,cycle,clear,set,fest:()=>override!==null,on:f=>subs.push(f),NAMES:N}})();
 window.SEASON=SEASON;
 /* Leben und Jahreszeit-Effekte aus ANIM (Animations-Thread) */
