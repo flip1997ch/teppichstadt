@@ -33,6 +33,9 @@ function varCar(g,t,o,a,sh){const[L,B,R]=VAR_CARS[t],x0=-L/2,y0=-B/2;
 function varBox(g,L,B,col,a){g.fillStyle=col;rr(g,-L/2,-B/2,L,B,1.2);g.fill();g.fillStyle=lit(col,0,-1,a,1.2);g.fillRect(-L/2+.4,-B/2+.4,L-.8,B*.3)}
 function cab(g,x,w,B,col,a,o={}){body(g,x,-B/2,w,B,1.6,col,a);g.fillStyle=PAL.dark;g.fillRect(x+w*.5,-B/2+.8,w*.38,B-1.6);g.fillStyle='#fff6c8';g.fillRect(x+w-.6,-B/2+.4,.6,1.3);g.fillRect(x+w-.6,B/2-1.7,.6,1.3)}
 function vehicleVar(g,t,o,a,sh){
+  if(t==='gelenkbus'||t==='sattel'){g.save();g.translate(t==='sattel'?11:3.4,0);const r=vehicleVar2(g,t,o,a,sh);g.restore();return r}
+  return vehicleVar2(g,t,o,a,sh)}
+function vehicleVar2(g,t,o,a,sh){
   const col=o.col||PAL.car[0];
   if(VAR_CARS[t])return varCar(g,t,o,a,sh);
   if(t==='kasten'||t==='kuehl'){const L=17,B=8,bc=o.box||(t==='kuehl'?'#e4eef2':'#efeae0');sh(-L/2,-B/2,L,B,1.5);
