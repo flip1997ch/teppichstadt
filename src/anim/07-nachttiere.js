@@ -33,14 +33,14 @@ function fleder(g,s,t){g.save();g.scale(s,s);const f=Math.sin(t*22),w=4+Math.abs
   g.beginPath();g.ellipse(0,.8,1.5,3,0,0,TAU);g.fill();g.beginPath();g.moveTo(-1.2,-2);g.lineTo(-.6,-3.6);g.lineTo(0,-2.2);g.lineTo(.6,-3.6);g.lineTo(1.2,-2);g.fill();g.restore()}
 
 A.nachttiere=({spots,jahr,sicht}={})=>{
-  const NE=2,NG=3,NF=2,E=[],GW=[],FM=[];let chk=0,t=0;
+  const NE=1,NG=2,NF=1,E=[],GW=[],FM=[];let chk=0,t=0;
   const sp=()=>{try{return spots()||[]}catch(e){return[]}};
   const saison=()=>{try{const w=jahr().w;return clamp(w.fruehling*.8+w.sommer+w.herbst*.55,0,1)}catch(e){return .6}};
   let V=null; // sichtbarer Ausschnitt (Welt), damit die Tiere dort sind, wo der Spieler hinschaut
   const imBild=q=>!V||(q.x>V.x0&&q.x<V.x1&&q.y>V.y0&&q.y<V.y1);
   const pickTree=(S,not)=>{const Z=V?S.filter(imBild):S;if(!Z.length)return null;for(let i=0;i<8;i++){const q=Z[Math.floor(Math.random()*Z.length)];if(q&&q!==not)return q}return null};
   const refill=()=>{const S=sp();if(S.length<3)return;try{const v=sicht&&sicht();V=v?{x0:v.x0-60,y0:v.y0-60,x1:v.x1+60,y1:v.y1+60}:null}catch(e){V=null}
-    for(let i=0;i<NE;i++){const o=E[i]||(E[i]={tree:null,blink:0,nb:rnd(2,6),kopf:0,kz:0,fly:null,wait:rnd(90,200),sc:rnd(.6,.8)});
+    for(let i=0;i<NE;i++){const o=E[i]||(E[i]={tree:null,blink:0,nb:rnd(2,6),kopf:0,kz:0,fly:null,wait:rnd(150,300),sc:rnd(.6,.8)});
       if(o.fly)continue;if(!o.tree||!S.includes(o.tree)||!imBild(o.tree)){for(let k=0;k<6;k++){const q=pickTree(S);if(q&&!E.some(x=>x!==o&&x.tree&&Math.hypot(x.tree.x-q.x,x.tree.y-q.y)<150)){o.tree=q;break}}}}
     for(let i=0;i<NG;i++){const c=GW[i]||(GW[i]={tree:null,f:Array.from({length:5},()=>({ph:rnd(0,TAU),sp:rnd(.5,1.2),rx:rnd(14,34),ry:rnd(10,26),fl:rnd(0,TAU),fs:rnd(1.2,3)}))});
       if(!c.tree||!S.includes(c.tree)||!imBild(c.tree))c.tree=pickTree(S)}
@@ -51,7 +51,7 @@ A.nachttiere=({spots,jahr,sicht}={})=>{
       const k=dunkel();if(k<=.01)return;
       for(const o of E){if(!o.tree&&!o.fly)continue;o.nb-=dt;if(o.nb<=0){o.blink=1;o.nb=rnd(2.5,7)}if(o.blink>0)o.blink=Math.max(0,o.blink-dt*5);
         o.kz-=dt;if(o.kz<=0){o.kz=rnd(2,6);o.kopf=Math.random()<.4?0:rnd(-1,1)}
-        if(o.fly){const f=o.fly;f.t+=dt;if(f.t>=f.dur){o.tree=f.to;o.fly=null;o.wait=rnd(120,260)}}
+        if(o.fly){const f=o.fly;f.t+=dt;if(f.t>=f.dur){o.tree=f.to;o.fly=null;o.wait=rnd(180,360)}}
         else if(!A.reduced&&k>.6){o.wait-=dt;if(o.wait<=0){const S=sp(),to=S.filter(q=>{const d=Math.hypot(q.x-o.tree.x,q.y-o.tree.y);return d>110&&d<320});
           if(to.length){const q=to[Math.floor(Math.random()*to.length)];o.fly={from:o.tree,to:q,t:0,dur:Math.hypot(q.x-o.tree.x,q.y-o.tree.y)/45}}else o.wait=30}}}},
     draw(g,layer){const k=dunkel();if(k<=.01)return;
