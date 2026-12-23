@@ -11,6 +11,7 @@ const SP_N={FS:'Fussballstadion',AF:'Football-Stadion',DS:'Dachstadion',BZ:'Bolz
 const SP_I={FS:{wood:220,dur:300,tag:'Rasen, Flutlicht und La-Ola',eff:'Spieltage: mehr Steuern und Wachstum, Besucher fahren an'},
   AF:{wood:220,dur:300,tag:'Hufeisen mit Spielzügen und Festplatz',eff:'Spieltage: mehr Steuern und Wachstum, Besucher fahren an'},
   DS:{wood:320,dur:420,tag:'Dach schliesst bei Regen und Schnee',eff:'Spieltage: mehr Steuern und Wachstum, Besucher fahren an, Dach schützt vor Wetter'}};
+for(const T of SP_ALL)TYPEN[T]=[SP_N[T]];
 for(const T of SP_T)MSD[T+'1']={id:T+'1',name:SP_N[T],wood:SP_I[T].wood,dur:SP_I[T].dur,unl:SP_I[T].eff};
 const SP_FIELDS=[['BZ',70,2,'Kinder haben einen Bolzplatz gebaut.'],['TE',160,2,'Am Rand der Strasse entsteht ein Tennisplatz.'],['BB',230,2,'Die Jugend hat ein Basketballfeld bekommen.'],['LB',520,1,'Ein Sportplatz mit Laufbahn ist entstanden.']];
 const spBuilt=()=>SP_T.filter(T=>blds.some(b=>b.t===T)).length;
@@ -20,7 +21,7 @@ const spPend=()=>Math.max(0,Math.min(spEarned(popTotal())-(G.spUsed||0),SP_T.len
 const spMatch=b=>SP_T.includes(b.t)&&!b.cons&&!b.dead&&((now+(b.seed||0)*.73)%SP_CYC)<SP_DUR;
 let spMemo={t:-9,n:0};
 const spN=()=>{if(now-spMemo.t>=1||now<spMemo.t){let n=0;for(const b of blds)if(spMatch(b))n++;spMemo={t:now,n}}return spMemo.n};
-const spTaxB=()=>.04*spN(),spGrowB=()=>.03*spN(),spRate=b=>spMatch(b)?.45*VERKEHR:0;
+const spTaxB=()=>.04*spN(),spGrowB=()=>.03*spN(),spRate=b=>spMatch(b)?.25*VERKEHR:0;
 /* Platzsuche: ungedrehte Box an einer Strasse im Ortskern, sonst freier Platz nahe einer Strasse (dann muss der Spieler sie verbinden) */
 function spLot(T){const HE=hubEdges(),mkt=byId(G.market);if(!mkt||!HE.length)return null;const small=SP_SMALL.includes(T),fl=G.spFail||0;let best=null;
   const lim=small?280+fl*30:560+fl*50;
@@ -43,6 +44,13 @@ function spStart(T){
   snd('baustelle',{x:b.x,y:b.y});poof(b.x,b.y,0);
   toast(L.free?`${m.name}: Die Baustelle steht etwas abseits. Verbinde sie mit einer Strasse, dann kommen die Bretter.`:`${m.name} wird gebaut. Die Bretter kommen vom Markt.`,b);netDirty=true;save();return true}
 function spDone(b,c){b.lv=1;spMemo.t=-9}
+/* Verschieben (18c-verschieben.js): ungedreht, der Spieler wählt den Platz selbst. Passt die Box an die Zeigerstelle und ist ein Weg in der Nähe, gilt sie;
+   sonst wird ein Platz direkt an der nächsten Strasse gesucht. */
+function spSpot(x,y,b){const [w,d]=sz(b),A0=-Math.PI/2,R=hyp(w,d)/2*.9,no={x,y,a:A0,w,d,ok:false},q=nearEdge(x,y,SP_T.includes(b.t)?260:150);if(!q)return no;
+  const fit=(px,py)=>fitsBox({x:px,y:py,w:w+6,d:d+6,rot:0},b);
+  if(fit(x,y))return{x,y,a:A0,w,d,ok:true};
+  for(const ds of [0,-10,10,-20,20,-34,34,-50,50,-70,70])for(const side of [1,-1]){const s=q.s+ds;if(s<4||s>q.e.len-4)continue;const[nx,ny]=lot(q.e,s,side,R,4);if(fit(nx,ny))return{x:nx,y:ny,a:A0,w,d,ok:true}}
+  return no}
 /* Fenster (dasselbe wie die Dienste) */
 function spUpdate(){const L=$('dmL'),n=spPend(),site=msSite();L.innerHTML='';$('dmT').textContent='Neues Stadion';
   const nx=SP_POP.find(p=>p>popTotal());
