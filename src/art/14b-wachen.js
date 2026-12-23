@@ -20,6 +20,15 @@ function kegel(g,x,y){circ(g,x+.4,y+.4,1.1,PAL.shadow);circ(g,x,y,1,'#e8742a');c
 function auto(g,typ,x,y,rot,o={}){g.save();g.translate(x,y);g.rotate(rot);vehicle(g,typ,{...o,a:rot});g.restore()}
 function hund(g,x,y,rot,t,fleck){g.save();g.translate(x,y);g.rotate(rot);g.scale(.75,.75);animal(g,'dog',{a:rot,t,col:fleck?'#f2efe8':'#8a6a4a',seed:3});g.restore()}
 
+function antenne(g,x,y,t){g.save();g.translate(x,y);
+  g.strokeStyle='rgba(30,40,20,.28)';g.lineWidth=2.2;g.beginPath();g.moveTo(0,0);g.lineTo(11,11);g.stroke();   // langer Schatten
+  g.strokeStyle='rgba(235,235,235,.8)';g.lineWidth=.5;[[-11,-11],[11,-11],[11,11],[-11,11]].forEach(([dx,dy])=>{g.beginPath();g.moveTo(0,0);g.lineTo(dx,dy);g.stroke();circ(g,dx,dy,.9,'#8d969e')}); // Abspannseile
+  g.fillStyle='#f4f1e8';g.fillRect(-3.5,-3.5,7,7);g.strokeStyle='#c8453a';g.lineWidth=1.1;g.strokeRect(-3.5,-3.5,7,7);g.beginPath();g.moveTo(-3.5,-3.5);g.lineTo(3.5,3.5);g.moveTo(3.5,-3.5);g.lineTo(-3.5,3.5);g.stroke();
+  g.strokeStyle='#8d969e';g.lineWidth=.8;g.strokeRect(-1.6,-1.6,3.2,3.2);
+  circ(g,3.6,-3.6,2.4,PAL.shadow);circ(g,3,-4,2.3,'#f4f1e8');circ(g,3,-4,1,'#8d969e');   // Richtfunk-Schüssel
+  circ(g,0,0,1.5,Math.floor(t*2)%2?'#ff5a4a':'#a83a2a');
+  for(let k=0;k<3;k++){const p=(t*.7+k/3)%1;g.strokeStyle=`rgba(79,154,223,${.7*(1-p)})`;g.lineWidth=.9;g.beginPath();g.arc(0,0,3+p*10,0,7);g.stroke()}
+  g.restore()}
 function wacheFW(g,st,a,o){const t=o.t||0,R='#b8443a',W='#ece3cf';
   if(st===1){platte(g,44,38);
     g.fillStyle=W;rr(g,-16,-14,32,26,3);g.fill();stitch(g,-14.8,-12.8,29.6,23.6,2.5);gable(g,-15,-13,30,24,R,a,'x',4);tor(g,-8,-13,16,0);
@@ -91,8 +100,7 @@ function wachePO(g,st,a,o){const t=o.t||0,B='#3f6aa8',W='#e9ecf0';
     tor(g,-32,-22,14,1);tor(g,-16,-22,14,1);box(g,-7,-12,14,18,'#e8ecf2',a,2);g.strokeStyle='#8d969e';g.lineWidth=.6;g.strokeRect(-6.5,-11.5,13,17);
     gable(g,16,-22,21,44,B,a,'y',4);schild(g,-12,-27,20,1);
     // Funkmast der Leitstelle mit Ringen, die senden
-    shadowCirc(g,24,0,1,a,4);g.fillStyle='#8d969e';g.fillRect(23.5,-6,1,12);g.fillRect(21,-3,6,.7);g.fillRect(21.5,1,5,.7);circ(g,24,-6,1.4,'#d8453a');
-    for(let k=0;k<2;k++){const p=(t*.8+k*.5)%1;g.strokeStyle=`rgba(79,154,223,${.6*(1-p)})`;g.lineWidth=.8;g.beginPath();g.arc(24,-6,2+p*8,0,7);g.stroke()}
+    antenne(g,26,0,t);
     // Parkplatz hinten
     g.fillStyle='#8f9397';rr(g,-37,25,70,7,1.5);g.fill();for(let k=0;k<9;k++){g.fillStyle='#f2efe6';g.fillRect(-35+k*7.5,26,.6,5)}
     fahne(g,-42,-4,'#3f6aa8',a,t);fahne(g,-42,6,'#c8a83a',a,t);
@@ -101,8 +109,7 @@ function wachePO(g,st,a,o){const t=o.t||0,B='#3f6aa8',W='#e9ecf0';
   g.fillStyle=W;rr(g,-50,-30,70,52,4);g.fill();stitch(g,-48.8,-28.8,67.6,49.6,3.5);flatRoof(g,-49,-29,50,48,'#cfd3da',a,5);
   for(let k=0;k<8;k++)fenster(g,-45+k*5.4,-25,3.6,2.6);for(let k=0;k<8;k++)fenster(g,-45+k*5.4,12,3.6,2.6);
   tor(g,-44,-29,14,1);tor(g,-28,-29,14,1);box(g,-19,-17,14,22,'#e8ecf2',a,2);gable(g,4,-29,15,48,B,a,'y',4);schild(g,-26,-34,24,1);beacon(g,-12,-36,1.4,Math.floor(t*2)%2===0);
-  g.fillStyle='#8d969e';g.fillRect(11.5,-8,1,14);g.fillRect(9,-5,6,.7);g.fillRect(9.5,0,5,.7);circ(g,12,-8,1.4,'#d8453a');
-  for(let k=0;k<2;k++){const p=(t*.8+k*.5)%1;g.strokeStyle=`rgba(79,154,223,${.6*(1-p)})`;g.lineWidth=.8;g.beginPath();g.arc(12,-8,2+p*8,0,7);g.stroke()}
+  antenne(g,12,0,t);
   // Hubschrauber (Streifenhelikopter), Reiterstaffel mit Koppel, Boot
   g.save();g.translate(44,-8);helipad(g,12);heli(g,{model:'police',alt:0,a:2.7,t});g.restore();
   g.fillStyle='#8aa85a';rr(g,26,8,28,26,4);g.fill();fence(g,[[26,8],[54,8],[54,34],[26,34]],true);box(g,28,10,10,7,'#9a6b3f',a,2);gable(g,28,10,10,7,'#7a5230',a,'x',2);
