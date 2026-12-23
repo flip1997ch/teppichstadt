@@ -77,7 +77,8 @@ function body(g,x,y,w,h,r,c,a){g.fillStyle=c;rr(g,x,y,w,h,r);g.fill();
   g.fillStyle=lit(c,0,-1,a,1.2);rr(g,x+.6,y+.6,w-1.2,h*.38,r*.6);g.fill()}
 function vehicle(g,t,o={}){const a=o.a||0,col=o.col||PAL.car[0];g.save();
   const sh=(x,y,w,h,r=2)=>shadowRect(g,x,y,w,h,a,2,r);
-  if(t==='car'){sh(-6,-3.5,12,7,2.5);body(g,-6,-3.5,12,7,2.5,col,a);
+  if(vehicleVar(g,t,o,a,sh)){}
+  else if(t==='car'){sh(-6,-3.5,12,7,2.5);body(g,-6,-3.5,12,7,2.5,col,a);
     g.fillStyle=PAL.dark;g.fillRect(1.4,-2.6,2.4,5.2);g.fillRect(-4.6,-2.6,1.6,5.2);g.fillStyle='rgba(255,255,255,.45)';g.fillRect(-2.6,-2.6,3.6,5.2);
     g.fillStyle='#fff6c8';g.fillRect(5.2,-3,1,1.4);g.fillRect(5.2,1.6,1,1.4)}
   else if(t==='van'){sh(-7,-3.8,14,7.6,1.8);body(g,-7,-3.8,14,7.6,1.8,o.col||'#efeae0',a);
