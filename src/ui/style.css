@@ -377,3 +377,4 @@ body.menu .glass,body.menu #toasts{visibility:hidden}
 :is(#rm,#hm,#tm,#menu,#dm) input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:rgba(42,36,24,.16)}
 :is(#rm,#hm,#tm,#menu,#dm) input[type=range]::-moz-range-progress{height:8px;border-radius:4px;background:var(--fg)}
 :is(#rm,#hm,#tm,#menu,#dm) input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--fg)}
+#hm .hmUp>span{min-width:0;flex:1}#hm .hmUp em{flex:none;margin-left:8px}
