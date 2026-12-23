@@ -377,3 +377,35 @@ body.menu .glass,body.menu #toasts{visibility:hidden}
 #dlg>div #dSeed{background:var(--cream2);color:var(--fi);border:1.5px solid var(--fl);border-radius:12px}
 #dlg>div #dSeed::placeholder{color:var(--fm);opacity:.8}
 #dlg>div #dSeed:focus{outline:2px solid var(--fg);outline-offset:1px}
+
+/* ===== Filz-Stil für die ganze Oberfläche (Philipp 23.12.): Leisten, Ziel, Dock, Zeit, Kaufen-Knöpfe ===== */
+:is(.glass,#mkBuy,#dnBuy){--ink:var(--fi);--mute:var(--fm);--line:var(--fl);--pan:var(--cream2);--btn-main:var(--fg);--btn-main-ink:#fff;--btn-sec:rgba(42,36,24,.08);color-scheme:light;
+  background:var(--cream);color:var(--fi);border:0;border-radius:22px;box-shadow:0 8px 22px rgba(0,0,0,.35);backdrop-filter:none;-webkit-backdrop-filter:none}
+.pill{border-radius:999px!important;box-shadow:0 6px 16px rgba(0,0,0,.3)}.pill:hover{background:#fff}
+.pill.warn{background:#ffe9b0;box-shadow:0 0 0 2.5px #e0a21c,0 6px 16px rgba(0,0,0,.3)}.pill.warn .tr{color:#9a5b00}
+.pill .tr{color:var(--fm)}.pill .tr:not(.neg):not(:empty){color:#2f9e5b}
+.h-dock,.h-time,.goal,.gtl{box-shadow:0 8px 22px rgba(0,0,0,.35)}
+.h-dock::before,.goal::before,.gtl::before,.h-time::before{content:"";position:absolute;inset:4px;border:1.5px dashed rgba(122,100,60,.26);border-radius:18px;pointer-events:none}
+.h-dock,.h-time,.goal,.gtl,.pop{}
+.tool{color:var(--fi)}.tool:hover{background:rgba(42,36,24,.07)}.tool.on{background:rgba(47,158,91,.18);color:var(--fi)!important;box-shadow:inset 0 0 0 2px var(--fg)}.tool.on::after{background:var(--fg)}
+.tool kbd{border-color:rgba(42,36,24,.25);background:rgba(246,241,228,.9);color:var(--fm)}
+.tool.lock{color:#a49a85}.tool.lock .lk svg{fill:#8a7f69}
+.tool .tipx{background:var(--cream);color:var(--fi);box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.dsep{background:rgba(122,100,60,.25)}
+#farmBuy.dis,.tool.dis{opacity:.55}
+.h-time button{color:#5b5240}.h-time button:hover{background:rgba(42,36,24,.08);color:var(--fi)}.h-time button.on{background:rgba(47,158,91,.2);color:var(--fi)}.h-time .sep{background:rgba(122,100,60,.25)}
+kbd{border-color:rgba(42,36,24,.25)}
+/* Ziel-Karte */
+.goal .bar,.gmini{background:rgba(42,36,24,.12)}.gmini i{background:rgba(47,158,91,.5)}.gmini i.wood{background:rgba(192,138,74,.6)}
+.bar i{background:var(--fg)}.chip{background:var(--fg);color:#fff}
+.thumb .badge{background:var(--cream2);box-shadow:0 1px 3px rgba(0,0,0,.3)}.thumb .badge svg{stroke:var(--fi)}
+.goal.ready{box-shadow:0 0 0 3px var(--fg),0 8px 22px rgba(0,0,0,.35)}
+.dot{background:var(--cream2);border-color:rgba(42,36,24,.25)}.st::before{background:rgba(42,36,24,.12)}.st.done .dot{background:var(--fg);border-color:var(--fg)}
+/* Kaufen-Knöpfe */
+#mkBuy,#dnBuy{min-height:48px;border-radius:999px;background:var(--fg)!important;color:#fff!important;font-weight:700;font-size:15px;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+#mkBuy:disabled{background:var(--cream)!important;color:var(--fm)!important;opacity:1;box-shadow:0 0 0 2px rgba(122,100,60,.25),0 6px 16px rgba(0,0,0,.25)}
+/* Meldungen/Wetter-Popover */
+.pop .chain li span{color:var(--fm)}.chain .bad i{background:#e0a21c}.fix{background:rgba(42,36,24,.06);color:var(--fi)}
+#tip{background:var(--cream);color:var(--fi);border:0;box-shadow:0 6px 16px rgba(0,0,0,.3);border-radius:14px}
+#tut{--ink:var(--fi)}
+.tool:not(.lock){color:var(--fi)!important}.tool small{color:var(--fm)}
