@@ -25,3 +25,17 @@ function filzKoepfe(){for(const k in FILZ_FENSTER)filzKopf(k,FILZ_FENSTER[k])}
 /* Hof-Menü: Symbol nach Gebäudeart (Hof = Korb, Anlegestelle = Boot, Holz = Stämme) */
 function hmIcon(b){filzKopf('hm',b.t==='D'?'boot':b.t==='SA'||b.t==='HF'?'holz':'korb')}
 filzKoepfe();
+
+/* ===== Bauknopf (Philipp 23.12., Variante B): unten ein runder Knopf, Antippen öffnet die Werkzeuge (Feldweg, Ampel, Kreisel, Abreissen, Hof kaufen) =====
+   Strasse und Hauptstrasse sind keine Werkzeuge mehr, Ausbauen läuft über das Strassen-Menü. «Hof kaufen» ist ein ganz normales Werkzeug-Element (#farmBuy) und lässt sich einfach entfernen. */
+var bauEl=$('bau'),bauI=$('bauI'),bauTools=$('tools');
+const BAU_IC={1:'feldweg',7:'ampel',6:'kreisel',0:'abreissen'};
+function bauOpen(o){if(!bauEl)return;bauTools.classList.toggle('open',o);bauEl.setAttribute('aria-expanded',o?'true':'false')}
+function bauUpdate(){if(!bauEl||!A||!A.filzUrl)return;const f=BAU_IC[tool]||'feldweg';const u=A.filzUrl(f);if(bauI.getAttribute('src')!==u)bauI.src=u;bauEl.classList.toggle('act',tool!==4&&tool in BAU_IC)}
+if(bauEl){
+  document.querySelectorAll('[data-f]').forEach(i=>{i.src=A.filzUrl(i.dataset.f)});
+  bauEl.addEventListener('click',e=>{e.stopPropagation();bauOpen(!bauTools.classList.contains('open'));snd('klick')});
+  bauTools.addEventListener('click',e=>{if(e.target.closest('.tool:not(.lock)'))setTimeout(()=>{bauOpen(false);bauUpdate()},0)});
+  document.addEventListener('pointerdown',e=>{if(bauTools.classList.contains('open')&&!bauTools.contains(e.target)&&!bauEl.contains(e.target))bauOpen(false)},true);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')bauOpen(false)});
+  bauUpdate()}

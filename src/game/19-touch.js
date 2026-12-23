@@ -46,7 +46,7 @@ tool=4;document.body.dataset.tool=4;
 if(MOB)try{for(const p of document.querySelectorAll('#help p')){p.innerHTML=p.innerHTML.replace('Mit gedrückter Maus frei Wege zeichnen.','Wähle ein Weg-Werkzeug und zeichne mit dem Finger frei Wege.')
   .replace(/Mausrad zoomt, rechte Maustaste verschiebt\./,'Mit zwei Fingern zoomen, mit einem Finger im Werkzeug «Ansehen» verschieben. Lange drücken zeigt Infos.')}}catch(e){}
 const toolBtns=[...document.querySelectorAll('#tools [data-t]')];
-function setTool(t){if(!isOpen(t))return;if(t===tool&&t!==4)t=4;tool=t;document.body.dataset.tool=t;stroke=null;toolBtns.forEach(b=>b.classList.toggle('on',+b.dataset.t===t));snd('klick')}
+function setTool(t){if(!isOpen(t))return;if(t===tool&&t!==4)t=4;tool=t;document.body.dataset.tool=t;stroke=null;toolBtns.forEach(b=>b.classList.toggle('on',+b.dataset.t===t));bauUpdate();snd('klick')}
 toolBtns.forEach(b=>b.addEventListener('click',()=>setTool(+b.dataset.t)));
 toolBtns.forEach(b=>b.classList.toggle('on',+b.dataset.t===tool));
 const ovB=$('ov'),spB=$('sp'),ffB=$('ff'),dlg=$('dlg');

@@ -35,7 +35,7 @@ let hlTaps=[];$('hl').onclick=()=>{$('help').style.display='flex'};
 document.addEventListener('pointerdown',e=>{const r=$('hl').getBoundingClientRect();if(!r.width||e.clientX<r.left-4||e.clientX>r.right+4||e.clientY<r.top-4||e.clientY>r.bottom+4)return;
   const t=performance.now();hlTaps=hlTaps.filter(x=>t-x<2000);hlTaps.push(t);
   if(hlTaps.length>=5){hlTaps=[];DBGT=!DBGT;try{localStorage.setItem('teppichstadt-debug',DBGT?'touch':'')}catch(_){}setTimeout(()=>{$('help').style.display='none'},50);toast(DBGT?'Touch-Prüfung an: rotes Kreuz zeigt, wo das Spiel den Finger sieht.':'Touch-Prüfung aus.')}},true);$('helpX').onclick=()=>{$('help').style.display='none'};$('help').onclick=e=>{if(e.target.id==='help')$('help').style.display='none'};
-function layoutHud(){const dk=$('tools'),tm=document.querySelector('.h-time');if(!dk||!tm)return;dk.classList.remove('compact');dk.style.left='';dk.style.transform='';
+function layoutHud(){return;const dk=$('tools'),tm=document.querySelector('.h-time');if(!dk||!tm)return;dk.classList.remove('compact');dk.style.left='';dk.style.transform='';
   let a=dk.getBoundingClientRect(),b=tm.getBoundingClientRect();if(a.right+12<=b.left)return;
   const nl=Math.max(16,b.left-12-a.width);if(nl+a.width+12<=b.left&&nl>=16){dk.style.left=nl+'px';dk.style.transform='none';return}
   dk.classList.add('compact');a=dk.getBoundingClientRect();b=tm.getBoundingClientRect();if(a.right+12>b.left){dk.style.left=Math.max(16,b.left-12-a.width)+'px';dk.style.transform='none'}}
