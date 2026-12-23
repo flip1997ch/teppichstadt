@@ -1,7 +1,7 @@
 /* ================= Fahrzeuge ================= */
 function pickW(list){let s=0;for(const [,w] of list)s+=w;let r=Math.random()*s;for(const [b,w] of list){r-=w;if(r<=0)return b}return list.length?list[list.length-1][0]:null}
 const VERKEHR=.6; /* Anteil des Alltagsverkehrs (Wohnen, Läden, Büros); Höfe, Holz und Industrie bleiben, sie liefern Waren */
-function rate(b){return isSite(b)?0:b.t==='X'?popOf(b)*.012*VERKEHR:b.t==='HF'?hfRate(b):b.t==='F'?hofRate(b):b.t==='R'?POP[b.lv]*.02*VERKEHR:b.t==='HH'?popOf(b)*.02*VERKEHR:b.t==='C'?.07*b.lv*VERKEHR:b.t==='I'?.1*b.lv:b.t==='B'?.06*b.lv*VERKEHR:0}
+function rate(b){return isSite(b)?0:b.t==='X'?popOf(b)*.012*VERKEHR:b.t==='HF'?hfRate(b):b.t==='F'?hofRate(b):b.t==='R'?POP[b.lv]*.02*VERKEHR:b.t==='HH'?popOf(b)*.02*VERKEHR:b.t==='C'?.07*b.lv*VERKEHR:b.t==='I'?.1*b.lv:b.t==='B'?.06*b.lv*VERKEHR:spRate(b)}
 function chooseTrip(b){
   const L=[],dock=byId(G.dock),mkt=byId(G.market),sta=byId(G.station);
   if(b.t==='HF'){for(const o of blds)if(o.t==='SA'&&linked(o)&&!isSite(o)&&!saFull(o))L.push([o,3]);if(!L.length&&linked(mkt))L.push([mkt,1]);return[pickW(L),'truck']}
