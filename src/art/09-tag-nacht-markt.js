@@ -46,7 +46,7 @@ function lamp(g,a=0,o={}){const reach=o.reach??4;const[sx,sy]=sv(a,6);if(o.part!
 // Laternen entlang eines Weges (beidseitig versetzt). seg={lv,pts}
 function lampsAlong(g,seg,step=48,a=0,part){const hw=ROAD[seg.lv||2].w/2+2;walkPts(seg.pts,step,step*.3).forEach(([x,y,an],i)=>{const s=i%2?1:-1;g.save();g.translate(x-Math.sin(an)*hw*s,y+Math.cos(an)*hw*s);g.rotate(an+(s>0?Math.PI:0));lamp(g,a+an+(s>0?Math.PI:0),{reach:5,part});g.restore()})}
 // Fahrzeuglicht im Fahrzeug-Koordinatensystem (+x vorne). L = halbe Länge, B = halbe Breite (Standard nach Typ)
-const VLEN={car:[6,3],van:[7,3.4],truck:[9,4],bus:[12,4.5],tractor:[6,3.5],fire:[10.6,4.2],ambulance:[8.6,4.1],police:[6.6,3.6],tow:[9,3.9],bike:[3.2,1],tug:[3,2.4],fueltruck:[10,4],followme:[5,2.6],loco:[13,6]};
+const VLEN={car:[6,3],van:[7,3.4],truck:[9,4],bus:[12,4.5],tractor:[6,3.5],fire:[10.6,4.2],ambulance:[8.6,4.1],police:[6.6,3.6],tow:[9,3.9],bike:[3.2,1],tug:[3,2.4],fueltruck:[10,4],followme:[5,2.6],loco:[13,6],kompakt:[5,3.1],limo:[6.5,3.4],kombi:[6.8,3.5],suv:[6.6,4],pickup:[7.7,3.8],oldtimer:[6.2,3.3],taxi:[6.5,3.4],kasten:[8.5,4],pritsche:[8,3.8],kuehl:[8.5,4],kipper:[9,4],sattel:[16,4],postauto:[8,3.9],muell:[9.5,4.1],gelenkbus:[16,4.3],mofa:[3.2,1.3]};
 function carLights(g,typ='car',o={}){const k=Math.max(DAY.lightsOn,o.force||0);if(k<.03)return;const[L,B]=VLEN[typ]||[6,3],len=o.beam??26;g.save();g.globalCompositeOperation='lighter';
   const cn=beamSprite();for(const s of[-1,1]){const y0=s*B*.6;
     if(cn){const ga=g.globalAlpha;g.globalAlpha=ga*.5*k;g.save();g.translate(L,y0);g.rotate(s*.04);g.scale(len/26,len/26);g.drawImage(cn,0,-8,30,16);g.restore();g.globalAlpha=ga}

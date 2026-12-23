@@ -13,20 +13,35 @@ function chooseTrip(b){
   for(const o of blds)if(o!==b&&(linked(o)&&!isSite(o))&&('CIFKEABTPGZ'.includes(o.t)||o.t==='FP'))L.push([o,o.t==='F'?.5:('KEATPGZ'.includes(o.t)||o.t==='FP')?1.5:o.t==='B'?o.lv*1.5:o.lv]);
   return[pickW(L),'car'];
 }
-const GAP={car:15,van:17,truck:22,tractor:26,bus:30};
-const gapOf=c=>c.kind==='tractor'&&c.mult>=2?34:GAP[c.kind]; // grosser Anhänger ((7.5 + 25) x 0.72 + Front des Folgenden + Rand)
+const GAP={car:15,van:17,truck:22,tractor:26,bus:30,kompakt:13,limo:15,kombi:16,suv:16,pickup:18,oldtimer:15,kasten:20,pritsche:19,kuehl:20,kipper:21,sattel:36,taxi:15,postauto:18,muell:22,gelenkbus:34,mofa:9,velo:8};
+const gapOf=c=>c.kind==='tractor'&&c.mult>=2?34:GAP[c.v||c.kind]; // grosser Anhänger ((7.5 + 25) x 0.72 + Front des Folgenden + Rand)
+/* Fahrzeug-Variante (nur Optik und Länge): Pkw je nach Zufall, Lieferwagen und Lastwagen je nach Ziel; Sattelzug nur auf Strassen ab Stufe 2 */
+function pickVar(kind,src,dst,cargo,legs){
+  if(kind==='car'){let len=0;for(const L of legs)len+=L.p1-L.p0;const taxi=dst.t==='S'||src.t==='S'; // S = Bahnhof
+    const kurz=len<320&&legs.every(L=>EM.get(L.e).lv<=2);
+    return pickW([['kompakt',3],['limo',3],['kombi',2],['suv',1.5],['pickup',.7],['oldtimer',.4],['car',1.5],['taxi',taxi?3:.35],['mofa',kurz?.8:0],['velo',kurz?1.2:0]])}
+  const kuehl=src.sub==='supermarkt'||dst.t==='M';
+  if(kind==='van')return pickW([['kasten',2],['van',2],['kuehl',kuehl?3:.7],['postauto',dst.t==='M'||dst.t==='S'||src.t==='S'?3:.4]]);
+  if(kind==='bus')return legs.every(L=>EM.get(L.e).lv>=2)?pickW([['bus',2],['gelenkbus',1]]):null;
+  if(kind==='truck'&&(!cargo||cargo==='goods'||cargo==='planks')){
+    if(cargo==='planks')return'pritsche';
+    const gross=legs.every(L=>EM.get(L.e).lv>=2);
+    return pickW([['kasten',2],['kuehl',kuehl?3:.5],['pritsche',1],['kipper',dst.t==='SA'||src.t==='I'?1.5:.3],['sattel',gross?2:0],['truck',1]])}
+  return null}
 function laneFree(e,dir,lane,p,gap){for(const c of cars){if(c.rb)continue;const L=c.legs[c.li];if(L.e===e&&L.dir===dir&&c.lane===lane&&Math.abs(c.p-p)<(c.p>p?Math.max(gap,gapOf(c)+2):gap))return false}return true} // vor einem grossen Anhänger dessen Länge abwarten
 function spawnFrom(b){if(b.t==='F'){hofTick(b);return}if(b.t==='HF'){b.store=Math.min(hfStoreCap(b),(b.store||0)+1);return}
   if(!linked(b)||cars.length>240)return;
   {const ae=EM.get(b.acc.e);if(ae&&ae.jam>.55&&Math.random()<.8)return}
-  const [dst,kind]=chooseTrip(b);if(!dst||dst===b||!dst.acc)return;
+  let [dst,kind]=chooseTrip(b),muell=false;
+  if((b.t==='R'||b.t==='X')&&Math.random()<.025){const I=blds.filter(o=>o.t==='I'&&linked(o)&&!isSite(o));if(I.length){dst=I[ri(I.length)];kind='truck';muell=true}}
+  if(!dst||dst===b||!dst.acc)return;
   const legs=plan({e:b.acc.e,s:b.acc.s},{e:dst.acc.e,s:dst.acc.s});if(!legs)return;
   const L0=legs[0],e=EM.get(L0.e);
   if(!laneFree(L0.e,L0.dir,0,L0.p0,GAP[kind]+4))return;
   let ideal=0;for(const L of legs)ideal+=(L.p1-L.p0)/SPEED[EM.get(L.e).lv];
-  const cargo=b.t==='HF'?'logs':b.t==='F'?(b.seed%3?'grain':b.lv>=3?'cattle':'hay'):kind==='truck'?(dst.t==='D'||dst.t==='S'?'goods':'planks'):null;
+  const cargo=muell?null:b.t==='HF'?'logs':b.t==='F'?(b.seed%3?'grain':b.lv>=3?'cattle':'hay'):kind==='truck'?(dst.t==='D'||dst.t==='S'?'goods':'planks'):null;
   const c={mult:b.t==='F'?[1,1,2,4][Math.min(3,b.lv)]:1,cargo,legs,li:0,p:L0.p0,lane:0,kind,src:b,dst,col:CARC[ri(8)],wait:0,time:0,ideal:Math.max(.5,ideal),age:0,dx:b.acc.x,dy:b.acc.y,da:0,res:null};
-  placeCar(c,true);cars.push(c);
+  c.v=muell?'muell':pickVar(kind,b,dst,cargo,legs);placeCar(c,true);cars.push(c);
 }
 /* Verschwindet ein Fahrzeug unterwegs (Stau über 14 s, Strasse gelöscht), bekommt der Absender seine Ladung zurück (Holz-Verlust, Philipp 22.12.) */
 function carLost(c){if(c.done||c.ret||c.lost)return;c.lost=1;const n=c.load||1;
@@ -92,7 +107,7 @@ function stepCars(dt){
   for(const c of cars){
     c.time+=dt;c.age+=dt;
     const L=c.legs[c.li],e=EM.get(L.e);if(!e||!c.legs.every(K=>EM.get(K.e))){c.dead=true;continue}
-    const v=SPEED[e.lv]*(c.kind==='tractor'?.72:c.kind==='truck'||c.kind==='bus'?.85:1)*snowSlow(e);
+    const v=SPEED[e.lv]*(c.kind==='tractor'?.72:c.kind==='truck'||c.kind==='bus'?.85:c.v==='velo'?.6:1)*snowSlow(e);
     const A=ahead.get(c),lim=A&&A.legs[A.li]===L?Infinity:A?A.p-gapOf(A):Infinity;
     const lim2=A?A.p-gapOf(A):Infinity;
     if(c.tn&&(c.tn.li!==c.li||c.p>=c.tn.pe))c.tn=null;

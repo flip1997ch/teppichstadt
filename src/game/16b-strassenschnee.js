@@ -65,15 +65,23 @@ function iceDraw(g){const k=iceK();if(k<.05)return;
 /* ================= Winterleben: Schlittschuhläufer auf Seen, Schneemänner vor Häusern ================= */
 const skaters=[];
 function inView(x,y,m=40){return x>cam.x-m&&y>cam.y-m&&x<cam.x+VW/cam.z+m&&y<cam.y+VH/cam.z+m}
+/* Abstand eines Punkts zur offenen Fahrrinne (Fluss-Mittellinie); die Läufer dürfen sie nicht kreuzen */
+function rinneAbst(x,y){let m=1e9;if(!river||river.length<2)return m;for(let i=1;i<river.length;i++){const a=river[i-1],b=river[i],dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy,t=L?clamp(((x-a[0])*dx+(y-a[1])*dy)/L,0,1):0;m=Math.min(m,hyp(x-a[0]-t*dx,y-a[1]-t*dy))}return m}
+const rinneBreit=()=>Math.max(10,river&&river.w?river.w*.3:10)/2+4;
+/* Läufer-Revier: Mittelpunkt im See möglichst weit von der Rinne, Radius so, dass sie die Rinne nie erreichen */
+function revier(l){let best=null;const c=Math.cos(l.rot),sn=Math.sin(l.rot);
+  for(let i=0;i<14;i++){const u=(Math.random()-.5)*.9,v=(Math.random()-.5)*.9,x=l.x+u*l.rx*c-v*l.ry*sn,y=l.y+u*l.rx*sn+v*l.ry*c,
+    rho=Math.min(.34*Math.min(l.rx,l.ry),rinneAbst(x,y)-rinneBreit()-4);if(rho>=14&&(!best||rho>best.rho))best={x,y,rho}}
+  return best}
 function skateTick(dt){
   const k=iceK();
   if(k<.8){skaters.length=0;return}
-  if(skaters.length<Math.min(6,lakes.length*2)&&Math.random()<dt*.2){const l=lakes[(Math.random()*lakes.length)|0];if(l&&!skaters.some(s=>s.l===l&&skaters.filter(q=>q.l===l).length>=2))
-    skaters.push({l,ph:Math.random()*6.28,sp:.35+Math.random()*.25,a:Math.random()*6.28,b:1.3+Math.random()*.8,seed:(Math.random()*997)|0,age:['kind','erw','alt','erw'][(Math.random()*4)|0],tr:[]})}
-  for(const s of skaters){s.ph+=dt*s.sp;const l=s.l,u=Math.cos(s.ph)*.58,v=Math.sin(s.ph*s.b+s.a)*.58,c=Math.cos(l.rot),sn=Math.sin(l.rot);
-    s.x=l.x+u*l.rx*c-v*l.ry*sn;s.y=l.y+u*l.rx*sn+v*l.ry*c;
-    const u2=Math.cos(s.ph+.05)*.58,v2=Math.sin((s.ph+.05)*s.b+s.a)*.58,x2=l.x+u2*l.rx*c-v2*l.ry*sn,y2=l.y+u2*l.rx*sn+v2*l.ry*c;s.ang=Math.atan2(y2-s.y,x2-s.x);
-    s.tr.push([s.x,s.y]);if(s.tr.length>40)s.tr.shift()}}
+  if(skaters.length<Math.min(6,lakes.length*2)&&Math.random()<dt*.2){const l=lakes[(Math.random()*lakes.length)|0];if(l&&!skaters.some(s=>s.l===l&&skaters.filter(q=>q.l===l).length>=2)){
+    const rv=revier(l);if(rv)skaters.push({l,rv,ph:Math.random()*6.28,sp:.35+Math.random()*.25,a:Math.random()*6.28,b:1.3+Math.random()*.8,seed:(Math.random()*997)|0,age:['kind','erw','alt','erw'][(Math.random()*4)|0],tr:[]})}}
+  for(const s of skaters){s.ph+=dt*s.sp;const R=s.rv,px=ph=>[R.x+Math.cos(ph)*R.rho,R.y+Math.sin(ph*s.b+s.a)*R.rho*.8];
+    [s.x,s.y]=px(s.ph);const q2=px(s.ph+.05);s.ang=Math.atan2(q2[1]-s.y,q2[0]-s.x);
+    s.tr.push([s.x,s.y]);if(s.tr.length>40)s.tr.shift()}
+  for(let i=skaters.length-1;i>=0;i--)if(rinneAbst(skaters[i].x,skaters[i].y)<rinneBreit())skaters.splice(i,1)} // Sicherung: nie in der offenen Rinne
 function smPos(b){if(b._sm!==undefined)return b._sm;b._sm=null;
   if(b.t!=='R'||((b.id*2654435761)>>>0)%5)return null;
   const bx=boxOf(b),c=Math.cos(bx.rot),s=Math.sin(bx.rot),out=bx.d/2+7,x=bx.x-s*out+c*bx.w*.3,y=bx.y+c*out+s*bx.w*.3;
