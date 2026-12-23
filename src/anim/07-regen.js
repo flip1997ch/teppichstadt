@@ -7,7 +7,7 @@
 (()=>{
 const A=ANIM,clamp=A.clamp||((v,a,b)=>Math.max(a,Math.min(b,v)));
 const hash=n=>{n=Math.sin(n*127.1+311.7)*43758.5453;return n-Math.floor(n)};
-const SCHIRM=['#d8574a','#3f7fbf','#e3b23c','#4fa07a','#8a62b8','#e8e3d6','#d9883a'];
+const SCHIRM=['#d8574a','#3f7fbf','#e3b23c','#4fa07a','#8a62b8','#e8e3d6','#d9883a']; // Farbe je Person fest (p.sd), nicht von der Position abhängig (sonst Flackern)
 A.regen=({wetter,view,leute,pfuetzen})=>{
   const e={layers:['ground','over','air'],kind:'regen',t:0,k:0,nass:0,ring:[],ringT:0,
     step(dt){this.t+=dt;const w=wetter(),ziel=w&&w.art==='regen'?w.staerke:0;
@@ -42,7 +42,7 @@ A.regen=({wetter,view,leute,pfuetzen})=>{
         for(const p of leute()){if(p.alpha<.1||p.hid||p.x<v.x||p.y<v.y||p.x>v.x+v.w||p.y>v.y+v.h)continue;
           const r=3.3;
           g.globalAlpha=al*p.alpha;g.fillStyle='rgba(20,30,40,.22)';g.beginPath();g.arc(p.x+1.6,p.y+1.8,r,0,7);g.fill();
-          g.fillStyle=SCHIRM[(Math.abs((p.x*13+p.y*7)|0))%SCHIRM.length];g.beginPath();g.arc(p.x,p.y-.8,r,0,7);g.fill();
+          g.fillStyle=SCHIRM[Math.abs((p.sd/7)|0)%SCHIRM.length];g.beginPath();g.arc(p.x,p.y-.8,r,0,7);g.fill();
           g.strokeStyle='rgba(255,255,255,.45)';g.lineWidth=.25;g.beginPath();
           for(let q=0;q<4;q++){const a=q*Math.PI/4;g.moveTo(p.x+Math.cos(a)*r,p.y-.8+Math.sin(a)*r);g.lineTo(p.x-Math.cos(a)*r,p.y-.8-Math.sin(a)*r)}g.stroke();
           g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.arc(p.x,p.y-.8,.4,0,7);g.fill()}}
