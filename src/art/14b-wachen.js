@@ -150,6 +150,10 @@ function innenhof(g,x,y,w,h,a,t,sd,brunnen){g.fillStyle=darken('#cfd4d4',.15);g.
   g.fillStyle='#f4f1e8';g.fillRect(x-1.2,y+h,w+2.4,.9);g.fillRect(x+w,y-1.2,.9,h+2.4);       // helle Mauerkante unten/rechts
   g.strokeStyle='#5d6970';g.lineWidth=.8;g.strokeRect(x-.4,y-.4,w+.8,h+.8);
   for(let k=4;k<w-4;k+=6){g.fillStyle='#a9c7d6';g.fillRect(x+k,y-1.1,2.6,.9);g.fillRect(x+k,y+h+.2,2.6,.9)}}
+function ring(g,x,y,w,h,d,a,t,sd,brunnen){// Vier Flügel mit Satteldach um einen tiefen Hof am Boden
+  const c='#c3cfd0';innenhof(g,x+d,y+d,w-2*d,h-2*d,a,t,sd,brunnen);
+  gable(g,x,y,w,d,c,a,'x',3.2);gable(g,x,y+h-d,w,d,c,a,'x',3.2);gable(g,x,y+d,d,h-2*d,c,a,'y',3.2);gable(g,x+w-d,y+d,d,h-2*d,c,a,'y',3.2);
+  for(let k=5;k<w-5;k+=8){g.fillStyle='#bcd7e6';g.fillRect(x+k,y-.9,3,.8);g.fillRect(x+k,y+h+.1,3,.8)}}
 function wacheKH(g,st,a,o){const t=o.t||0,W='#eef0f0',T='#4f9c8f',F=o.fahrzeuge!==false;
   if(st===1){platte(g,44,38);g.fillStyle=W;rr(g,-15,-12,30,24,3);g.fill();stitch(g,-13.8,-10.8,27.6,21.6,2.5);gable(g,-14,-11,28,22,T,a,'x',3.5);
     kreuz(g,0,-2,4.5);vordach(g,-6,-17,12,a);chimneyDraw(g,9,4,a);baum(g,-19,10,5,3,a);baum(g,19,-12,4.5,5,a);
@@ -162,14 +166,12 @@ function wacheKH(g,st,a,o){const t=o.t||0,W='#eef0f0',T='#4f9c8f',F=o.fahrzeuge!
     schirm(g,-30,-6,'#e8742a',a);leute(g,-30,-1,'senior',9,{aid:'rollator',rot:1.57,pose:'walk',t});
     if(F){auto(g,'ambulance',-14,-30,-Math.PI/2,{t});auto(g,'ambulance',2,-30,-Math.PI/2,{t:t+.4})}return}
   if(st===3){platte(g,84,58);g.fillStyle=W;rr(g,-34,-20,68,40,3);g.fill();stitch(g,-32.8,-18.8,65.6,37.6,2.5);
-    flach(g,-33,-19,46,38,'#d5dbdb',a,4);for(let k=0;k<5;k++)fenster(g,-29+k*8.4,-17,5,2.4),fenster(g,-29+k*8.4,14.6,5,2.4);
-    innenhof(g,-28,-11,36,22,a,t,3,false);parkBankKH(g,-22,-6);leute(g,-21,-6.5,'senior',14,{pose:'sit'});pfleger(g,-6,4,0,21,t,'wheelchair');
+    ring(g,-33,-19,46,38,9,a,t,3,false);parkBankKH(g,-21,-6);leute(g,-20,-6.5,'senior',14,{pose:'sit'});pfleger(g,-8,4,0,21,t,'wheelchair');
     gable(g,14,-19,19,38,T,a,'y',3.5);kreuz(g,23.5,-6,6);solar(g,27,2,5,14,a);klima(g,18,12,a,t);vordach(g,-12,-25,24,a);
     for(let k=0;k<3;k++)baum(g,-37,-8+k*10,4.5,11+k,a);parkBankKH(g,24,25);baum(g,37,22,5,20,a);beet(g,-30,23,20,4,8);schirm(g,38,-8,'#d8453a',a);leute(g,38,-2,'kid',31,{s:.9,pose:'walk',rot:1.5,t});
     if(F){auto(g,'ambulance',-19,-34,-Math.PI/2,{t});auto(g,'ambulance',-2,-34,-Math.PI/2,{t:t+.4});auto(g,'van',14,-34,-Math.PI/2,{col:'#eef0f0'})}return}
   if(st===4){platte(g,104,72);g.fillStyle=W;rr(g,-42,-26,84,52,4);g.fill();stitch(g,-40.8,-24.8,81.6,49.6,3.5);
-    flach(g,-41,-25,50,50,'#d5dbdb',a,4.5);for(let k=0;k<6;k++)fenster(g,-37+k*7.6,-22.4,5,2.4),fenster(g,-37+k*7.6,19.6,5,2.4);
-    innenhof(g,-37,-17,42,34,a,t,4,true);parkBankKH(g,-30,-10);leute(g,-29,-10.5,'adult',41,{pose:'sit'});parkBankKH(g,-30,8);leute(g,-29,7.5,'senior',43,{pose:'sit'});pfleger(g,-16,13,0,52,t,'rollator');
+    ring(g,-41,-25,50,50,10,a,t,4,true);parkBankKH(g,-28,-10);leute(g,-27,-10.5,'adult',41,{pose:'sit'});parkBankKH(g,-28,8);leute(g,-27,7.5,'senior',43,{pose:'sit'});pfleger(g,-14,11,0,52,t,'rollator');
     kasten(g,12,-23,26,36,'#e3e8e8',a,6);g.fillStyle='#4f9c8f';g.fillRect(12,-23,26,2.4);g.save();g.translate(25,-11);helipad(g,9);g.restore();kreuz(g,25,6,5);solar(g,14,3,6,8,a);klima(g,32,10,a,t);
     vordach(g,-28,-31,24,a);
     g.fillStyle='#7fb069';rr(g,-40,28,44,9,4);g.fill();for(let k=0;k<5;k++)baum(g,-36+k*9.5,32.5,4,30+k,a);
@@ -177,8 +179,7 @@ function wacheKH(g,st,a,o){const t=o.t||0,W='#eef0f0',T='#4f9c8f',F=o.fahrzeuge!
     schirm(g,46,-14,'#e8742a',a);schirm(g,46,-2,'#4f9c8f',a);leute(g,46,5,'adult',61,{pose:'walk',rot:1.5,t});
     if(F){auto(g,'ambulance',-34,-40,-Math.PI/2,{t});auto(g,'ambulance',-20,-40,-Math.PI/2,{t:t+.4});auto(g,'ambulance',-6,-40,-Math.PI/2,{t:t+.8})}return}
   platte(g,128,94);g.fillStyle=W;rr(g,-56,-34,92,60,4);g.fill();stitch(g,-54.8,-32.8,89.6,57.6,3.5);
-  flach(g,-55,-33,54,58,'#d5dbdb',a,5);for(let k=0;k<7;k++)fenster(g,-51+k*7.2,-30.4,4.6,2.4),fenster(g,-51+k*7.2,22.6,4.6,2.4);
-  innenhof(g,-50,-24,44,43,a,t,5,true);parkBankKH(g,-44,-14);leute(g,-43,-14.5,'senior',71,{pose:'sit'});parkBankKH(g,-44,12);leute(g,-43,11.5,'kid',72,{pose:'sit',s:.9});pfleger(g,-28,-18,0,73,t,'wheelchair');leute(g,-12,8,'adult',74,{pose:'walk',rot:3.14,t});baum(g,-12,-20,4,50,a);baum(g,-40,17,4,51,a);
+  ring(g,-55,-33,54,58,10,a,t,5,true);parkBankKH(g,-42,-14);leute(g,-41,-14.5,'senior',71,{pose:'sit'});parkBankKH(g,-42,10);leute(g,-41,9.5,'kid',72,{pose:'sit',s:.9});pfleger(g,-30,-16,0,73,t,'wheelchair');leute(g,-14,8,'adult',74,{pose:'walk',rot:3.14,t});baum(g,-14,-19,4,50,a);baum(g,-40,12,4,51,a);
   kasten(g,-2,-31,38,18,'#e3e8e8',a,5);kasten(g,6,-9,30,32,'#e3e8e8',a,7);g.fillStyle='#4f9c8f';g.fillRect(6,-9,30,2.4);g.fillRect(-2,-31,38,2.4);
   // Dachgarten auf dem Vorbau, Solarfelder auf dem Turm, Klimageräte
   solar(g,2,-28,16,5,a);solar(g,2,-21,16,5,a);klima(g,28,-22,a,t);klima(g,30,-16,a,t);
