@@ -152,7 +152,7 @@ function wacheKH(g,st,a,o){const t=o.t||0,W='#eef0f0',T='#4f9c8f',F=o.fahrzeuge!
   kreuz(g,-28,-4,7.5);vordach(g,-42,-40,28,a);
   // Park mit Teich, Bänken, Rega-Landeplatz am Boden
   g.fillStyle='#8fb468';rr(g,-60,28,60,16,5);g.fill();g.fillStyle='#82b9d6';g.beginPath();g.ellipse(-30,36,10,5,0,0,7);g.fill();for(let k=0;k<6;k++)if(k!=3&&k!=4)baum(g,-56+k*10,34,4.2,40+k,a);parkBankKH(g,-18,40);
-  g.save();g.translate(50,18);helipad(g,12);heli(g,{model:'rescue',alt:0,a:-1.9,t});g.restore();
+  g.save();g.translate(52,34);helipad(g,11);heli(g,{model:'rescue',alt:0,a:-1.9,t});g.restore();
   if(F){auto(g,'ambulance',-48,-49,-Math.PI/2,{t});auto(g,'ambulance',-34,-49,-Math.PI/2,{t:t+.4});auto(g,'ambulance',-20,-49,-Math.PI/2,{t:t+.8});auto(g,'van',-6,-49,-Math.PI/2,{col:'#eef0f0'})}}
 function parkBankKH(g,x,y){g.fillStyle=PAL.shadow;g.fillRect(x+.6,y+.6,7,2);g.fillStyle='#9a6b3f';g.fillRect(x,y,7,2);g.fillStyle='#7a5230';g.fillRect(x,y,7,.6)}
 function wache(g,typ,st,seed,a=0,o={}){g.save();(typ==='FW'?wacheFW:typ==='KH'?wacheKH:wachePO)(g,Math.max(1,Math.min(5,st|0)),a,o);g.restore()}
