@@ -58,7 +58,7 @@ const SIZES={klein:[1280,832],mittel:[1920,1248],gross:[2560,1664]};
 function newMap(seed,size){
   seed=seed>0?seed|0:1+(Math.random()*99998|0);RNG=mulberry(seed*2654435761);size=SIZES[size]?size:'mittel';sizeWorld(...SIZES[size]);const AF=WW*HH/(1280*832);
   nodes=[];edges=[];blds=[];trees=[];fields=[];rails=null;money=120;trips=0;cows=[];
-  G={fv:1,size,W:WW,H:HH,tempo:'ruhig',seed,dock:0,market:0,station:0,farmT:0,nextFarm:20,firstDel:false,res:{food:0,wood:0},short:{}};
+  G={fv:1,size,W:WW,H:HH,tempo:'ruhig',seed,dock:0,market:0,station:0,farmT:0,nextFarm:20,firstDel:false,res:{food:0,wood:0},short:{},eatT:EAT_RAMP};
   genWater();buildWater();genRelief();
   // Anlegestelle am Hauptfluss, nicht im See, mit Land dahinter
   let dock=null;

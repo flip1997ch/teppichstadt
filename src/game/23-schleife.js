@@ -35,7 +35,7 @@ function frame(ts){
       const nact=nightAct();for(const b of blds){let r=rate(b);if(r&&(b.t==='R'||b.t==='X'))r*=nact;if(r){b.rt+=r*dt;if(b.rt>=1){b.rt-=1;spawnFrom(b)}}}
       stepCars(dt);
       try{plowTick(dt);skateTick(dt)}catch(e){}
-      taxStep(dt);hofAutoTick(dt);hfAutoTick(dt);saTick(dt);
+      taxStep(dt);eatStep(dt);hofAutoTick(dt);hfAutoTick(dt);saTick(dt);
       stepLife(dt);
       fieldAcc+=dt;if(fieldAcc>.8){fieldAcc=0;fieldCheck()}
       devAcc+=dt;if(devAcc>(DEV&&G.tempo==='zuegig'?1:3)){devAcc=0;develop();if(netDirty){calcNet();rerouteAll()}}
