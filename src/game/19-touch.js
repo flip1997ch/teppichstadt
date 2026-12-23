@@ -11,20 +11,26 @@ cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;e.preven
     if(mv&&mv.armed){tst.mode='mvdrag';const [wx,wy]=worldAt(tEv(e.clientX,e.clientY,e.pointerId,false));mvHandle(wx,wy,true);return}
     if(tool>=1&&tool<=3&&isOpen(tool)){tst.mode='draw';primDown(tEv(e.clientX,e.clientY,e.pointerId,true));
       tst.lp=setTimeout(()=>{if(tst&&tst.mode==='draw'){if((tst.mv||0)<10){stroke=null;ptrC=null;tst.mode='done';tInfo(tst.x0,tst.y0,true);buzz()}}},480)}
-    else tst.lp=setTimeout(()=>{if(tst&&tst.mode==='pend'){tst.mode='done';tInfo(tst.x0,tst.y0,true);buzz()}},480)}
+    else{const fb=tool===4&&!mv?pickB(...(()=>{const w=worldAt(tEv(e.clientX,e.clientY,e.pointerId,false));return w})()):null;
+      if(fb&&mvHoldTouch(fb,e.clientX,e.clientY,()=>{if(tst&&tst.mode==='pend'){tst.mode='mvpick';tst.b=fb;buzz()}}));  // Halten füllt den Ring, dann ziehen
+      else tst.lp=setTimeout(()=>{if(tst&&tst.mode==='pend'){tst.mode='done';tInfo(tst.x0,tst.y0,true);buzz()}},480)}}
   else if(TP.size===2&&tst){clearTimeout(tst.lp);stroke=null;tip.style.display='none';const p=tPinch(),[wx,wy]=worldAt({clientX:cv.getBoundingClientRect().left+p.fx*cv.getBoundingClientRect().width,clientY:cv.getBoundingClientRect().top+p.fy*cv.getBoundingClientRect().height});
     tst.mode='pinch';tst.d0=p.d;tst.z0=cam.z;tst.wx=wx;tst.wy=wy}},{capture:true,passive:false});
 cv.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')return;e.preventDefault();e.stopImmediatePropagation();dbgT=[e.clientX,e.clientY];const P=TP.get(e.pointerId);if(!P||!tst)return;P.x=e.clientX;P.y=e.clientY;
   if(tst.mode==='pinch'&&TP.size>=2){const p=tPinch();cam.z=clamp(tst.z0*p.d/tst.d0,zMin(),ZMAX);cam.x=tst.wx-p.fx*VW/cam.z;cam.y=tst.wy-p.fy*VH/cam.z;camMoved();return}
   if(e.pointerId!==tst.id)return;
-  if(tst.mode==='mvdrag'){if(mv&&mv.armed){const [wx,wy]=worldAt(tEv(e.clientX,e.clientY,e.pointerId,false));mvHandle(wx,wy,true)}return}
+  if(tst.mode==='mvdrag'&&!(mv&&mv.drag)){if(mv&&mv.armed){const [wx,wy]=worldAt(tEv(e.clientX,e.clientY,e.pointerId,false));mvHandle(wx,wy,true)}return}
   if(tst.mode==='draw'){tst.mv=Math.max(tst.mv||0,hyp(e.clientX-tst.x0,e.clientY-tst.y0));primMove(tEv(e.clientX,e.clientY,e.pointerId,true));return}
-  if(tst.mode==='pend'&&hyp(e.clientX-tst.x0,e.clientY-tst.y0)>10){clearTimeout(tst.lp);tst.mode='pan'}
+  if(tst.mode==='mvpick'&&hyp(e.clientX-tst.x0,e.clientY-tst.y0)>10&&tst.b){const b=tst.b;mvPendEnd();mvDragBegin(b);tst.mode='mvdrag'}
+  if(tst.mode==='mvdrag'&&mv&&mv.drag){const [wx,wy]=worldAt(tEv(e.clientX,e.clientY,e.pointerId,false));mvHandle(wx,wy,true);return}
+  if(tst.mode==='pend'&&hyp(e.clientX-tst.x0,e.clientY-tst.y0)>10){clearTimeout(tst.lp);mvPendEnd();tst.mode='pan'}
   if(tst.mode==='pan'){const r=cv.getBoundingClientRect(),k=VW/r.width/cam.z;cam.x=tst.cx-(e.clientX-tst.x0)*k;cam.y=tst.cy-(e.clientY-tst.y0)*k;camMoved()}},{capture:true,passive:false});
 function tEnd(e,cancel){if(e.pointerType!=='touch')return;e.preventDefault();e.stopImmediatePropagation();TP.delete(e.pointerId);if(!tst)return;
   if(e.pointerId===tst.id||tst.mode==='pinch'){clearTimeout(tst.lp);
-    if(tst.mode==='draw'){ptrC=null;if(cancel)stroke=null;else endStroke()}
-    else if(tst.mode==='pend'&&!cancel){if(tool===4)tInfo(tst.x0,tst.y0);else primDown(tEv(tst.x0,tst.y0,e.pointerId,false))}
+    if(tst.mode==='mvdrag'&&mv&&mv.drag){if(cancel){mv=null;cv.style.cursor=''}else mvRelease(e);tst.mode='done'}
+    else if(tst.mode==='mvpick'){mvPendEnd();if(!cancel)tInfo(tst.x0,tst.y0,true);tst.mode='done'}
+    else if(tst.mode==='draw'){ptrC=null;if(cancel)stroke=null;else endStroke()}
+    else if(tst.mode==='pend'&&!cancel){mvPendEnd();if(tool===4)tInfo(tst.x0,tst.y0);else primDown(tEv(tst.x0,tst.y0,e.pointerId,false))}
     if(tst.mode==='pinch'||tst.mode==='draw'||tst.mode==='pend'||tst.mode==='mvdrag')tst.mode='done'}
   if(!TP.size){tst=null;hoverP=null}}
 cv.addEventListener('pointerup',e=>tEnd(e,false),{capture:true,passive:false});
