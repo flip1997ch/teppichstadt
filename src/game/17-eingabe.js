@@ -69,6 +69,6 @@ function edgeScroll(dt){if(!stroke||!ptrC||pan)return;const r=cv.getBoundingClie
   const sp=700*dt/cam.z,ox=cam.x,oy=cam.y;cam.x+=vx*sp;cam.y+=vy*sp;camMoved();if(cam.x===ox&&cam.y===oy)return;
   const [x,y]=worldAt({clientX:ptrC[0],clientY:ptrC[1]});hoverP=[x,y];const l=stroke.raw[stroke.raw.length-1];if(hyp(x-l[0],y-l[1])>5){stroke.raw.push([x,y]);stroke.plan=planStroke(stroke.raw,tool)}}
 cv.addEventListener('pointermove',primMove);
-function primMove(e){ptrC=[e.clientX,e.clientY];if(pan)return;const [x,y]=worldAt(e);hoverP=[x,y];if(e.pointerType==='mouse'&&mvDragMove(e,x,y))return;if(e.pointerType==='mouse'&&tool===4&&!stroke&&!mv)cv.style.cursor=mvAble(pickB(x,y))?'grab':'';
+function primMove(e){ptrC=[e.clientX,e.clientY];if(pan)return;const [x,y]=worldAt(e);hoverP=[x,y];if(e.pointerType==='mouse'&&mvDragMove(e,x,y))return;if(e.pointerType==='mouse'&&tool===4&&!stroke&&!mv){const pb=pickB(x,y);cv.style.cursor=mvAble(pb)?'grab':'';cv.dataset.z=pb&&pb.t==='F'&&hofReady(pb)?'ernte':''}else if(cv.dataset.z)cv.dataset.z='';
   if(stroke){const l=stroke.raw[stroke.raw.length-1];if(hyp(x-l[0],y-l[1])>5){stroke.raw.push([x,y]);stroke.plan=planStroke(stroke.raw,tool);if(Math.random()<.25)snd('zeichnen')}}
   showTip(e,x,y)}
