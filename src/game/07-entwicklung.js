@@ -105,7 +105,7 @@ function develop(){
   if(A&&A.blockPoly)brSplit();
   if(mkt&&pop>=160&&G.ms&&G.ms.includes('A3')&&(A&&A.blockPoly?brTick(mkt,pop):Math.random()<(G.station?.35:.2)&&sitesActive()<maxSites()&&tryMerge(mkt)));
   supplySites();
-  msTick(pop,lf,HE,mkt);dnTick(pop);forestTick();if(G.res.wood>woodCap())G.res.wood=woodCap();
+  msTick(pop,lf,HE,mkt);dnTick(pop);spTick(pop,HE,mkt);forestTick();if(G.res.wood>woodCap())G.res.wood=woodCap();
 }
 /* Nachbarhäuser im Zentrum verschmelzen zu einem Stadtblock */
 /* Platz für einen Ausbau (b.lv schon erhöht): erst normal, dann tiefer, dann ±12 px entlang der Strasse; mit Schule darf ein angrenzendes kleines Haus übernommen werden */
@@ -279,14 +279,19 @@ function swNudge(){let n=0;const todo=[];
 
 /* Philipp 18.12.: Sondergebäude (Gemeindehaus-Stufen, Hafen, Bahnhof) wachsen nie über Strassen: Gebäude (lv schon erhöht) rückt
    von der Strasse weg nach hinten bzw. seitlich, Felder passen sich an. Ohne freien Platz bleibt es am alten Ort. */
-function msGrowFit(b){const e=b.acc&&EM.get(b.acc.e);const [bw,bd]=sz(b),r=bd/2,q=e&&nearestOn(e.pts,e.cum,b.x,b.y),p0=e&&at(e.pts,e.cum,q.s),
+function growSpot(b){const e=b.acc&&EM.get(b.acc.e);const [bw,bd]=sz(b),r=bd/2,q=e&&nearestOn(e.pts,e.cum,b.x,b.y),p0=e&&at(e.pts,e.cum,q.s),
     side=e?Math.sign((b.x-p0[0])*-p0[3]+(b.y-p0[1])*p0[2])||1:1,base=e?HW[e.lv]+(e.lv>=2?SWGAP:2)+r:0;
   const box=(x,y)=>({x,y,w:bw,d:bd,rot:b.a+Math.PI/2});
   // Anlegestelle: bleibt am Ufer (gleicher Abstand zum Fluss wie vorher) und an der Strasse angeschlossen
-  const d0=b.t==='D'&&river?nearestOn(river,river.cum,b.x,b.y).d:0,okD=(x,y)=>b.t!=='D'||!river||(Math.abs(nearestOn(river,river.cum,x,y).d-d0)<=10&&!!nearEdge(x,y,52));let pick=null;fbSkipFields=true;
+  const d0=b.t==='D'&&river?nearestOn(river,river.cum,b.x,b.y).d:0,okD=(x,y)=>b.t!=='D'||!river||(Math.abs(nearestOn(river,river.cum,x,y).d-d0)<=10&&!!nearEdge(x,y,52));const okRe=(x,y)=>b.t==='D'||!b.acc||!!nearEdge(x,y,'MSKEAGTPSAHF'.includes(b.t)?bigReach(b):rad(b)+18+(b.back||0)+SWGAP-2); // Platz ringsum nur mit Strassenanschluss
+  let pick=null;fbSkipFields=true;
   try{if(fitsBox(box(b.x,b.y),b)&&okD(b.x,b.y)&&(!e||q.d>=base-3))pick={x:b.x,y:b.y};
     if(e)for(const db of[0,8,16,26,38,52])for(const ds of[0,14,-14,28,-28,45,-45]){if(pick)break;const p=at(e.pts,e.cum,clamp(q.s+ds,0,e.len)),x=p[0]-p[3]*(base+db)*side,y=p[1]+p[2]*(base+db)*side;if(fitsBox(box(x,y),b)&&okD(x,y))pick={x,y}}
-    for(let R=8;R<=90&&!pick;R+=8)for(let k=0;k<16&&!pick;k++){const an=k*Math.PI/8,x=b.x+Math.cos(an)*R,y=b.y+Math.sin(an)*R;if(fitsBox(box(x,y),b)&&okD(x,y))pick={x,y}}} // Fallback: Gebäude ohne Zufahrt (z. B. Gemeindehaus an der Kreuzung) ringsum suchen
+    for(let R=8;R<=150&&!pick;R+=8)for(let k=0;k<20&&!pick;k++){const an=k*Math.PI/10,x=b.x+Math.cos(an)*R,y=b.y+Math.sin(an)*R;if(fitsBox(box(x,y),b)&&okD(x,y)&&okRe(x,y))pick={x,y}}} // Fallback: Gebäude ohne Zufahrt (z. B. Gemeindehaus an der Kreuzung) ringsum suchen
   finally{fbSkipFields=false}
+  return pick}
+/* Vorab-Prüfung für Ausbau: Gibt es für die nächste Stufe einen freien, angeschlossenen Platz? */
+function growOk(b,lvNew){const l0=b.lv;b.lv=lvNew;try{return!!growSpot(b)}finally{b.lv=l0}}
+function msGrowFit(b){const [bw,bd]=sz(b),pick=growSpot(b);
   if(!pick)return;if(pick.x!==b.x||pick.y!==b.y){markB(b);b.x=pick.x;b.y=pick.y;markB(b)}clearTrees(b.x,b.y,Math.max(bw,bd)/2+3);
   fieldsFix(f=>hyp(f.x-b.x,f.y-b.y)<Math.max(f.w,f.h)*.5+Math.max(bw,bd)/2+20);netDirty=true}

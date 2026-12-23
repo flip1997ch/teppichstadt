@@ -26,6 +26,7 @@ function tipText(x,y){
     if(b.t==='S')s+='<br>Hier kommen Züge an. Werkstätten liefern hierher.';
     if(b.t==='FP')s+=`<br>${b.lv>=2?'Jets und kleine Flugzeuge':'Kleine Flugzeuge'} starten und landen. Die Leute schauen gern zu.`;else if(b.t==='Z')s+='<br>Giraffen, Elefanten, Löwen und Pinguine. Die Leute fahren gern hierher.';else if('KEAGTP'.includes(b.t))s+='<br>Gehört zum Ortskern. Die Leute fahren gern hierher.';
     if(b.t==='FW'||b.t==='PO'||b.t==='KH'){const T=b.t;s+=`<br>${DN[T].st[Math.min(4,(b.lv||1)-1)]} · Stufe ${b.lv||1}`+(b.cons?'':`<br>${DN[T].eff.replace('{p}',Math.round(DN[T].pc*(b.lv||1)*100)+' %')}`)}
+    if(SP_ALL.includes(b.t)&&!b.cons){const st=SP_T.includes(b.t);s+=st?`<br>${SP_I[b.t].tag}.<br>`+(spMatch(b)?'Spieltag läuft: mehr Steuern und Wachstum, Besucher fahren an.':`Nächster Spieltag in ${fmtT(SP_CYC-((now+(b.seed||0)*.73)%SP_CYC))}.`):'<br>Ein Platz für Sport und Spiel. Er kostet nichts und bringt nichts, er gehört zur Stadt.';s+=`<br>Halten und ziehen zum Verschieben.`}
     if(b.t==='B')s+=` · ${[0,10,25,60][b.lv]} Arbeitsplätze`;
     if('RCIBX'.includes(b.t)&&b.acc){const e=EM.get(b.acc.e);if(e&&b.lv<3&&b.lv>=e.lv)s+=`<br>Wächst weiter, sobald davor eine ${NAMES[b.lv+1]} liegt.`;else if(b.t==='R'&&b.lv===3&&G.station&&e.lv<3)s+='<br>An einer Hauptstrasse im Zentrum wird daraus ein Stadthaus.';else if(b.g<.4)s+='<br>Viel Stau in der Nähe, wächst langsamer.'}
     if(tool===0)s+='RCIBX'.includes(b.t)?(MOB?'<br>Antippen zum Abreissen.':'<br>Klicken zum Abreissen.'):'<br>Kann nicht abgerissen werden.';
@@ -68,6 +69,6 @@ function edgeScroll(dt){if(!stroke||!ptrC||pan)return;const r=cv.getBoundingClie
   const sp=700*dt/cam.z,ox=cam.x,oy=cam.y;cam.x+=vx*sp;cam.y+=vy*sp;camMoved();if(cam.x===ox&&cam.y===oy)return;
   const [x,y]=worldAt({clientX:ptrC[0],clientY:ptrC[1]});hoverP=[x,y];const l=stroke.raw[stroke.raw.length-1];if(hyp(x-l[0],y-l[1])>5){stroke.raw.push([x,y]);stroke.plan=planStroke(stroke.raw,tool)}}
 cv.addEventListener('pointermove',primMove);
-function primMove(e){ptrC=[e.clientX,e.clientY];if(pan)return;const [x,y]=worldAt(e);hoverP=[x,y];if(e.pointerType==='mouse'&&mvDragMove(e,x,y))return;if(e.pointerType==='mouse'&&tool===4&&!stroke&&!mv)cv.style.cursor=mvAble(pickB(x,y))?'grab':'';
+function primMove(e){ptrC=[e.clientX,e.clientY];if(pan)return;const [x,y]=worldAt(e);hoverP=[x,y];if(e.pointerType==='mouse'&&mvDragMove(e,x,y))return;if(e.pointerType==='mouse'&&tool===4&&!stroke&&!mv){const pb=pickB(x,y);cv.style.cursor=mvAble(pb)?'grab':'';cv.dataset.z=pb&&pb.t==='F'&&hofReady(pb)?'ernte':''}else if(cv.dataset.z)cv.dataset.z='';
   if(stroke){const l=stroke.raw[stroke.raw.length-1];if(hyp(x-l[0],y-l[1])>5){stroke.raw.push([x,y]);stroke.plan=planStroke(stroke.raw,tool);if(Math.random()<.25)snd('zeichnen')}}
   showTip(e,x,y)}

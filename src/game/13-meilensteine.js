@@ -38,7 +38,7 @@ const fmtT=r=>`${Math.floor(r/60)}:${String(Math.floor(r%60)).padStart(2,'0')}`;
 let msFail=0;
 /* Liegt eine Strasse über einer Meilenstein-Baustelle (alter Spielstand), wird die Baustelle auf ein freies Grundstück verschoben, nie gelöscht */
 function msRescue(b,HE,mkt){
-  if(!/^(FP|SA|FW|PO|KH|[KEZ])$|^A$/.test(b.t)||b.poly||b.cons.up||!mkt||!HE.length)return;
+  if(!/^(FP|SA|FW|PO|KH|FS|AF|DS|[KEZ])$|^A$/.test(b.t)||b.poly||b.cons.up||!mkt||!HE.length)return;
   const Bx=boxOf(b);if(!edges.some(e=>roadInBox(e,Bx,HW[e.lv]-1)))return;
   const L=findLot(b.t,HE,mkt);if(!L)return;
   b.x=L.x;b.y=L.y;b.seed=L.seed;b.a=Math.atan2(L.ay-L.y,L.ax-L.x);b.acc=null;b.cons.noAcc=0;
@@ -85,10 +85,10 @@ function msStart(m,mkt,HE){
   const c=consFor(m);let b=null,msg='';
   if(m.id==='M'){b=placeMarketSite(HE,farms());if(!b)return false;G.res.wood=Math.max(G.res.wood,c.need*c.per);msg='Wo die Wege zusammenlaufen, entsteht ein Dorfmarkt. Die Bretter kommen von der Anlegestelle.'}
   else if(m.id==='A'&&!mkt){b=placeMarketSite(HE,farms(),'A');if(!b)return false;G.civic=b.id;G.res.wood=Math.max(G.res.wood,c.need*c.per);msg='Wo die Wege zusammenlaufen, entsteht das Gemeindehaus. Die Bretter kommen von der Anlegestelle.'}
-  else if(/^A\d$/.test(m.id)){b=byId(G.civic);if(!b)return false;c.up=true;msg=`Das Gemeindehaus wird ausgebaut: ${m.name}.`}
+  else if(/^A\d$/.test(m.id)){b=byId(G.civic);if(!b||!growOk(b,+m.id[1]))return false;c.up=true;msg=`Das Gemeindehaus wird ausgebaut: ${m.name}.`}
   else if(m.id==='K'||m.id==='E'||m.id==='Z'||m.id==='FP'||m.id==='SA'||m.id==='A'){const L=findLot(m.id,HE,mkt);if(!L)return false;b=mkB(m.id,L.x,L.y);b.seed=L.seed;b.a=Math.atan2(L.ay-L.y,L.ax-L.x);blds.push(b);clearTrees(L.x,L.y,L.r+4);msg=`Bei ${m.pop} Einwohnern beginnt der Bau: ${m.name}.`}
-  else if(/^K[23]$/.test(m.id)){b=blds.find(o=>o.t==='K'&&!o.cons);if(!b)return false;c.up=true;msg=`Die Kirche wird ausgebaut: ${m.name}.`}
-  else if(m.id==='FP2'){b=blds.find(o=>o.t==='FP'&&!o.cons);if(!b)return false;c.up=true;msg=`Der Flugplatz wird ausgebaut: ${m.name}.`}
+  else if(/^K[23]$/.test(m.id)){b=blds.find(o=>o.t==='K'&&!o.cons);if(!b||!growOk(b,+m.id[1]))return false;c.up=true;msg=`Die Kirche wird ausgebaut: ${m.name}.`}
+  else if(m.id==='FP2'){b=blds.find(o=>o.t==='FP'&&!o.cons);if(!b||!growOk(b,2))return false;c.up=true;msg=`Der Flugplatz wird ausgebaut: ${m.name}.`}
   else if(m.id[0]==='H'){b=byId(G.dock);if(!b)return false;c.up=true;msg=`Am Fluss wird gebaut: ${m.name}.`}
   else if(m.id==='S1'||m.id==='S1b'){
     if(!rails&&m.id==='S1'){rails=genRails(blds);if(rails){G.railV=2;railsAdopt()}}
@@ -106,6 +106,7 @@ function msDone(b,c){const m=MSD[c.ms]||{name:'Bau'};msJust={id:c.ms,t:now};if(!
   if(c.ms==='M'){G.market=b.id;G.mSite=0;G.mBuy=0;G.res.food=Math.max(G.res.food,20);G.res.wood=Math.max(G.res.wood,20);msg='Der Dorfmarkt ist fertig. Neu: Strasse und Bäume. Häuser brauchen ab jetzt Nahrung von den Höfen.'}
   else if(c.ms==='A'){G.civic=b.id;G.tax=0;if(!G.market)msg=`${m.name} ist fertig. Klicke darauf, um Steuern einzusammeln. Neu: Dorfmarkt kaufen (${MKT_PREIS}).`}
   else if(/^(FW|PO|KH)\d$/.test(c.ms))dnDone(b,c);
+  else if(/^(FS|AF|DS)1$/.test(c.ms))spDone(b,c);
   else if(/^A\d$/.test(c.ms)){b.lv=+c.ms[1];msGrowFit(b);dropHouses(boxOf(b),b)}
   else if(/^K[23]$/.test(c.ms)){b.lv=+c.ms[1];msGrowFit(b);dropHouses(boxOf(b),b);b._gk=null}
   else if(c.ms==='FP2'){b.lv=2;msGrowFit(b);dropHouses(boxOf(b),b)}

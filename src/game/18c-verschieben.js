@@ -2,10 +2,11 @@
    Philipp 17.12.: Markt, Gemeindehaus, Kirche usw. lassen sich ohne Kosten umsetzen.
    Gebäude halten (Ring füllt sich), dann ziehen und loslassen. Kein Menüknopf mehr (Philipp 23.12.).
    Der Bahnhof hängt an den Schienen und bleibt, wo er ist. Baustellen lassen sich nicht verschieben. */
-const MV_TYPES='MKEAGTPZD',MV_NAME={D:'Anlegestelle',F:'Bauernhof',M:'Dorfmarkt',K:'Kirche',E:'Schule',Z:'Zoo',FP:'Flugplatz',FW:'Feuerwehr',PO:'Polizei',KH:'Krankenhaus',A:'Gemeindehaus',G:'Gebäude',T:'Gebäude',P:'Gebäude'};
+const MV_TYPES='MKEAGTPZD',MV_NAME={HF:'Holzfäller',SA:'Sägewerk',D:'Anlegestelle',F:'Bauernhof',M:'Dorfmarkt',K:'Kirche',E:'Schule',Z:'Zoo',FP:'Flugplatz',FW:'Feuerwehr',PO:'Polizei',KH:'Krankenhaus',A:'Gemeindehaus',G:'Gebäude',T:'Gebäude',P:'Gebäude'};
+Object.assign(MV_NAME,SP_N);   // Sportplätze und Stadien (13d-sport.js)
 let mv=null; // {b, spot:{x,y,a,ok}}
 const mvEl=$('vm');
-const mvAble=b=>!!b&&(MV_TYPES.includes(b.t)||b.t==='FP'||b.t==='F'||/^(FW|PO|KH)$/.test(b.t))&&!b.cons&&!b.dead;
+const mvAble=b=>!!b&&(MV_TYPES.includes(b.t)||b.t==='FP'||b.t==='F'||b.t==='HF'||b.t==='SA'||/^(FW|PO|KH)$/.test(b.t)||SP_ALL.includes(b.t))&&!b.cons&&!b.dead;
 function mvSize(b){return b.t==='M'?sz({t:'M',lv:b.lv,seed:b.seed}):sz(b)}
 /* Platz am Weg: nächster Weg zum Zielpunkt, Gebäude daneben, Front zum Weg */
 /* Anlegestelle: bleibt am Ufer (Abstand zum Fluss wie bisher) und muss an einem Weg liegen */
@@ -13,7 +14,11 @@ function mvSpotD(x,y,b){const [w,d]=mvSize(b),q=river&&nearestOn(river,river.cum
   const d0=river.w/2+6,h=hyp(x-q.x,y-q.y)||1,ux=(x-q.x)/h,uy=(y-q.y)/h; // so nah am Wasser wie möglich
   for(let k=0;k<=44;k+=4){const nx=q.x+ux*(d0+k),ny=q.y+uy*(d0+k);if(fitsBox({x:nx,y:ny,w,d,rot:b.a+Math.PI/2},b)&&nearEdge(nx,ny,52))return{x:nx,y:ny,a:b.a,w,d,ok:true}}
   return{x:q.x+ux*d0,y:q.y+uy*d0,a:b.a,w,d,ok:false}}
-function mvSpot(x,y,b){if(b.t==='D')return mvSpotD(x,y,b);if(b.t!=='F')return mvSpot0(x,y,b);fbSkipFields=true;try{return mvSpot0(x,y,b)}finally{fbSkipFields=false}}
+/* Holzfäller brauchen Wald: genug Bäume ausserhalb der eigenen Fläche im Umkreis (FOREST_R) */
+const MV_WALD=10;
+function mvWald(x,y,b){const r=rad(b)+8;let n=0;for(const t of trees){const d=hyp(t.x-x,t.y-y);if(d>r&&d<FOREST_R)n++}return n}
+function mvSpot(x,y,b){if(b.t==='HF'){const s=mvSpot0(x,y,b);if(s){s.trees=mvWald(s.x,s.y,b);if(s.ok&&s.trees<MV_WALD){s.ok=false;s.why='wald'}}return s}
+  if(SP_ALL.includes(b.t))return spSpot(x,y,b);if(b.t==='D')return mvSpotD(x,y,b);if(b.t!=='F')return mvSpot0(x,y,b);fbSkipFields=true;try{return mvSpot0(x,y,b)}finally{fbSkipFields=false}}
 /* Hof: am Kandidatenplatz muss der ganze Hofplatz frei von Strasse, Schiene, Wasser und Gebäuden sein */
 function mvHofOk(b,x,y,a){const ox=b.x,oy=b.y,oa=b.a;b.x=x;b.y=y;b.a=a;try{return farmRoom(b)&&hofRoadFree(b)}finally{b.x=ox;b.y=oy;b.a=oa}}
 function mvSpot0(x,y,b){
@@ -46,7 +51,7 @@ function mvHofArrive(b,n){const B=farmBox(b);if(b.fu)fieldsFix(f=>fieldHitBox(f,
 function mvCommit(b,s){
   const nF=b.t==='F'?mvHofLeave(b):0;
   markB(b);if(b.t==='M'){b.poly=null;b.pw=b.pd=null;b.pr=null}if(b.t==='K'){b.kh=null;b._gk=null}
-  b.x=s.x;b.y=s.y;b.a=s.a;b.fixedA=true;b.acc=null;b.born=now;
+  if(s.seed!=null)b.seed=s.seed;b.x=s.x;b.y=s.y;b.a=s.a;b.fixedA=true;b.acc=null;b.born=now;
   const B=boxOf(b);fieldsFix(f=>fieldHitBox(f,B,2),[B]);clearTrees(b.x,b.y,rad(b)+8);markB(b);poof(b.x,b.y,1);
   if(b.t==='M'){const o=mktPoly(b.x,b.y,b.lv,b,false);if(o&&o.area>=MKT_A[b.lv]*.6)mktApply(b,o);else{b.poly=mktRectPoly(b);b.pr=Math.min(...sz(b))/2;mktDims(b)}}
   if(b.t==='K')khTick();dirty=netDirty=true;calcNet();rerouteAll();snd('upgrade',{spieler:true});toast(`${MV_NAME[b.t]||'Gebäude'} steht an neuem Platz.`,b);if(b.t==='F')mvHofArrive(b,nF);save();closeVm();mvEl.style.transform='';mvEl.style.bottom='auto'}
@@ -63,7 +68,9 @@ function mvDraw(){if(mvPend&&!mvPend.gone&&!mv){const b=mvPend.b,el=performance.
   if(!mv||!mv.armed)return;const s=mv.spot;if(!s)return;const b=mv.b;
   ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.a+Math.PI/2);ctx.fillStyle=s.ok?'#7ddc8a55':'#ef444455';ctx.strokeStyle=s.ok?'#c8f7d0':'#ef4444';ctx.lineWidth=2;ctx.setLineDash([6,4]);
   ctx.beginPath();ctx.rect(-s.w/2,-s.d/2,s.w,s.d);ctx.fill();ctx.stroke();ctx.restore();
-  try{const g={...b,x:s.x,y:s.y,a:s.a,poly:null,kh:null,cons:null,_pl:null};ctx.save();ctx.globalAlpha=s.ok?.78:.4;drawB(ctx,g,1);ctx.restore()}catch(e){}
+  try{const g={...b,seed:s.seed!=null?s.seed:b.seed,x:s.x,y:s.y,a:s.a,poly:null,kh:null,cons:null,_pl:null};ctx.save();ctx.globalAlpha=s.ok?.78:.4;drawB(ctx,g,1);ctx.restore()}catch(e){}
+  if(b.t==='HF'&&s.trees!=null){ctx.save();ctx.strokeStyle=s.trees>=MV_WALD?'#7ddc8acc':'#ef4444cc';ctx.lineWidth=2;ctx.setLineDash([3,6]);ctx.beginPath();ctx.arc(s.x,s.y,FOREST_R,0,7);ctx.stroke();ctx.setLineDash([]);
+    const t=`Bäume: ${s.trees} / ${MV_WALD}`;ctx.font='bold 12px Inter,sans-serif';ctx.textAlign='center';const w=ctx.measureText(t).width+14;ctx.fillStyle='#000a';ctx.beginPath();ctx.roundRect(s.x-w/2,s.y-s.d/2-30,w,20,8);ctx.fill();ctx.fillStyle=s.trees>=MV_WALD?'#bff3c9':'#ffb4b4';ctx.fillText(t,s.x,s.y-s.d/2-16);ctx.restore()}
   ctx.save();ctx.strokeStyle='#ffffffbb';ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(b.x,b.y,rad(b)+4,0,7);ctx.stroke();ctx.restore()}
 /* ===== Direktes Ziehen (Maus, Werkzeug «Ansehen»): Gebäude festhalten, ziehen, loslassen =====
    Ohne Ziehen bleibt es beim Klick (Menü). Kein Platz beim Loslassen: Gebäude bleibt, wo es war. Esc bricht ab. */
@@ -82,7 +89,7 @@ function mvDragMove(e,wx,wy){
   return false}
 function mvRelease(e){
   if(mv&&mv.drag){const s=mv.spot,b=mv.b;cv.style.cursor='';
-    if(s&&s.ok&&blds.includes(b)){mvCommit(b,s)}else{snd('fehler');toast('Hier ist kein Platz, das Gebäude bleibt stehen.')}
+    if(s&&s.ok&&blds.includes(b)){mvCommit(b,s)}else{snd('fehler');toast(s&&s.why==='wald'?`Hier ist zu wenig Wald: Ein Holzfäller braucht mindestens ${MV_WALD} Bäume in der Nähe. Er bleibt stehen.`:'Hier ist kein Platz, das Gebäude bleibt stehen.')}
     mv=null;mvPendEnd();return}
   if(mvPend){const p=mvPend,gone=p.gone;mvPendEnd();if(!gone)tInfo(p.x,p.y)}}
 cv.addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&e.button===0)mvRelease(e)});
