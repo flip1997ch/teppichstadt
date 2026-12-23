@@ -42,7 +42,7 @@ A.nachttiere=({spots,jahr,sicht}={})=>{
   const refill=()=>{const S=sp();if(S.length<3)return;try{const v=sicht&&sicht();V=v?{x0:v.x0-60,y0:v.y0-60,x1:v.x1+60,y1:v.y1+60}:null}catch(e){V=null}
     for(let i=0;i<NE;i++){const o=E[i]||(E[i]={tree:null,blink:0,nb:rnd(2,6),kopf:0,kz:0,fly:null,wait:rnd(150,300),sc:rnd(.6,.8)});
       if(o.fly)continue;if(!o.tree||!S.includes(o.tree)||!imBild(o.tree)){for(let k=0;k<6;k++){const q=pickTree(S);if(q&&!E.some(x=>x!==o&&x.tree&&Math.hypot(x.tree.x-q.x,x.tree.y-q.y)<150)){o.tree=q;break}}}}
-    for(let i=0;i<NG;i++){const c=GW[i]||(GW[i]={tree:null,f:Array.from({length:5},()=>({ph:rnd(0,TAU),sp:rnd(.5,1.2),rx:rnd(14,34),ry:rnd(10,26),fl:rnd(0,TAU),fs:rnd(1.2,3)}))});
+    for(let i=0;i<NG;i++){const c=GW[i]||(GW[i]={tree:null,f:Array.from({length:4},()=>({ph:rnd(0,TAU),sp:rnd(.5,1.2),rx:rnd(14,34),ry:rnd(10,26),fl:rnd(0,TAU),fs:rnd(1.2,3)}))});
       if(!c.tree||!S.includes(c.tree)||!imBild(c.tree))c.tree=pickTree(S)}
     for(let i=0;i<NF;i++){const b=FM[i]||(FM[i]={tree:null,ph:rnd(0,TAU),sp:rnd(.7,1.1),r:rnd(40,80),dir:i%2?1:-1});
       if(!b.tree||!S.includes(b.tree)||!imBild(b.tree))b.tree=pickTree(S)}};
