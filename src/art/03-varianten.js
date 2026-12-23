@@ -104,7 +104,8 @@ function churchYard(g,P,o){const lv=o.lv||1,cs=Math.cos(o.rot),sn=Math.sin(o.rot
   const path=()=>{g.beginPath();P.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath()};
   g.save();g.lineJoin='round';
   path();g.fillStyle='rgba(40,50,30,.16)';g.save();g.translate(1.5,2);g.fill();g.restore();
-  path();g.fillStyle=lv>=2?'#a9c47c':'#9fbf72';g.fill();
+  {const gc=hex(lv>=2?'#a9c47c':'#9fbf72'),k=Math.min(1,(SEASON.snow||0)*1.05),sn=[238,243,241];   // Winter: Rasen unter Schnee (Heller Filz mit grünem Hauch)
+  path();g.fillStyle='rgb('+gc.map((v,i)=>Math.round(v+(sn[i]-v)*k*.92)).join(',')+')';g.fill()}
   g.save();path();g.clip();
   // Wege: Hauptweg vor das Hauptportal, bei Stufe 3 gepflasterter Vorplatz
   g.fillStyle=PAL.path;for(let v=-hd;v>-hd-90;v-=2){const[x,y]=W(0,v-2);if(!inP(x,y))break;const[x2,y2]=W(0,v);g.save();g.translate(x2,y2);g.rotate(o.rot);g.fillRect(-lv*1.4-1.5,-2.2,lv*2.8+3,4.4);g.restore()}

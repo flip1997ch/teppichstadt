@@ -3,15 +3,36 @@
    Tiefe: SNOWD() 0..1 (heute: Winter-Gewicht, später wachsender Schnee). e.clr (0..1) = geräumter Anteil der Strasse. */
 let _sd=0,_sdT=-1e9;
 function SNOWD(){const t=performance.now();if(t-_sdT>400){_sdT=t;try{_sd=SEASON.get().snow||0}catch(e){_sd=0}}return _sd}
+let NEU=true;   // Entwurf Räumfahrzeug (23.12.)
+function cutPts(e,s0,s1){const o=[];if(s1-s0<1)return o;for(let s=s0;s<s1;s+=7)o.push(at(e.pts,e.cum,s).slice(0,2));o.push(at(e.pts,e.cum,s1).slice(0,2));return o}
+/* Schneewall am Fahrbahnrand: heller Wulst mit weichem Schatten, nur dort, wo geräumt wurde */
+function plowWall(g,e,R,s0,s1,al){const c=cutPts(e,s0,s1);if(c.length<2)return;g.save();g.lineCap='round';g.lineJoin='round';
+  for(const sd of[-1,1]){const o=sd*(R.w/2+.5);
+    polyPath(g,A.offset(c,o+sd*.9));g.strokeStyle='rgba(70,90,110,'+(.2*al).toFixed(2)+')';g.lineWidth=4;g.stroke();
+    polyPath(g,A.offset(c,o));g.strokeStyle='rgba(252,254,255,'+(.95*al).toFixed(2)+')';g.lineWidth=3;g.stroke()}
+  g.restore()}
+/* Räumkante genau an der Schaufel: Schnee nur vor der schräg gestellten Schaufel (Kante mit Schräge, Kappen gerade), dahinter Wälle */
+function plowFront(g,e,R,W,D){const q=e._act,d=q.dir,s6=clamp(q.s+d*6,0,e.len),un=d>0?cutPts(e,s6,e.len):cutPts(e,0,s6);
+  g.lineCap='butt';g.strokeStyle='rgba(240,245,249,'+(.9*D).toFixed(2)+')';g.lineWidth=W;
+  if(un.length>1){polyPath(g,un);g.stroke()}
+  const r=at(e.pts,e.cum,q.s),hx=r[2]*d,hy=r[3]*d,rx=-hy,ry=hx,h=W/2;
+  g.fillStyle='rgba(240,245,249,'+(.9*D).toFixed(2)+')';g.beginPath();g.moveTo(r[0],r[1]);g.lineTo(r[0]+hx*6,r[1]+hy*6);g.lineTo(r[0]+hx*6+rx*h,r[1]+hy*6+ry*h);g.lineTo(r[0]-hx*6+rx*h,r[1]-hy*6+ry*h);g.closePath();g.fill();
+  g.lineCap='round';plowWall(g,e,R,Math.min(q.s0,q.s),Math.max(q.s0,q.s),1)}
+function nodeDiscs(g,D){
+  for(const n of nodes){if(n.k==='R')continue;const es=adj.get(n.id)||[];if(es.length<3)continue;let m=1;for(const e of es)m=Math.max(m,e.lv);
+    const k=NEU?D*(1-Math.max(...es.map(e=>e._act?0:e.clr||0))):D*(1-(Math.min(...es.map(e=>e.clr||0)))*.9);if(k<.03)continue;g.fillStyle='rgba(240,245,249,'+(.9*k).toFixed(2)+')';g.beginPath();g.arc(n.x,n.y,HW[m]*(NEU?.92:1)+(NEU?0:4),0,7);g.fill()}   // Kreuzungen zudecken (innerhalb der Fahrbahn, keine hellen Kreise über Gehweg/Übergängen)
+}
 function roadSnow(g){const D=SNOWD();if(D<.05||!A||!A.ROAD)return;
   g.save();g.lineCap='round';g.lineJoin='round';
-  for(const e of edges){if(e.pts.length<2)continue;const R=A.ROAD[e.lv],W=R.w+R.ew*2,k=D*(1-(e.clr||0)*.9);if(k<.05)continue;
-    polyPath(g,e.pts);g.strokeStyle='rgba(240,245,249,'+(.9*k).toFixed(2)+')';g.lineWidth=W;g.stroke();
-    if(e.lv>=2){g.lineCap='butt';const w=Math.max(2.2,R.w*.16);g.strokeStyle='rgba(98,104,112,'+(.42*k).toFixed(2)+')';
-      const p=trimmed(e,e.lv>=2?10:0,e.lv>=2?10:0);if(p.length>1)for(const o of e.lv===3?[-R.w*.3,-R.w*.1,R.w*.1,R.w*.3]:[-R.w*.22,R.w*.22]){polyPath(g,A.offset(p,o));g.lineWidth=w;g.stroke()}g.lineCap='round'}
+  if(NEU)nodeDiscs(g,D);   // zuerst, damit die Fahrspuren darüber bis zur Kreuzung laufen
+  for(const e of edges){if(e.pts.length<2)continue;const R=A.ROAD[e.lv],W=R.w+R.ew*2,k=NEU?D*(1-(e.clr||0)):D*(1-(e.clr||0)*.9);if(k<.05&&!(NEU&&(e._act||e.clr>.02)))continue;
+    if(NEU&&e._act){plowFront(g,e,R,W,D);continue}
+    if(k>=.05){polyPath(g,e.pts);g.strokeStyle='rgba(240,245,249,'+(.9*k).toFixed(2)+')';g.lineWidth=W;g.stroke()}
+    if(NEU&&e.clr>.02)plowWall(g,e,R,0,e.len,Math.min(1,e.clr*1.6));
+    if(e.lv>=2&&k>=.05){g.lineCap='butt';const w=Math.max(2.2,R.w*.16);g.strokeStyle='rgba(98,104,112,'+(.42*k).toFixed(2)+')';
+      const p=trimmed(e,e.lv>=2?(NEU?3:10):0,e.lv>=2?(NEU?3:10):0);if(p.length>1)for(const o of e.lv===3?[-R.w*.3,-R.w*.1,R.w*.1,R.w*.3]:[-R.w*.22,R.w*.22]){polyPath(g,A.offset(p,o));g.lineWidth=w;g.stroke()}g.lineCap='round'}
     }
-  for(const n of nodes){if(n.k==='R')continue;const es=adj.get(n.id)||[];if(es.length<3)continue;let m=1;for(const e of es)m=Math.max(m,e.lv);
-    const k=D*(1-(Math.min(...es.map(e=>e.clr||0)))*.9);g.fillStyle='rgba(240,245,249,'+(.9*k).toFixed(2)+')';g.beginPath();g.arc(n.x,n.y,HW[m]+4,0,7);g.fill()}   // Kreuzungen zudecken
+  if(!NEU)nodeDiscs(g,D);
   g.restore()}
 
 /* ================= Schneeräumung =================
@@ -27,18 +48,24 @@ function plowTick(dt){
   if(!A||!edges.length)return;const D=SNOWD();
   for(const e of edges)if(e.clr>0)plowSetClr(e,Math.max(0,e.clr-dt/200));
   for(let i=plows.length-1;i>=0;i--){const p=plows[i];
-    if(EM.get(p.e.id)!==p.e||p.fade<=0){plows.splice(i,1);continue}
-    p.t+=dt;p.age=Math.min(1,p.age+dt/.5);if(p.off||D<.15||p.t>160){p.off=true;p.fade-=dt/.6;continue}
+    if(EM.get(p.e.id)!==p.e||p.fade<=0){p.e._act=null;plows.splice(i,1);continue}
+    p.t+=dt;p.age=Math.min(1,p.age+dt/.5);if(p.off||D<.15||p.t>160){if(p.e._act){p.e._act=null;plowMark(p.e)}p.off=true;p.fade-=dt/.6;continue}
     const e=p.e,v=SPEED[e.lv]*.55;p.s+=p.dir*v*dt;
+    if(p.s0===undefined)p.s0=p.dir>0?0:e.len;e._act={dir:p.dir,s0:p.s0,s:clamp(p.s+p.dir*9.6,0,e.len)};if(Math.abs(p.s-(p.sm||-99))>1){p.sm=p.s;plowMark(e)}
     const fr=p.dir>0?p.s/e.len:1-p.s/e.len;if(fr>0)plowSetClr(e,Math.max(e.clr||0,Math.min(1,fr)));
-    if(p.s>=e.len||p.s<=0){plowSetClr(e,1);const node=NM.get(p.dir>0?e.b:e.a),ne=node&&plowNext(p,node);
+    if(p.s>=e.len||p.s<=0){e._act=null;p.s0=undefined;plowSetClr(e,1);plowMark(e);const node=NM.get(p.dir>0?e.b:e.a),ne=node&&plowNext(p,node);
       if(!ne){p.off=true;continue}p.e=ne;p.dir=ne.a===node.id?1:-1;p.s=p.dir>0?0:ne.len}}
   plowAcc+=dt;if(D>.25&&plowAcc>5&&plows.length<Math.min(3,1+Math.floor(edges.length/40))){plowAcc=0;
     let best=null,bc=.35;for(const e of edges){if(plows.some(p=>p.e===e))continue;const c=snowCover(e)+Math.random()*.15;if(c>bc){bc=c;best=e}}
     if(best){const dir=Math.random()<.5?1:-1;plows.push({e:best,dir,s:dir>0?0:best.len,t:0,age:0,fade:1})}}}
+/* Salzkörner hinter dem Streuteller und aufgewirbelter Schnee am Pflug (im Fahrzeug-Koordinatensystem, Front +x) */
+function plowSpray(g,p){const t=now;
+  for(let i=0;i<14;i++){const ph=(t*.9+i/14)%1;g.fillStyle='rgba(255,255,255,'+(.85*(1-ph)).toFixed(2)+')';g.fillRect(-14-ph*22,(((i*37)%11)-5)*.8+Math.sin(i*5.3)*1.2,1.1,1.1)}
+  for(let i=0;i<10;i++){const ph=(t*1.6+i/10)%1,r=1+((i*13)%5)*.35;g.fillStyle='rgba(255,255,255,'+(.9*(1-ph)).toFixed(2)+')';g.beginPath();g.arc(9+ph*3,3+ph*8+Math.sin(i*4.1)*1.5,r*(1-ph*.4),0,7);g.fill()}}
 function drawPlows(g){if(!A||!plows.length)return;
   for(const p of plows){const r=at(p.e.pts,p.e.cum,p.s),a=Math.atan2(r[3],r[2])+(p.dir<0?Math.PI:0),o=HW[p.e.lv]*.3*p.dir;
     g.save();g.globalAlpha=Math.min(p.age,Math.max(0,p.fade));g.translate(r[0]-r[3]*o,r[1]+r[2]*o);g.rotate(a);
+    if(NEU&&window.__neu!==false){try{plowSpray(g,p);A.plow(g,{a,t:now,k:A.DAY?A.DAY.lightsOn:0})}catch(e){}g.restore();continue}
     try{A.vehicle(g,'truck',{col:'#e8892a',a})}catch(e){}
     g.fillStyle='#f2c230';g.beginPath();g.moveTo(8,-5.5);g.lineTo(14,-3.8);g.lineTo(14,3.8);g.lineTo(8,5.5);g.closePath();g.fill();g.strokeStyle='rgba(60,50,20,.5)';g.lineWidth=.5;g.stroke();
     if(Math.floor(now*3)%2){g.fillStyle='#ffb020';g.beginPath();g.arc(1,0,1.3,0,7);g.fill()}
