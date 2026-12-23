@@ -144,7 +144,12 @@ function innenhof(g,x,y,w,h,a,t,sd,brunnen){g.fillStyle=darken('#cfd4d4',.15);g.
   g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.translate(x,y);flowers(g,w,h,sd,w*h/22);
   g.fillStyle='#e4d8b4';g.fillRect(w/2-1.8,0,3.6,h);g.fillRect(0,h/2-1.8,w,3.6);g.restore();
   if(brunnen){const cx=x+w/2,cy=y+h/2;circ(g,cx,cy,5,'#b9b3a4');circ(g,cx,cy,4,'#82b9d6');const p=(t*.6)%1;g.strokeStyle=`rgba(255,255,255,${.8*(1-p)})`;g.lineWidth=.6;g.beginPath();g.arc(cx,cy,.8+p*3,0,7);g.stroke();circ(g,cx,cy,.9,'#e9f4fa')}
-  stitch(g,x+.8,y+.8,w-1.6,h-1.6,1,'rgba(255,250,235,.4)')}
+  // Hof liegt tief im Gebäude: Schatten der Wände fällt auf den Boden (Licht oben links), Fensterreihen an den Innenwänden
+  g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.fillStyle='rgba(20,30,25,.34)';g.fillRect(x,y,w,5);g.fillStyle='rgba(20,30,25,.26)';g.fillRect(x,y,4,h);
+  g.fillStyle='rgba(20,30,25,.12)';g.fillRect(x,y+5,w,2.5);g.fillRect(x+4,y,2.5,h);g.restore();
+  g.fillStyle='#f4f1e8';g.fillRect(x-1.2,y+h,w+2.4,.9);g.fillRect(x+w,y-1.2,.9,h+2.4);       // helle Mauerkante unten/rechts
+  g.strokeStyle='#5d6970';g.lineWidth=.8;g.strokeRect(x-.4,y-.4,w+.8,h+.8);
+  for(let k=4;k<w-4;k+=6){g.fillStyle='#a9c7d6';g.fillRect(x+k,y-1.1,2.6,.9);g.fillRect(x+k,y+h+.2,2.6,.9)}}
 function wacheKH(g,st,a,o){const t=o.t||0,W='#eef0f0',T='#4f9c8f',F=o.fahrzeuge!==false;
   if(st===1){platte(g,44,38);g.fillStyle=W;rr(g,-15,-12,30,24,3);g.fill();stitch(g,-13.8,-10.8,27.6,21.6,2.5);gable(g,-14,-11,28,22,T,a,'x',3.5);
     kreuz(g,0,-2,4.5);vordach(g,-6,-17,12,a);chimneyDraw(g,9,4,a);baum(g,-19,10,5,3,a);baum(g,19,-12,4.5,5,a);
@@ -176,7 +181,7 @@ function wacheKH(g,st,a,o){const t=o.t||0,W='#eef0f0',T='#4f9c8f',F=o.fahrzeuge!
   innenhof(g,-50,-24,44,43,a,t,5,true);parkBankKH(g,-44,-14);leute(g,-43,-14.5,'senior',71,{pose:'sit'});parkBankKH(g,-44,12);leute(g,-43,11.5,'kid',72,{pose:'sit',s:.9});pfleger(g,-28,-18,0,73,t,'wheelchair');leute(g,-12,8,'adult',74,{pose:'walk',rot:3.14,t});baum(g,-12,-20,4,50,a);baum(g,-40,17,4,51,a);
   kasten(g,-2,-31,38,18,'#e3e8e8',a,5);kasten(g,6,-9,30,32,'#e3e8e8',a,7);g.fillStyle='#4f9c8f';g.fillRect(6,-9,30,2.4);g.fillRect(-2,-31,38,2.4);
   // Dachgarten auf dem Vorbau, Solarfelder auf dem Turm, Klimageräte
-  g.fillStyle='#7fb069';g.fillRect(2,-27,18,10);g.save();g.translate(2,-27);flowers(g,18,10,9,10);g.restore();klima(g,28,-22,a,t);klima(g,30,-16,a,t);
+  solar(g,2,-28,16,5,a);solar(g,2,-21,16,5,a);klima(g,28,-22,a,t);klima(g,30,-16,a,t);
   solar(g,9,-3,10,6,a);solar(g,21,-3,10,6,a);solar(g,9,6,10,6,a);klima(g,30,12,a,t);kreuz(g,21,17,4.5);vordach(g,-42,-40,28,a);
   // Park mit Teich, Spielplatz, Café-Kiosk mit Schirmen und Rettungshelikopter am Boden
   g.fillStyle='#8fb468';rr(g,-60,28,66,16,5);g.fill();g.fillStyle='#82b9d6';g.beginPath();g.ellipse(-30,36,10,5,0,0,7);g.fill();for(let k=0;k<6;k++)if(k!=3&&k!=4)baum(g,-56+k*10,34,4.2,40+k,a);parkBankKH(g,-18,40);
