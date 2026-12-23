@@ -106,13 +106,22 @@ function construction(g,w,h,progress=.5,t=0,a=0,o={}){
   const seed=o.seed||1,Ly=consLayout(w,h,o.poly,seed),p=progress,lite=!!o.lite,s=Ly.s,P=Ly.P,R=rng(seed*13+5);
   g.save();g.lineJoin='round';
   // Boden: Aushub, dann Betonplatte
-  const ga=cl((.55-p)/.17,0,1);
+  const up=!!o.up,ga=up?0:cl((.55-p)/.17,0,1),fa=1-cl((p-.93)/.07,0,1);
   if(ga>0){g.globalAlpha=ga;consPath(g,P);g.fillStyle=p<.28?'#a99069':p<.5?'#b9b4a6':'#b9b4a6';g.fill();
     if(p<.3){g.save();consPath(g,P);g.clip();const k=Math.min(1,p/.12);g.fillStyle='#7a6544';g.translate(Ly.cx,Ly.cy);g.scale(1-.22+.06*(1-k),1-.22+.06*(1-k));g.translate(-Ly.cx,-Ly.cy);consPath(g,P);g.fill();g.restore()}
     else{g.strokeStyle='rgba(60,60,60,.35)';g.lineWidth=.4;g.save();consPath(g,P);g.clip();for(let x=Ly.cx-Ly.hw;x<Ly.cx+Ly.hw;x+=3){g.beginPath();g.moveTo(x,Ly.cy-Ly.hh);g.lineTo(x,Ly.cy+Ly.hh);g.stroke()}for(let y=Ly.cy-Ly.hh;y<Ly.cy+Ly.hh;y+=3){g.beginPath();g.moveTo(Ly.cx-Ly.hw,y);g.lineTo(Ly.cx+Ly.hw,y);g.stroke()}g.restore()}
     g.strokeStyle='#7a6a4a';g.lineWidth=.8;g.setLineDash([2,2]);consPath(g,P);g.stroke();g.setLineDash([]);g.globalAlpha=1}
+  // Rohbau wächst: Mauern (Schatten wird länger), dann Dachstuhl mit Latten; erst am Schluss erscheint das fertige Haus
+  if(!up&&p>.3){const k=cl((p-.3)/.35,0,1),k2=cl((p-.62)/.3,0,1),q=Ly.hw>0?Math.max(.4,1-3/Math.min(Ly.hw,Ly.hh)):.7,sc=(pt,f)=>[Ly.cx+(pt[0]-Ly.cx)*f,Ly.cy+(pt[1]-Ly.cy)*f],I=P.map(pt=>sc(pt,q));
+    g.save();g.translate(1+2.6*k,1.4+3.2*k);consPath(g,P);g.fillStyle=PAL.shadow;g.fill();g.restore();
+    consPath(g,P);g.fillStyle='#d3c7ab';g.fill();g.strokeStyle='#a89a7a';g.lineWidth=.6;g.stroke();
+    g.save();consPath(g,P);g.clip();g.strokeStyle='rgba(120,100,70,.35)';g.lineWidth=.4;for(let y=Ly.cy-Ly.hh;y<Ly.cy+Ly.hh;y+=1.8*(1.5-k*.5)){g.beginPath();g.moveTo(Ly.cx-Ly.hw,y);g.lineTo(Ly.cx+Ly.hw,y);g.stroke()}g.restore();
+    consPath(g,I);g.fillStyle=k<1?'#8f8366':'#9b6f45';g.fill();
+    if(k2>0){g.save();consPath(g,I);g.clip();g.fillStyle='#b98a58';g.fillRect(Ly.cx-Ly.hw,Ly.cy-Ly.hh,Ly.hw*2*k2,Ly.hh*2);g.strokeStyle='rgba(90,55,25,.55)';g.lineWidth=.5;for(let x=Ly.cx-Ly.hw;x<Ly.cx-Ly.hw+Ly.hw*2*k2;x+=2.4){g.beginPath();g.moveTo(x,Ly.cy-Ly.hh);g.lineTo(x,Ly.cy+Ly.hh);g.stroke()}
+      g.fillStyle='rgba(255,255,255,.18)';g.fillRect(Ly.cx-Ly.hw,Ly.cy-Ly.hh,Ly.hw*2*k2,Ly.hh*.5);g.restore();consPath(g,I);g.strokeStyle='#7a5430';g.lineWidth=.6;g.stroke()}}
+  g.globalAlpha=fa;
   // Erdhaufen (wächst beim Aushub), Sand
-  const[mx,my]=Ly.mound,mr0=(1.6+Math.min(p/.3,1)*3.2)*s*(Ly.area<400?.7:1),mr=Math.min(mr0,Ly.mound[2]+.8);circ(g,mx+1,my+1,mr,PAL.shadow);circ(g,mx,my,mr,'#9c8560');circ(g,mx-mr*.25,my-mr*.3,mr*.55,'#b69f78');
+  if(!up){const[mx,my]=Ly.mound,mr0=(1.6+Math.min(p/.3,1)*3.2)*s*(Ly.area<400?.7:1),mr=Math.min(mr0,Ly.mound[2]+.8);circ(g,mx+1,my+1,mr,PAL.shadow);circ(g,mx,my,mr,'#9c8560');circ(g,mx-mr*.25,my-mr*.3,mr*.55,'#b69f78')}
   // Container / Bauwagen
   const[cx0,cy0]=Ly.cab;if(Ly.area>=300&&!lite){g.save();g.translate(cx0,cy0);g.scale(s,s);g.fillStyle=PAL.shadow;rr(g,-4.5+1.4,-2.4+1.8,9,4.8,.8);g.fill();g.fillStyle=Ly.cabCol;rr(g,-4.5,-2.4,9,4.8,.8);g.fill();g.fillStyle='rgba(255,255,255,.28)';g.fillRect(-4.5,-2.4,9,1.1);g.fillStyle='#2f3a44';g.fillRect(-3,-.9,2,1.4);g.fillRect(.4,-.9,2,1.4);g.fillRect(3,-.8,1,2);g.restore()}
   if(!lite)for(const e of Ly.ex)consExtra(g,e,e.es,t);
@@ -121,13 +130,13 @@ function construction(g,w,h,progress=.5,t=0,a=0,o={}){
   if(Ly.pile2){const[qx,qy]=Ly.pile2;g.fillStyle=PAL.shadow;g.fillRect(qx-4+1.5,qy-2.5+2,8,5);for(let i=0;i<3;i++){g.fillStyle=i%2?'#c9ced2':'#aeb6bc';g.fillRect(qx-4,qy-2.5+i*1.8,8,1.7)}}
   if(Ly.cab2&&!lite){g.save();g.translate(Ly.cab2[0],Ly.cab2[1]);g.scale(s*.8,s*.8);g.fillStyle=PAL.shadow;rr(g,-4.5+1.4,-2.4+1.8,9,4.8,.8);g.fill();g.fillStyle='#e8e4da';rr(g,-4.5,-2.4,9,4.8,.8);g.fill();g.fillStyle='#3d74c8';g.fillRect(-4.5,-2.4,9,1.1);g.restore()}
   // Betonmischer (Trommel dreht), Bauphase Fundament/Rohbau
-  if(!lite&&p>.12&&p<.75&&Ly.area>=250){const[qx,qy]=Ly.mix;g.save();g.translate(qx,qy);g.scale(s,s);g.fillStyle=PAL.shadow;g.beginPath();g.ellipse(1.6,1.8,3.3,2.6,0,0,7);g.fill();
+  if(!up&&!lite&&p>.12&&p<.75&&Ly.area>=250){const[qx,qy]=Ly.mix;g.save();g.translate(qx,qy);g.scale(s,s);g.fillStyle=PAL.shadow;g.beginPath();g.ellipse(1.6,1.8,3.3,2.6,0,0,7);g.fill();
     g.fillStyle='#e07a2a';g.beginPath();g.ellipse(0,0,3,2.3,0,0,7);g.fill();g.strokeStyle='#fff6e0';g.lineWidth=.7;const ph=t*3;for(let k=0;k<3;k++){const q=ph+k*2.09;g.beginPath();g.arc(0,0,2.6,q,q+.7);g.stroke()}circ(g,0,0,.8,'#6b7278');
     g.fillStyle='#9c8560';g.beginPath();g.arc(4.6,.4,1.7,0,7);g.fill();g.restore()}
   // Bagger beim Aushub
-  if(!lite&&Ly.exOn&&p<.42){consExcavator(g,Ly.exc,t+seed%5,a,s,Ly.mid,Ly.mound,p)}
+  if(!up&&!lite&&Ly.exOn&&p<.42){consExcavator(g,Ly.exc,t+seed%5,a,s,Ly.mid,Ly.mound,p)}
   // Gerüst am Rohbau
-  if(p>.4){const al=1-cl((p-.93)/.07,0,1);g.save();g.globalAlpha=al;const gs=Math.min(1,(p-.4)/.12);
+  if(p>.4){const al=fa;g.save();g.globalAlpha=al;const gs=Math.min(1,(p-.4)/.12);
     for(let i=0;i<P.length;i++){const A=P[i],B=P[(i+1)%P.length],dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy)||1,nx=dy/l,ny=-dx/l;
       const ox=(Ly.cx-(A[0]+B[0])/2)*nx+(Ly.cy-(A[1]+B[1])/2)*ny>0?-1:1,qx=nx*ox*1.2,qy=ny*ox*1.2;
       g.strokeStyle=PAL.shadow;g.lineWidth=1.8;g.beginPath();g.moveTo(A[0]+qx+1.4,A[1]+qy+1.8);g.lineTo(A[0]+qx+(dx)*gs+1.4,A[1]+qy+dy*gs+1.8);g.stroke();
@@ -166,4 +175,5 @@ function construction(g,w,h,progress=.5,t=0,a=0,o={}){
       consWk(g,x,y,ang,{vest,hat,pose,t:t+i,s:cl(s,.85,1.6),barrow:bar,load:ld})}}
   // Kran zuletzt (liegt über allem)
   if((Ly.tower||Ly.mobile)&&p>.28&&p<.97)consCrane(g,Ly,t,seed,p);
+  g.globalAlpha=1;
   g.restore()}
