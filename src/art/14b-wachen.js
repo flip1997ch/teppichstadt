@@ -1,6 +1,9 @@
 /* ================= Feuerwehr (FW1-5) und Polizei (PO1-5), Entwurf 23.12. =================
    ART.wache(g,'FW'|'PO'|'KH',stufe 1-5,seed,a,{t,fahrzeuge:true})  um Ursprung, Front (Ausfahrt) -y.
    Masse FW: 44x38, 62x46, 80x56, 100x70, 124x92. PO: 40x34, 56x40, 72x50, 92x62, 116x84 (Hof/Vorplatz inklusive). */
+/* Bewegte Teile (Fahne, Blaulicht, Funkmast-Ringe, Lüfter, Brunnen): Im Spiel wird das Gebäude ohne sie gebacken (WSTAT, o.dyn===false),
+   ART.wacheDyn(typ,stufe) liefert ihre Plätze, ART.wacheAnim zeichnet sie pro Bild. In der Vorschau (o.dyn nicht false) laufen sie mit o.t. */
+let WSTAT=false,WCOL=null;const WDC={};
 const WSIZE={KH:[[44,38],[64,48],[84,58],[104,72],[128,94]],FW:[[44,38],[62,46],[80,56],[100,70],[124,92]],PO:[[40,34],[56,40],[100,50],[92,62],[116,84]]};
 function wacheSize(typ,st){return WSIZE[typ][st-1].slice()}
 function flach(g,x,y,w,h,col,a,d){flatRoof(g,x,y,w,h,col,a,d);if(w>10&&h>10)stitch(g,x+2.8,y+2.8,w-5.6,h-5.6,1.5,'rgba(70,85,95,.5)')}
@@ -15,23 +18,28 @@ function fenster(g,x,y,w,h,col='#bcd7e6'){g.fillStyle='#4a4f55';g.fillRect(x-.4,
 function schild(g,x,y,w,pol){shadowRect(g,x,y,w,3.2,0,1,.6);g.fillStyle=pol?'#2f5fae':'#c8453a';rr(g,x,y,w,3.2,.8);g.fill();g.fillStyle='#f6f2e4';
   for(let k=1.2;k<w-1.2;k+=1.9)g.fillRect(x+k,y+1.1,1,1)}
 function hydrant(g,x,y){circ(g,x,y,1.5,PAL.shadow);circ(g,x-.2,y-.2,1.2,'#d8453a');circ(g,x-.5,y-.5,.5,'#f2a89f')}
-function fahne(g,x,y,col,a,t=0){shadowRect(g,x-.5,y-.5,1,9,a,2,.3);circ(g,x,y,1.2,'#8d969e');const N=6,top=[],bot=[];for(let k=0;k<=N;k++){const f=k/N,w=Math.sin(t*4.5-f*5.5)*(.3+1.5*f)*(1+.3*Math.sin(t*1.3));top.push([x+f*7.2*(1-.06*Math.abs(w)),y+.3+f*.9+w]);bot.push([x+f*7.2*(1-.06*Math.abs(w)),y+3.3+f*.4+w])}
+function fahnePfahl(g,x,y,a){shadowRect(g,x-.5,y-.5,1,9,a,2,.3);circ(g,x,y,1.2,'#8d969e')}
+function fahneTuch(g,x,y,col,t){const N=6,top=[],bot=[];for(let k=0;k<=N;k++){const f=k/N,w=Math.sin(t*4.5-f*5.5)*(.3+1.5*f)*(1+.3*Math.sin(t*1.3));top.push([x+f*7.2*(1-.06*Math.abs(w)),y+.3+f*.9+w]);bot.push([x+f*7.2*(1-.06*Math.abs(w)),y+3.3+f*.4+w])}
   g.fillStyle=col;poly(g,[...top,...bot.reverse()]);g.fill();g.strokeStyle=darken(col,.3);g.lineWidth=.35;poly(g,[...top]);g.stroke()}
+function fahne(g,x,y,col,a,t=0){fahnePfahl(g,x,y,a);if(WSTAT){WCOL&&WCOL.push({k:'f',x,y,col});fahneTuch(g,x,y,col,0.9);return}fahneTuch(g,x,y,col,t)}  // gebacken: ruhiges Tuch, die Bewegung zeichnet die Animation darüber
+function blau(g,x,y,r,on){if(WSTAT){WCOL&&WCOL.push({k:'b',x,y,r});beacon(g,x,y,r,false);return}beacon(g,x,y,r,on)}
 function platte(g,w,h,r=6){g.fillStyle='#cbc3ae';rr(g,-w/2,-h/2,w,h,r);g.fill();stitch(g,-w/2+1.5,-h/2+1.5,w-3,h-3,r-1)}
 function warn(g,x,y,w,h){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.fillStyle='#f4f1e8';g.fillRect(x,y,w,h);g.fillStyle='#c8453a';for(let k=-h;k<w;k+=3){poly(g,[[x+k,y+h],[x+k+1.5,y+h],[x+k+1.5+h,y],[x+k+h,y]]);g.fill()}g.restore()}
 function kegel(g,x,y){circ(g,x+.4,y+.4,1.1,PAL.shadow);circ(g,x,y,1,'#e8742a');circ(g,x,y,.45,'#f6f2e4')}
 function auto(g,typ,x,y,rot,o={}){g.save();g.translate(x,y);g.rotate(rot);vehicle(g,typ,{...o,a:rot});g.restore()}
 function hund(g,x,y,rot,t,fleck){g.save();g.translate(x,y);g.rotate(rot);g.scale(.75,.75);animal(g,'dog',{a:rot,t,col:fleck?'#f2efe8':'#8a6a4a',seed:3});g.restore()}
 
-function antenne(g,x,y,t){g.save();g.translate(x,y);
+function antStat(g,x,y){g.save();g.translate(x,y);
   g.strokeStyle='rgba(30,40,20,.28)';g.lineWidth=2.2;g.beginPath();g.moveTo(0,0);g.lineTo(11,11);g.stroke();   // langer Schatten
   g.strokeStyle='rgba(235,235,235,.8)';g.lineWidth=.5;[[-11,-11],[11,-11],[11,11],[-11,11]].forEach(([dx,dy])=>{g.beginPath();g.moveTo(0,0);g.lineTo(dx,dy);g.stroke();circ(g,dx,dy,.9,'#8d969e')}); // Abspannseile
   g.fillStyle='#f4f1e8';g.fillRect(-3.5,-3.5,7,7);g.strokeStyle='#c8453a';g.lineWidth=1.1;g.strokeRect(-3.5,-3.5,7,7);g.beginPath();g.moveTo(-3.5,-3.5);g.lineTo(3.5,3.5);g.moveTo(3.5,-3.5);g.lineTo(-3.5,3.5);g.stroke();
   g.strokeStyle='#8d969e';g.lineWidth=.8;g.strokeRect(-1.6,-1.6,3.2,3.2);
   circ(g,3.6,-3.6,2.4,PAL.shadow);circ(g,3,-4,2.3,'#f4f1e8');circ(g,3,-4,1,'#8d969e');   // Richtfunk-Schüssel
-  circ(g,0,0,1.5,Math.floor(t*2)%2?'#ff5a4a':'#a83a2a');
-  for(let k=0;k<3;k++){const p=(t*.7+k/3)%1;g.strokeStyle=`rgba(79,154,223,${.7*(1-p)})`;g.lineWidth=.9;g.beginPath();g.arc(0,0,3+p*10,0,7);g.stroke()}
   g.restore()}
+function antDyn(g,x,y,t,rings=true){g.save();g.translate(x,y);circ(g,0,0,1.5,Math.floor(t*2)%2?'#ff5a4a':'#a83a2a');
+  if(rings)for(let k=0;k<3;k++){const p=(t*.7+k/3)%1;g.strokeStyle=`rgba(79,154,223,${.7*(1-p)})`;g.lineWidth=.9;g.beginPath();g.arc(0,0,3+p*10,0,7);g.stroke()}
+  g.restore()}
+function antenne(g,x,y,t){antStat(g,x,y);if(WSTAT){WCOL&&WCOL.push({k:'a',x,y});circ(g,x,y,1.5,'#a83a2a');return}antDyn(g,x,y,t)}
 function wacheFW(g,st,a,o){const t=o.t||0,R='#b8443a',W='#ece3cf';
   if(st===1){platte(g,44,38);
     g.fillStyle=W;rr(g,-16,-14,32,26,3);g.fill();stitch(g,-14.8,-12.8,29.6,23.6,2.5);gable(g,-15,-13,30,24,R,a,'x',4);tor(g,-8,-13,16,0);
@@ -80,19 +88,19 @@ function wacheFW(g,st,a,o){const t=o.t||0,R='#b8443a',W='#ece3cf';
 function wachePO(g,st,a,o){const t=o.t||0,B='#3f6aa8',W='#e9ecf0';
   if(st===1){platte(g,40,34);
     g.fillStyle=W;rr(g,-12,-10,24,20,3);g.fill();stitch(g,-10.8,-8.8,21.6,17.6,2.5);gable(g,-11,-9,22,18,B,a,'x',3.5);
-    box(g,-2,-14,4,4,'#2f5fae',a,1.5);beacon(g,0,-12,1.1,Math.floor(t*2)%2===0);fenster(g,-8,-9.2,4,1.6);fenster(g,4,-9.2,4,1.6);
+    box(g,-2,-14,4,4,'#2f5fae',a,1.5);blau(g,0,-12,1.1,Math.floor(t*2)%2===0);fenster(g,-8,-9.2,4,1.6);fenster(g,4,-9.2,4,1.6);
     chimneyDraw(g,6,2,a);fahne(g,-16,6,'#3f6aa8',a,t);
     if(o.fahrzeuge!==false){auto(g,'bike',-7,-18,-Math.PI/2,{col:'#3f6aa8',t,helmet:true});auto(g,'police',9,-18,-Math.PI/2,{t})}return}
   if(st===2){platte(g,56,40);
     g.fillStyle=W;rr(g,-22,-13,44,28,3);g.fill();stitch(g,-20.8,-11.8,41.6,25.6,2.5);gable(g,-21,-12,28,26,B,a,'x',3.5);
     flach(g,8,-8,13,22,'#cfd3da',a,3);for(let k=0;k<3;k++){g.fillStyle='#2a2f36';g.fillRect(10+k*3.5,-6,.9,5)}   // Zellentrakt mit Gitter
-    tor(g,-14,-12,12,1);box(g,-2,-16,4,4,'#2f5fae',a,1.5);beacon(g,0,-14,1.1,Math.floor(t*2)%2===0);chimneyDraw(g,-14,6,a);
+    tor(g,-14,-12,12,1);box(g,-2,-16,4,4,'#2f5fae',a,1.5);blau(g,0,-14,1.1,Math.floor(t*2)%2===0);chimneyDraw(g,-14,6,a);
     fahne(g,-25,6,'#3f6aa8',a,t);kegel(g,18,-16);kegel(g,22,-16);
     if(o.fahrzeuge!==false){auto(g,'police',-8,-22,-Math.PI/2,{t});auto(g,'bike',6,-22,-Math.PI/2,{col:'#2a2f36',t,helmet:true})}return}
   if(st===3){platte(g,100,50);
     g.fillStyle=W;rr(g,-29,-17,58,36,3);g.fill();stitch(g,-27.8,-15.8,55.6,33.6,2.5);flach(g,-28,-16,38,34,'#cfd3da',a,4);
     for(let k=0;k<6;k++)fenster(g,-24+k*5.4,-12,3.4,2.4);tor(g,-24,-16,14,1);tor(g,-8,-16,14,1);box(g,-9,-8,18,4,'#2f5fae',a,1.5);
-    gable(g,12,-16,16,34,B,a,'y',3.5);beacon(g,20,-18,1.2,Math.floor(t*2)%2===0);schild(g,-14,-21.5,14,1);
+    gable(g,12,-16,16,34,B,a,'y',3.5);blau(g,20,-18,1.2,Math.floor(t*2)%2===0);schild(g,-14,-21.5,14,1);
     // Hundestaffel-Zwinger mit Zaun
     g.fillStyle='#a9a48a';rr(g,32,-8,18,30,2);g.fill();fence(g,[[32,-8],[50,-8],[50,22],[32,22]],true);box(g,34,-6,6,5,'#9a6b3f',a,1.5);box(g,42,-6,6,5,'#9a6b3f',a,1.5);
     hund(g,43,12,.5,t);hund(g,37,17,3.2,t+1);fahne(g,-33,6,'#3f6aa8',a,t);
@@ -111,7 +119,7 @@ function wachePO(g,st,a,o){const t=o.t||0,B='#3f6aa8',W='#e9ecf0';
   platte(g,124,84);
   g.fillStyle=W;rr(g,-50,-30,70,52,4);g.fill();stitch(g,-48.8,-28.8,67.6,49.6,3.5);flach(g,-49,-29,50,48,'#cfd3da',a,5);
   for(let k=0;k<8;k++)fenster(g,-45+k*5.4,-25,3.6,2.6);for(let k=0;k<8;k++)fenster(g,-45+k*5.4,12,3.6,2.6);
-  tor(g,-44,-29,14,1);tor(g,-28,-29,14,1);kasten(g,-19,-17,14,22,'#e8ecf2',a,2);gable(g,4,-29,15,48,B,a,'y',4);schild(g,-26,-34,24,1);beacon(g,-12,-36,1.4,Math.floor(t*2)%2===0);
+  tor(g,-44,-29,14,1);tor(g,-28,-29,14,1);kasten(g,-19,-17,14,22,'#e8ecf2',a,2);gable(g,4,-29,15,48,B,a,'y',4);schild(g,-26,-34,24,1);blau(g,-12,-36,1.4,Math.floor(t*2)%2===0);
   antenne(g,12,0,t);
   // Hubschrauber (Streifenhelikopter), Reiterstaffel mit Koppel, Boot
   g.save();g.translate(44,-8);helipad(g,12);heli(g,{model:'police',alt:0,a:2.7,t});g.restore();
@@ -132,7 +140,8 @@ function pfleger(g,x,y,rot,seed,t,aid,age='senior'){// Pflegerin schiebt jemande
 function solar(g,x,y,w,h,a){shadowRect(g,x,y,w,h,a,1.4,.5);g.fillStyle='#2f4a72';g.fillRect(x,y,w,h);g.strokeStyle='#7f9cc4';g.lineWidth=.45;
   for(let k=0;k<=w;k+=w/Math.max(2,Math.round(w/4.2))){g.beginPath();g.moveTo(x+k,y);g.lineTo(x+k,y+h);g.stroke()}for(let k=0;k<=h;k+=h/Math.max(1,Math.round(h/4.2))){g.beginPath();g.moveTo(x,y+k);g.lineTo(x+w,y+k);g.stroke()}
   g.fillStyle='rgba(255,255,255,.16)';g.fillRect(x,y,w,h*.3)}
-function klima(g,x,y,a,t){box(g,x-3.2,y-3.2,6.4,6.4,'#cdd3d4',a,1.6);circ(g,x,y,2.2,'#7d868a');g.save();g.translate(x,y);g.rotate(t*6);g.fillStyle='#e9eeee';for(let k=0;k<3;k++){g.rotate(2.094);g.fillRect(0,-.4,2,.8)}g.restore()}
+function klimaLuefter(g,x,y,t){g.save();g.translate(x,y);g.rotate(t*6);g.fillStyle='#e9eeee';for(let k=0;k<3;k++){g.rotate(2.094);g.fillRect(0,-.4,2,.8)}g.restore()}
+function klima(g,x,y,a,t){box(g,x-3.2,y-3.2,6.4,6.4,'#cdd3d4',a,1.6);circ(g,x,y,2.2,'#7d868a');if(WSTAT){WCOL&&WCOL.push({k:'k',x,y});klimaLuefter(g,x,y,0);return}klimaLuefter(g,x,y,t)}
 function schirm(g,x,y,col,a){shadowCirc(g,x,y,4.6,a,2.4);circ(g,x,y,4.4,col);for(let k=0;k<8;k++){g.fillStyle=k%2?'#f6f2e4':col;g.beginPath();g.moveTo(x,y);g.arc(x,y,4.4,k*.785,(k+1)*.785);g.fill()}circ(g,x,y,.7,'#6b4a2a')}
 function beet(g,x,y,w,h,sd){g.fillStyle='#6f9a48';rr(g,x,y,w,h,Math.min(w,h)/2.2);g.fill();g.save();g.translate(x,y);flowers(g,w,h,sd,w*h/9);g.restore()}
 function spielplatz(g,x,y,a,t){g.fillStyle='#e0cf9c';rr(g,x,y,18,12,3);g.fill();stitch(g,x+1,y+1,16,10,2);   // Sandkasten-Platz
@@ -140,10 +149,11 @@ function spielplatz(g,x,y,a,t){g.fillStyle='#e0cf9c';rr(g,x,y,18,12,3);g.fill();
   g.strokeStyle='#8a4a32';g.lineWidth=.9;g.beginPath();g.moveTo(x+11,y+2);g.lineTo(x+11,y+10);g.moveTo(x+16,y+2);g.lineTo(x+16,y+10);g.moveTo(x+11,y+6);g.lineTo(x+16,y+6);g.stroke(); // Schaukel
   const sw=Math.sin(t*2.2)*1.6;circ(g,x+13.5+sw*.3,y+6+sw,1.1,'#d8453a');
   leute(g,x+6,y+9,'kid',77,{s:.9,pose:'stand',t})}
+function brunnenWelle(g,cx,cy,t){for(let k=0;k<2;k++){const p=(t*.6+k*.5)%1;g.strokeStyle=`rgba(255,255,255,${.8*(1-p)})`;g.lineWidth=.6;g.beginPath();g.arc(cx,cy,.8+p*3,0,7);g.stroke()}circ(g,cx,cy,.9,'#e9f4fa')}
 function innenhof(g,x,y,w,h,a,t,sd,brunnen){g.fillStyle=darken('#cfd4d4',.15);g.fillRect(x-1.2,y-1.2,w+2.4,h+2.4);g.fillStyle='#7fb069';g.fillRect(x,y,w,h);
   g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.translate(x,y);flowers(g,w,h,sd,w*h/22);
   g.fillStyle='#e4d8b4';g.fillRect(w/2-1.8,0,3.6,h);g.fillRect(0,h/2-1.8,w,3.6);g.restore();
-  if(brunnen){const cx=x+w/2,cy=y+h/2;circ(g,cx,cy,5,'#b9b3a4');circ(g,cx,cy,4,'#82b9d6');const p=(t*.6)%1;g.strokeStyle=`rgba(255,255,255,${.8*(1-p)})`;g.lineWidth=.6;g.beginPath();g.arc(cx,cy,.8+p*3,0,7);g.stroke();circ(g,cx,cy,.9,'#e9f4fa')}
+  if(brunnen){const cx=x+w/2,cy=y+h/2;circ(g,cx,cy,5,'#b9b3a4');circ(g,cx,cy,4,'#82b9d6');if(WSTAT){WCOL&&WCOL.push({k:'w',x:cx,y:cy});circ(g,cx,cy,.9,'#e9f4fa')}else brunnenWelle(g,cx,cy,t)}
   // Hof liegt tief im Gebäude: Schatten der Wände fällt auf den Boden (Licht oben links), Fensterreihen an den Innenwänden
   g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.fillStyle='rgba(20,30,25,.34)';g.fillRect(x,y,w,5);g.fillStyle='rgba(20,30,25,.26)';g.fillRect(x,y,4,h);
   g.fillStyle='rgba(20,30,25,.12)';g.fillRect(x,y+5,w,2.5);g.fillRect(x+4,y,2.5,h);g.restore();
@@ -209,7 +219,12 @@ function dekoWache(g,typ,st,a,t){const sp=(x,y,age,sd,o={})=>leute(g,x,y,age,sd,
     if(st===5){solar(g,-46,-17,24,10,a);klima(g,-40,2,a,t);klima(g,-33,2,a,t);beet(g,-26,25,34,4,26);sp(48,26,'adult',128);sp(32,-28,'adult',129);sp(35,-27,'kid',130,{s:.9});hund(g,38,-24,.5,t)}
   }
 }
-function wache(g,typ,st,seed,a=0,o={}){g.save();const S5=Math.max(1,Math.min(5,st|0));(typ==='FW'?wacheFW:typ==='KH'?wacheKH:wachePO)(g,S5,a,o);if(typ!=='KH')dekoWache(g,typ,S5,a,o.t||0);g.restore()}
+function wache(g,typ,st,seed,a=0,o={}){const ws=WSTAT;WSTAT=o.dyn===false;g.save();const S5=Math.max(1,Math.min(5,st|0));(typ==='FW'?wacheFW:typ==='KH'?wacheKH:wachePO)(g,S5,a,o);if(typ!=='KH')dekoWache(g,typ,S5,a,o.t||0);g.restore();WSTAT=ws}
+function wacheDyn(typ,st){const key=typ+st;if(WDC[key])return WDC[key];let g=null;try{const c=document.createElement('canvas');c.width=c.height=4;g=c.getContext('2d')}catch(e){}
+  if(!g)return[];const col=WCOL;WCOL=[];try{wache(g,typ,st,1,0,{fahrzeuge:false,dyn:false})}catch(e){}const r=WCOL;WCOL=col;return WDC[key]=r}
+// item aus wacheDyn zeichnen (Ursprung = Gebäudemitte, gedreht wie das Gebäude). aktiv = Einsatz läuft: Blaulicht und Funkringe an
+function wacheAnim(g,it,t,aktiv){switch(it.k){case 'f':fahneTuch(g,it.x,it.y,it.col,t+it.x*.07);break;case 'b':if(aktiv)beacon(g,it.x,it.y,it.r,Math.floor(t*4)%2===0);break;
+  case 'a':antDyn(g,it.x,it.y,t,aktiv);break;case 'k':klimaLuefter(g,it.x,it.y,t+it.x);break;case 'w':brunnenWelle(g,it.x,it.y,t);break}}
 
 /* Eintrag für ART.building/size/windows: Typ FW/PO/KH, Stufe 1-5 (Fahrzeuge kommen vom Spiel, nicht aus dem Bild) */
-for(const T of['FW','PO','KH'])for(let st=1;st<=5;st++){const[w,h]=WSIZE[T][st-1];VAR[T+st]=[()=>({w,h,chim:[],draw:(g,a)=>wache(g,T,st,1,a,{fahrzeuge:false})})]}
+for(const T of['FW','PO','KH'])for(let st=1;st<=5;st++){const[w,h]=WSIZE[T][st-1];VAR[T+st]=[()=>({w,h,chim:[],draw:(g,a)=>wache(g,T,st,1,a,{fahrzeuge:false,dyn:false})})]}
