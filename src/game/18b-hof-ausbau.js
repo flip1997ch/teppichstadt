@@ -122,7 +122,7 @@ function hmUpdate(){const b=hmSel;if(!b)return;if(!blds.includes(b)){closeFarmMe
     const eff=nx.w;
     bt.innerHTML=`<span><b>${HOF_N[nx.id]}</b><small>${eff}</small></span><em>${fr(hofPrice(b))}</em>`;
     bt.title=ok?'':`Es fehlen ${fr(hofPrice(b)-money)}`;bt.setAttribute('aria-disabled',ok?'false':'true');bt.onclick=()=>{if(money>=hofPrice(b))hofBuy(b,nx.id);else{snd('klick');toast(`Es fehlen noch ${fr(hofPrice(b)-money)}.`)}};L.appendChild(bt)}
-  const mb=document.createElement('button');mb.className='rmB';mb.textContent='Hof verschieben';mb.onclick=()=>{closeFarmMenu();mvOpenMenu(b);mvEl.style.left=hmEl.style.left;mvEl.style.top=hmEl.style.top;$('vmGo').click()};L.appendChild(mb)}
+}
 function hmStats(a){return'<div class="hmS">'+a.map(x=>`<div><b>${x[0]}</b><small>${x[1]}</small></div>`).join('')+'</div>'}
 $('hmX').onclick=closeFarmMenu;
 

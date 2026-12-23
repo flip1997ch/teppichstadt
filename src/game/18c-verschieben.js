@@ -1,6 +1,6 @@
 /* ================= Sondergebäude verschieben (kostenlos) =================
    Philipp 17.12.: Markt, Gemeindehaus, Kirche usw. lassen sich ohne Kosten umsetzen.
-   Antippen/Anklicken des Gebäudes -> Menü «Verschieben» -> Platz an einem Weg wählen -> «Hier hin».
+   Gebäude halten (Ring füllt sich), dann ziehen und loslassen. Kein Menüknopf mehr (Philipp 23.12.).
    Der Bahnhof hängt an den Schienen und bleibt, wo er ist. Baustellen lassen sich nicht verschieben. */
 const MV_TYPES='MKEAGTPZD',MV_NAME={D:'Anlegestelle',F:'Bauernhof',M:'Dorfmarkt',K:'Kirche',E:'Schule',Z:'Zoo',FP:'Flugplatz',FW:'Feuerwehr',PO:'Polizei',KH:'Krankenhaus',A:'Gemeindehaus',G:'Gebäude',T:'Gebäude',P:'Gebäude'};
 let mv=null; // {b, spot:{x,y,a,ok}}
@@ -37,9 +37,7 @@ function mvHandle(wx,wy,quiet){
   if(mv&&mv.armed){const s=mvSpot(wx,wy,mv.b),was=mv.spot&&mv.spot.ok;mv.spot=s;mvText();if(!quiet){if(!s)snd('fehler');else snd('klick')}else if(s&&s.ok&&!was)snd('klick');return true}
   return false}
 /* Anklick auf ein Sondergebäude (ohne laufenden Verschiebevorgang) öffnet das Menü */
-function mvTryOpen(wx,wy,cx,cy){if(mv)return false;const b=pickB(wx,wy);if(!mvAble(b)||b.t==='F')return false;
-  if(b.t==='A'&&taxHit(wx,wy)&&Math.floor(G.tax||0)>=1)return false; // Steuern einsammeln hat Vorrang
-  mvOpenMenu(b);const w=mvEl.offsetWidth,h=mvEl.offsetHeight;mvEl.style.left=Math.max(8,Math.min(innerWidth-w-8,cx+14))+'px';mvEl.style.top=Math.max(8,Math.min(innerHeight-h-8,cy+14))+'px';return true}
+function mvTryOpen(){return false} // Menü «Verschieben» entfällt: Halten und Ziehen (mvPressMouse, Touch in 19-touch.js)
 /* Hof: Traktor zurück ins Lager (Ladung nicht verlieren), eigene Felder und Kühe weg; am neuen Platz wachsen neue Felder */
 function mvHofLeave(b){const n=fields.filter(f=>f.f===b.id).length;
   for(const c of cars)if(c.farm===b){if(!c.ret)b.store=(b.store||0)+(c.load||0);c.dead=true}
@@ -61,7 +59,10 @@ $('vmGo').onclick=()=>{if(!mv)return;
   const s=mv.spot,b=mv.b;if(!s||!s.ok||!blds.includes(b)){snd('fehler');return}
   mvCommit(b,s)};
 /* Vorschau: das echte Gebäude halbtransparent am gewählten Platz, darunter Grundfläche grün/rot */
-function mvDraw(){if(mvPend&&mvPend.ready&&!mv){const b=mvPend.b,k=(performance.now()%700)/700;ctx.save();ctx.strokeStyle='#ffffffdd';ctx.lineWidth=2.5;ctx.setLineDash([5,4]);ctx.beginPath();ctx.arc(b.x,b.y,rad(b)+5+k*4,0,7);ctx.stroke();ctx.restore()} // Zeichen: jetzt greifbar
+function mvDraw(){if(mvPend&&!mvPend.gone&&!mv){const b=mvPend.b,el=performance.now()-mvPend.t0;
+    if(el>100){const k=Math.min(1,(el-100)/(MV_HOLD-100)),r=rad(b)+6+(k>=1?Math.sin(performance.now()/90)*1.2:0);ctx.save();ctx.lineCap='round';
+      ctx.strokeStyle='#ffffff55';ctx.lineWidth=2.5;ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(b.x,b.y,r,0,7);ctx.stroke();ctx.setLineDash([]);
+      ctx.strokeStyle='#fff';ctx.lineWidth=3.5;ctx.beginPath();ctx.arc(b.x,b.y,r,-Math.PI/2,-Math.PI/2+k*Math.PI*2);ctx.stroke();ctx.restore()}} // Ring füllt sich: voll = aufgenommen
   if(!mv||!mv.armed)return;const s=mv.spot;if(!s)return;const b=mv.b;
   ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.a+Math.PI/2);ctx.fillStyle=s.ok?'#7ddc8a55':'#ef444455';ctx.strokeStyle=s.ok?'#c8f7d0':'#ef4444';ctx.lineWidth=2;ctx.setLineDash([6,4]);
   ctx.beginPath();ctx.rect(-s.w/2,-s.d/2,s.w,s.d);ctx.fill();ctx.stroke();ctx.restore();
@@ -70,9 +71,12 @@ function mvDraw(){if(mvPend&&mvPend.ready&&!mv){const b=mvPend.b,k=(performance.
 /* ===== Direktes Ziehen (Maus, Werkzeug «Ansehen»): Gebäude festhalten, ziehen, loslassen =====
    Ohne Ziehen bleibt es beim Klick (Menü). Kein Platz beim Loslassen: Gebäude bleibt, wo es war. Esc bricht ab. */
 let mvPend=null;const MV_HOLD=400; // ms Halten, bis ein Gebäude greifbar ist (Philipp 23.12.)
+/* Touch: Halten füllt den Ring; danach gilt «aufgenommen» (onReady), ziehen verschiebt */
+function mvHoldTouch(b,x,y,onReady){if(mv||!mvAble(b))return false;const pd=mvPend={b,x,y,ready:false,gone:false,t0:performance.now()};
+  pd.tm=setTimeout(()=>{if(mvPend===pd&&!pd.gone){pd.ready=true;onReady()}},MV_HOLD);return true}
 function mvPendEnd(){if(mvPend&&mvPend.tm)clearTimeout(mvPend.tm);mvPend=null;if(!mv)cv.style.cursor=''}
 function mvDragBegin(b){mv={b,spot:null,armed:true,drag:true};tip.style.display='none';cv.style.cursor='grabbing'}
-function mvPressMouse(e,wx,wy){const b=pickB(wx,wy);if(mv||!mvAble(b))return false;mvPend={b,x:e.clientX,y:e.clientY,wx,wy,ready:false,gone:false};const pd=mvPend;pd.tm=setTimeout(()=>{if(mvPend===pd&&!pd.gone){pd.ready=true;cv.style.cursor='grab';snd('klick')}},MV_HOLD);return true}
+function mvPressMouse(e,wx,wy){const b=pickB(wx,wy);if(mv||!mvAble(b))return false;mvPend={b,x:e.clientX,y:e.clientY,wx,wy,ready:false,gone:false,t0:performance.now()};const pd=mvPend;pd.tm=setTimeout(()=>{if(mvPend===pd&&!pd.gone){pd.ready=true;cv.style.cursor='grab';snd('klick')}},MV_HOLD);return true}
 function mvDragMove(e,wx,wy){
   if(mvPend&&!mv&&hyp(e.clientX-mvPend.x,e.clientY-mvPend.y)>6){if(mvPend.ready)mvDragBegin(mvPend.b);else mvPend.gone=true} // zu früh gezogen: nichts verschieben
   if(mvPend&&mvPend.gone)return true
