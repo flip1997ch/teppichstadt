@@ -1,7 +1,7 @@
 /* ================= Feuerwehr (FW1-5) und Polizei (PO1-5), Entwurf 23.12. =================
    ART.wache(g,'FW'|'PO',stufe 1-5,seed,a,{t,fahrzeuge:true})  um Ursprung, Front (Ausfahrt) -y.
    Masse FW: 44x38, 62x46, 80x56, 100x70, 124x92. PO: 40x34, 56x40, 72x50, 92x62, 116x84 (Hof/Vorplatz inklusive). */
-const WSIZE={FW:[[44,38],[62,46],[80,56],[100,70],[124,92]],PO:[[40,34],[56,40],[72,50],[92,62],[116,84]]};
+const WSIZE={FW:[[44,38],[62,46],[80,56],[100,70],[124,92]],PO:[[40,34],[56,40],[100,50],[92,62],[116,84]]};
 function wacheSize(typ,st){return WSIZE[typ][st-1].slice()}
 function pyramid(g,x,y,w,h,col,a){shadowRect(g,x,y,w,h,a,3.5,0);const cx=x+w/2,cy=y+h/2;
   [[[x,y],[x+w,y],[cx,cy],0,-1],[[x+w,y],[x+w,y+h],[cx,cy],1,0],[[x+w,y+h],[x,y+h],[cx,cy],0,1],[[x,y+h],[x,y],[cx,cy],-1,0]].forEach(f=>{
@@ -55,13 +55,13 @@ function wacheFW(g,st,a,o){const t=o.t||0,R='#b8443a',W='#ece3cf';
   box(g,15,-32,12,12,W,a,3.5);pyramid(g,14,-33,14,14,'#9a3a30',a);circ(g,21,-26,1.6,'#e8c240');
   flatRoof(g,16,-14,19,40,'#cfc4aa',a,3);fenster(g,18,-10,3,4);fenster(g,18,-2,3,4);fenster(g,18,6,3,4);fenster(g,18,14,3,4);schild(g,-14,-36.5,20,0);
   // Hubschrauber-Landeplatz auf Vorbau und Rettungshelikopter
-  g.save();g.translate(-30,17);helipad(g,13);heli(g,{model:'rescue',alt:0,a:-.4,t});g.restore();
+  g.save();g.translate(-28,33);helipad(g,12);heli(g,{model:'rescue',alt:0,a:-.5,t});g.restore();
   // Übungsturm, Hydranten
   box(g,-4,10,9,16,'#8a4a32',a,3.2);for(let k=0;k<5;k++){g.fillStyle='#e8c240';g.fillRect(-3.4,12+k*3,7.8,.7)}for(let i=0;i<4;i++)kegel(g,8+i*3,22);
   // Löschboot-Steg am Wasser (rechts)
   g.fillStyle='#5f9fc4';rr(g,38,-4,22,40,5);g.fill();g.strokeStyle='rgba(255,255,255,.4)';g.lineWidth=1;g.setLineDash([3,3]);rr(g,38.5,-3.5,21,39,5);g.stroke();g.setLineDash([]);
   g.fillStyle='#9a6b3f';g.fillRect(34,6,16,5);g.fillStyle='#7a5230';for(let k=0;k<16;k+=3)g.fillRect(34+k,6,.6,5);
-  g.save();g.translate(51,9);auto(g,'boat',0,0,0,{col:'#c8453a',t,wake:false});g.restore();
+  g.save();g.translate(49,16);g.rotate(Math.PI/2);g.scale(.75,.75);auto(g,'boat',0,0,0,{col:'#c8453a',t,wake:false});g.restore();
   fahne(g,-56,-10,'#c8453a',a,t);fahne(g,-56,4,'#3f6aa8',a,t);hydrant(g,38,-30);hydrant(g,-57,-30);
   if(o.fahrzeuge!==false){auto(g,'fire',-47,-43,-Math.PI/2,{t,col:R});auto(g,'fire',-34,-43,-Math.PI/2,{t,kind:'ladder',col:R});auto(g,'truck',-21,-43,-Math.PI/2,{col:R});auto(g,'fire',-8,-43,-Math.PI/2,{t,col:R});auto(g,'ambulance',5,-43,-Math.PI/2,{t})}}
 
@@ -77,13 +77,13 @@ function wachePO(g,st,a,o){const t=o.t||0,B='#3f6aa8',W='#e9ecf0';
     tor(g,-14,-12,12,1);box(g,-2,-16,4,4,'#2f5fae',a,1.5);beacon(g,0,-14,1.1,Math.floor(t*2)%2===0);chimneyDraw(g,-14,6,a);
     fahne(g,-25,6,'#3f6aa8',a,t);kegel(g,18,-16);kegel(g,22,-16);
     if(o.fahrzeuge!==false){auto(g,'police',-8,-22,-Math.PI/2,{t});auto(g,'bike',6,-22,-Math.PI/2,{col:'#2a2f36',t,helmet:true})}return}
-  if(st===3){platte(g,72,50);
+  if(st===3){platte(g,100,50);
     g.fillStyle=W;rr(g,-29,-17,58,36,3);g.fill();stitch(g,-27.8,-15.8,55.6,33.6,2.5);flatRoof(g,-28,-16,38,34,'#cfd3da',a,4);
     for(let k=0;k<6;k++)fenster(g,-24+k*5.4,-12,3.4,2.4);tor(g,-24,-16,14,1);tor(g,-8,-16,14,1);box(g,-9,-8,18,4,'#2f5fae',a,1.5);
     gable(g,12,-16,16,34,B,a,'y',3.5);beacon(g,20,-18,1.2,Math.floor(t*2)%2===0);schild(g,-14,-21.5,14,1);
     // Hundestaffel-Zwinger mit Zaun
-    g.fillStyle='#a9a48a';rr(g,15,12,25,18,2);g.fill();fence(g,[[15,12],[40,12],[40,30],[15,30]],true);box(g,17,14,6,5,'#9a6b3f',a,1.5);box(g,25,14,6,5,'#9a6b3f',a,1.5);
-    hund(g,30,24,.5,t);hund(g,22,26,3.2,t+1);fahne(g,-33,6,'#3f6aa8',a,t);
+    g.fillStyle='#a9a48a';rr(g,32,-8,18,30,2);g.fill();fence(g,[[32,-8],[50,-8],[50,22],[32,22]],true);box(g,34,-6,6,5,'#9a6b3f',a,1.5);box(g,42,-6,6,5,'#9a6b3f',a,1.5);
+    hund(g,43,12,.5,t);hund(g,37,17,3.2,t+1);fahne(g,-33,6,'#3f6aa8',a,t);
     if(o.fahrzeuge!==false){auto(g,'police',-17,-27,-Math.PI/2,{t});auto(g,'van',-2,-27,-Math.PI/2,{col:'#e9ecf0'})}return}
   if(st===4){platte(g,92,62);
     g.fillStyle=W;rr(g,-38,-23,76,46,4);g.fill();stitch(g,-36.8,-21.8,73.6,43.6,3.5);flatRoof(g,-37,-22,50,44,'#cfd3da',a,4.5);
@@ -97,18 +97,18 @@ function wachePO(g,st,a,o){const t=o.t||0,B='#3f6aa8',W='#e9ecf0';
     g.fillStyle='#8f9397';rr(g,-37,25,70,7,1.5);g.fill();for(let k=0;k<9;k++){g.fillStyle='#f2efe6';g.fillRect(-35+k*7.5,26,.6,5)}
     fahne(g,-42,-4,'#3f6aa8',a,t);fahne(g,-42,6,'#c8a83a',a,t);
     if(o.fahrzeuge!==false){auto(g,'police',-26,-32,-Math.PI/2,{t});auto(g,'police',-12,-32,-Math.PI/2,{t:t+.5});auto(g,'bus',8,-32,-Math.PI/2,{col:'#3f6aa8'})}return}
-  platte(g,116,84);
+  platte(g,124,84);
   g.fillStyle=W;rr(g,-50,-30,70,52,4);g.fill();stitch(g,-48.8,-28.8,67.6,49.6,3.5);flatRoof(g,-49,-29,50,48,'#cfd3da',a,5);
   for(let k=0;k<8;k++)fenster(g,-45+k*5.4,-25,3.6,2.6);for(let k=0;k<8;k++)fenster(g,-45+k*5.4,12,3.6,2.6);
   tor(g,-44,-29,14,1);tor(g,-28,-29,14,1);box(g,-19,-17,14,22,'#e8ecf2',a,2);gable(g,4,-29,15,48,B,a,'y',4);schild(g,-26,-34,24,1);beacon(g,-12,-36,1.4,Math.floor(t*2)%2===0);
   g.fillStyle='#8d969e';g.fillRect(11.5,-8,1,14);g.fillRect(9,-5,6,.7);g.fillRect(9.5,0,5,.7);circ(g,12,-8,1.4,'#d8453a');
   for(let k=0;k<2;k++){const p=(t*.8+k*.5)%1;g.strokeStyle=`rgba(79,154,223,${.6*(1-p)})`;g.lineWidth=.8;g.beginPath();g.arc(12,-8,2+p*8,0,7);g.stroke()}
   // Hubschrauber (Streifenhelikopter), Reiterstaffel mit Koppel, Boot
-  g.save();g.translate(34,-14);helipad(g,13);heli(g,{model:'police',alt:0,a:.5,t});g.restore();
+  g.save();g.translate(44,-8);helipad(g,12);heli(g,{model:'police',alt:0,a:2.7,t});g.restore();
   g.fillStyle='#8aa85a';rr(g,26,8,28,26,4);g.fill();fence(g,[[26,8],[54,8],[54,34],[26,34]],true);box(g,28,10,10,7,'#9a6b3f',a,2);gable(g,28,10,10,7,'#7a5230',a,'x',2);
   g.save();g.translate(44,22);g.scale(.8,.8);animal(g,'horse',{a:.4,t,saddle:true,seed:5});g.restore();g.save();g.translate(36,28);g.scale(.8,.8);animal(g,'horse',{a:2.8,t:t+1,seed:8});g.restore();
-  g.fillStyle='#5f9fc4';rr(g,-58,16,22,24,5);g.fill();g.strokeStyle='rgba(255,255,255,.4)';g.lineWidth=1;g.setLineDash([3,3]);rr(g,-57.5,16.5,21,23,5);g.stroke();g.setLineDash([]);
-  g.fillStyle='#9a6b3f';g.fillRect(-42,24,10,4);g.save();g.translate(-48,26);auto(g,'boat',0,0,0,{col:'#3f6aa8',t,wake:false});g.restore();
+  g.fillStyle='#5f9fc4';rr(g,-61,26,30,15,5);g.fill();g.strokeStyle='rgba(255,255,255,.4)';g.lineWidth=1;g.setLineDash([3,3]);rr(g,-60.5,26.5,29,14,5);g.stroke();g.setLineDash([]);
+  g.fillStyle='#9a6b3f';g.fillRect(-34,31,6,3.5);g.save();g.translate(-46,33.5);g.scale(.8,.8);auto(g,'boat',0,0,0,{col:'#3f6aa8',t,wake:false});g.restore();
   fahne(g,-54,-12,'#3f6aa8',a,t);fahne(g,-54,2,'#c8a83a',a,t);
   if(o.fahrzeuge!==false){auto(g,'police',-40,-40,-Math.PI/2,{t});auto(g,'police',-26,-40,-Math.PI/2,{t:t+.5});auto(g,'van',-12,-40,-Math.PI/2,{col:'#e9ecf0'});auto(g,'bus',4,-40,-Math.PI/2,{col:'#3f6aa8'})}}
 
