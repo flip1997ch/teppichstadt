@@ -4,9 +4,9 @@
 #tip b{font-weight:600}
 #aw{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:8}#aw>div{background:var(--pan);border:1px solid var(--line);padding:22px 24px;border-radius:14px;width:340px}
 #awT{margin:0 0 12px;font-weight:600;font-size:15px}#awL{margin:0 0 12px;padding:0;list-style:none;line-height:1.9}#awL b{font-variant-numeric:tabular-nums}#awH{color:var(--mute);font-size:13px;margin:0 0 16px;line-height:1.45}#awH:empty{display:none}#awOk{background:var(--ink);color:#111417;border:0;padding:9px 18px;border-radius:9px;font:inherit;font-weight:600;cursor:pointer}
-#rm,#hm{position:fixed;display:none;z-index:6;width:250px;background:#0d1012f5;border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 12px 32px #0006;color:var(--ink);font-size:13px}
+#rm,#hm,#dm{position:fixed;display:none;z-index:6;width:250px;background:#0d1012f5;border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 12px 32px #0006;color:var(--ink);font-size:13px}
 .rmH{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px}.rmH b{font-weight:600}
-#rmX,#hmX{background:none;border:0;color:var(--mute);font-size:18px;line-height:1;padding:2px 6px;cursor:pointer;border-radius:6px}#rmX:hover,#hmX:hover{color:var(--ink);background:#ffffff12}
+#rmX,#hmX,#dmX{background:none;border:0;color:var(--mute);font-size:18px;line-height:1;padding:2px 6px;cursor:pointer;border-radius:6px}#rmX:hover,#hmX:hover{color:var(--ink);background:#ffffff12}
 .rmB{display:flex;justify-content:space-between;align-items:center;width:100%;margin:0 0 6px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#ffffff08;color:var(--ink);font:inherit;cursor:pointer;text-align:left}
 .rmB:hover:not(:disabled){background:#ffffff14}.rmB:disabled{opacity:.45;cursor:default}.rmB em{font-style:normal;color:var(--mute);font-variant-numeric:tabular-nums}
 .rmB.pri{justify-content:center;margin-top:6px}.rmB.del{margin:8px 0 0}.rmB.del:hover{border-color:#ef444466}
@@ -284,12 +284,12 @@ body.menu .glass,body.menu #toasts{visibility:hidden}
    Menü, Hilfe, Rückkehr, Neue Karte). Gleiche Fläche, Rand, Rundung, Schatten, Kopfzeile und Schliessen-Knopf.
    Tasten: hell = Hauptaktion (anklicken), durchsichtig = Nebenaktion, grün umrandet = bezahlbar. Neue Fenster nur mit diesen Klassen/Selektoren bauen. */
 :root{--win-bg:rgba(17,20,23,.94);--win-line:rgba(255,255,255,.1);--win-r:14px;--win-sh:0 14px 36px rgba(0,0,0,.42);--btn-main:#f6f1e4;--btn-main-ink:#2a2418;--btn-sec:rgba(255,255,255,.08)}
-#rm,#hm,#vm,#bm,#inst,.glass.pop,.glass.gtl{background:var(--win-bg);border:1px solid var(--win-line);border-radius:var(--win-r);box-shadow:var(--win-sh);padding:12px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#rm,#hm,#dm,#vm,#bm,#inst,.glass.pop,.glass.gtl{background:var(--win-bg);border:1px solid var(--win-line);border-radius:var(--win-r);box-shadow:var(--win-sh);padding:12px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 #aw,#dlg,#help,#menu{background:rgba(8,10,12,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 :is(#aw,#dlg,#help,#menu)>div{background:var(--win-bg);border:1px solid var(--win-line);border-radius:16px;box-shadow:var(--win-sh);padding:20px 22px;color:var(--ink)}
 .rmH{margin:0 0 10px}.rmH b{font-size:14px;font-weight:600}
-#rmX,#hmX,#vmX,#bmX,#instX,#popX,.x{width:28px;height:28px;display:grid;place-items:center;padding:0;border:0;border-radius:8px;background:none;color:var(--mute);font-size:18px;cursor:pointer}
-#rmX:hover,#hmX:hover,#vmX:hover,#bmX:hover,#instX:hover,#popX:hover,.x:hover{background:rgba(255,255,255,.1);color:var(--ink)}
+#rmX,#hmX,#dmX,#vmX,#bmX,#instX,#popX,.x{width:28px;height:28px;display:grid;place-items:center;padding:0;border:0;border-radius:8px;background:none;color:var(--mute);font-size:18px;cursor:pointer}
+#rmX:hover,#hmX:hover,#dmX:hover,#vmX:hover,#bmX:hover,#instX:hover,#popX:hover,.x:hover{background:rgba(255,255,255,.1);color:var(--ink)}
 /* Tasten */
 .go,#awOk,#dYes,.rmB.pri{background:var(--btn-main)!important;color:var(--btn-main-ink)!important;border:0;border-radius:10px;font-weight:600;cursor:pointer}
 .go:hover,#awOk:hover,#dYes:hover,.rmB.pri:hover{filter:brightness(1.06)}
@@ -302,6 +302,19 @@ body.menu .glass,body.menu #toasts{visibility:hidden}
 #inst{position:fixed;left:16px;bottom:96px;width:290px;display:none;z-index:6;font-size:13.5px;line-height:1.45;color:#c9ced3}#inst p{margin:0 0 10px}
 #inst .tb{display:flex;justify-content:space-between;align-items:center;gap:8px}#inst .tb button:not(.go){background:none;border:0;color:var(--mute);font-size:12.5px;cursor:pointer;padding:8px 4px}#inst .tb .go{min-height:36px}
 
+/* Dienste wählen (Feuerwehr, Polizei, Krankenhaus) */
+#dm{width:420px;max-width:calc(100vw - 16px)}#dm .rmH b{font-size:15px}#dmI{margin:2px 0 10px;color:var(--mute);font-size:12.5px;line-height:1.4}
+#dmL{display:flex;flex-direction:column;gap:8px}
+#dm .dmC{display:grid;grid-template-columns:96px 1fr auto;gap:10px;align-items:center;text-align:left;padding:8px;margin:0;opacity:1;border-color:#ffffff1f;cursor:default}
+#dm .dmC canvas{width:96px;height:72px;border-radius:8px;background:rgba(143,180,104,.35)}
+#dm .dmC span{display:flex;flex-direction:column;gap:2px}#dm .dmC b{font-size:14px}#dm .dmC small{color:var(--mute);font-size:11.5px}
+#dm .dmC small.ef{color:var(--ink);font-size:12px}#dm .dmC small.sn{font-style:italic;opacity:.8}
+#dm .dmC em{padding:4px 10px;border-radius:999px;background:#ffffff12;color:var(--mute);font-weight:600;font-style:normal}
+#dm .dmC.ok{border-color:rgba(74,222,128,.5);cursor:pointer}#dm .dmC.ok:hover{background:rgba(74,222,128,.08)}#dm .dmC.ok em{background:rgba(74,222,128,.2);color:#4ade80}
+#dm .dmC:not(.ok){opacity:.7}
+#dnBuy{position:fixed;left:16px;top:60px;z-index:3;width:330px;box-shadow:0 8px 28px rgba(0,0,0,.28);cursor:pointer}#dnBuy[hidden]{display:none}
+@media (max-width:1100px) and (min-height:521px){#dnBuy{top:116px}}
+@media (max-width:700px){#dm .dmC{grid-template-columns:72px 1fr auto}#dm .dmC canvas{width:72px;height:54px}#dnBuy{left:10px;top:50px;width:min(300px,38vw);min-height:34px;padding:6px 8px}}
 /* Testmenü (Taste T oder 5x auf «Version» in der Hilfe): Seitenfenster, Karte bleibt bedienbar */
 #tm{position:fixed;top:56px;right:10px;width:min(300px,92vw);max-height:calc(100vh - 70px);overflow:auto;z-index:6;display:none;padding:12px;gap:10px;font-size:13px}
 #tm h3{margin:0;font-size:15px;font-weight:600}#tm h3 small{font-weight:400;color:var(--mute);font-size:11px;margin-left:6px}

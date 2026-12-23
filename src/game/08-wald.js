@@ -15,7 +15,7 @@ function forestTick(){const dt=Math.max(0,Math.min(600,now-(lastForest||now)));l
       if(isWater(x,y,10)||isRock(x,y,8)||nearEdge(x,y,12)||blds.some(b=>hyp(b.x-x,b.y-y)<rad(b)+8)||fields.some(f=>inField(f,x,y,6))||(rails&&nearestOn(rails.pts,rails.cum,x,y).d<16)||G.stumps.some(s=>hyp(s.x-x,s.y-y)<10))continue;
       G.stumps.push({x,y,r:rnd(9,12),n:1+ri(3),left:rnd(60,120),keep:true,young:1});break}}}
   if(ch)dirty=true}
-function woodCap(){const dock=byId(G.dock);return 150+100*blds.filter(b=>b.t==='SA').length+50*Math.max(0,(dock?dock.lv:1)-1)}
+function woodCap(){const dock=byId(G.dock);return Math.round((150+100*blds.filter(b=>b.t==='SA').length+50*Math.max(0,(dock?dock.lv:1)-1))*dnStore())}
 /* Alte Spielstände: grössere Grafiken können Häuser überdecken. Häuser rücken an derselben Strasse zur Seite, nur ohne Platz weichen sie. */
 function resolveOverlaps(){let moved=0,gone=0;
   const big=blds.filter(b=>!'RCIB'.includes(b.t)||b.sub);

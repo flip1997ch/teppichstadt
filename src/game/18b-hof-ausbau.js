@@ -21,7 +21,7 @@ const hofNext=b=>{const id=hofOrder(b)[hofUps(b).length];return id?HOF_UP.find(u
 function hofRate(b){let k=1;if(hofHas(b,'stall'))k+=.25;if(hofHas(b,'garten'))k+=.25;
   else if(window.SEASON){try{const w=SEASON.get().w;if(w&&w.winter)k*=1-.5*w.winter}catch(e){}}return k/HOF_T}
 /* Ladung je Fahrt und Lagergrösse */
-const hofCap=b=>(3+(hofHas(b,'scheune')?2:0))*(hofHas(b,'maschinen')?2:1),hofStore=b=>hofCap(b)*2+(hofHas(b,'silo')?10:0);
+const hofCap=b=>(3+(hofHas(b,'scheune')?2:0))*(hofHas(b,'maschinen')?2:1),hofStore=b=>Math.round((hofCap(b)*2+(hofHas(b,'silo')?10:0))*dnStore());
 const hofCar=b=>cars.find(c=>c.farm===b&&!c.dead);
 /* Grafik-Stufe für den Rückfall ohne farmUp und für alte Logik (Fahrzeugtyp) */
 function hofLv(b){const n=hofUps(b).length;return n>=4?3:n>=2?2:1}
