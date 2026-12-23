@@ -316,7 +316,7 @@ function drawCar(c){
     let vx=hx-c.ta[0],vy=hy-c.ta[1];const L=hyp(vx,vy)||1;c.ta=[hx-vx/L*ax,hy-vy/L*ax];const ta=Math.atan2(vy,vx);
     ctx.save();ctx.translate(hx,hy);ctx.rotate(ta);ctx.scale(S,S);A.trailer(ctx,big?'big':'cart',{cargo:c.cargo||undefined,load:c.cargo?(big?4:3):0,a:ta});ctx.restore();
     ctx.save();ctx.translate(c.dx,c.dy);ctx.rotate(c.da);ctx.scale(S,S);A.vehicle(ctx,'tractor',{trailer:false,wait:c.wait>.6,a:c.da});ctx.restore();ctx.globalAlpha=1;return}
-  if(A){ctx.save();ctx.translate(c.dx,c.dy);ctx.rotate(c.da);A.vehicle(ctx,c.kind,{col:c.kind==='tractor'||c.kind==='van'?undefined:c.col,wait:c.wait>.6,load:c.cargo?3:0,cargo:c.cargo||undefined,a:c.da});ctx.restore();ctx.globalAlpha=1;return}
+  if(A){ctx.save();ctx.translate(c.dx,c.dy);ctx.rotate(c.da);A.vehicle(ctx,c.v||c.kind,{col:c.kind==='tractor'||c.v==='van'?undefined:c.col,wait:c.wait>.6,load:c.cargo?3:0,cargo:c.cargo||undefined,a:c.da});ctx.restore();ctx.globalAlpha=1;return}
   ctx.save();ctx.translate(c.dx,c.dy);ctx.rotate(c.da);ctx.fillStyle='#0003';
   if(c.kind==='tractor'){ctx.fillRect(-10,-3,20,8);ctx.fillStyle='#d9b24a';ctx.fillRect(-11,-3.5,9,7);ctx.fillStyle='#c09a38';ctx.fillRect(-10,-1,7,2);ctx.fillStyle='#333';ctx.fillRect(-2,-.5,2,1);
     ctx.fillStyle='#222';ctx.fillRect(0,-4.5,4,2);ctx.fillRect(0,2.5,4,2);ctx.fillStyle='#2e9a4a';ctx.fillRect(0,-3,8,6);ctx.fillStyle='#24303a';ctx.fillRect(1,-2,3,4)}

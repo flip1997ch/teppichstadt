@@ -22,7 +22,7 @@ function saSend(b){if(!linked(b)||!b.acc||(b.store||0)<1||saCar(b)||cars.length>
   let ideal=0;for(const L of legs)ideal+=(L.p1-L.p0)/SPEED[EM.get(L.e).lv];
   const load=Math.min(b.store,saLoad(b));b.store-=load;
   const c={mult:1,load,farm:b,cargo:'planks',legs,li:0,p:L0.p0,lane:0,kind,src:b,dst,col:CARC[ri(8)],wait:0,time:0,ideal:Math.max(.5,ideal),age:0,dx:b.acc.x,dy:b.acc.y,da:0,res:null};
-  placeCar(c,true);cars.push(c);return true}
+  c.v='pritsche';placeCar(c,true);cars.push(c);return true}
 let saAcc=0;
 function saTick(dt){saAcc+=dt;if(saAcc<.5)return;const d=saAcc;saAcc=0;
   for(const b of blds){if(b.t!=='SA'||b.cons)continue;
