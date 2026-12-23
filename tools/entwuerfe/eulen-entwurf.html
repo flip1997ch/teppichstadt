@@ -1,0 +1,87 @@
+<body style="margin:0;background:#111"><canvas id=c width=1200 height=720></canvas><script>
+const c=document.getElementById('c'),g=c.getContext('2d'),TAU=Math.PI*2;
+function eule(g,s,blink,kopf){g.save();g.scale(s,s);
+  g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(1.5,2.2,6.5,7.5,0,0,TAU);g.fill();
+  g.fillStyle='#7a5c3e';g.beginPath();g.ellipse(0,0,6,7.2,0,0,TAU);g.fill();
+  g.fillStyle='#a98558';g.beginPath();g.ellipse(0,1.8,3.7,4.6,0,0,TAU);g.fill();
+  g.strokeStyle='#7a5c3e';g.lineWidth=.7;for(let i=-1;i<=1;i++){g.beginPath();g.moveTo(i*1.8-.5,.8);g.lineTo(i*1.8,2.2);g.stroke()}
+  g.fillStyle='#5f452d';g.beginPath();g.moveTo(-5,-5.6);g.lineTo(-2.6,-4.2);g.lineTo(-4.6,-2.6);g.fill();g.beginPath();g.moveTo(5,-5.6);g.lineTo(2.6,-4.2);g.lineTo(4.6,-2.6);g.fill();
+  const ox=kopf*.9;g.fillStyle='#efe2b4';[-2.6,2.6].forEach(e=>{g.beginPath();g.ellipse(e+ox,-2.6,2.3,2.5*(1-.85*blink),0,0,TAU);g.fill()});
+  if(blink<.6){g.fillStyle='#1d1a16';[-2.6,2.6].forEach(e=>{g.beginPath();g.arc(e+ox*1.3,-2.5,1.05,0,TAU);g.fill()})}
+  g.fillStyle='#d4a03c';g.beginPath();g.moveTo(-.8+ox,-1.1);g.lineTo(.8+ox,-1.1);g.lineTo(ox,.6);g.fill();g.restore()}
+function eulenFlug(g,s,t){g.save();g.scale(s,s);const fl=Math.sin(t*9)*.5+.5;
+  g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.ellipse(2,5,6,4,0,0,TAU);g.fill();
+  g.fillStyle='#8a6a48';[-1,1].forEach(d=>{g.save();g.scale(d,1);g.beginPath();g.moveTo(2,-1);g.quadraticCurveTo(10+fl*3,-5-fl*4,15,-1+fl*5);g.quadraticCurveTo(10,3,2,3);g.fill();g.restore()});
+  g.fillStyle='#7a5c3e';g.beginPath();g.ellipse(0,0,4,6,0,0,TAU);g.fill();g.fillStyle='#a98558';g.beginPath();g.ellipse(0,1.5,2.4,3.4,0,0,TAU);g.fill();g.restore()}
+
+function bg(x,y,w,h,k){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.fillStyle='#1d3a2c';g.fillRect(x,y,w,h);
+ let s=5;const r=()=>(s=s*16807%2147483647)/2147483647;
+ for(let i=0;i<7;i++){const tx=x+r()*w,ty=y+r()*h,R=(14+r()*12)*k;g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.arc(tx+3*k,ty+3*k,R,0,TAU);g.fill();g.fillStyle='#255a40';g.beginPath();g.arc(tx,ty,R,0,TAU);g.fill();g.fillStyle='#2e6e4d';g.beginPath();g.arc(tx-R*.2,ty-R*.25,R*.6,0,TAU);g.fill()}
+ g.restore()}
+// neue Eule sitzend: Waldkauz(0), Schleiereule(1), Uhu(2)
+function eule2(g,v,blink,kopf){g.save();
+ const P=[{b:'#7b5a3c',d:'#5a402a',f:'#d8c19a',br:'#b08a5a',e:'#f2c444',tuft:0},{b:'#c9a46a',d:'#9c7a46',f:'#f6efe0',br:'#ead9b4',e:'#2a2118',tuft:0},{b:'#8a6338',d:'#5b3d20',f:'#cfa774',br:'#b88b50',e:'#f08a1e',tuft:1}][v];
+ g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(1.6,2.6,6.6,8,0,0,TAU);g.fill();
+ // Schwanz hinten
+ g.fillStyle=P.d;g.beginPath();g.moveTo(-2.6,5);g.lineTo(-3.2,9.2);g.lineTo(-.9,8.2);g.lineTo(0,9.6);g.lineTo(.9,8.2);g.lineTo(3.2,9.2);g.lineTo(2.6,5);g.fill();
+ // Körper
+ g.fillStyle=P.b;g.beginPath();g.ellipse(0,1,6.2,7,0,0,TAU);g.fill();
+ // Brust mit Tupfen
+ g.fillStyle=P.br;g.beginPath();g.ellipse(0,2.6,3.5,4.2,0,0,TAU);g.fill();g.fillStyle=P.b;for(const [x,y] of[[-1.2,1.5],[1.2,2.3],[-.5,3.6],[1.5,4.4],[-1.7,4.2]]){g.beginPath();g.ellipse(x,y,.55,.8,0,0,TAU);g.fill()}
+ // Flügel zusammengelegt mit Federsaum
+ g.fillStyle=P.d;for(const d of[-1,1]){g.save();g.scale(d,1);g.beginPath();g.moveTo(4.4,-1);g.quadraticCurveTo(7.3,2.5,5.2,7.2);g.quadraticCurveTo(4.2,6.2,3.8,7.4);g.quadraticCurveTo(3.2,4.4,3.8,.6);g.fill();g.restore()}
+ // Kopf
+ const ox=kopf*.9;g.save();g.translate(ox,-3.8);
+ if(P.tuft){g.fillStyle=P.d;for(const d of[-1,1]){g.beginPath();g.moveTo(d*3.2,-2.2);g.lineTo(d*4.6,-6.4);g.lineTo(d*1.2,-3.6);g.fill()}}
+ g.fillStyle=P.b;g.beginPath();g.ellipse(0,0,5.4,4.4,0,0,TAU);g.fill();
+ // Gesichtsschleier (Herzform)
+ g.fillStyle=P.f;g.beginPath();g.moveTo(0,-1.2);g.bezierCurveTo(-1.2,-3.6,-5,-3.2,-4.4,.2);g.bezierCurveTo(-4,2.6,-1.4,3.8,0,4);g.bezierCurveTo(1.4,3.8,4,2.6,4.4,.2);g.bezierCurveTo(5,-3.2,1.2,-3.6,0,-1.2);g.fill();
+ g.strokeStyle=P.d;g.lineWidth=.5;g.beginPath();g.ellipse(-2.2,-.2,2,2.2,0,0,TAU);g.ellipse(2.2,-.2,2,2.2,0,0,TAU);g.stroke();
+ const o=blink;g.fillStyle=P.e;for(const e of[-2.2,2.2]){g.beginPath();g.ellipse(e,-.2,1.7,1.9*(1-.9*o),0,0,TAU);g.fill()}
+ if(o<.6){g.fillStyle='#14110e';for(const e of[-2.2,2.2]){g.beginPath();g.arc(e+kopf*.4,-.2,.8,0,TAU);g.fill();g.fillStyle='rgba(255,255,255,.9)';g.fillRect(e+.1,-.9,.45,.45);g.fillStyle='#14110e'}}
+ g.fillStyle='#d49a38';g.beginPath();g.moveTo(-.7,.8);g.lineTo(.7,.8);g.lineTo(0,2.4);g.fill();g.restore();
+ // Krallen
+ g.fillStyle='#caa05a';for(const x of[-2.2,-1,1,2.2]){g.fillRect(x-.25,6.6,.5,1.3)}
+ g.restore()}
+// neue Eule im Flug (Draufsicht), ph 0..1 Flügelschlag
+function flug2(g,v,ph){g.save();const P=[{b:'#7b5a3c',d:'#5a402a',f:'#d8c19a'},{b:'#d8bc86',d:'#a58550',f:'#f6efe0'},{b:'#8a6338',d:'#5b3d20',f:'#cfa774'}][v];
+ const up=Math.sin(ph*TAU),sp=9+up*3,ty=-up*3.5;
+ g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.ellipse(2,7,12,5,0,0,TAU);g.fill();
+ // Schwanzfächer
+ g.fillStyle=P.d;g.beginPath();g.moveTo(-2.4,4);g.lineTo(-3.6,10);g.lineTo(-1.2,9);g.lineTo(0,10.4);g.lineTo(1.2,9);g.lineTo(3.6,10);g.lineTo(2.4,4);g.fill();
+ // Flügel mit Handschwingen
+ for(const d of[-1,1]){g.save();g.scale(d,1);
+  g.fillStyle=P.b;g.beginPath();g.moveTo(2.4,-2.4);g.quadraticCurveTo(sp*.7,-5.5+ty,sp*1.6,-1+ty*1.3);
+  for(let i=0;i<4;i++){const u=i/3;g.lineTo(sp*1.6-u*sp*.5+ (i%2?.4:0),-.2+ty*1.3+2.2+u*3.8)}
+  g.quadraticCurveTo(sp*.7,5.6,2.6,4.6);g.fill();
+  g.fillStyle=P.d;g.beginPath();g.moveTo(2.8,-1);g.quadraticCurveTo(sp*.9,-1+ty*.8,sp*1.5,-.4+ty*1.2);g.quadraticCurveTo(sp*.8,.8+ty*.5,2.8,2);g.fill();
+  g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=.4;for(let i=1;i<4;i++){g.beginPath();g.moveTo(2.8+i*.8,1.6);g.lineTo(sp*(.5+i*.3),3.8+ty*.4+i*.3);g.stroke()}
+  g.restore()}
+ // Körper und Kopf
+ g.fillStyle=P.b;g.beginPath();g.ellipse(0,1.4,3.5,6,0,0,TAU);g.fill();g.fillStyle=P.f;g.beginPath();g.ellipse(0,3.2,2,3.2,0,0,TAU);g.fill();
+ g.fillStyle=P.b;g.beginPath();g.arc(0,-4.4,3.4,0,TAU);g.fill();g.fillStyle=P.f;g.beginPath();g.arc(0,-4.1,2.6,0,TAU);g.fill();
+ g.fillStyle='#f2c444';for(const e of[-1.3,1.3]){g.beginPath();g.arc(e,-4.6,1,0,TAU);g.fill()}g.fillStyle='#14110e';for(const e of[-1.3,1.3]){g.beginPath();g.arc(e,-4.6,.45,0,TAU);g.fill()}
+ g.restore()}
+function T(x,y,s,col='#fff',sz=13){g.fillStyle=col;g.font=(sz)+'px sans-serif';g.fillText(s,x,y)}
+// Zeile 1: Spielgrösse (Zoom 1 / Zoom 2.5) Bestand vs. neu
+T(10,18,'BISHER (Spielgrösse, 1x und 2,5x)','#ffd77a',14);T(610,18,'NEU (Spielgrösse, 1x und 2,5x)','#ffd77a',14);
+for(const [x0,mode] of[[10,'old'],[610,'new']]){
+ bg(x0,28,290,140,1);bg(x0+300,28,290,140,1);
+ const place=(cx,cy,k,i)=>{g.save();g.translate(cx,cy);g.scale(k,k);
+   if(mode==='old'){g.scale(1.3,1.3);i===3?eulenFlug(g,1,1.2):eule(g,1,0,0)}else{ i===3?flug2(g,0,.3):eule2(g,i,0,0)}g.restore()};
+ // 1x
+ [[40,60,0],[90,100,1],[150,70,2],[230,110,3]].forEach(([x,y,i])=>place(x0+x,y,1,i));
+ [[x0+300+40,95,0],[x0+300+120,95,1],[x0+300+200,95,2],[x0+300+260,100,3]].forEach(([x,y,i])=>place(x,y,2.5,i));
+}
+// Zeile 2: stark vergrössert (8x)
+T(10,198,'VERGRÖSSERT 8x: sitzend (Waldkauz, Schleiereule, Uhu) und Flug-Pose','#ffd77a',14);
+const row=(x0,y0,mode)=>{bg(x0,y0,590,180,1);[[70,0],[200,1],[330,2]].forEach(([x,i])=>{g.save();g.translate(x0+x,y0+95);g.scale(8,8);if(mode==='old'){g.scale(1.3,1.3);eule(g,1,0,0)}else eule2(g,i,i===1?.0:0,0);g.restore()});
+ g.save();g.translate(x0+480,y0+90);g.scale(mode==='old'?7:6,mode==='old'?7:6);if(mode==='old')eulenFlug(g,1,1.2);else flug2(g,0,.3);g.restore()};
+T(10,222,'bisher','#fff');row(10,232,'old');T(610,222,'neu','#fff');row(610,232,'new');
+// Zeile 3: Flug-Phasen und Blinzeln neu
+T(10,438,'NEU: Flügelschlag in 4 Phasen und Blinzeln','#ffd77a',14);
+bg(10,448,1180,200,1);
+[0,.25,.5,.75].forEach((p,i)=>{g.save();g.translate(80+i*120,550);g.scale(6,6);flug2(g,i%3,p);g.restore()});
+[[0,0,0],[1,.5,0],[2,1,0],[0,0,.9],[1,0,-.9]].forEach(([v,b,k],i)=>{g.save();g.translate(640+i*105,550);g.scale(7,7);eule2(g,v,b,k);g.restore()});
+T(10,672,'Sitzend: Kopf dreht sich, Blinzeln, Federohren beim Uhu. Flug: 3 Arten, Flügel mit Handschwingen, Schwanzfächer, weicher Schatten.','#fff',12);
+</script>
