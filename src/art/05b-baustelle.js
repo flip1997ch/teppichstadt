@@ -107,12 +107,12 @@ function construction(g,w,h,progress=.5,t=0,a=0,o={}){
   const rf=o.roof||{flat:false,col:'#b5573a'},seed=o.seed||1,Ly=consLayout(w,h,o.poly,seed),p=progress,lite=!!o.lite,s=Ly.s,P=Ly.P,R=rng(seed*13+5);
   g.save();g.lineJoin='round';
   // Boden: Aushub, dann Betonplatte
-  const up=!!o.up,ga=up?0:cl((.55-p)/.17,0,1),fa=1-cl((p-.93)/.07,0,1);
+  const up=!!o.up,kd=o.kind||'R',plaza=kd==='M',roofOk=!plaza&&('RCIBX'.includes(kd)),ga=up?0:plaza?1:cl((.55-p)/.17,0,1),fa=1-cl((p-.93)/.07,0,1);
   if(ga>0){g.globalAlpha=ga;consPath(g,P);g.fillStyle=p<.28?'#a99069':p<.5?'#b9b4a6':'#b9b4a6';g.fill();
     if(p<.3){g.save();consPath(g,P);g.clip();const k=Math.min(1,p/.12);g.fillStyle='#7a6544';g.translate(Ly.cx,Ly.cy);g.scale(1-.22+.06*(1-k),1-.22+.06*(1-k));g.translate(-Ly.cx,-Ly.cy);consPath(g,P);g.fill();g.restore()}
     else{g.strokeStyle='rgba(60,60,60,.35)';g.lineWidth=.4;g.save();consPath(g,P);g.clip();for(let x=Ly.cx-Ly.hw;x<Ly.cx+Ly.hw;x+=3){g.beginPath();g.moveTo(x,Ly.cy-Ly.hh);g.lineTo(x,Ly.cy+Ly.hh);g.stroke()}for(let y=Ly.cy-Ly.hh;y<Ly.cy+Ly.hh;y+=3){g.beginPath();g.moveTo(Ly.cx-Ly.hw,y);g.lineTo(Ly.cx+Ly.hw,y);g.stroke()}g.restore()}
     g.strokeStyle='#7a6a4a';g.lineWidth=.8;g.setLineDash([2,2]);consPath(g,P);g.stroke();g.setLineDash([]);g.globalAlpha=1}
-  const Iq=!up&&p>.3?(Ly.hw>0?Math.max(.4,1-3/Math.min(Ly.hw,Ly.hh)):.7):0,I=Iq?P.map(pt=>[Ly.cx+(pt[0]-Ly.cx)*Iq,Ly.cy+(pt[1]-Ly.cy)*Iq]):null;
+  const Iq=!up&&!plaza&&p>.3?(Ly.hw>0?Math.max(.4,1-3/Math.min(Ly.hw,Ly.hh)):.7):0,I=Iq?P.map(pt=>[Ly.cx+(pt[0]-Ly.cx)*Iq,Ly.cy+(pt[1]-Ly.cy)*Iq]):null;
   if(I){consPath(g,I);g.fillStyle='#8f8366';g.fill()} // offener Innenraum, bleibt sichtbar bis das Dach ihn deckt
   g.globalAlpha=fa;
   // Erdhaufen (wächst beim Aushub), Sand
@@ -152,7 +152,7 @@ function construction(g,w,h,progress=.5,t=0,a=0,o={}){
     g.beginPath();g.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++)g.lineTo(P[i][0],P[i][1]);g.closePath();g.moveTo(I[0][0],I[0][1]);for(let i=1;i<I.length;i++)g.lineTo(I[i][0],I[i][1]);g.closePath();g.fillStyle='#d3c7ab';g.fill('evenodd');
     g.save();g.clip('evenodd');g.strokeStyle='rgba(120,100,70,.35)';g.lineWidth=.4;for(let y=Ly.cy-Ly.hh;y<Ly.cy+Ly.hh;y+=1.8*(1.5-k*.5)){g.beginPath();g.moveTo(Ly.cx-Ly.hw,y);g.lineTo(Ly.cx+Ly.hw,y);g.stroke()}g.restore();
     g.strokeStyle='#a89a7a';g.lineWidth=.6;consPath(g,P);g.stroke();consPath(g,I);g.stroke();
-    if(k2>0){const vert=Ly.hh>Ly.hw*1.05,A=vert?Ly.hh:Ly.hw,B=vert?Ly.hw:Ly.hh,kr=cl(k2*2,0,1),kc=cl(k2*2-1,0,1);
+    if(k2>0&&roofOk){const vert=Ly.hh>Ly.hw*1.05,A=vert?Ly.hh:Ly.hw,B=vert?Ly.hw:Ly.hh,kr=cl(k2*2,0,1),kc=cl(k2*2-1,0,1);
       g.save();consPath(g,I);g.clip();g.translate(Ly.cx,Ly.cy);if(vert)g.rotate(Math.PI/2);
       g.fillStyle='rgba(60,52,38,.62)';g.fillRect(-A,-B,A*2*kr,B*2);
       g.strokeStyle=rf.flat?'#aab2b8':'#d6ae72';g.lineWidth=.9;for(let x=-A;x<-A+A*2*kr;x+=2.4){g.beginPath();g.moveTo(x,-B);g.lineTo(x,B);g.stroke()}
