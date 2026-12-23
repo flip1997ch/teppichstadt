@@ -50,12 +50,9 @@ function civic_lamp(g,x,y,a){shadowCirc(g,x,y,1,a,2);circ(g,x,y,1,'#4a4f55');cir
 function kCross(g,x,y,s,a){const[sx,sy]=sv(a,s*.9);g.fillStyle=PAL.shadow;g.fillRect(x+sx-.6,y+sy-s/2,1.2,s);g.fillRect(x+sx-s*.28,y+sy-s*.2,s*.56,1.2);
   g.fillStyle='#e8c240';g.fillRect(x-.6,y-s/2,1.2,s);g.fillRect(x-s*.28,y-s*.2,s*.56,1.2)}
 function kGrave(g,x,y,a){g.fillStyle='#7fa05a';g.fillRect(x-1.2,y+1,2.4,5);shadowRect(g,x-1.6,y-2.4,3.2,4,a,1.2,1);g.fillStyle='#bdb8aa';rr(g,x-1.6,y-2.4,3.2,4,1.4);g.fill()}
-function kWall(g,x,y,w,h){g.save();rr(g,x,y,w,h,3);g.strokeStyle='rgba(0,0,0,.14)';g.lineWidth=3.4;g.stroke();rr(g,x,y,w,h,3);g.strokeStyle='#bdb6a6';g.lineWidth=2.4;g.stroke();g.setLineDash([3,2.5]);g.strokeStyle='#e4ded0';g.lineWidth=.9;g.stroke();g.restore()}
 /* Kirche: Bauteile (Philipp 22.12.: mehr Liebe und Details). Alles von oben gesehen: Mauerkranz mit farbigen
    Glasfenstern und Strebepfeilern unter dem Dach, Apsis mit Fächerdach, Turm mit Gauben/Zinnen, Vorbau mit Stufen. */
 const K_GLASS=['#5f8fcf','#d4574c','#f0c040','#58a99a','#9a6ac4'];
-function kSlit(g,x,y,w,h,col){g.fillStyle='#2f3438';rr(g,x-.3,y-.3,w+.6,h+.6,Math.min(w,h)/2+.3);g.fill();g.fillStyle=col;rr(g,x,y,w,h,Math.min(w,h)/2);g.fill();
-  g.fillStyle='rgba(255,255,255,.4)';g.fillRect(x+w*.25,y+h*.2,Math.max(.3,w*.25),Math.max(.3,h*.3))}
 // Mauerkranz um ein Dach x,y,w,h (Dach danach mit gable(...,0) darüberlegen). ridge = Richtung des Firsts.
 function kWalls(g,x,y,w,h,a,ridge,o={}){const m=o.m??1.9,st=o.step??7,gl=o.gl||K_GLASS,sd=o.sd||0;
   shadowRect(g,x-m,y-m,w+2*m,h+2*m,a,o.d??3.5,1);

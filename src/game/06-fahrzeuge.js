@@ -48,7 +48,6 @@ function carLost(c){if(c.done||c.ret||c.lost)return;c.lost=1;const n=c.load||1;
   if(c.cargo==='planks'&&c.dst&&c.dst.cons){G.res.wood=Math.min(woodCap(),G.res.wood+(c.dst.cons.per||WOOD_DEL)*n)}
   else if(c.cargo==='planks'&&c.src.t==='SA')c.src.store=(c.src.store||0)+n;
   else if(c.cargo==='logs'&&c.src.t==='HF')c.src.store=(c.src.store||0)+n}
-const PAY={tractor:12,truck:10,van:4,car:3,bus:6};
 function arrive(c){if(c.ret){if(c.farm)hofHome(c.farm);return}
   trips++;let len=0;for(const L of c.legs)len+=L.p1-L.p0;
   const fm=c.src.t==='F';const pay=0; // Philipp 18.12.: Geld kommt nur noch aus Export (Anlegestelle) und Steuern

@@ -29,15 +29,12 @@ function mvText(){if(!mv)return;const b=mv.b;
   $('vmT').textContent=(MV_NAME[b.t]||'Gebäude')+' verschieben';
   $('vmI').textContent=!mv.spot?(MOB?'Tippe':'Klicke')+' auf einen freien Platz an einem Weg. Das Verschieben kostet nichts.':mv.spot.ok?'Hier ist Platz. Das Verschieben kostet nichts.':'Hier ist kein Platz. Versuche eine andere Stelle.';
   $('vmGo').disabled=!(mv.spot&&mv.spot.ok)}
-function mvOpenMenu(b){mv={b,spot:null,armed:false};mvEl.style.display='block';$('vmGo').textContent='Verschieben';$('vmGo').disabled=false;
-  $('vmT').textContent=(MV_NAME[b.t]||'Gebäude');$('vmI').textContent='Das Verschieben kostet nichts. Danach wählst du einen neuen Platz.';tip.style.display='none';snd('klick')}
 function closeVm(){mv=null;mvPend=null;cv.style.cursor='';mvEl.style.display='none'}
 /* true = Eingabe wurde vom Verschieben verbraucht */
 function mvHandle(wx,wy,quiet){
   if(mv&&mv.armed){const s=mvSpot(wx,wy,mv.b),was=mv.spot&&mv.spot.ok;mv.spot=s;mvText();if(!quiet){if(!s)snd('fehler');else snd('klick')}else if(s&&s.ok&&!was)snd('klick');return true}
   return false}
 /* Anklick auf ein Sondergebäude (ohne laufenden Verschiebevorgang) öffnet das Menü */
-function mvTryOpen(){return false} // Menü «Verschieben» entfällt: Halten und Ziehen (mvPressMouse, Touch in 19-touch.js)
 /* Hof: Traktor zurück ins Lager (Ladung nicht verlieren), eigene Felder und Kühe weg; am neuen Platz wachsen neue Felder */
 function mvHofLeave(b){const n=fields.filter(f=>f.f===b.id).length;
   for(const c of cars)if(c.farm===b){if(!c.ret)b.store=(b.store||0)+(c.load||0);c.dead=true}

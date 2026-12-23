@@ -21,7 +21,6 @@ function fitsBox(Bx,self){
   const cs=corners(Bx);
   if(self&&self.t==='D'){if(isWater(Bx.x,Bx.y,2))return false;for(const [px,py] of cs)if(isRock(px,py,3))return false}else // Anlegestelle steht am Ufer: Ecken dürfen ins Wasser ragen
   for(const [px,py] of cs)if(isWater(px,py,2)||isRock(px,py,3))return false;
-  if(onHill(Bx.x,Bx.y)&&!(mk&&hyp(mk.x-Bx.x,mk.y-Bx.y)<260))return false;
   for(const b of blds){if(b===self)continue;if(b.kh&&polyBoxHit(b.kh,Bx,gap))return false;const o=boxOf(b);if(hyp(o.x-Bx.x,o.y-Bx.y)>r+hyp(o.w,o.d)/2+gap)continue;if(b.poly){if(polyBoxHit(b.poly,Bx,gap))return false;continue}if(boxHit(Bx,o,gap))return false}
   for(const e of edges){const lim=self&&self.t==='D'?-14:HW[e.lv]+(e.lv>=2?(swRG===null?SWGAP-1:swRG):1);if(roadInBox(e,Bx,lim))return false} // Anlegestelle darf an der Strasse enden, aber nicht auf der Fahrbahn stehen
   if(rails)for(const [px,py] of cs)if(nearestOn(rails.pts,rails.cum,px,py).d<11)return false;
