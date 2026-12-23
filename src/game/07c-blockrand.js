@@ -94,9 +94,34 @@ function brRowOk(P,self){ // Rechteck P (4 Ecken) frei? Weiche Häuser (Wohnen/G
     for(const f of F)if(inField(f,x,y,2))return true;
     for(const n of RN)if(hyp(x-n.x,y-n.y)<RFOOT(n)+1)return true;
     if(rl&&nearestOn(rails.pts,rails.cum,x,y).d<14)return true;return false};
+  if(P.length>4){for(let x=x0;x<=x1;x+=7)for(let y=y0;y<=y1;y+=7)if(pip(P,x,y)&&bad(x,y))return false;return true}
   const[a,b,c,d]=P;for(let i=0;i<=10;i++)for(let j=0;j<=4;j++){const u=i/10,v=j/4,t0=[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u],t1=[d[0]+(c[0]-d[0])*u,d[1]+(c[1]-d[1])*u];
     if(bad(t0[0]+(t1[0]-t0[0])*v,t0[1]+(t1[1]-t0[1])*v))return false}
   return true}
+/* Eckblöcke (L-Form) an Kreuzungen: zwei gerade Strassenstücke, die an einem Knoten zusammenkommen, spannen eine Ecke auf (Winkel 60..125 Grad).
+   Der Winkel K liegt je Strasse im Gehwegabstand, zwei Arme (Tiefe BR_TIEFE) laufen an den Strassen entlang. Strasse auf zwei Seiten. */
+function brStraight(e,atA){const P=atA?e.pts:e.pts.slice().reverse();let m=1;const h0=Math.atan2(P[1][1]-P[0][1],P[1][0]-P[0][0]);
+  while(m<P.length-1){const h=Math.atan2(P[m+1][1]-P[m][1],P[m+1][0]-P[m][0]);let dh=Math.abs(h-h0);if(dh>Math.PI)dh=2*Math.PI-dh;if(dh>.1)break;m++}
+  const L=hyp(P[m][0]-P[0][0],P[m][1]-P[0][1]);return{u:[(P[m][0]-P[0][0])/L,(P[m][1]-P[0][1])/L],len:L,o:P[0]}}
+function brCorners(mkt,RB){const out=[];
+  for(const n of nodes){if(n.k==='R'||hyp(n.x-mkt.x,n.y-mkt.y)>RB)continue;
+    const I=[];for(const e of edges){if(e.lv<1||e.pts.length<2)continue;if(e.a===n.id)I.push({e,...brStraight(e,true)});else if(e.b===n.id)I.push({e,...brStraight(e,false)})}
+    for(let i=0;i<I.length;i++)for(let j=i+1;j<I.length;j++){const a=I[i],b=I[j];
+      const cr=a.u[0]*b.u[1]-a.u[1]*b.u[0],dt=a.u[0]*b.u[0]+a.u[1]*b.u[1],ang=Math.atan2(Math.abs(cr),dt);if(ang<1.05||ang>2.2)continue;
+      // Normalen in die Ecke hinein: n1 steht senkrecht auf u1 und zeigt zu u2
+      const sg=cr>0?1:-1,n1=[-a.u[1]*sg,a.u[0]*sg],n2=[b.u[1]*sg,-b.u[0]*sg],g1=brGap(a.e)+.5,g2=brGap(b.e)+.5;
+      // K: Abstand g1 von Gerade 1 (Richtung n1) und g2 von Gerade 2 (Richtung n2)
+      const det=n1[0]*n2[1]-n1[1]*n2[0];if(Math.abs(det)<.2)continue;
+      const kx=(g1*n2[1]-g2*n1[1])/det,ky=(n1[0]*g2-n2[0]*g1)/det,K=[n.x+kx,n.y+ky];
+      const A1=Math.min(110,a.len-hyp(K[0]-a.o[0],K[1]-a.o[1])*0-6),A2=Math.min(110,b.len-6);if(A1<48||A2<48)continue;
+      const D=BR_TIEFE,c1=[K[0]+a.u[0]*A1,K[1]+a.u[1]*A1],c2=[K[0]+b.u[0]*A2,K[1]+b.u[1]*A2],
+        // innere Ecke: K + n1*D + t*u1 = K + n2*D + s*u2
+        dx=(n2[0]-n1[0])*D,dy=(n2[1]-n1[1])*D,dd=a.u[0]*(-b.u[1])-a.u[1]*(-b.u[0]);if(Math.abs(dd)<.1)continue;
+      const t=(dx*(-b.u[1])-dy*(-b.u[0]))/dd,Kin=[K[0]+n1[0]*D+a.u[0]*t,K[1]+n1[1]*D+a.u[1]*t];
+      if(t<8||t>A1-4)continue;
+      const P=[K,c1,[c1[0]+n1[0]*D,c1[1]+n1[1]*D],Kin,[c2[0]+n2[0]*D,c2[1]+n2[1]*D],c2];
+      out.push({P,d:hyp(K[0]-mkt.x,K[1]-mkt.y)-60,len:A1+A2,ecke:true})}}
+  return out}
 function brRows(mkt,RB){const out=[];
   for(const e of edges){if(e.lv<1||e.pts.length<2)continue;const g=brGap(e)+.5;
     // gerade Stücke: aufeinanderfolgende Segmente, deren Richtung höchstens 0.1 rad von der des ersten abweicht
@@ -108,6 +133,7 @@ function brRows(mkt,RB){const out=[];
           const P=[[A0[0]+ux*t0+nx*g,A0[1]+uy*t0+ny*g],[A0[0]+ux*t1+nx*g,A0[1]+uy*t1+ny*g],[A0[0]+ux*t1+nx*(g+BR_TIEFE),A0[1]+uy*t1+ny*(g+BR_TIEFE)],[A0[0]+ux*t0+nx*(g+BR_TIEFE),A0[1]+uy*t0+ny*(g+BR_TIEFE)]],
             mx=(P[0][0]+P[2][0])/2,my=(P[0][1]+P[2][1])/2,d=hyp(mx-mkt.x,my-mkt.y);if(d>RB)continue;out.push({P,d,len})}}
       k=m}}
+  for(const c of brCorners(mkt,RB))out.push(c);
   out.sort((a,b)=>a.d-b.d);return out}
 function brTick(mkt,pop){
   if(!A||!A.blockPoly||!A.blockPolyFit)return false;
