@@ -3,6 +3,8 @@
    Masse FW: 44x38, 62x46, 80x56, 100x70, 124x92. PO: 40x34, 56x40, 72x50, 92x62, 116x84 (Hof/Vorplatz inklusive). */
 const WSIZE={KH:[[44,38],[64,48],[84,58],[104,72],[128,94]],FW:[[44,38],[62,46],[80,56],[100,70],[124,92]],PO:[[40,34],[56,40],[100,50],[92,62],[116,84]]};
 function wacheSize(typ,st){return WSIZE[typ][st-1].slice()}
+function flach(g,x,y,w,h,col,a,d){flatRoof(g,x,y,w,h,col,a,d);if(w>10&&h>10)stitch(g,x+2.8,y+2.8,w-5.6,h-5.6,1.5,'rgba(70,85,95,.5)')}
+function kasten(g,x,y,w,h,col,a,d){box(g,x,y,w,h,col,a,d);if(w>10&&h>10)stitch(g,x+2.4,y+2.4,w-4.8,h-4.8,1.5,'rgba(70,85,95,.5)')}
 function pyramid(g,x,y,w,h,col,a){shadowRect(g,x,y,w,h,a,3.5,0);const cx=x+w/2,cy=y+h/2;
   [[[x,y],[x+w,y],[cx,cy],0,-1],[[x+w,y],[x+w,y+h],[cx,cy],1,0],[[x+w,y+h],[x,y+h],[cx,cy],0,1],[[x,y+h],[x,y],[cx,cy],-1,0]].forEach(f=>{
     g.fillStyle=lit(col,f[3],f[4],a,1.3);poly(g,[f[0],f[1],f[2]]);g.fill()});
@@ -53,7 +55,7 @@ function wacheFW(g,st,a,o){const t=o.t||0,R='#b8443a',W='#ece3cf';
     for(let i=0;i<4;i++)tor(g,-38+i*14.5,-26,13);
     // Turm mit Sirene und Schriftzug, Verwaltung mit Flachdach
     box(g,21,-26,12,12,W,a,3.5);pyramid(g,20,-27,14,14,'#9a3a30',a);circ(g,27,-20,1.6,'#e8c240');
-    flatRoof(g,22,-9,19,34,'#cfc4aa',a,3);fenster(g,24,-5,3,4);fenster(g,24,3,3,4);fenster(g,24,11,3,4);schild(g,-8,-30.5,16,0);
+    flach(g,22,-9,19,34,'#cfc4aa',a,3);fenster(g,24,-5,3,4);fenster(g,24,3,3,4);fenster(g,24,11,3,4);schild(g,-8,-30.5,16,0);
     // Übungsturm hinten
     box(g,-40,12,26,13,'#d9d1bd',a,2.5);warn(g,-39,14,24,2);box(g,-18,10,8,15,'#8a4a32',a,3);for(let k=0;k<4;k++){g.fillStyle='#e8c240';g.fillRect(-17.4,12+k*3,6.8,.7)}
     for(let i=0;i<5;i++)kegel(g,-5+i*3.2,18);fahne(g,-44,-8,'#c8453a',a,t);hydrant(g,45,-24);hydrant(g,-45,-24);
@@ -62,7 +64,7 @@ function wacheFW(g,st,a,o){const t=o.t||0,R='#b8443a',W='#ece3cf';
   g.fillStyle=W;rr(g,-54,-33,90,60,4);g.fill();stitch(g,-52.8,-31.8,87.6,57.6,3.5);gable(g,-53,-32,66,38,R,a,'x',5);
   for(let i=0;i<5;i++)tor(g,-50+i*13,-32,11.5);
   box(g,15,-32,12,12,W,a,3.5);pyramid(g,14,-33,14,14,'#9a3a30',a);circ(g,21,-26,1.6,'#e8c240');
-  flatRoof(g,16,-14,19,40,'#cfc4aa',a,3);fenster(g,18,-10,3,4);fenster(g,18,-2,3,4);fenster(g,18,6,3,4);fenster(g,18,14,3,4);schild(g,-14,-36.5,20,0);
+  flach(g,16,-14,19,40,'#cfc4aa',a,3);fenster(g,18,-10,3,4);fenster(g,18,-2,3,4);fenster(g,18,6,3,4);fenster(g,18,14,3,4);schild(g,-14,-36.5,20,0);
   // Hubschrauber-Landeplatz auf Vorbau und Rettungshelikopter
   g.save();g.translate(-28,33);helipad(g,12);heli(g,{model:'rescue',alt:0,a:-.5,t});g.restore();
   // Übungsturm, Hydranten
@@ -82,12 +84,12 @@ function wachePO(g,st,a,o){const t=o.t||0,B='#3f6aa8',W='#e9ecf0';
     if(o.fahrzeuge!==false){auto(g,'bike',-7,-18,-Math.PI/2,{col:'#3f6aa8',t,helmet:true});auto(g,'police',9,-18,-Math.PI/2,{t})}return}
   if(st===2){platte(g,56,40);
     g.fillStyle=W;rr(g,-22,-13,44,28,3);g.fill();stitch(g,-20.8,-11.8,41.6,25.6,2.5);gable(g,-21,-12,28,26,B,a,'x',3.5);
-    flatRoof(g,8,-8,13,22,'#cfd3da',a,3);for(let k=0;k<3;k++){g.fillStyle='#2a2f36';g.fillRect(10+k*3.5,-6,.9,5)}   // Zellentrakt mit Gitter
+    flach(g,8,-8,13,22,'#cfd3da',a,3);for(let k=0;k<3;k++){g.fillStyle='#2a2f36';g.fillRect(10+k*3.5,-6,.9,5)}   // Zellentrakt mit Gitter
     tor(g,-14,-12,12,1);box(g,-2,-16,4,4,'#2f5fae',a,1.5);beacon(g,0,-14,1.1,Math.floor(t*2)%2===0);chimneyDraw(g,-14,6,a);
     fahne(g,-25,6,'#3f6aa8',a,t);kegel(g,18,-16);kegel(g,22,-16);
     if(o.fahrzeuge!==false){auto(g,'police',-8,-22,-Math.PI/2,{t});auto(g,'bike',6,-22,-Math.PI/2,{col:'#2a2f36',t,helmet:true})}return}
   if(st===3){platte(g,100,50);
-    g.fillStyle=W;rr(g,-29,-17,58,36,3);g.fill();stitch(g,-27.8,-15.8,55.6,33.6,2.5);flatRoof(g,-28,-16,38,34,'#cfd3da',a,4);
+    g.fillStyle=W;rr(g,-29,-17,58,36,3);g.fill();stitch(g,-27.8,-15.8,55.6,33.6,2.5);flach(g,-28,-16,38,34,'#cfd3da',a,4);
     for(let k=0;k<6;k++)fenster(g,-24+k*5.4,-12,3.4,2.4);tor(g,-24,-16,14,1);tor(g,-8,-16,14,1);box(g,-9,-8,18,4,'#2f5fae',a,1.5);
     gable(g,12,-16,16,34,B,a,'y',3.5);beacon(g,20,-18,1.2,Math.floor(t*2)%2===0);schild(g,-14,-21.5,14,1);
     // Hundestaffel-Zwinger mit Zaun
@@ -95,9 +97,9 @@ function wachePO(g,st,a,o){const t=o.t||0,B='#3f6aa8',W='#e9ecf0';
     hund(g,43,12,.5,t);hund(g,37,17,3.2,t+1);fahne(g,-33,6,'#3f6aa8',a,t);
     if(o.fahrzeuge!==false){auto(g,'police',-17,-27,-Math.PI/2,{t});auto(g,'van',-2,-27,-Math.PI/2,{col:'#e9ecf0'})}return}
   if(st===4){platte(g,92,62);
-    g.fillStyle=W;rr(g,-38,-23,76,46,4);g.fill();stitch(g,-36.8,-21.8,73.6,43.6,3.5);flatRoof(g,-37,-22,50,44,'#cfd3da',a,4.5);
+    g.fillStyle=W;rr(g,-38,-23,76,46,4);g.fill();stitch(g,-36.8,-21.8,73.6,43.6,3.5);flach(g,-37,-22,50,44,'#cfd3da',a,4.5);
     for(let k=0;k<8;k++)fenster(g,-33+k*5.4,-18,3.6,2.6);for(let k=0;k<8;k++)fenster(g,-33+k*5.4,12,3.6,2.6);
-    tor(g,-32,-22,14,1);tor(g,-16,-22,14,1);box(g,-7,-12,14,18,'#e8ecf2',a,2);g.strokeStyle='#8d969e';g.lineWidth=.6;g.strokeRect(-6.5,-11.5,13,17);
+    tor(g,-32,-22,14,1);tor(g,-16,-22,14,1);kasten(g,-7,-12,14,18,'#e8ecf2',a,2);g.strokeStyle='#8d969e';g.lineWidth=.6;g.strokeRect(-6.5,-11.5,13,17);
     gable(g,16,-22,21,44,B,a,'y',4);schild(g,-12,-27,20,1);
     // Funkmast der Leitstelle mit Ringen, die senden
     antenne(g,26,0,t);
@@ -106,9 +108,9 @@ function wachePO(g,st,a,o){const t=o.t||0,B='#3f6aa8',W='#e9ecf0';
     fahne(g,-42,-4,'#3f6aa8',a,t);fahne(g,-42,6,'#c8a83a',a,t);
     if(o.fahrzeuge!==false){auto(g,'police',-26,-32,-Math.PI/2,{t});auto(g,'police',-12,-32,-Math.PI/2,{t:t+.5});auto(g,'bus',8,-32,-Math.PI/2,{col:'#3f6aa8'})}return}
   platte(g,124,84);
-  g.fillStyle=W;rr(g,-50,-30,70,52,4);g.fill();stitch(g,-48.8,-28.8,67.6,49.6,3.5);flatRoof(g,-49,-29,50,48,'#cfd3da',a,5);
+  g.fillStyle=W;rr(g,-50,-30,70,52,4);g.fill();stitch(g,-48.8,-28.8,67.6,49.6,3.5);flach(g,-49,-29,50,48,'#cfd3da',a,5);
   for(let k=0;k<8;k++)fenster(g,-45+k*5.4,-25,3.6,2.6);for(let k=0;k<8;k++)fenster(g,-45+k*5.4,12,3.6,2.6);
-  tor(g,-44,-29,14,1);tor(g,-28,-29,14,1);box(g,-19,-17,14,22,'#e8ecf2',a,2);gable(g,4,-29,15,48,B,a,'y',4);schild(g,-26,-34,24,1);beacon(g,-12,-36,1.4,Math.floor(t*2)%2===0);
+  tor(g,-44,-29,14,1);tor(g,-28,-29,14,1);kasten(g,-19,-17,14,22,'#e8ecf2',a,2);gable(g,4,-29,15,48,B,a,'y',4);schild(g,-26,-34,24,1);beacon(g,-12,-36,1.4,Math.floor(t*2)%2===0);
   antenne(g,12,0,t);
   // Hubschrauber (Streifenhelikopter), Reiterstaffel mit Koppel, Boot
   g.save();g.translate(44,-8);helipad(g,12);heli(g,{model:'police',alt:0,a:2.7,t});g.restore();
@@ -123,36 +125,64 @@ function wachePO(g,st,a,o){const t=o.t||0,B='#3f6aa8',W='#e9ecf0';
 function kreuz(g,x,y,r){g.fillStyle='#f6f4ee';rr(g,x-r,y-r,2*r,2*r,r*.3);g.fill();g.fillStyle='#d8453a';g.fillRect(x-r*.28,y-r*.8,r*.56,r*1.6);g.fillRect(x-r*.8,y-r*.28,r*1.6,r*.56)}
 function vordach(g,x,y,w,a){box(g,x,y,w,6,'#e9ecf0',a,2.5);g.fillStyle='#d8453a';g.fillRect(x,y,w,1.3);g.fillStyle='#3a3f45';for(let k=2;k<w-1;k+=5)g.fillRect(x+k,y+4.2,.8,1.8)}
 function baum(g,x,y,r,sd,a){g.save();g.translate(x,y);tree(g,r,sd,a);g.restore()}
+function leute(g,x,y,age,seed,o={}){g.save();g.translate(x,y);g.scale(o.s||1,o.s||1);human(g,{age,seed,pose:o.pose||'stand',aid:o.aid,a:o.rot||0,t:o.t||0});g.restore()}
+function pfleger(g,x,y,rot,seed,t,aid,age='senior'){// Pflegerin schiebt jemanden, beide gehen mit
+  leute(g,x,y,age,seed+3,{aid,rot,pose:'walk',t});leute(g,x-Math.cos(rot)*5.2,y-Math.sin(rot)*5.2,'adult',seed,{rot,pose:'walk',t,s:1})}
+function solar(g,x,y,w,h,a){shadowRect(g,x,y,w,h,a,1.4,.5);g.fillStyle='#2f4a72';g.fillRect(x,y,w,h);g.strokeStyle='#7f9cc4';g.lineWidth=.45;
+  for(let k=0;k<=w;k+=w/Math.max(2,Math.round(w/4.2))){g.beginPath();g.moveTo(x+k,y);g.lineTo(x+k,y+h);g.stroke()}for(let k=0;k<=h;k+=h/Math.max(1,Math.round(h/4.2))){g.beginPath();g.moveTo(x,y+k);g.lineTo(x+w,y+k);g.stroke()}
+  g.fillStyle='rgba(255,255,255,.16)';g.fillRect(x,y,w,h*.3)}
+function klima(g,x,y,a,t){box(g,x-3.2,y-3.2,6.4,6.4,'#cdd3d4',a,1.6);circ(g,x,y,2.2,'#7d868a');g.save();g.translate(x,y);g.rotate(t*6);g.fillStyle='#e9eeee';for(let k=0;k<3;k++){g.rotate(2.094);g.fillRect(0,-.4,2,.8)}g.restore()}
+function schirm(g,x,y,col,a){shadowCirc(g,x,y,4.6,a,2.4);circ(g,x,y,4.4,col);for(let k=0;k<8;k++){g.fillStyle=k%2?'#f6f2e4':col;g.beginPath();g.moveTo(x,y);g.arc(x,y,4.4,k*.785,(k+1)*.785);g.fill()}circ(g,x,y,.7,'#6b4a2a')}
+function beet(g,x,y,w,h,sd){g.fillStyle='#6f9a48';rr(g,x,y,w,h,Math.min(w,h)/2.2);g.fill();g.save();g.translate(x,y);flowers(g,w,h,sd,w*h/9);g.restore()}
+function spielplatz(g,x,y,a,t){g.fillStyle='#e0cf9c';rr(g,x,y,18,12,3);g.fill();stitch(g,x+1,y+1,16,10,2);   // Sandkasten-Platz
+  box(g,x+2,y+2,6,5,'#c9a060',a,1.2);circ(g,x+5,y+4.5,1.2,'#e8c240');                                       // Sandkasten mit Eimer
+  g.strokeStyle='#8a4a32';g.lineWidth=.9;g.beginPath();g.moveTo(x+11,y+2);g.lineTo(x+11,y+10);g.moveTo(x+16,y+2);g.lineTo(x+16,y+10);g.moveTo(x+11,y+6);g.lineTo(x+16,y+6);g.stroke(); // Schaukel
+  const sw=Math.sin(t*2.2)*1.6;circ(g,x+13.5+sw*.3,y+6+sw,1.1,'#d8453a');
+  leute(g,x+6,y+9,'kid',77,{s:.9,pose:'stand',t})}
+function innenhof(g,x,y,w,h,a,t,sd,brunnen){g.fillStyle=darken('#cfd4d4',.15);g.fillRect(x-1.2,y-1.2,w+2.4,h+2.4);g.fillStyle='#7fb069';g.fillRect(x,y,w,h);
+  g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.translate(x,y);flowers(g,w,h,sd,w*h/22);
+  g.fillStyle='#e4d8b4';g.fillRect(w/2-1.8,0,3.6,h);g.fillRect(0,h/2-1.8,w,3.6);g.restore();
+  if(brunnen){const cx=x+w/2,cy=y+h/2;circ(g,cx,cy,5,'#b9b3a4');circ(g,cx,cy,4,'#82b9d6');const p=(t*.6)%1;g.strokeStyle=`rgba(255,255,255,${.8*(1-p)})`;g.lineWidth=.6;g.beginPath();g.arc(cx,cy,.8+p*3,0,7);g.stroke();circ(g,cx,cy,.9,'#e9f4fa')}
+  stitch(g,x+.8,y+.8,w-1.6,h-1.6,1,'rgba(255,250,235,.4)')}
 function wacheKH(g,st,a,o){const t=o.t||0,W='#eef0f0',T='#4f9c8f',F=o.fahrzeuge!==false;
   if(st===1){platte(g,44,38);g.fillStyle=W;rr(g,-15,-12,30,24,3);g.fill();stitch(g,-13.8,-10.8,27.6,21.6,2.5);gable(g,-14,-11,28,22,T,a,'x',3.5);
-    kreuz(g,0,-2,4.5);vordach(g,-6,-17,12,a);chimneyDraw(g,9,4,a);baum(g,-19,8,5,3,a);baum(g,19,-12,4.5,5,a);
+    kreuz(g,0,-2,4.5);vordach(g,-6,-17,12,a);chimneyDraw(g,9,4,a);baum(g,-19,10,5,3,a);baum(g,19,-12,4.5,5,a);
+    beet(g,-17,13,12,4,2);beet(g,5,13,12,4,3);parkBankKH(g,-3,-21);leute(g,-4.5,-22,'senior',4,{pose:'sit'});klima(g,-9,5,a,t);
     if(F)auto(g,'ambulance',14,-25,-Math.PI/2,{t});return}
   if(st===2){platte(g,64,48);g.fillStyle=W;rr(g,-26,-16,52,32,3);g.fill();stitch(g,-24.8,-14.8,49.6,29.6,2.5);
-    gable(g,-25,-15,34,30,T,a,'x',3.5);flatRoof(g,10,-15,15,30,'#d5dbdb',a,3);kreuz(g,-8,0,5);vordach(g,-8,-21,16,a);
-    for(let k=0;k<3;k++)fenster(g,12+k*0,-11+k*9,11,3);baum(g,-29,10,5,7,a);baum(g,29,10,5,9,a);parkBankKH(g,-18,19);
+    gable(g,-25,-15,34,30,T,a,'x',3.5);flach(g,10,-15,15,30,'#d5dbdb',a,3);kreuz(g,-8,0,5);vordach(g,-8,-21,16,a);
+    for(let k=0;k<3;k++)fenster(g,12,-11+k*9,11,3);klima(g,17,10,a,t);solar(g,-22,-12,28,5,a);solar(g,-22,6,28,5,a);
+    baum(g,-29,10,5,7,a);baum(g,29,10,5,9,a);beet(g,-22,17,18,4,5);beet(g,4,17,14,4,6);parkBankKH(g,21,19);leute(g,23,18,'adult',12,{pose:'sit'});
+    schirm(g,-30,-6,'#e8742a',a);leute(g,-30,-1,'senior',9,{aid:'rollator',rot:1.57,pose:'walk',t});
     if(F){auto(g,'ambulance',-14,-30,-Math.PI/2,{t});auto(g,'ambulance',2,-30,-Math.PI/2,{t:t+.4})}return}
   if(st===3){platte(g,84,58);g.fillStyle=W;rr(g,-34,-20,68,40,3);g.fill();stitch(g,-32.8,-18.8,65.6,37.6,2.5);
-    flatRoof(g,-33,-19,46,38,'#d5dbdb',a,4);for(let k=0;k<5;k++)fenster(g,-29+k*8.4,-14,5,2.6),fenster(g,-29+k*8.4,12,5,2.6);
-    gable(g,14,-19,19,38,T,a,'y',3.5);kreuz(g,-10,-1,6.5);vordach(g,-12,-25,24,a);
-    g.save();g.translate(-4,-1);g.restore();
-    for(let k=0;k<3;k++)baum(g,-36,-8+k*10,4.5,11+k,a);parkBankKH(g,24,25);baum(g,37,22,5,20,a);
+    flach(g,-33,-19,46,38,'#d5dbdb',a,4);for(let k=0;k<5;k++)fenster(g,-29+k*8.4,-17,5,2.4),fenster(g,-29+k*8.4,14.6,5,2.4);
+    innenhof(g,-28,-11,36,22,a,t,3,false);parkBankKH(g,-22,-6);leute(g,-21,-6.5,'senior',14,{pose:'sit'});pfleger(g,-6,4,0,21,t,'wheelchair');
+    gable(g,14,-19,19,38,T,a,'y',3.5);kreuz(g,23.5,-6,6);solar(g,27,2,5,14,a);klima(g,18,12,a,t);vordach(g,-12,-25,24,a);
+    for(let k=0;k<3;k++)baum(g,-37,-8+k*10,4.5,11+k,a);parkBankKH(g,24,25);baum(g,37,22,5,20,a);beet(g,-30,23,20,4,8);schirm(g,38,-8,'#d8453a',a);leute(g,38,-2,'kid',31,{s:.9,pose:'walk',rot:1.5,t});
     if(F){auto(g,'ambulance',-19,-34,-Math.PI/2,{t});auto(g,'ambulance',-2,-34,-Math.PI/2,{t:t+.4});auto(g,'van',14,-34,-Math.PI/2,{col:'#eef0f0'})}return}
   if(st===4){platte(g,104,72);g.fillStyle=W;rr(g,-42,-26,84,52,4);g.fill();stitch(g,-40.8,-24.8,81.6,49.6,3.5);
-    flatRoof(g,-41,-25,50,50,'#d5dbdb',a,4.5);for(let k=0;k<6;k++)fenster(g,-37+k*7.6,-20,5,2.6),fenster(g,-37+k*7.6,17,5,2.6);
-    // Bettenturm mit Dachlandeplatz
-    box(g,12,-23,26,36,'#e3e8e8',a,6);g.fillStyle='#4f9c8f';g.fillRect(12,-23,26,2.4);g.save();g.translate(25,-6);helipad(g,10);g.restore();kreuz(g,25,-6,3.2);
-    kreuz(g,-16,-3,6.5);vordach(g,-28,-31,24,a);
+    flach(g,-41,-25,50,50,'#d5dbdb',a,4.5);for(let k=0;k<6;k++)fenster(g,-37+k*7.6,-22.4,5,2.4),fenster(g,-37+k*7.6,19.6,5,2.4);
+    innenhof(g,-37,-17,42,34,a,t,4,true);parkBankKH(g,-30,-10);leute(g,-29,-10.5,'adult',41,{pose:'sit'});parkBankKH(g,-30,8);leute(g,-29,7.5,'senior',43,{pose:'sit'});pfleger(g,-16,13,0,52,t,'rollator');
+    kasten(g,12,-23,26,36,'#e3e8e8',a,6);g.fillStyle='#4f9c8f';g.fillRect(12,-23,26,2.4);g.save();g.translate(25,-11);helipad(g,9);g.restore();kreuz(g,25,6,5);solar(g,14,3,6,8,a);klima(g,32,10,a,t);
+    vordach(g,-28,-31,24,a);
     g.fillStyle='#7fb069';rr(g,-40,28,44,9,4);g.fill();for(let k=0;k<5;k++)baum(g,-36+k*9.5,32.5,4,30+k,a);
     g.fillStyle='#8f9397';rr(g,12,28,34,8,1.5);g.fill();for(let k=0;k<5;k++){g.fillStyle='#f2efe6';g.fillRect(16+k*6.5,29,.6,6)}
+    schirm(g,46,-14,'#e8742a',a);schirm(g,46,-2,'#4f9c8f',a);leute(g,46,5,'adult',61,{pose:'walk',rot:1.5,t});
     if(F){auto(g,'ambulance',-34,-40,-Math.PI/2,{t});auto(g,'ambulance',-20,-40,-Math.PI/2,{t:t+.4});auto(g,'ambulance',-6,-40,-Math.PI/2,{t:t+.8})}return}
   platte(g,128,94);g.fillStyle=W;rr(g,-56,-34,92,60,4);g.fill();stitch(g,-54.8,-32.8,89.6,57.6,3.5);
-  flatRoof(g,-55,-33,54,58,'#d5dbdb',a,5);for(let k=0;k<7;k++)fenster(g,-51+k*7.2,-28,4.6,2.6),fenster(g,-51+k*7.2,19,4.6,2.6);
-  box(g,-2,-31,38,18,'#e3e8e8',a,5);box(g,6,-9,30,32,'#e3e8e8',a,7);g.fillStyle='#4f9c8f';g.fillRect(6,-9,30,2.4);g.fillRect(-2,-31,38,2.4);
-  kreuz(g,21,6,5);
-  kreuz(g,-28,-4,7.5);vordach(g,-42,-40,28,a);
-  // Park mit Teich, Bänken, Rega-Landeplatz am Boden
-  g.fillStyle='#8fb468';rr(g,-60,28,60,16,5);g.fill();g.fillStyle='#82b9d6';g.beginPath();g.ellipse(-30,36,10,5,0,0,7);g.fill();for(let k=0;k<6;k++)if(k!=3&&k!=4)baum(g,-56+k*10,34,4.2,40+k,a);parkBankKH(g,-18,40);
-  g.save();g.translate(52,34);helipad(g,11);heli(g,{model:'rescue',alt:0,a:-1.9,t});g.restore();
+  flach(g,-55,-33,54,58,'#d5dbdb',a,5);for(let k=0;k<7;k++)fenster(g,-51+k*7.2,-30.4,4.6,2.4),fenster(g,-51+k*7.2,22.6,4.6,2.4);
+  innenhof(g,-50,-24,44,43,a,t,5,true);parkBankKH(g,-44,-14);leute(g,-43,-14.5,'senior',71,{pose:'sit'});parkBankKH(g,-44,12);leute(g,-43,11.5,'kid',72,{pose:'sit',s:.9});pfleger(g,-28,-18,0,73,t,'wheelchair');leute(g,-12,8,'adult',74,{pose:'walk',rot:3.14,t});baum(g,-12,-20,4,50,a);baum(g,-40,17,4,51,a);
+  kasten(g,-2,-31,38,18,'#e3e8e8',a,5);kasten(g,6,-9,30,32,'#e3e8e8',a,7);g.fillStyle='#4f9c8f';g.fillRect(6,-9,30,2.4);g.fillRect(-2,-31,38,2.4);
+  // Dachgarten auf dem Vorbau, Solarfelder auf dem Turm, Klimageräte
+  g.fillStyle='#7fb069';g.fillRect(2,-27,18,10);g.save();g.translate(2,-27);flowers(g,18,10,9,10);g.restore();klima(g,28,-22,a,t);klima(g,30,-16,a,t);
+  solar(g,9,-3,10,6,a);solar(g,21,-3,10,6,a);solar(g,9,6,10,6,a);klima(g,30,12,a,t);kreuz(g,21,17,4.5);vordach(g,-42,-40,28,a);
+  // Park mit Teich, Spielplatz, Café-Kiosk mit Schirmen und Rettungshelikopter am Boden
+  g.fillStyle='#8fb468';rr(g,-60,28,66,16,5);g.fill();g.fillStyle='#82b9d6';g.beginPath();g.ellipse(-30,36,10,5,0,0,7);g.fill();for(let k=0;k<6;k++)if(k!=3&&k!=4)baum(g,-56+k*10,34,4.2,40+k,a);parkBankKH(g,-18,40);
+  circ(g,-34,36,1.1,'#f6f2e4');circ(g,-26,37,.9,'#f6f2e4');
+  leute(g,-3,40,'senior',81,{pose:'walk',aid:'cane',rot:3.14,t});
+  spielplatz(g,10,28,a,t);box(g,32,30,10,8,'#c9a060',a,2);gable(g,32,30,10,8,'#d8453a',a,'x',2);schirm(g,46,36,'#e8c240',a);schirm(g,40,44,'#4f9c8f',a);leute(g,46,42,'adult',82,{pose:'sit'});
+  g.save();g.translate(52,6);helipad(g,10);heli(g,{model:'rescue',alt:0,a:-1.9,t});g.restore();
   if(F){auto(g,'ambulance',-48,-49,-Math.PI/2,{t});auto(g,'ambulance',-34,-49,-Math.PI/2,{t:t+.4});auto(g,'ambulance',-20,-49,-Math.PI/2,{t:t+.8});auto(g,'van',-6,-49,-Math.PI/2,{col:'#eef0f0'})}}
 function parkBankKH(g,x,y){g.fillStyle=PAL.shadow;g.fillRect(x+.6,y+.6,7,2);g.fillStyle='#9a6b3f';g.fillRect(x,y,7,2);g.fillStyle='#7a5230';g.fillRect(x,y,7,.6)}
 function wache(g,typ,st,seed,a=0,o={}){g.save();(typ==='FW'?wacheFW:typ==='KH'?wacheKH:wachePO)(g,Math.max(1,Math.min(5,st|0)),a,o);g.restore()}
