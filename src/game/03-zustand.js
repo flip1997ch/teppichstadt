@@ -1,10 +1,9 @@
 /* ================= Zustand ================= */
-let nodes,edges,blds,trees,fields,rails,money,trips,G,river,rivers=[],lakes=[],rocks=[],hills=[];
+let nodes,edges,blds,trees,fields,rails,money,trips,G,river,rivers=[],lakes=[],rocks=[];
 let cars=[],parts=[],floats=[],cows=[],peds=[],boat=null,train=null,tnoise=[],nid=1,eid=1,bid=1;
 /* Tempo-Schalter nur für Entwickler: Adresse mit ?dev=1 */
 let DEV=/[?&]dev=1/.test(location.search);if(DEV)document.body.classList.add('dev');
 let tool=1,overlay=false,paused=false,fast=false,dirty=true,netDirty=true,now=0,stroke=null,hoverP=null;
-const nodeMap=()=>{const m=new Map;for(const n of nodes)m.set(n.id,n);return m};
 let NM=new Map,EM=new Map;
 
 function riverX(y){const p=G.rv;return p.base+Math.sin(y*.006+p.ph)*70+Math.sin(y*.017+p.ph2)*22}
@@ -14,7 +13,7 @@ function buildWater(){
   if(G.rivers){rivers=G.rivers.map(r=>mkRiv(r.pts,r.w));lakes=G.lakes.map(l=>({...l}))}
   else{const pts=[];for(let y=-40;y<=HH+40;y+=12)pts.push([riverX(y),y]);rivers=[mkRiv(pts,62)];lakes=[{x:G.pond[0],y:G.pond[1],rx:80,ry:50,rot:0,ph:0}]}
   river=rivers[0];for(const l of lakes){l.poly=lakePoly(l);const c=Math.cos(l.rot),s=Math.sin(l.rot);l.c=c;l.s=s}
-  rocks=G.rocks||[];hills=[];G.hills=[];
+  rocks=G.rocks||[];
 }
 function isWater(x,y,m=0){
   for(const r of rivers){if(x<r.x0-m||x>r.x1+m||y<r.y0-m||y>r.y1+m)continue;if(nearestOn(r,r.cum,x,y).d<r.w/2+m)return true}
@@ -22,7 +21,6 @@ function isWater(x,y,m=0){
   return false}
 const rockAt=(x,y)=>rocks.find(k=>hyp(k.x-x,k.y-y)<k.r+3),rockCost=k=>Math.round(20+k.r*4); // Steine gegen Geld entfernen (Philipp)
 function isRock(x,y,m=0){for(const k of rocks)if(hyp(k.x-x,k.y-y)<k.r+m)return true;return false}
-function onHill(x,y){for(const h of hills){const dx=x-h.x,dy=y-h.y,c=Math.cos(h.rot),s=Math.sin(h.rot),u=dx*c+dy*s,v=-dx*s+dy*c;if((u/h.rx)**2+(v/h.ry)**2<.55)return true}return false}
 /* Fluss von Rand zu Rand mit Mäandern */
 function edgePt(side,t){return side===0?[t*WW,-50]:side===1?[WW+50,t*HH]:side===2?[t*WW,HH+50]:[-50,t*HH]}
 function genRiver(a,b,amp,w){const L=hyp(b[0]-a[0],b[1]-a[1]),n=Math.ceil(L/12),dx=(b[0]-a[0])/L,dy=(b[1]-a[1])/L,f1=rnd(.0045,.0075),f2=rnd(.014,.02),p1=rnd(0,6),p2=rnd(0,6),pts=[];
@@ -52,9 +50,7 @@ function genWater(){
   G.rivers=R;G.lakes=L;G.kind=kind;
 }
 function genRelief(){
-  G.rocks=[];G.hills=[];rocks=G.rocks;hills=G.hills;
-  const nh=0;for(let k=0;k<nh;k++)for(let tr=0;tr<40;tr++){const h={x:rnd(140,WW-140),y:rnd(120,HH-120),rx:rnd(90,150),ry:rnd(60,100),rot:rnd(0,3.14),ph:rnd(0,6)};
-    if(isWater(h.x,h.y,Math.max(h.rx,h.ry)*.8))continue;if(hills.some(o=>hyp(o.x-h.x,o.y-h.y)<o.rx+h.rx))continue;hills.push(h);break}
+  G.rocks=[];rocks=G.rocks;
   const nc=Math.round((2+ri(4))*WW*HH/(1280*832));for(let k=0;k<nc;k++)for(let tr=0;tr<40;tr++){const cx=rnd(80,WW-80),cy=rnd(80,HH-80);if(isWater(cx,cy,40)||rocks.some(o=>hyp(o.x-cx,o.y-cy)<160))continue;
     const n=3+ri(4);for(let j=0;j<n;j++){const r=rnd(7,16),x=cx+rnd(-26,26),y=cy+rnd(-20,20);if(!isWater(x,y,r+4))rocks.push({x,y,r,s:ri(1e4)})}break}
 }
@@ -106,16 +102,11 @@ const SL=[0,1,3,4],artT=b=>b.sub&&A?SUBT[b.sub]:b.t==='Z'?'ZO':b.t==='D'&&b.lv>=
 const sz=b=>{if(b.t==='X')return[b.w||60,b.d||36];if(b.t==='F'&&b.fu&&A&&A.FARM_UP){const Q=b.fu>=2&&A.FARM_ADD?A.FARM_ADD:A.FARM_UP;return[Q.w,Q.h]}if(b.poly&&b.pw)return[b.pw,b.pd];if(A&&A.size)try{return A.size(artT(b),artL(b),b.seed)}catch(e){}return SIZE[b.t][Math.min(b.lv,SIZE[b.t].length)-1]};
 const rad=b=>{const [w,d]=sz(b);return hyp(w,d)/2*.85};
 function clearTrees(x,y,r){const n=trees.length;trees=trees.filter(t=>hyp(t.x-x,t.y-y)>r+t.r*.5);if(trees.length!==n)markR(x,y,r+20)}
-function farmOk(x,y){if(x<60||y<60||x>WW-60||y>HH-60||isWater(x,y,60)||isRock(x,y,70)||onHill(x,y))return false;
+function farmOk(x,y){if(x<60||y<60||x>WW-60||y>HH-60||isWater(x,y,60)||isRock(x,y,70))return false;
   for(const b of blds)if(hyp(b.x-x,b.y-y)<(b.t==='F'?280:140))return false;
   for(const f of fields)if(hyp(f.x-x,f.y-y)<Math.max(f.w,f.h)/2+150)return false;
   for(const e of edges)if(nearestOn(e.pts,e.cum,x,y).d<95)return false;
   if(rails&&nearestOn(rails.pts,rails.cum,x,y).d<105)return false;return true}
-function fieldOk(x,y,w,h,a,self){const cs=corners({x,y,w,d:h,rot:a});
-  for(const [px,py] of cs){if(px<4||py<4||px>WW-4||py>HH-4||isWater(px,py,3)||isRock(px,py,4))return false;
-    for(const e of edges)if(nearestOn(e.pts,e.cum,px,py).d<HW[e.lv]+4)return false;if(rails&&nearestOn(rails.pts,rails.cum,px,py).d<14)return false}
-  for(const b of blds)if(b!==self&&hyp(b.x-x,b.y-y)<rad(b)+Math.min(w,h)/2+4)return false;
-  for(const f of fields)if(boxHit({x,y,w,d:h,rot:a},{x:f.x,y:f.y,w:f.w,d:f.h,rot:f.a},3))return false;return true}
 /* Felder rund um einen Hof ansetzen (neuer Hof, verschobener Hof) */
 function farmFields(f,n,tries=1){const x=f.x,y=f.y,c=ri(11),fr=rad(f);let got=0;
   for(let t=0;t<tries&&got<n;t++){const base=rnd(0,6.28),big=n<3?1.15:1;

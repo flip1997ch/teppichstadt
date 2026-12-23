@@ -93,17 +93,8 @@ function drawTree(g,t){
   for(const [a,b,r] of pts){g.fillStyle='#0002';g.beginPath();g.arc(t.x+a+3,t.y+b+3,r,0,7);g.fill()}
   for(const [a,b,r] of pts){g.fillStyle='#2f8f3a';g.beginPath();g.arc(t.x+a,t.y+b,r,0,7);g.fill();g.fillStyle='#46a84a';g.beginPath();g.arc(t.x+a-r*.3,t.y+b-r*.3,r*.5,0,7);g.fill()}
 }
-/* Hügel: weiche, aufgenähte Filzlagen; Felsen: graue Filzsteine */
-function hillPoly(h,f){const p=[];for(let k=0;k<24;k++){const a=k/24*6.283,w=1+Math.sin(k*1.3+h.ph)*.08+Math.sin(k*2.9+h.ph)*.05,u=Math.cos(a)*h.rx*f*w,v=Math.sin(a)*h.ry*f*w;p.push([h.x+u*Math.cos(h.rot)-v*Math.sin(h.rot),h.y+u*Math.sin(h.rot)+v*Math.cos(h.rot)])}return p}
+/* Felsen: graue Filzsteine */
 function blob(g,p){const n=p.length;g.beginPath();const m=i=>[(p[i%n][0]+p[(i+1)%n][0])/2,(p[i%n][1]+p[(i+1)%n][1])/2];let q=m(0);g.moveTo(q[0],q[1]);for(let i=1;i<=n;i++){const c=p[i%n];q=m(i);g.quadraticCurveTo(c[0],c[1],q[0],q[1])}g.closePath()}
-function drawHills(g){
-  const L=[['#9dc06c','#bcd88f'],['#accd7a','#c8e29d'],['#bbd98a','#d4eaae']];
-  for(const h of hills){g.save();
-    blob(g,hillPoly(h,1.03).map(([x,y])=>[x+7,y+9]));g.fillStyle='rgba(50,70,25,.22)';g.fill();
-    L.forEach(([c,st],i)=>{const p=hillPoly(h,1-i*.3);if(i)p.forEach(q=>{q[0]-=i*4;q[1]-=i*5});blob(g,p);g.fillStyle=c;g.fill();
-      g.setLineDash([4,3]);g.strokeStyle=st;g.lineWidth=1.3;blob(g,p.map(([x,y])=>[h.x-i*4+(x-h.x+i*4)*.94,h.y-i*5+(y-h.y+i*5)*.94]));g.stroke();g.setLineDash([])});
-    g.restore()}
-}
 function drawRocks(g,V){
   for(const k of rocks){if(V&&!V(k.x,k.y,k.r+6))continue;const r=k.r,sq=.75+(k.s%7)/30,rot=(k.s%31)/5;g.save();g.translate(k.x,k.y);
     g.fillStyle='rgba(40,50,30,.25)';g.beginPath();g.ellipse(2.5,3.5,r*1.02,r*sq,rot,0,7);g.fill();

@@ -3,8 +3,6 @@ function barrel(g,x,y,w,h,col,a,glass=false,d=5){if(d)longShadow(g,x,y,w,h,a,d,2
   for(let i=0;i<n;i++){const t=(i+.5)/n*2-1;g.fillStyle=lit(col,0,t,a,1.5);g.fillRect(x,y+i*h/n,w,h/n+.3)}
   g.strokeStyle=glass?'rgba(60,70,80,.55)':'rgba(0,0,0,.15)';g.lineWidth=glass?.9:.6;for(let k=x+4;k<x+w-1;k+=glass?5:3){g.beginPath();g.moveTo(k,y);g.lineTo(k,y+h);g.stroke()}
   if(glass){g.fillStyle='rgba(255,255,255,.35)';g.fillRect(x,y+h*.25,w,1)}g.strokeStyle=darken(col,.4);g.lineWidth=1;g.strokeRect(x+.5,y+.5,w-1,h-1)}
-function platform(g,x,y,w,h,a){g.fillStyle='#a7a9ab';g.fillRect(x,y,w,h);g.fillStyle='#e8c240';g.fillRect(x,y,w,.9);g.fillRect(x,y+h-.9,w,.9)}
-function canopy(g,x,y,w,h,a){gable(g,x,y,w,h,'#8d9196',a,'x',2.5)}
 function clock(g,x,y,a){box(g,x-3.5,y-3.5,7,7,'#d9b74a',a,4);circ(g,x,y,2.2,'#fff');g.strokeStyle='#333';g.lineWidth=.5;g.beginPath();g.moveTo(x,y);g.lineTo(x,y-1.6);g.moveTo(x,y);g.lineTo(x+1.2,y);g.stroke()}
 function containers(g,x,y,cols,rows,a,r){const cs=['#c8553d','#3d74c8','#4f9c8f','#e0a63a','#8a6aa8','#6b7a86'];for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){if(r()<.15)continue;
   const c=cs[(r()*cs.length)|0],cx=x+i*13,cy=y+j*5.4;box(g,cx,cy,12,5,c,a,r()<.4?3:1.5);g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=.4;for(let k=1.5;k<12;k+=1.5){g.beginPath();g.moveTo(cx+k,cy);g.lineTo(cx+k,cy+5);g.stroke()}}}

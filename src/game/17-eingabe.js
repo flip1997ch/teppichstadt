@@ -34,7 +34,6 @@ function tipText(x,y){
   if(tool===0){if(q){const w=waterLen(q.e.pts);return `${NAMES[q.e.lv]} abreissen · +${fr(((q.e.len-w)+w*3)*PXCOST[q.e.lv]*.5)}`}if(trees.some(t=>hyp(t.x-x,t.y-y)<t.r+4))return 'Baum fällen';const k=rockAt(x,y);return k?`Stein entfernen · ${fr(rockCost(k))}`:''}
   if(tool===4)return q?`${NAMES[q.e.lv]} · ${MOB?'antippen':'anklicken'} für das Menü`:'';
   if(!isOpen(tool))return tool===3?'Die Hauptstrasse kommt mit der Eisenbahn.':'Kommt mit dem ersten Marktplatz.';
-  if(tool===5)return `Baum pflanzen · ${fr(3)}<br>Gebäude bei Bäumen wachsen schneller.`;
   if(CTRL[tool]){const [k,c,nm]=CTRL[tool],n=pickNode(x,y,24);if(n)return n.k===k?`${nm} entfernen · +${fr(c/2)}`:`${nm} setzen · ${fr(c)}`+(n.k?`<br>Ersetzt ${n.k==='R'?'den Kreisel':'die Ampel'}.`:'');
     if(nodes.some(q=>hyp(q.x-x,q.y-y)<26)||nearEdge(x,y,HW[3]+8))return 'Hier treffen nur zwei Wege zusammen.';
     {const lv=G.station?3:2;return `Fertige Kreuzung mit ${nm} · ${fr(Math.ceil(2*141*PXCOST[lv])+c)}<br>Klick auf freie Wiese, oder auf eine Kreuzung, um sie umzubauen.`}}
@@ -59,7 +58,6 @@ function primDown(e){lastPtr=[e.clientX,e.clientY];if(e.button!==0||pan)return;t
   const [x,y]=worldAt(e);if(mv&&mv.armed){mvHandle(x,y);return}if(tool===4){if(e.pointerType==='mouse'){if(mvPressMouse(e,x,y))return;tInfo(e.clientX,e.clientY)}return}
   if(tool===0){const n=pickNode(x,y,14);if(n&&n.k){money+=CTRL[n.k==='R'?6:7][1]/2;n.k=null;poof(n.x,n.y,0);snd('abriss');dirty=netDirty=true;save();return}demolishAt(x,y);save();return}
   if(CTRL[tool]){if(!isOpen(tool))return;placeCtrl(x,y);save();return}
-  if(tool===5){if(!isOpen(5))return;if(money<3||isWater(x,y,6)||nearEdge(x,y,14)||pickB(x,y)||(rails&&nearestOn(rails.pts,rails.cum,x,y).d<16)){snd('fehler');return}money-=3;trees.push({x,y,n:1+ri(3),r:rnd(9,12)});poof(x,y,0);snd('klick');markR(x,y,32);return}
   if(!isOpen(tool)){snd('fehler');return}
   const sn=snapAt(x,y,snapR()),p=sn?snapPt(sn):[x,y];
   stroke={raw:[p],plan:null};showTip(e,x,y)}

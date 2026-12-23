@@ -5,7 +5,6 @@
    ART.wacheDyn(typ,stufe) liefert ihre Plätze, ART.wacheAnim zeichnet sie pro Bild. In der Vorschau (o.dyn nicht false) laufen sie mit o.t. */
 let WSTAT=false,WCOL=null;const WDC={};
 const WSIZE={KH:[[44,38],[64,48],[84,58],[104,72],[128,94]],FW:[[44,38],[62,46],[80,56],[100,70],[124,92]],PO:[[40,34],[56,40],[100,50],[92,62],[116,84]]};
-function wacheSize(typ,st){return WSIZE[typ][st-1].slice()}
 function flach(g,x,y,w,h,col,a,d){flatRoof(g,x,y,w,h,col,a,d);if(w>10&&h>10)stitch(g,x+2.8,y+2.8,w-5.6,h-5.6,1.5,'rgba(70,85,95,.5)')}
 function kasten(g,x,y,w,h,col,a,d){box(g,x,y,w,h,col,a,d);if(w>10&&h>10)stitch(g,x+2.4,y+2.4,w-4.8,h-4.8,1.5,'rgba(70,85,95,.5)')}
 function pyramid(g,x,y,w,h,col,a){shadowRect(g,x,y,w,h,a,3.5,0);const cx=x+w/2,cy=y+h/2;

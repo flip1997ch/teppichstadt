@@ -137,7 +137,6 @@ function spec(t,l,seed){const key=vkey(t,l);const list=VAR[key];
   // r fortsetzbar machen: jede Zeichnung startet beim selben Zustand (kein Flackern bei Neuzeichnen)
   let st=(seed*9973+l*17+t.charCodeAt(0))|0;for(let i=0;i<3;i++)st=st+0x6D2B79F5|0;const r2=()=>{st|=0;st=st+0x6D2B79F5|0;let q=Math.imul(st^st>>>15,1|st);q=q+Math.imul(q^q>>>7,61|q)^q;return((q^q>>>14)>>>0)/4294967296};
   const res=list[v](r2),st0=st,d0=res.draw;res.draw=(g,a)=>{const keep=st;st=st0;d0(g,a);st=keep};return res}
-const variantOf=(t,l,seed)=>{const list=VAR[vkey(t,l)];if(!list)return 0;const r=rng(seed*9973+l*17+t.charCodeAt(0));r();r();return(r()*list.length)|0};
 const variants=(t,l)=>(VAR[vkey(t,l)]||[0]).length;
 const size=(t,l,seed=1)=>{const s=spec(t,l,seed);return[s.w,s.h]};
 const chimney=(t,l,seed=1)=>spec(t,l,seed).chim.map(p=>p.slice());

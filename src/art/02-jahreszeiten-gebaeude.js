@@ -17,16 +17,6 @@ function setSeason(t){let W=[0,0,0,0];
   for(const k of['grass','grass2','speck','tree','tree2','tree3','bank','water','water2','waterDeep']){const c=hex(PAL0[k]).map(()=>0);for(let i=0;i<4;i++){const h=hex(SPAL[i][k]||PAL0[k]);for(let j=0;j<3;j++)c[j]+=h[j]*W[i]}PAL[k]='#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('')}
   return{...SEASON}}
 // Dynamisches pro Frame in Weltkoordinaten: Schneefall, fallendes Laub, Blütenblätter. view={x0,y0,x1,y1}
-function seasonFx(g,t=0,view={x0:0,y0:0,x1:1280,y1:832}){const W=view.x1-view.x0,H=view.y1-view.y0;if(W<=0||H<=0)return;g.save();
-  const n=(w,dens)=>Math.min(400,Math.floor(W*H/dens*w));
-  const wrap=(v,a,L)=>a+((v-a)%L+L)%L;
-  if(SEASON.snow>.05){const N=n(SEASON.snow,2600);for(let i=0;i<N;i++){const h=Math.sin(i*12.9898)*43758.5453%1,h2=Math.sin(i*78.233)*12345.678%1,sp=8+Math.abs(h)*10;
-    const x=wrap(view.x0+Math.abs(h)*W*7+Math.sin(t*.8+i)*6+t*4,view.x0,W),y=wrap(view.y0+Math.abs(h2)*H*7+t*sp,view.y0,H),r=.5+Math.abs(h2)*.9;g.globalAlpha=.85;circ(g,x,y,r,'#ffffff');g.globalAlpha=.18;circ(g,x+4,y+5,r,'#203040')}}
-  if(SEASON.fall>.05){const N=n(SEASON.fall,14000),cs=['#d9762a','#c8553d','#e8b040'];for(let i=0;i<N;i++){const h=Math.abs(Math.sin(i*12.9898)*43758.5453%1),h2=Math.abs(Math.sin(i*78.233)*12345.678%1);
-    const x=wrap(view.x0+h*W*5+t*9+Math.sin(t*1.3+i)*8,view.x0,W),y=wrap(view.y0+h2*H*5+t*6,view.y0,H);g.save();g.translate(x,y);g.rotate(t*2+i);g.globalAlpha=.95;g.fillStyle=cs[i%3];g.beginPath();g.ellipse(0,0,1.6,.8,0,0,7);g.fill();g.restore();g.globalAlpha=.2;circ(g,x+4,y+5,1,'#203040')}}
-  if(SEASON.bloom>.05){const N=n(SEASON.bloom,22000);for(let i=0;i<N;i++){const h=Math.abs(Math.sin(i*12.9898)*43758.5453%1),h2=Math.abs(Math.sin(i*78.233)*12345.678%1);
-    const x=wrap(view.x0+h*W*5+t*7+Math.sin(t+i)*10,view.x0,W),y=wrap(view.y0+h2*H*5+Math.cos(t*.7+i)*8+t*2,view.y0,H);g.globalAlpha=.9;circ(g,x,y,.7,i%2?'#ffffff':'#f6c6d6')}}
-  g.restore()}
 function snowRoof(g,x,y,w,h,ridge){const s=SEASON.snow;if(s<.05)return;g.save();g.globalAlpha=Math.min(1,s*1.1);
   g.fillStyle='#f6f9fb';g.fillRect(x+.6,y+.6,w-1.2,h-1.2);g.fillStyle='rgba(150,175,195,.35)';
   if(ridge==='x')g.fillRect(x+.6,y+h/2,w-1.2,h/2-.6);else if(ridge==='y')g.fillRect(x+w/2,y+.6,w/2-.6,h-1.2);else{g.fillRect(x+w-2,y+.6,1.4,h-1.2);g.fillRect(x+.6,y+h-2,w-1.2,1.4)}
