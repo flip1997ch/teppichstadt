@@ -54,7 +54,8 @@ A.season=({W,H,trees=[]})=>{
       for(const g of this.ground)g.t+=dt;this.ground=this.ground.filter(g=>g.t<g.life);
       if(this.ground.length>160)this.ground.splice(0,this.ground.length-160);
       // Schmetterlinge im Sommer (etwas im Frühling)
-      const want=Math.round(6*w.summer+2*w.spring);
+      const D=typeof ART!=='undefined'&&ART.DAY,tag=D?Math.max(0,Math.min(1,1-(D.dark-.12)/.3)):1; // nachts schlafen die Schmetterlinge
+      const want=Math.round((6*w.summer+2*w.spring)*tag);
       if(this.flies.length<want&&Math.random()<dt)this.flies.push({x:rnd(40,W-40),y:rnd(40,H-40),a:rnd(0,TAU),t:rnd(0,9),c:pick(WING),rest:0,out:false});
       if(this.flies.length>want)for(const f of this.flies)f.out=true;
       for(const f of this.flies){f.t+=dt;
