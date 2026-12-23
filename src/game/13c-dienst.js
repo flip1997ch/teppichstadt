@@ -3,20 +3,23 @@
    welches der drei Gebäude als Nächstes gebaut oder ausgebaut wird (je 5 Stufen, alle drei kommen irgendwann).
    Gebaut wird wie ein Meilenstein (Baustelle, Bretter, Bauzeit). Spielstand: G.dnUsed = verbrauchte Punkte, G.dnAsk = Punkte, für die das Fenster schon aufging.
    Wirkung heute: Feuerwehr = Lager (Holz, Höfe) +10 % je Stufe, Polizei = Steuern +4 % je Stufe, Krankenhaus = mehr Wachstum (+5 % je Stufe).
-   Weitere Wirkungen (Hochhäuser, Kreuzungen, Staus, Hafenboot, Offline, Einsätze) stehen als «Bald» im Fenster und sind noch nicht gebaut. */
+   Noch nicht gebaut (steht als «Bald» im Fenster): Hochhäuser via Drehleiter St.3 (erst Entwurfsbild). */
 const DN_POP=[100,150,220,300,400,520,650,800,1000,1200,1450,1700,2000,2300,2600];
 const DN_WOOD=[30,50,80,120,180],DN_DUR=[60,90,120,180,240];
 const DN={
   FW:{n:'Feuerwehr',tag:'Brandschutz',st:['Feuerschuppen','Feuerwache','Wache mit Drehleiter','Hauptwache','Feuerwehrzentrale'],
-    eff:'Lager (Holz, Höfe) fassen {p} mehr',pc:.1,soon:['','','Drehleiter: Hochhäuser im Zentrum','Löschboot: Exportboot bringt mehr','Einsätze mit Löschfahrzeugen und Helikopter']},
+    eff:'Lager (Holz, Höfe) fassen {p} mehr',pc:.1,now:['','','','Löschboot: Exportboot zahlt 15 % mehr, Versorgungsboot bringt 50 % mehr','Export +30 %, Versorgung doppelt, Löschhelikopter fliegt Einsätze'],soon:['','','Drehleiter: Hochhäuser im Zentrum','','']},
   PO:{n:'Polizei',tag:'Sicherheit',st:['Dorfposten','Polizeiposten','Revier','Hauptwache','Polizeizentrale'],
-    eff:'Steuern {p} höher',pc:.04,now:['','','Verkehrskontrolle: Kreuzungen werden schneller','Leitstelle: Kreuzungen noch schneller, Einsatzfahrzeuge mit Sirene haben freie Fahrt','Verkehrsleitzentrale: Kreuzungen am schnellsten'],soon:['','','','','Einsätze mit Streifenwagen und Helikopter']},
+    eff:'Steuern {p} höher',pc:.04,now:['','','Verkehrskontrolle: Kreuzungen werden schneller','Leitstelle: Kreuzungen noch schneller, Einsatzfahrzeuge mit Sirene haben freie Fahrt','Verkehrsleitzentrale: Kreuzungen am schnellsten, Polizeihelikopter fliegt Einsätze'],soon:['','','','','']},
   KH:{n:'Krankenhaus',tag:'Gesundheit',st:['Dorfpraxis','Landspital','Spital','Kantonsspital','Zentrumsspital'],
-    eff:'Neue Häuser wachsen {p} schneller',pc:.05,soon:['','','Familienhäuser mit mehr Bewohnern','Die Stadt wächst auch offline besser','Rettungshelikopter und Krankenwagen im Einsatz']}};
+    eff:'Neue Häuser wachsen {p} schneller',pc:.05,now:['','','Familienhäuser: Häuser ab Stufe 2 haben 20 % mehr Bewohner','Offline-Wachstum: Wartezeit ohne Spiel 20 % kürzer','Offline 35 % kürzer, Rettungshelikopter fliegt Einsätze'],soon:['','','','','']}};
 const DN_T=['FW','PO','KH'];
 // Baustellen-Einträge für das Meilenstein-System (Name, Holz, Bauzeit, «Neu:»-Text)
 for(const T of DN_T)for(let l=1;l<=5;l++)MSD[T+l]={id:T+l,name:DN[T].st[l-1],wood:DN_WOOD[l-1],dur:DN_DUR[l-1],unl:DN[T].eff.replace('{p}',Math.round(DN[T].pc*l*100)+' %')};
-const dnLv=T=>{let l=0;for(const b of blds)if(b.t===T&&!b.cons&&!b.dead)l=Math.max(l,b.lv||1);return l};
+let dnMemo={t:-9,n:-1,v:{FW:0,PO:0,KH:0}};
+function dnLv(T){if(now-dnMemo.t>=1||dnMemo.n!==blds.length||now<dnMemo.t){const v={FW:0,PO:0,KH:0};for(const b of blds)if(v[b.t]!==undefined&&!b.cons&&!b.dead)v[b.t]=Math.max(v[b.t],b.lv||1);dnMemo={t:now,n:blds.length,v}}return dnMemo.v[T]}
+/* Wirkungen ab Stufe 3-5 (Zahlen sind Vorschläge): Familienhäuser, Offline-Wachstum, Hafenboot */
+const dnFam=()=>dnLv('KH')>=3?1.2:1,dnOffSlow=s=>{const l=dnLv('KH');return l>=5?s*.65:l>=4?s*.8:s},dnBoat=sup=>{const l=dnLv('FW');return sup?1+(l>=4?.5:0)+(l>=5?.5:0):1+(l>=4?.15:0)+(l>=5?.15:0)};
 const dnEarned=pop=>{let n=0;for(const p of DN_POP)if(pop>=p)n++;return n};
 const dnPend=()=>Math.max(0,dnEarned(popTotal())-(G.dnUsed||0));
 /* Wirkungen */
@@ -49,7 +52,7 @@ function dnStart(T,plan){
   else{b=blds.find(o=>o.t===T&&!o.cons&&!o.dead);if(!b)return false;c.up=true}
   b.cons=c;G.dnUsed=(G.dnUsed||0)+1;snd('baustelle',{x:b.x,y:b.y});poof(b.x,b.y,0);
   toast(cur===0?(plan&&plan.free?`${m.name}: Die Baustelle steht etwas abseits. Verbinde sie mit einer Strasse, dann kommen die Bretter.`:`${m.name} wird gebaut. Die Bretter kommen vom Markt.`):`Die ${DN[T].n} wird ausgebaut: ${m.name}.`,b);netDirty=true;save();return true}
-function dnDone(b,c){b.lv=+c.ms[2];if(c.up){msGrowFit(b);dropHouses(boxOf(b),b)}}
+function dnDone(b,c){dnMemo.t=-9;b.lv=+c.ms[2];if(c.up){msGrowFit(b);dropHouses(boxOf(b),b)}}
 /* Fenster: drei Karten mit Bild, Stufe, Wirkung */
 const dmEl=$('dm');
 const dnOpenQ=()=>dmEl.style.display==='block';
