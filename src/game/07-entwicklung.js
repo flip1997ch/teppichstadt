@@ -1,5 +1,5 @@
 /* ================= Entwicklung ================= */
-const popOf=b=>b.t==='R'?Math.round(POP[b.lv]*(b.lv>=2?dnFam():1)):b.t==='X'?(b.pop||100)*(b.poly?[0,1,1.7,2.4][b.lv]:b.lv>1?2:1):0;
+const HH_POP=[90,200,380],popOf=b=>b.t==='HH'?HH_POP[Math.min(2,Math.max(0,(b.lv||1)-1))]:b.t==='R'?Math.round(POP[b.lv]*(b.lv>=2?dnFam():1)):b.t==='X'?(b.pop||100)*(b.poly?[0,1,1.7,2.4][b.lv]:b.lv>1?2:1):0;
 function popTotal(){let p=0;for(const b of blds)if(!isSite(b))p+=popOf(b);return p}
 function boxOf(b){const [w,d]=sz(b);return{x:b.x,y:b.y,w,d,rot:b.a+Math.PI/2}}
 function boxHit(A1,B1,m){
@@ -59,19 +59,20 @@ function develop(){
     const cnt=t=>blds.filter(b=>b.t===t).length,nR=cnt('R'),nC=cnt('C'),nI=cnt('I');
     const st=byId(G.station),tries0=msCap()&&Math.random()>1/3?0:(pop>120?2:1)+(st&&st.lv>=2?1:0),tries=tries0+(Math.random()<dnGrow()*tries0?1:0); // Krankenhaus: mehr Versuche, neue Häuser zu bauen
     for(let k=0;k<tries;k++){
-      let t='R';if(pop>=50&&nC<nR/5)t='C';else if(pop>=110&&nI<nR/7)t='I';else if(G.station&&cnt('B')<nR/6)t='B';
+      let lvT=1,t='R';if(dnLv('FW')>=3&&pop>=500&&cnt('HH')<Math.min(6,Math.floor((pop-500)/300)+1)&&Math.random()<.4){t='HH';lvT=pop>=1400&&Math.random()<.6?3:pop>=800&&Math.random()<.7?2:1} // Drehleiter (Feuerwehr St.3): Hochhäuser im Zentrum, höhere Türme brauchen mehr Einwohner
+      else if(pop>=50&&nC<nR/5)t='C';else if(pop>=110&&nI<nR/7)t='I';else if(G.station&&cnt('B')<nR/6)t='B';
       const cand=[];
       for(let j=0;j<40;j++){const e=HE[ri(HE.length)];if(e.len<20)continue;const s=rnd(8,e.len-8),side=Math.random()<.5?1:-1;
-        const seed=Math.random()*1e4|0,[bw,bd]=sz({t,lv:1,seed}),p0=at(e.pts,e.cum,s),dm=hyp(p0[0]-mkt.x,p0[1]-mkt.y),back=t==='R'&&dm<200&&Math.random()<.45?bd+(dm<170?0:4):0;
-        const [x,y,ax,ay]=lot(e,s,side,bd/2,back),d=hyp(x-mkt.x,y-mkt.y);if(d>R)continue;
-        const bx={x,y,w:bw,d:bd,rot:Math.atan2(ay-y,ax-x)+Math.PI/2};if(!fitsBox(bx))continue;
-        if(back){let touch=false;for(const o of blds)if(hyp(o.x-x,o.y-y)<bd+hyp(...sz(o))/2+2){touch=true;break}if(!touch)continue}let w=t==='I'?Math.max(.2,d/R):t==='C'||t==='B'?(1-d/R)**4+.02:(1-d/R)**2+.05;w*=1-e.jam*.7;if(trees.some(tr=>hyp(tr.x-x,tr.y-y)<50))w*=1.5;
+        const seed=Math.random()*1e4|0,[bw,bd]=sz({t,lv:lvT,seed}),p0=at(e.pts,e.cum,s),dm=hyp(p0[0]-mkt.x,p0[1]-mkt.y),back=t==='R'&&dm<200&&Math.random()<.45?bd+(dm<170?0:4):0;
+        const [x,y,ax,ay]=lot(e,s,side,bd/2+(t==='HH'?6:0),back),d=hyp(x-mkt.x,y-mkt.y);if(d>(t==='HH'?380:R))continue;
+        const bx={x,y,w:bw+(t==='HH'?12:0),d:bd+(t==='HH'?12:0),rot:Math.atan2(ay-y,ax-x)+Math.PI/2};if(t==='HH'&&(rails&&[[-1,-1],[1,-1],[1,1],[-1,1]].some(([i,j])=>nearestOn(rails.pts,rails.cum,x+i*bw*.6,y+j*bd*.6).d<26)))continue;if(!fitsBox(bx))continue;
+        if(back){let touch=false;for(const o of blds)if(hyp(o.x-x,o.y-y)<bd+hyp(...sz(o))/2+2){touch=true;break}if(!touch)continue}let w=t==='I'?Math.max(.2,d/R):t==='C'||t==='B'||t==='HH'?(1-d/R)**4+.02:(1-d/R)**2+.05;w*=1-e.jam*.7;if(trees.some(tr=>hyp(tr.x-x,tr.y-y)<50))w*=1.5;
         if(back)w*=1.3;cand.push([[x,y,ax,ay,seed,back],w])}
       G.noLot=cand.length?0:(G.noLot||0)+1;
       const c=pickW(cand);if(!c||Math.random()>.3)continue; // seltener als früher (Philipp 17.12.: Häuser nicht so schnell)
       if(sitesActive()>=maxSites())continue;
       if(t==='R'){if(G.res.food<FOOD_R){G.short.food=now;continue}G.res.food-=FOOD_R}
-      const b=mkB(t,c[0],c[1]);b.seed=c[4];b.back=c[5]||0;b.fam=famAt(c[0],c[1]);b.a=Math.atan2(c[3]-c[1],c[2]-c[0]);b.cons={need:t==='R'?1:2,sent:0,got:0,t0:now};blds.push(b);snd('baustelle',{x:b.x,y:b.y});clearTrees(b.x,b.y,rad(b)+4);poof(b.x,b.y,0);netDirty=true;
+      const b=mkB(t,c[0],c[1]);b.lv=lvT;b.seed=c[4];b.back=c[5]||0;b.fam=famAt(c[0],c[1]);b.a=Math.atan2(c[3]-c[1],c[2]-c[0]);b.cons={need:t==='R'?1:t==='HH'?4:2,sent:0,got:0,t0:now};blds.push(b);snd('baustelle',{x:b.x,y:b.y});clearTrees(b.x,b.y,rad(b)+4);poof(b.x,b.y,0);netDirty=true;
     }
   }
   if(mkt&&HE.length){const want=[].concat(G.station?[['G',280,'Ein Park ist entstanden.'],['T',320,'An der Hauptstrasse steht jetzt eine Tankstelle.'],['P',450,'Die Stadt baut ein Parkhaus.']]:[]);

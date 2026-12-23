@@ -8,7 +8,7 @@ const DN_POP=[100,150,220,300,400,520,650,800,1000,1200,1450,1700,2000,2300,2600
 const DN_WOOD=[30,50,80,120,180],DN_DUR=[60,90,120,180,240];
 const DN={
   FW:{n:'Feuerwehr',tag:'Brandschutz',st:['Feuerschuppen','Feuerwache','Wache mit Drehleiter','Hauptwache','Feuerwehrzentrale'],
-    eff:'Lager (Holz, Höfe) fassen {p} mehr',pc:.1,now:['','','','Löschboot: Exportboot zahlt 15 % mehr, Versorgungsboot bringt 50 % mehr','Export +30 %, Versorgung doppelt, Löschhelikopter fliegt Einsätze'],soon:['','','Drehleiter: Hochhäuser im Zentrum','','']},
+    eff:'Lager (Holz, Höfe) fassen {p} mehr',pc:.1,now:['','','Drehleiter: Hochhäuser im Zentrum (ab 500 Einwohnern)','Löschboot: Exportboot zahlt 15 % mehr, Versorgungsboot bringt 50 % mehr','Export +30 %, Versorgung doppelt, Löschhelikopter fliegt Einsätze'],soon:['','','','','']},
   PO:{n:'Polizei',tag:'Sicherheit',st:['Dorfposten','Polizeiposten','Revier','Hauptwache','Polizeizentrale'],
     eff:'Steuern {p} höher',pc:.04,now:['','','Verkehrskontrolle: Kreuzungen werden schneller','Leitstelle: Kreuzungen noch schneller, Einsatzfahrzeuge mit Sirene haben freie Fahrt','Verkehrsleitzentrale: Kreuzungen am schnellsten, Polizeihelikopter fliegt Einsätze'],soon:['','','','','']},
   KH:{n:'Krankenhaus',tag:'Gesundheit',st:['Dorfpraxis','Landspital','Spital','Kantonsspital','Zentrumsspital'],
