@@ -409,3 +409,4 @@ kbd{border-color:rgba(42,36,24,.25)}
 #tip{background:var(--cream);color:var(--fi);border:0;box-shadow:0 6px 16px rgba(0,0,0,.3);border-radius:14px}
 #tut{--ink:var(--fi)}
 .tool:not(.lock){color:var(--fi)!important}.tool small{color:var(--fm)}
+.pill:not(.warn) .tr{display:none}.pill:not(.warn){padding-right:16px}
