@@ -1,7 +1,7 @@
 /* ================= Sport: Sportplätze und Stadien (Philipp 23.12.2026) =================
    Sportplätze (Bolzplatz, Tennis, Basketball, Laufbahn) entstehen von selbst an Strassen, sofort fertig, ohne Wirkung.
    Die drei Stadien (Fussball, American Football, Dachstadion) wählt man an Einwohner-Schwellen (SP_POP) im selben Fenster wie die Dienste,
-   je einmal. Sie stehen immer ungedreht (b.a=-PI/2, fixedA), damit Schatten und Eingänge stimmen, und werden wie Meilensteine gebaut.
+   je einmal. Sie drehen sich zur Strasse (b.a, fixedA; Schatten fallen dank ART.sport(…,a) trotzdem immer nach rechts unten) und werden wie Meilensteine gebaut.
    Spieltage (ohne gespeicherten Zustand): alle SP_CYC Sekunden SP_DUR Sekunden lang, je Stadion versetzt. Wirkung: Steuern +4 %, Wachstum +3 %
    je Stadion im Spiel, dazu fahren Besucher ans Stadion (rate). Das Dachstadion schliesst bei Regen/Schnee, Regen = Schirme im Publikum.
    Bewegte Teile (Spieler, Ball, Dach, Anzeige, Fahnen) und Flutlicht zeichnet spLife als Ebene, das ruhige Bild kommt aus ART.building. */
@@ -28,25 +28,27 @@ const spPk=(x,y,ax,ay)=>Math.abs(ay-y)>=Math.abs(ax-x)?(ay>y?0:1):(ax>x?3:2);
 function spSeedFor(T,seed,x,y,ax,ay){if(!SP_T.includes(T))return seed;const pk=spPk(x,y,ax,ay);return ART.sportPk(T,seed)===pk?seed:ART.sportSeed(T,pk,seed+1)}
 /* fitsBox prüft Gleise nur an den Ecken: Stadien dürfen auch mit der Kante nicht auf Gleis, Wasser oder Fels liegen */
 function spClear(Bx){const nx=Math.max(2,Math.ceil(Bx.w/28)),ny=Math.max(2,Math.ceil(Bx.d/28));
-  for(let i=0;i<=nx;i++)for(let j=0;j<=ny;j++){const px=Bx.x+(i/nx-.5)*(Bx.w+8),py=Bx.y+(j/ny-.5)*(Bx.d+8);if(isWater(px,py,2)||isRock(px,py,3))return false;if(rails&&nearestOn(rails.pts,rails.cum,px,py).d<16)return false}
+  for(let i=0;i<=nx;i++)for(let j=0;j<=ny;j++){const ox=(i/nx-.5)*(Bx.w+8),oy=(j/ny-.5)*(Bx.d+8),cr=Math.cos(Bx.rot||0),sr=Math.sin(Bx.rot||0),px=Bx.x+ox*cr-oy*sr,py=Bx.y+ox*sr+oy*cr;if(isWater(px,py,2)||isRock(px,py,3))return false;if(rails&&nearestOn(rails.pts,rails.cum,px,py).d<16)return false}
   return true}
 const spFits=(Bx,self)=>fitsBox(Bx,self)&&spClear(Bx);
+/* Alles Sportliche dreht sich zur Strasse: Eingang und Parkplatz (+y) zeigen zum Weg, kein Raster */
+const spAng=(T,x,y,ax,ay)=>Math.atan2(ay-y,ax-x)-Math.PI;
 /* Platzsuche: ungedrehte Box an einer Strasse im Ortskern, sonst freier Platz nahe einer Strasse (dann muss der Spieler sie verbinden) */
 function spLot(T){const HE=hubEdges(),mkt=byId(G.market);if(!mkt||!HE.length)return null;const small=SP_SMALL.includes(T),fl=G.spFail||0;let best=null;
   const lim=small?280+fl*30:560+fl*50;
   for(let k=0;k<(small?160:320);k++){const e=HE[ri(HE.length)];if(e.len<30)continue;const s=rnd(12,e.len-12),side=Math.random()<.5?1:-1,seed0=Math.random()*1e4|0;let seed=seed0,[bw,bd]=sz({t:T,lv:1,seed});const
     [x,y,ax,ay]=lot(e,s,side,hyp(bw,bd)/2*.9,4),dd=hyp(x-mkt.x,y-mkt.y);if(dd>lim||dd<(small?50:140))continue;
     seed=spSeedFor(T,seed0,x,y,ax,ay);[bw,bd]=sz({t:T,lv:1,seed});
-    if(!spFits({x,y,w:bw+6,d:bd+6,rot:0}))continue;const sc=small?-dd:dd;if(!best||sc>best.sc)best={x,y,ax,ay,seed,r:hyp(bw,bd)/2*.85,sc}}
+    const ang=spAng(T,x,y,ax,ay);if(!spFits({x,y,w:bw+6,d:bd+6,rot:ang+Math.PI/2}))continue;const sc=small?-dd:dd;if(!best||sc>best.sc)best={x,y,ax,ay,a:ang,seed,r:hyp(bw,bd)/2*.85,sc}}
   return best||spFree(T)}
 function spFree(T){const mkt=byId(G.market);if(!mkt||!edges.length)return null;const small=SP_SMALL.includes(T);let best=null;
   for(let k=0;k<(small?200:600);k++){const an=Math.random()*6.283,rr=rnd(100,small?420:760),x=mkt.x+Math.cos(an)*rr,y=mkt.y+Math.sin(an)*rr;if(x<80||y<80||x>WW-80||y>HH-80)continue;
     let bq=null;for(const e of edges){const q=nearestOn(e.pts,e.cum,x,y);if(!bq||q.d<bq.d){bq=q;bq.e=e}}
     const seed0=Math.random()*1e4|0,[bw0,bd0]=sz({t:T,lv:1,seed:seed0}),R=hyp(bw0,bd0)/2;if(!bq||bq.d<R*.6+10||bq.d>R+small*0+170)continue;
     const pt=at(bq.e.pts,bq.e.cum,bq.s),seed=spSeedFor(T,seed0,x,y,pt[0],pt[1]),[bw,bd]=sz({t:T,lv:1,seed});
-    if(!spFits({x,y,w:bw+6,d:bd+6,rot:0}))continue;sc=-bq.d-rr*.1;if(!best||sc>best.sc)best={x,y,ax:pt[0],ay:pt[1],seed,r:R*.85,sc,free:1}}
+    const ang=spAng(T,x,y,pt[0],pt[1]);if(!spFits({x,y,w:bw+6,d:bd+6,rot:ang+Math.PI/2}))continue;const sc=-bq.d-rr*.1;if(!best||sc>best.sc)best={x,y,ax:pt[0],ay:pt[1],a:ang,seed,r:R*.85,sc,free:1}}
   return best}
-function spPlace(T,L){const b=mkB(T,L.x,L.y);b.seed=L.seed;b.a=-Math.PI/2;b.fixedA=true;blds.push(b);clearTrees(L.x,L.y,L.r+6);return b}
+function spPlace(T,L){const b=mkB(T,L.x,L.y);b.seed=L.seed;b.a=L.a!=null?L.a:-Math.PI/2;b.fixedA=true;blds.push(b);clearTrees(L.x,L.y,L.r+6);return b}
 function spStart(T){
   if(msSite()){toast('Es läuft schon ein Bau. Danach geht es weiter.');return false}
   if(spPend()<=0||blds.some(b=>b.t===T))return false;
@@ -59,11 +61,11 @@ function spDone(b,c){b.lv=1;spMemo.t=-9}
    sonst wird ein Platz direkt an der nächsten Strasse gesucht. */
 function spSpot(x,y,b){const A0=-Math.PI/2,q=nearEdge(x,y,SP_T.includes(b.t)?260:150);let[w,d]=sz(b);const no={x,y,a:A0,w,d,ok:false};if(!q)return no;
   /* Seed (und damit Parkplatzseite) je Position neu wählen: Parkplatz zeigt zur nächsten Strasse */
-  const mk=(px,py)=>{const pt=at(q.e.pts,q.e.cum,nearestOn(q.e.pts,q.e.cum,px,py).s),seed=spSeedFor(b.t,b.seed||1,px,py,pt[0],pt[1]),[ww,dd]=sz({t:b.t,lv:b.lv||1,seed});return{seed,w:ww,d:dd}};
-  const fit=(px,py)=>{const m=mk(px,py);return spFits({x:px,y:py,w:m.w+6,d:m.d+6,rot:0},b)?m:null};
-  let m=fit(x,y);if(m)return{x,y,a:A0,w:m.w,d:m.d,seed:m.seed,ok:true};
+  const mk=(px,py)=>{const pt=at(q.e.pts,q.e.cum,nearestOn(q.e.pts,q.e.cum,px,py).s),seed=spSeedFor(b.t,b.seed||1,px,py,pt[0],pt[1]),[ww,dd]=sz({t:b.t,lv:b.lv||1,seed});return{seed,w:ww,d:dd,ax:pt[0],ay:pt[1]}};
+  const fit=(px,py)=>{const m=mk(px,py);m.a=spAng(b.t,px,py,m.ax,m.ay);return spFits({x:px,y:py,w:m.w+6,d:m.d+6,rot:m.a+Math.PI/2},b)?m:null};
+  let m=fit(x,y);if(m)return{x,y,a:m.a,w:m.w,d:m.d,seed:m.seed,ok:true};
   const R=hyp(w,d)/2*.9;
-  for(const ds of [0,-10,10,-20,20,-34,34,-50,50,-70,70])for(const side of [1,-1]){const s=q.s+ds;if(s<4||s>q.e.len-4)continue;const[nx,ny]=lot(q.e,s,side,R,4);m=fit(nx,ny);if(m)return{x:nx,y:ny,a:A0,w:m.w,d:m.d,seed:m.seed,ok:true}}
+  for(const ds of [0,-10,10,-20,20,-34,34,-50,50,-70,70])for(const side of [1,-1]){const s=q.s+ds;if(s<4||s>q.e.len-4)continue;const[nx,ny]=lot(q.e,s,side,R,4);m=fit(nx,ny);if(m)return{x:nx,y:ny,a:m.a,w:m.w,d:m.d,seed:m.seed,ok:true}}
   return no}
 /* Fenster (dasselbe wie die Dienste) */
 function spUpdate(){const L=$('dmL'),n=spPend(),site=msSite();L.innerHTML='';$('dmT').textContent='Neues Stadion';
@@ -100,7 +102,7 @@ function spLife(){
   life.add({layer:'over',kind:'sport',t:0,
     step(dt){this.t+=dt*(ANIM.reduced?0:1);const w=WEATHER.get(),want=w.art==='klar'||w.staerke<.25?1:0;for(const b of blds)if(b.t==='DS'){const o=b.open==null?1:b.open;b.open=o+Math.max(-1,Math.min(1,want-o))*Math.min(1,dt*.12)}},
     draw(g){if(cam.z<.45)return;const r=rect(),w=WEATHER.get(),rain=w.art==='regen'?w.staerke:0;
-      for(const b of blds){if(!vis(b,r))continue;g.save();g.translate(b.x,b.y);try{A.sport(g,b.t,b.seed,0,{t:this.t+(b.seed||0)*.37,mode:'dyn',open:b.open==null?1:b.open,rain})}catch(e){}g.restore()}}});
+      for(const b of blds){if(!vis(b,r))continue;g.save();g.translate(b.x,b.y);g.rotate((b.a||0)+Math.PI/2);try{A.sport(g,b.t,b.seed,(b.a||0)+Math.PI/2,{t:this.t+(b.seed||0)*.37,mode:'dyn',open:b.open==null?1:b.open,rain})}catch(e){}g.restore()}}});
   life.add({layer:'light',kind:'sport-licht',t:0,step(){},
     draw(g){if(cam.z<.45||!A.DAY||A.DAY.lightsOn<.03)return;const r=rect();
-      for(const b of blds){if(!vis(b,r))continue;g.save();g.translate(b.x,b.y);try{A.sport(g,b.t,b.seed,0,{mode:'light',open:b.open==null?1:b.open})}catch(e){}g.restore()}}})}
+      for(const b of blds){if(!vis(b,r))continue;g.save();g.translate(b.x,b.y);g.rotate((b.a||0)+Math.PI/2);try{A.sport(g,b.t,b.seed,(b.a||0)+Math.PI/2,{mode:'light',open:b.open==null?1:b.open})}catch(e){}g.restore()}}})}
