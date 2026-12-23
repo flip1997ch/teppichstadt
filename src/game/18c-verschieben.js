@@ -2,13 +2,18 @@
    Philipp 17.12.: Markt, Gemeindehaus, Kirche usw. lassen sich ohne Kosten umsetzen.
    Antippen/Anklicken des Gebäudes -> Menü «Verschieben» -> Platz an einem Weg wählen -> «Hier hin».
    Der Bahnhof hängt an den Schienen und bleibt, wo er ist. Baustellen lassen sich nicht verschieben. */
-const MV_TYPES='MKEAGTPZ',MV_NAME={F:'Bauernhof',M:'Dorfmarkt',K:'Kirche',E:'Schule',Z:'Zoo',FP:'Flugplatz',FW:'Feuerwehr',PO:'Polizei',KH:'Krankenhaus',A:'Gemeindehaus',G:'Gebäude',T:'Gebäude',P:'Gebäude'};
+const MV_TYPES='MKEAGTPZD',MV_NAME={D:'Anlegestelle',F:'Bauernhof',M:'Dorfmarkt',K:'Kirche',E:'Schule',Z:'Zoo',FP:'Flugplatz',FW:'Feuerwehr',PO:'Polizei',KH:'Krankenhaus',A:'Gemeindehaus',G:'Gebäude',T:'Gebäude',P:'Gebäude'};
 let mv=null; // {b, spot:{x,y,a,ok}}
 const mvEl=$('vm');
 const mvAble=b=>!!b&&(MV_TYPES.includes(b.t)||b.t==='FP'||b.t==='F'||/^(FW|PO|KH)$/.test(b.t))&&!b.cons&&!b.dead;
 function mvSize(b){return b.t==='M'?sz({t:'M',lv:b.lv,seed:b.seed}):sz(b)}
 /* Platz am Weg: nächster Weg zum Zielpunkt, Gebäude daneben, Front zum Weg */
-function mvSpot(x,y,b){if(b.t!=='F')return mvSpot0(x,y,b);fbSkipFields=true;try{return mvSpot0(x,y,b)}finally{fbSkipFields=false}}
+/* Anlegestelle: bleibt am Ufer (Abstand zum Fluss wie bisher) und muss an einem Weg liegen */
+function mvSpotD(x,y,b){const [w,d]=mvSize(b),q=river&&nearestOn(river,river.cum,x,y);if(!q)return{x,y,a:b.a,w,d,ok:false};
+  const d0=river.w/2+6,h=hyp(x-q.x,y-q.y)||1,ux=(x-q.x)/h,uy=(y-q.y)/h; // so nah am Wasser wie möglich
+  for(let k=0;k<=44;k+=4){const nx=q.x+ux*(d0+k),ny=q.y+uy*(d0+k);if(fitsBox({x:nx,y:ny,w,d,rot:b.a+Math.PI/2},b)&&nearEdge(nx,ny,52))return{x:nx,y:ny,a:b.a,w,d,ok:true}}
+  return{x:q.x+ux*d0,y:q.y+uy*d0,a:b.a,w,d,ok:false}}
+function mvSpot(x,y,b){if(b.t==='D')return mvSpotD(x,y,b);if(b.t!=='F')return mvSpot0(x,y,b);fbSkipFields=true;try{return mvSpot0(x,y,b)}finally{fbSkipFields=false}}
 /* Hof: am Kandidatenplatz muss der ganze Hofplatz frei von Strasse, Schiene, Wasser und Gebäuden sein */
 function mvHofOk(b,x,y,a){const ox=b.x,oy=b.y,oa=b.a;b.x=x;b.y=y;b.a=a;try{return farmRoom(b)&&hofRoadFree(b)}finally{b.x=ox;b.y=oy;b.a=oa}}
 function mvSpot0(x,y,b){
