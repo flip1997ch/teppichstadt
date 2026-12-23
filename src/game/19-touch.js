@@ -64,6 +64,7 @@ addEventListener('keydown',e=>{try{window.SND&&SND.start()}catch(_){}
   if(k==='escape'){const hadP=stroke||$('help').style.display==='block';stroke=null;if(!hadP&&tool!==4)setTool(4);closeVm();closeRoadMenu();closePop();$('help').style.display='none'}
   else if(k==='1')setTool(1);else if(k==='2')setTool(2);else if(k==='3')setTool(3);else if(k==='4')setTool(6);else if(k==='5')setTool(7);else if(k==='x')setTool(0);
   else if(k==='v')ovB.onclick();
+  else if(k==='t'){if(tmFrei())tmToggle()}
   else if(k==='f'){pfShow=!pfShow;perfShow(0)}
   else if(k==='n'){const h=DAYC.skip();try{window.SND&&SND.setTageszeit&&SND.setTageszeit(h)}catch(_){}toast(`Tageszeit zum Testen: ${Math.floor(h)} Uhr. Taste N springt 3 Stunden weiter.`)}
   else if(k==='w'){WEATHER.cycle();toast('Wetter zum Testen: '+WEATHER.get().art+'. Taste W blättert weiter.')}

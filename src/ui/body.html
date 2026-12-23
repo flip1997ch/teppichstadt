@@ -58,8 +58,21 @@
   <p><b>Nebenher:</b> Die Stadt wächst gemächlich. Bist du weg, wächst sie langsamer weiter (bis zu 8 Stunden).</p>
   <button class="go" id="tutHelp">Tutorial starten</button>
   <button class="go" id="helpX">Schliessen</button>
-  <p style="opacity:.55;font-size:11px">Version @BUILD@</p>
+  <p id="ver" style="opacity:.55;font-size:11px">Version @BUILD@</p>
 </div></div>
+<div class="glass" id="tm" role="dialog" aria-label="Testmenü">
+  <h3>Testmenü <small>nur zum Ausprobieren</small></h3>
+  <div class="tmg"><b>Jahreszeit</b><div class="tmb" data-g="sz"><button data-v="auto">Auto</button><button data-v="0">Frühling</button><button data-v="1">Sommer</button><button data-v="2">Herbst</button><button data-v="3">Winter</button></div>
+    <div class="mrow"><label for="tmSn">Schnee</label><input type="range" id="tmSn" min="0" max="100" step="5" value="60"><span id="tmSnV">60 %</span></div></div>
+  <div class="tmg"><b>Uhrzeit</b><div class="mrow"><input type="range" id="tmH" min="0" max="24" step="0.25" value="12"><span id="tmHV">Auto</span></div>
+    <div class="tmb" data-g="h"><button data-v="auto">Auto</button><button data-v="6">Morgen</button><button data-v="12">Mittag</button><button data-v="18">Abend</button><button data-v="23">Nacht</button></div></div>
+  <div class="tmg"><b>Wetter</b><div class="tmb" data-g="w"><button data-v="auto">Auto</button><button data-v="klar">Klar</button><button data-v="regen">Regen</button><button data-v="schnee">Schnee</button><button data-v="nebel">Nebel</button><button data-v="bogen">Regenbogen</button></div></div>
+  <div class="tmg"><b>Spiel</b><div class="tmb"><button id="tmFast">Zeitraffer</button><button id="tmGeld">+ Fr. 500</button></div>
+    <div class="tmb"><button id="tmEw">+ 50 Einwohner</button><button id="tmMs">Nächster Meilenstein</button><button id="tmEin">Einsatz auslösen</button></div>
+    <small id="tmInfo"></small>
+    <small>Zeitraffer zeigt die Tempo-Knöpfe in der Leiste. Geld, Zeitraffer und Bauten durch Meilensteine verändern den Spielstand; die Test-Einwohner selbst gelten nur bis zum Neuladen.</small></div>
+  <div class="tmb"><button id="tmBack">Stand vor dem Test laden</button><button class="go" id="tmX">Schliessen</button></div>
+</div>
 <section id="start" aria-label="Startbildschirm">
   <div class="logo"><canvas class="lgc" width="88" height="88"></canvas><div><b>Teppichstadt</b><small>Die Stadt wächst nebenher</small></div></div>
   <nav class="menu">
