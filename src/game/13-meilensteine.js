@@ -85,10 +85,10 @@ function msStart(m,mkt,HE){
   const c=consFor(m);let b=null,msg='';
   if(m.id==='M'){b=placeMarketSite(HE,farms());if(!b)return false;G.res.wood=Math.max(G.res.wood,c.need*c.per);msg='Wo die Wege zusammenlaufen, entsteht ein Dorfmarkt. Die Bretter kommen von der Anlegestelle.'}
   else if(m.id==='A'&&!mkt){b=placeMarketSite(HE,farms(),'A');if(!b)return false;G.civic=b.id;G.res.wood=Math.max(G.res.wood,c.need*c.per);msg='Wo die Wege zusammenlaufen, entsteht das Gemeindehaus. Die Bretter kommen von der Anlegestelle.'}
-  else if(/^A\d$/.test(m.id)){b=byId(G.civic);if(!b)return false;c.up=true;msg=`Das Gemeindehaus wird ausgebaut: ${m.name}.`}
+  else if(/^A\d$/.test(m.id)){b=byId(G.civic);if(!b||!growOk(b,+m.id[1]))return false;c.up=true;msg=`Das Gemeindehaus wird ausgebaut: ${m.name}.`}
   else if(m.id==='K'||m.id==='E'||m.id==='Z'||m.id==='FP'||m.id==='SA'||m.id==='A'){const L=findLot(m.id,HE,mkt);if(!L)return false;b=mkB(m.id,L.x,L.y);b.seed=L.seed;b.a=Math.atan2(L.ay-L.y,L.ax-L.x);blds.push(b);clearTrees(L.x,L.y,L.r+4);msg=`Bei ${m.pop} Einwohnern beginnt der Bau: ${m.name}.`}
-  else if(/^K[23]$/.test(m.id)){b=blds.find(o=>o.t==='K'&&!o.cons);if(!b)return false;c.up=true;msg=`Die Kirche wird ausgebaut: ${m.name}.`}
-  else if(m.id==='FP2'){b=blds.find(o=>o.t==='FP'&&!o.cons);if(!b)return false;c.up=true;msg=`Der Flugplatz wird ausgebaut: ${m.name}.`}
+  else if(/^K[23]$/.test(m.id)){b=blds.find(o=>o.t==='K'&&!o.cons);if(!b||!growOk(b,+m.id[1]))return false;c.up=true;msg=`Die Kirche wird ausgebaut: ${m.name}.`}
+  else if(m.id==='FP2'){b=blds.find(o=>o.t==='FP'&&!o.cons);if(!b||!growOk(b,2))return false;c.up=true;msg=`Der Flugplatz wird ausgebaut: ${m.name}.`}
   else if(m.id[0]==='H'){b=byId(G.dock);if(!b)return false;c.up=true;msg=`Am Fluss wird gebaut: ${m.name}.`}
   else if(m.id==='S1'||m.id==='S1b'){
     if(!rails&&m.id==='S1'){rails=genRails(blds);if(rails){G.railV=2;railsAdopt()}}
