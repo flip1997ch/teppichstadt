@@ -210,3 +210,6 @@ function dekoWache(g,typ,st,a,t){const sp=(x,y,age,sd,o={})=>leute(g,x,y,age,sd,
   }
 }
 function wache(g,typ,st,seed,a=0,o={}){g.save();const S5=Math.max(1,Math.min(5,st|0));(typ==='FW'?wacheFW:typ==='KH'?wacheKH:wachePO)(g,S5,a,o);if(typ!=='KH')dekoWache(g,typ,S5,a,o.t||0);g.restore()}
+
+/* Eintrag für ART.building/size/windows: Typ FW/PO/KH, Stufe 1-5 (Fahrzeuge kommen vom Spiel, nicht aus dem Bild) */
+for(const T of['FW','PO','KH'])for(let st=1;st<=5;st++){const[w,h]=WSIZE[T][st-1];VAR[T+st]=[()=>({w,h,chim:[],draw:(g,a)=>wache(g,T,st,1,a,{fahrzeuge:false})})]}

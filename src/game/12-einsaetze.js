@@ -2,11 +2,14 @@
 let einT=rnd(150,260),einE=null,einDone=null;
 function legsPts(legs){const out=[];for(const L of legs){const e=EM.get(L.e);if(!e)return null;const a=L.dir>0?L.p0:e.len-L.p0,b=L.dir>0?L.p1:e.len-L.p1,n=Math.max(1,Math.ceil(Math.abs(b-a)/8));
     for(let k=0;k<=n;k++){const q=at(e.pts,e.cum,a+(b-a)*k/n),l=out[out.length-1];if(!l||hyp(l[0]-q[0],l[1]-q[1])>.5)out.push([q[0],q[1]])}}return out.length>1?out:null}
-function einDepot(){const c=[byId(G.market),...blds.filter(b=>b.t==='A'||b.t==='S')].filter(b=>b&&b.acc);return c.length?c[ri(c.length)]:null}
+let einArt='feuer';const EIN_DEPOT={feuer:'FW',polizei:'PO',sanitaet:'KH'},EIN_ART={katze:'feuer',enten:'feuer',kuh:'polizei',panne:'polizei',hund:'polizei',velo:'sanitaet'};
+/* Abfahrt: von der eigenen Wache (Feuerwehr, Polizei, Krankenhaus), sobald sie gebaut und angeschlossen ist; sonst wie früher von Markt, Schule oder Gemeindehaus */
+function einDepot(){const own=blds.filter(b=>b.t===EIN_DEPOT[einArt]&&!b.cons&&b.acc);if(own.length)return own[ri(own.length)];
+  const c=[byId(G.market),...blds.filter(b=>b.t==='A'||b.t==='S')].filter(b=>b&&b.acc);return c.length?c[ri(c.length)]:null}
 function einRoute(dst,src){const d=src?null:einDepot();const S=src||(d&&{e:d.acc.e,s:d.acc.s});if(!S)return null;const legs=plan(S,dst);if(!legs)return null;const p=legsPts(legs);if(!p)return null;const P=ANIM.path(p);return P.len>=40?P:null}
 function einPick(){const mk=byId(G.market);if(!mk)return null;const town=edges.filter(e=>e.len>60&&hyp(at(e.pts,e.cum,e.len/2)[0]-mk.x,at(e.pts,e.cum,e.len/2)[1]-mk.y)<520);if(!town.length)return null;
   const E=ANIM.einsatz,pick=a=>a[ri(a.length)],kinds=['katze','enten','kuh','panne','hund','velo'];
-  for(let k=0;k<8;k++){const kind=pick(kinds);try{
+  for(let k=0;k<8;k++){const kind=pick(kinds);einArt=EIN_ART[kind]||'feuer';try{
     if(kind==='katze'){const e=pick(town),s=rnd(20,e.len-20),q=at(e.pts,e.cum,s),t=trees.find(t=>hyp(t.x-q[0],t.y-q[1])<36);if(!t)continue;const r=einRoute({e:e.id,s});if(!r)continue;
       const h=blds.find(b=>b.t==='R'&&hyp(b.x-q[0],b.y-q[1])<120);return{kind,art:'feuer',x:q[0],y:q[1],ent:E.katze({route:r,tree:{x:t.x,y:t.y},home:h?{x:h.x,y:h.y}:null})}}
     if(kind==='enten'){const e=pick(town);let s=-1;for(let j=0;j<10;j++){const ss=rnd(30,e.len-30),q=at(e.pts,e.cum,ss);if(!isWater(q[0],q[1],0)&&isWater(q[0],q[1],70)){s=ss;break}}if(s<0)continue;
