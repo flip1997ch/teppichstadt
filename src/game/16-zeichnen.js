@@ -267,6 +267,14 @@ function drawPlaza(g,b,sc){const P=b.poly;
   g.setLineDash([3,2]);g.strokeStyle='rgba(255,250,235,.6)';g.lineWidth=1;g.stroke();g.setLineDash([]);g.restore();
   const [w0,d0]=A.size?A.size(artT(b),artL(b),b.seed):[72,60],k=Math.min(1,(b.pr||30)*1.8/Math.max(w0,d0))*sc,rot=b.a+Math.PI/2;
   g.save();g.translate(b.x,b.y);g.rotate(rot);g.scale(k,k);A.building(g,artT(b),artL(b),b.seed,rot,b.fam??null);g.restore()}
+// Dachfarbe des fertigen Hauses (einmal je Gebäude aus kleinem Probebild gelesen), damit der Rohbau am Schluss nicht umspringt
+let roofCv=null;
+function roofOf(b,w,d,rot){if(b._rf)return b._rf;let rf={flat:true,col:'#8f9296'};
+  try{if(b.t!=='X'&&A&&A.building){const c=roofCv||(roofCv=document.createElement('canvas'));c.width=c.height=64;const g=c.getContext('2d',{willReadFrequently:true});g.clearRect(0,0,64,64);g.save();g.translate(32,32);const k=52/Math.max(w,d,20);g.scale(k,k);g.rotate(rot);A.building(g,artT(b),artL(b),b.seed,rot,b.fam??null);g.restore();
+    const px=g.getImageData(26,26,12,12).data,ch=[[],[],[]];for(let i=0;i<px.length;i+=4)if(px[i+3]>200){ch[0].push(px[i]);ch[1].push(px[i+1]);ch[2].push(px[i+2])}
+    if(ch[0].length>20){const md=a=>a.sort((x,y)=>x-y)[a.length>>1],r=md(ch[0]),gg=md(ch[1]),bl=md(ch[2]),mx=Math.max(r,gg,bl),mn=Math.min(r,gg,bl),sat=mx?(mx-mn)/mx:0;
+      rf={flat:sat<.14,col:'#'+[r,gg,bl].map(v=>v.toString(16).padStart(2,'0')).join('')}}}}catch(e){}
+  b._rf=rf;return rf}
 function drawB(g,b,sc){
   if(b.t==='K'&&b.kh&&A&&A.churchYard){g.save();if(sc!==1){g.translate(b.x,b.y);g.scale(sc,sc);g.translate(-b.x,-b.y)}try{const [w0,d0]=sz(b);A.churchYard(g,b.kh,{lv:b.lv,seed:b.seed,x:b.x,y:b.y,rot:b.a+Math.PI/2,w:w0,d:d0})}catch(e){}g.restore()}
   const [w,d]=sz(b),lv=b.lv,rot=b.a+Math.PI/2;
@@ -363,7 +371,7 @@ function render(){
   if(A)for(const b of blds){const c=b.cons;if(!c)continue;const [w,d]=sz(b),rot=b.a+Math.PI/2,fr0=c.fin?Math.min(1,(now-c.fin)/(c.dur||2.2)):0,pr=c.got?.35+.55*(c.got/c.need)+.1*fr0:.2;
     ctx.save();ctx.translate(b.x,b.y);ctx.rotate(rot);
     {let pl=null;if(b.t==='X'&&b.poly){const cr=Math.cos(-rot),sr=Math.sin(-rot);pl=b.poly.map(q=>{const dx=q[0]-b.x,dy=q[1]-b.y;return[dx*cr-dy*sr,dx*sr+dy*cr]})}
-      A.construction(ctx,w,d,c.up?Math.max(.4,pr):pr,now+b.seed,rot,{seed:b.seed,poly:pl,lite:cam.z<.8,up:!!c.up})}ctx.restore()}
+      A.construction(ctx,w,d,c.up?Math.max(.4,pr):pr,now+b.seed,rot,{seed:b.seed,poly:pl,lite:cam.z<.8,up:!!c.up,roof:c.up?null:roofOf(b,w,d,rot)})}ctx.restore()}
   if(G.stumps)for(const s of G.stumps){if(s.young){const k=clamp(1-s.left/120,.15,1),r=2+s.r*.45*k;ctx.fillStyle='rgba(30,50,20,.25)';ctx.beginPath();ctx.arc(s.x+1.2,s.y+1.2,r,0,7);ctx.fill();ctx.fillStyle='#6f9a4a';ctx.beginPath();ctx.arc(s.x,s.y,r,0,7);ctx.fill();ctx.fillStyle='#86b35a';ctx.beginPath();ctx.arc(s.x-r*.3,s.y-r*.3,r*.5,0,7);ctx.fill()}
     else{ctx.fillStyle='rgba(30,40,20,.3)';ctx.beginPath();ctx.arc(s.x+.8,s.y+.8,2.6,0,7);ctx.fill();ctx.fillStyle='#8a5a32';ctx.beginPath();ctx.arc(s.x,s.y,2.6,0,7);ctx.fill();ctx.fillStyle='#e0c08a';ctx.beginPath();ctx.arc(s.x,s.y,1.6,0,7);ctx.fill()}}
   if(crowdE){crowdE.c.detail=true;crowdE.c.lite=cam.z<2.5;crowdE.c.k=cam.z<1.4?1+Math.min(.4,(1.4-cam.z)*.45):1}

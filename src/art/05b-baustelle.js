@@ -103,7 +103,7 @@ function consExtra(g,e,s,t){g.save();g.translate(e.x,e.y);g.rotate(e.k==='truck'
   else if(e.k==='truck'){g.fillStyle=PAL.shadow;rr(g,-6+1.5,-2.6+2,13,5.2,.8);g.fill();g.fillStyle='#8a8f96';rr(g,-6,-2.6,9,5.2,.6);g.fill();g.fillStyle='#9c8560';g.fillRect(-5.3,-1.9,7.6,3.8);g.fillStyle='#e0a63a';rr(g,3.2,-2.4,3.6,4.8,.8);g.fill();g.fillStyle='#bfe0ea';g.fillRect(5,-1.7,1.2,3.4);g.fillStyle='#2f3438';for(const x of[-4,-1,4.6]){g.fillRect(x-.8,-3,1.6,.7);g.fillRect(x-.8,2.3,1.6,.7)}}
   g.restore()}
 function construction(g,w,h,progress=.5,t=0,a=0,o={}){
-  const seed=o.seed||1,Ly=consLayout(w,h,o.poly,seed),p=progress,lite=!!o.lite,s=Ly.s,P=Ly.P,R=rng(seed*13+5);
+  const rf=o.roof||{flat:false,col:'#b5573a'},seed=o.seed||1,Ly=consLayout(w,h,o.poly,seed),p=progress,lite=!!o.lite,s=Ly.s,P=Ly.P,R=rng(seed*13+5);
   g.save();g.lineJoin='round';
   // Boden: Aushub, dann Betonplatte
   const up=!!o.up,ga=up?0:cl((.55-p)/.17,0,1),fa=1-cl((p-.93)/.07,0,1);
@@ -111,23 +111,8 @@ function construction(g,w,h,progress=.5,t=0,a=0,o={}){
     if(p<.3){g.save();consPath(g,P);g.clip();const k=Math.min(1,p/.12);g.fillStyle='#7a6544';g.translate(Ly.cx,Ly.cy);g.scale(1-.22+.06*(1-k),1-.22+.06*(1-k));g.translate(-Ly.cx,-Ly.cy);consPath(g,P);g.fill();g.restore()}
     else{g.strokeStyle='rgba(60,60,60,.35)';g.lineWidth=.4;g.save();consPath(g,P);g.clip();for(let x=Ly.cx-Ly.hw;x<Ly.cx+Ly.hw;x+=3){g.beginPath();g.moveTo(x,Ly.cy-Ly.hh);g.lineTo(x,Ly.cy+Ly.hh);g.stroke()}for(let y=Ly.cy-Ly.hh;y<Ly.cy+Ly.hh;y+=3){g.beginPath();g.moveTo(Ly.cx-Ly.hw,y);g.lineTo(Ly.cx+Ly.hw,y);g.stroke()}g.restore()}
     g.strokeStyle='#7a6a4a';g.lineWidth=.8;g.setLineDash([2,2]);consPath(g,P);g.stroke();g.setLineDash([]);g.globalAlpha=1}
-  // Rohbau wächst: Mauern (Schatten wird länger), dann Dachstuhl mit Latten; erst am Schluss erscheint das fertige Haus
-  if(!up&&p>.3){const k=cl((p-.3)/.35,0,1),k2=cl((p-.62)/.3,0,1),q=Ly.hw>0?Math.max(.4,1-3/Math.min(Ly.hw,Ly.hh)):.7,sc=(pt,f)=>[Ly.cx+(pt[0]-Ly.cx)*f,Ly.cy+(pt[1]-Ly.cy)*f],I=P.map(pt=>sc(pt,q));
-    g.save();g.translate(1+2.6*k,1.4+3.2*k);consPath(g,P);g.fillStyle=PAL.shadow;g.fill();g.restore();
-    consPath(g,P);g.fillStyle='#d3c7ab';g.fill();g.strokeStyle='#a89a7a';g.lineWidth=.6;g.stroke();
-    g.save();consPath(g,P);g.clip();g.strokeStyle='rgba(120,100,70,.35)';g.lineWidth=.4;for(let y=Ly.cy-Ly.hh;y<Ly.cy+Ly.hh;y+=1.8*(1.5-k*.5)){g.beginPath();g.moveTo(Ly.cx-Ly.hw,y);g.lineTo(Ly.cx+Ly.hw,y);g.stroke()}g.restore();
-    consPath(g,I);g.fillStyle=k<1?'#8f8366':'#9b6f45';g.fill();
-    if(k2>0){ // Dachstuhl: erst Sparren mit Firstbalken (innen dunkel), dann Ziegel mit Firstlinie
-      const vert=Ly.hh>Ly.hw*1.05,A=vert?Ly.hh:Ly.hw,B=vert?Ly.hw:Ly.hh,kr=cl(k2*2,0,1),kc=cl(k2*2-1,0,1);
-      g.save();consPath(g,I);g.clip();g.translate(Ly.cx,Ly.cy);if(vert)g.rotate(Math.PI/2);
-      g.fillStyle='#4f4636';g.fillRect(-A,-B,A*2,B*2);
-      g.strokeStyle='#d6ae72';g.lineWidth=.9;for(let x=-A;x<-A+A*2*kr;x+=2.4){g.beginPath();g.moveTo(x,-B);g.lineTo(x,B);g.stroke()}
-      g.lineWidth=1.3;g.strokeStyle='#e6c284';g.beginPath();g.moveTo(-A,0);g.lineTo(-A+A*2*kr,0);g.stroke();
-      if(kc>0){const L2=A*2*kc;g.fillStyle='#d0683f';g.fillRect(-A,-B,L2,B);g.fillStyle='#a84e30';g.fillRect(-A,0,L2,B);
-        g.strokeStyle='rgba(70,25,10,.4)';g.lineWidth=.35;for(let y=-B+1.5;y<B;y+=1.5){if(Math.abs(y)<.4)continue;g.beginPath();g.moveTo(-A,y);g.lineTo(-A+L2,y);g.stroke()}
-        g.strokeStyle='#ee9a6a';g.lineWidth=1.1;g.beginPath();g.moveTo(-A,0);g.lineTo(-A+L2,0);g.stroke();
-        g.fillStyle='rgba(0,0,0,.25)';g.fillRect(-A+L2-.8,-B,.8,B*2)}
-      g.restore();consPath(g,I);g.strokeStyle='#7a5430';g.lineWidth=.6;g.stroke()}}
+  const Iq=!up&&p>.3?(Ly.hw>0?Math.max(.4,1-3/Math.min(Ly.hw,Ly.hh)):.7):0,I=Iq?P.map(pt=>[Ly.cx+(pt[0]-Ly.cx)*Iq,Ly.cy+(pt[1]-Ly.cy)*Iq]):null;
+  if(I){consPath(g,I);g.fillStyle='#8f8366';g.fill()} // offener Innenraum, bleibt sichtbar bis das Dach ihn deckt
   g.globalAlpha=fa;
   // Erdhaufen (wächst beim Aushub), Sand
   if(!up){const[mx,my]=Ly.mound,mr0=(1.6+Math.min(p/.3,1)*3.2)*s*(Ly.area<400?.7:1),mr=Math.min(mr0,Ly.mound[2]+.8);circ(g,mx+1,my+1,mr,PAL.shadow);circ(g,mx,my,mr,'#9c8560');circ(g,mx-mr*.25,my-mr*.3,mr*.55,'#b69f78')}
@@ -144,6 +129,41 @@ function construction(g,w,h,progress=.5,t=0,a=0,o={}){
     g.fillStyle='#9c8560';g.beginPath();g.arc(4.6,.4,1.7,0,7);g.fill();g.restore()}
   // Bagger beim Aushub
   if(!up&&!lite&&Ly.exOn&&p<.42){consExcavator(g,Ly.exc,t+seed%5,a,s,Ly.mid,Ly.mound,p)}
+  // Bauleute (nicht beim Auszoomen)
+  if(!lite){const hats=['#f4c430','#f4c430','#fff','#ff8a2a'],vests=['#ff8a2a','#e8d02a','#ff6a3a'];
+    const act=(i)=>{const rr0=R,role=(seed+i)%4,hat=hats[(seed+i*3)%4],vest=vests[(seed+i)%3];return{role,hat,vest}};
+    for(let i=0;i<Ly.nw;i++){const{role,hat,vest}=act(i),ph=((t*(.9+((seed+i)%3)*.12)+i*2.7)/9)%1,gt=Ly.gate;let x,y,ang,pose,bar=false,ld=false;
+      if(i===0&&Ly.area>=420){ // Bauleiter mit weissem Helm am Tor, schaut sich um
+        x=gt[0]+3;y=gt[1]+5;ang=Math.sin(t*.6+seed)*1.2+1.2;consWk(g,x,y,ang,{vest:'#e8e8e8',hat:'#fff',pose:'stand',t,s:1.05});continue}
+      const a1=Ly.pile,b1=[Ly.mid[0]+Math.cos(i*2.4)*3,Ly.mid[1]+Math.sin(i*2.4)*3];
+      if(role===1||(p<.3&&role===3)){ // hämmern bzw. graben
+        const q=[Ly.mid[0]+Math.cos(i*2.4+1)*(4+Ly.hw*.25),Ly.mid[1]+Math.sin(i*2.4+1)*(3+Ly.hh*.25)];
+        x=q[0];y=q[1];ang=Math.atan2(Ly.mid[1]-y,Ly.mid[0]-x)+Math.sin(t*.4+i)*.3;pose=p<.3?'dig':'hammer'}
+      else{ // Material vom Stapel zur Baustelle
+        const k=ph<.4?sm(ph/.4):ph<.5?1:ph<.9?1-sm((ph-.5)/.4):0,f=ph<.5;
+        x=a1[0]+(b1[0]-a1[0])*k;y=a1[1]+(b1[1]-a1[1])*k;const mv=(ph<.4)||(ph>=.5&&ph<.9);
+        ang=ph<.5?Math.atan2(b1[1]-a1[1],b1[0]-a1[0]):Math.atan2(a1[1]-b1[1],a1[0]-b1[0]);
+        pose=mv?(ph<.5?'carry':'walk'):'stand';bar=role===2;ld=f;if(bar&&pose==='carry')pose='walk'}
+      consWk(g,x,y,ang,{vest,hat,pose,t:t+i,s:cl(s,.85,1.6),barrow:bar,load:ld})}}
+  // Rohbau wächst über Bauleute und Geräte: Mauerring (Schatten wird länger), dann Dachstuhl Schritt für Schritt; erst am Schluss erscheint das fertige Haus
+  if(I){const k=cl((p-.3)/.35,0,1),k2=cl((p-.62)/.3,0,1);
+    g.globalAlpha=1;g.save();g.translate(1+2.6*k,1.4+3.2*k);consPath(g,P);g.fillStyle='rgba(0,0,0,.14)';g.fill();g.restore();
+    g.beginPath();g.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++)g.lineTo(P[i][0],P[i][1]);g.closePath();g.moveTo(I[0][0],I[0][1]);for(let i=1;i<I.length;i++)g.lineTo(I[i][0],I[i][1]);g.closePath();g.fillStyle='#d3c7ab';g.fill('evenodd');
+    g.save();g.clip('evenodd');g.strokeStyle='rgba(120,100,70,.35)';g.lineWidth=.4;for(let y=Ly.cy-Ly.hh;y<Ly.cy+Ly.hh;y+=1.8*(1.5-k*.5)){g.beginPath();g.moveTo(Ly.cx-Ly.hw,y);g.lineTo(Ly.cx+Ly.hw,y);g.stroke()}g.restore();
+    g.strokeStyle='#a89a7a';g.lineWidth=.6;consPath(g,P);g.stroke();consPath(g,I);g.stroke();
+    if(k2>0){const vert=Ly.hh>Ly.hw*1.05,A=vert?Ly.hh:Ly.hw,B=vert?Ly.hw:Ly.hh,kr=cl(k2*2,0,1),kc=cl(k2*2-1,0,1);
+      g.save();consPath(g,I);g.clip();g.translate(Ly.cx,Ly.cy);if(vert)g.rotate(Math.PI/2);
+      g.fillStyle='rgba(60,52,38,.62)';g.fillRect(-A,-B,A*2*kr,B*2);
+      g.strokeStyle=rf.flat?'#aab2b8':'#d6ae72';g.lineWidth=.9;for(let x=-A;x<-A+A*2*kr;x+=2.4){g.beginPath();g.moveTo(x,-B);g.lineTo(x,B);g.stroke()}
+      g.lineWidth=1.3;g.strokeStyle=rf.flat?'#c4cbd0':'#e6c284';g.beginPath();g.moveTo(-A,0);g.lineTo(-A+A*2*kr,0);g.stroke();
+      if(kc>0){const L2=A*2*kc;
+        if(rf.flat){g.fillStyle='#8f9296';g.fillRect(-A,-B,L2,B*2);g.strokeStyle='#b3b6b9';g.lineWidth=1;g.strokeRect(-A+.5,-B+.5,Math.max(0,L2-1),B*2-1);g.fillStyle='#a9acaf';const rr2=rng(seed*3+1);for(let i=0;i<4;i++){const vx=-A+rr2()*A*2,vy=(rr2()-.5)*B*1.3;if(vx<-A+L2-2)g.fillRect(vx,vy,2,2)}}
+        else{g.fillStyle=lighten(rf.col,.1);g.fillRect(-A,-B,L2,B);g.fillStyle=darken(rf.col,.12);g.fillRect(-A,0,L2,B);
+          g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=.35;for(let y=-B+1.5;y<B;y+=1.5){if(Math.abs(y)<.4)continue;g.beginPath();g.moveTo(-A,y);g.lineTo(-A+L2,y);g.stroke()}
+          g.strokeStyle=lighten(rf.col,.3);g.lineWidth=1.1;g.beginPath();g.moveTo(-A,0);g.lineTo(-A+L2,0);g.stroke()}
+        g.fillStyle='rgba(0,0,0,.25)';g.fillRect(-A+L2-.8,-B,.8,B*2)}
+      g.restore();consPath(g,I);g.strokeStyle='#7a5430';g.lineWidth=.6;g.stroke()}
+    g.globalAlpha=fa}
   // Gerüst am Rohbau
   if(p>.4){const al=fa;g.save();g.globalAlpha=al;const gs=Math.min(1,(p-.4)/.12);
     for(let i=0;i<P.length;i++){const A=P[i],B=P[(i+1)%P.length],dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy)||1,nx=dy/l,ny=-dx/l;
@@ -166,22 +186,6 @@ function construction(g,w,h,progress=.5,t=0,a=0,o={}){
   {const[mx,my]=Ly.gate;if(!lite){cone(g,mx-5.5,my+1.2,1.1,'#ef7a2a',a,1);cone(g,mx+5.5,my+1.2,1.1,'#ef7a2a',a,1);g.fillStyle=PAL.shadow;g.fillRect(mx+7.4,my-1.2,3.4,2.4);g.fillStyle='#fff';g.fillRect(mx+6.6,my-2,3.4,2.4);g.fillStyle='#d33';g.fillRect(mx+6.6,my-2,3.4,.7)}}
   // blinkende Baulampe
   {const[lx,ly]=Ly.lamp;circ(g,lx,ly,.9,'#4a4f54');const bl=.5+.5*Math.sin(t*5);circ(g,lx,ly,.7,'#ff9a2a');if(!lite){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.35*bl;circ(g,lx,ly,3.4,'#ff9a2a');g.restore()}}
-  // Bauleute (nicht beim Auszoomen)
-  if(!lite){const hats=['#f4c430','#f4c430','#fff','#ff8a2a'],vests=['#ff8a2a','#e8d02a','#ff6a3a'];
-    const act=(i)=>{const rr0=R,role=(seed+i)%4,hat=hats[(seed+i*3)%4],vest=vests[(seed+i)%3];return{role,hat,vest}};
-    for(let i=0;i<Ly.nw;i++){const{role,hat,vest}=act(i),ph=((t*(.9+((seed+i)%3)*.12)+i*2.7)/9)%1,gt=Ly.gate;let x,y,ang,pose,bar=false,ld=false;
-      if(i===0&&Ly.area>=420){ // Bauleiter mit weissem Helm am Tor, schaut sich um
-        x=gt[0]+3;y=gt[1]+5;ang=Math.sin(t*.6+seed)*1.2+1.2;consWk(g,x,y,ang,{vest:'#e8e8e8',hat:'#fff',pose:'stand',t,s:1.05});continue}
-      const a1=Ly.pile,b1=[Ly.mid[0]+Math.cos(i*2.4)*3,Ly.mid[1]+Math.sin(i*2.4)*3];
-      if(role===1||(p<.3&&role===3)){ // hämmern bzw. graben
-        const q=[Ly.mid[0]+Math.cos(i*2.4+1)*(4+Ly.hw*.25),Ly.mid[1]+Math.sin(i*2.4+1)*(3+Ly.hh*.25)];
-        x=q[0];y=q[1];ang=Math.atan2(Ly.mid[1]-y,Ly.mid[0]-x)+Math.sin(t*.4+i)*.3;pose=p<.3?'dig':'hammer'}
-      else{ // Material vom Stapel zur Baustelle
-        const k=ph<.4?sm(ph/.4):ph<.5?1:ph<.9?1-sm((ph-.5)/.4):0,f=ph<.5;
-        x=a1[0]+(b1[0]-a1[0])*k;y=a1[1]+(b1[1]-a1[1])*k;const mv=(ph<.4)||(ph>=.5&&ph<.9);
-        ang=ph<.5?Math.atan2(b1[1]-a1[1],b1[0]-a1[0]):Math.atan2(a1[1]-b1[1],a1[0]-b1[0]);
-        pose=mv?(ph<.5?'carry':'walk'):'stand';bar=role===2;ld=f;if(bar&&pose==='carry')pose='walk'}
-      consWk(g,x,y,ang,{vest,hat,pose,t:t+i,s:cl(s,.85,1.6),barrow:bar,load:ld})}}
   // Kran zuletzt (liegt über allem)
   if((Ly.tower||Ly.mobile)&&p>.28&&p<.97)consCrane(g,Ly,t,seed,p);
   g.globalAlpha=1;
