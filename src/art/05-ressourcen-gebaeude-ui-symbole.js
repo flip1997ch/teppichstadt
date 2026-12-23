@@ -128,7 +128,7 @@ function iconRich(g,kind){ // Raster 32
       g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.ellipse(x-1.4*s,y-4.4*s,1.2*s,.8*s,-.5,0,7);g.fill()};
     fig(21.5,12.5,.85,'#4f9c8f','#3a2a22');fig(11.5,10.5,1,'#c8553d','#8a5a2a')}
 }
-function icon(g,kind,s=16,col,o={}){g.save();
+function icon(g,kind,s=16,col,o={}){if(!col&&!o.flat&&(s>=14||o.rich)&&filzIcon(g,kind,s))return;g.save();
   if(col||o.flat||(s<14&&!o.rich)){g.scale(s/16,s/16);iconFlat(g,kind,col||RES[kind]||'#eef1f3')}else{g.scale(s/32,s/32);iconRich(g,kind)}g.restore()}
 // Mangel-Abzeichen in der Welt: Sprechblase mit Spitze nach unten, Symbol, warmer Ring mit Fortschritt (have/need), sanftes Wippen
 function need(g,kind,t=0,o={}){const bob=Math.sin(t*2.2)*1.2,p=o.progress??null;g.save();g.translate(0,-10+bob);
