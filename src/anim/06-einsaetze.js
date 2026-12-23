@@ -9,6 +9,7 @@
  *  ANIM.einsatz.kuh({route,cow:{x,y},weide:{x,y}})   Polizei begleitet Kuh zurück auf die Weide
  *  ANIM.einsatz.panne({route,tow,lane})              Panne mit Warnblinker; Polizei sichert, Abschleppwagen (tow: Route von der anderen Seite) nimmt das Auto mit
  *  ANIM.einsatz.hund({route,dog:{x,y},homeRoute,home,onHome})  Polizei bringt verlaufenen Hund heim
+ *  ANIM.einsatz.heli({from:{x,y},spot:{x,y},model,text})  Helikopter der Wache fliegt zum Ort, schwebt mit Suchscheinwerfer, fliegt zurück (model rescue|police|cargo)
  *  ANIM.einsatz.velo({route,spot:{x,y,a}})           Velosturz, Sanität klebt ein Pflaster, Person winkt und fährt weiter
  *  (dazu bestehend: ANIM.event.fire = Kamin raucht zu stark)
  */
@@ -43,12 +44,30 @@ function heartAt(g,x,y,u){if(ART.heart){g.save();g.translate(x,y);ART.heart(g,u,
 function animal(g,k,x,y,a,t,walk){g.save();g.translate(x,y);g.rotate(a);ART.animal(g,k,{a,t,walk});g.restore()}
 function person(g,c,x,y){ART.person(g,c,x,y)}
 const towardsV=(p,q,v,dt)=>{const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);if(d<.5){p.x=q.x;p.y=q.y;return true}const k=Math.min(1,v*dt/d);p.x+=dx*k;p.y+=dy*k;p.a=Math.atan2(dy,dx);return false};
+function person_(g,x,y,t){person(g,'#e8a33c',x,y);g.strokeStyle='#e8a33c';g.lineWidth=.6;const w=Math.sin(t*8)*1.2;g.beginPath();g.moveTo(x,y-1);g.lineTo(x+2,y-4+w);g.stroke()}
 function base(kind,extra){return Object.assign({layers:['ground','over','light'],kind:'event',tag:kind,t:0,ph:0,pt:0,hearts:[],
   next(){this.ph++;this.pt=0},
   tick(dt){this.t+=dt;this.pt+=dt;for(const h of this.hearts)h.t+=dt;this.hearts=this.hearts.filter(h=>h.t<2)},
   drawHearts(g){for(const h of this.hearts)heartAt(g,h.x,h.y,h.t/2)}},extra)}
 
 A.einsatz={
+  /* 7 Helikopter-Einsatz (Feuerwehr/Polizei/Krankenhaus Stufe 5): fliegt von der Wache zum Ort, schwebt mit Scheinwerfer, kehrt zurück */
+  heli({from,spot,model='rescue',text='Hilfe aus der Luft'}){
+    const h={x:from.x,y:from.y,a:Math.atan2(spot.y-from.y,spot.x-from.x),alt:0},person={x:spot.x,y:spot.y},sirR=1;let bk=null;
+    const dist=Math.hypot(spot.x-from.x,spot.y-from.y),ALT=26;
+    return base('heli',{
+      step(dt){this.tick(dt);
+        if(this.ph===0){const d=Math.hypot(spot.x-h.x,spot.y-h.y);h.alt=Math.min(1,h.alt+dt/1.6);if(d<4){this.next();bk=block(spot.x,spot.y,22)}else{h.a=Math.atan2(spot.y-h.y,spot.x-h.x);const v=Math.min(70,18+(dist-d)*4,d*2.2+6)*Math.min(1,.3+h.alt);h.x+=Math.cos(h.a)*v*dt;h.y+=Math.sin(h.a)*v*dt}}
+        else if(this.ph===1){h.a+=dt*.5;h.x=spot.x+Math.cos(this.t*.6)*3;h.y=spot.y+Math.sin(this.t*.6)*3;if(this.pt>1&&!this.said){this.said=true;A.fx.float(spot.x,spot.y-14,text,false)}
+          if(this.pt>7){unblock(bk);bk=null;this.hearts.push({x:spot.x,y:spot.y-4,t:0});this.next()}}
+        else if(this.ph===2){const d=Math.hypot(from.x-h.x,from.y-h.y);if(d<5){this.next()}else{h.a=Math.atan2(from.y-h.y,from.x-h.x);const v=Math.min(70,10+d*1.5);h.x+=Math.cos(h.a)*v*dt;h.y+=Math.sin(h.a)*v*dt}}
+        else if(this.ph===3){h.alt=Math.max(0,h.alt-dt/1.6);if(h.alt<=0)return false}},
+      draw(g,l){
+        if(l==='over'){if(this.ph===1){person_(g,spot.x,spot.y,this.t)}
+          g.save();g.translate(h.x,h.y);if(ART.heli){try{ART.heli(g,{model,alt:h.alt,a:h.a,t:this.t*3})}catch(e){}}g.restore();this.drawHearts(g)}
+        else if(l==='light'&&this.ph>=0&&this.ph<=2&&h.alt>.3){const tx=this.ph===1?spot.x:h.x+Math.cos(h.a)*28,ty=this.ph===1?spot.y:h.y+Math.sin(h.a)*28;
+          const gr=g.createRadialGradient(tx,ty,0,tx,ty,20);gr.addColorStop(0,'rgba(255,250,220,.5)');gr.addColorStop(1,'rgba(255,250,220,0)');g.fillStyle=gr;g.beginPath();g.arc(tx,ty,20,0,TAU);g.fill()}}})
+  },
   /* 1 Kätzchen auf dem Baum */
   katze({route,tree,home=null}){
     const tr=Veh('fire',route),cat={x:tree.x,y:tree.y,a:0};let bk=null,boom=0,reach=0,tb=0,tre=0;

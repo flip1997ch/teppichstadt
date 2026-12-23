@@ -1,5 +1,5 @@
 /* ================= Entwicklung ================= */
-const popOf=b=>b.t==='R'?POP[b.lv]:b.t==='X'?(b.pop||100)*(b.poly?[0,1,1.7,2.4][b.lv]:b.lv>1?2:1):0;
+const popOf=b=>b.t==='R'?Math.round(POP[b.lv]*(b.lv>=2?dnFam():1)):b.t==='X'?(b.pop||100)*(b.poly?[0,1,1.7,2.4][b.lv]:b.lv>1?2:1):0;
 function popTotal(){let p=0;for(const b of blds)if(!isSite(b))p+=popOf(b);return p}
 function boxOf(b){const [w,d]=sz(b);return{x:b.x,y:b.y,w,d,rot:b.a+Math.PI/2}}
 function boxHit(A1,B1,m){
