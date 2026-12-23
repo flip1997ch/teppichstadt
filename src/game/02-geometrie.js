@@ -13,6 +13,9 @@ function nearestOn(pts,cum,x,y){
     if(d<best.d)best={d,s:cum[k-1]+t*(cum[k]-cum[k-1]),x:px,y:py}}
   return best;
 }
+/* Liegt (x,y) näher als r an der Linie? Wie nearestOn(...).d<r, aber ohne Objekte und mit frühem Abbruch (für heisse Schleifen) */
+function nearPts(pts,x,y,r){const r2=r*r;for(let k=1;k<pts.length;k++){const a=pts[k-1],b=pts[k],dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy||1;
+    let t=((x-a[0])*dx+(y-a[1])*dy)/L2;t=t<0?0:t>1?1:t;const ex=x-(a[0]+dx*t),ey=y-(a[1]+dy*t);if(ex*ex+ey*ey<r2)return true}return false}
 function segX(a,b,c,d){
   const r1=b[0]-a[0],r2=b[1]-a[1],s1=d[0]-c[0],s2=d[1]-c[1],den=r1*s2-r2*s1;if(Math.abs(den)<1e-9)return null;
   const t=((c[0]-a[0])*s2-(c[1]-a[1])*s1)/den,u=((c[0]-a[0])*r2-(c[1]-a[1])*r1)/den;
