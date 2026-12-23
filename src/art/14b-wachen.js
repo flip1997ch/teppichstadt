@@ -1,7 +1,7 @@
 /* ================= Feuerwehr (FW1-5) und Polizei (PO1-5), Entwurf 23.12. =================
-   ART.wache(g,'FW'|'PO',stufe 1-5,seed,a,{t,fahrzeuge:true})  um Ursprung, Front (Ausfahrt) -y.
+   ART.wache(g,'FW'|'PO'|'KH',stufe 1-5,seed,a,{t,fahrzeuge:true})  um Ursprung, Front (Ausfahrt) -y.
    Masse FW: 44x38, 62x46, 80x56, 100x70, 124x92. PO: 40x34, 56x40, 72x50, 92x62, 116x84 (Hof/Vorplatz inklusive). */
-const WSIZE={FW:[[44,38],[62,46],[80,56],[100,70],[124,92]],PO:[[40,34],[56,40],[100,50],[92,62],[116,84]]};
+const WSIZE={KH:[[44,38],[64,48],[84,58],[104,72],[128,94]],FW:[[44,38],[62,46],[80,56],[100,70],[124,92]],PO:[[40,34],[56,40],[100,50],[92,62],[116,84]]};
 function wacheSize(typ,st){return WSIZE[typ][st-1].slice()}
 function pyramid(g,x,y,w,h,col,a){shadowRect(g,x,y,w,h,a,3.5,0);const cx=x+w/2,cy=y+h/2;
   [[[x,y],[x+w,y],[cx,cy],0,-1],[[x+w,y],[x+w,y+h],[cx,cy],1,0],[[x+w,y+h],[x,y+h],[cx,cy],0,1],[[x,y+h],[x,y],[cx,cy],-1,0]].forEach(f=>{
@@ -119,4 +119,40 @@ function wachePO(g,st,a,o){const t=o.t||0,B='#3f6aa8',W='#e9ecf0';
   fahne(g,-54,-12,'#3f6aa8',a,t);fahne(g,-54,2,'#c8a83a',a,t);
   if(o.fahrzeuge!==false){auto(g,'police',-40,-40,-Math.PI/2,{t});auto(g,'police',-26,-40,-Math.PI/2,{t:t+.5});auto(g,'van',-12,-40,-Math.PI/2,{col:'#e9ecf0'});auto(g,'bus',4,-40,-Math.PI/2,{col:'#3f6aa8'})}}
 
-function wache(g,typ,st,seed,a=0,o={}){g.save();(typ==='FW'?wacheFW:wachePO)(g,Math.max(1,Math.min(5,st|0)),a,o);g.restore()}
+
+function kreuz(g,x,y,r){g.fillStyle='#f6f4ee';rr(g,x-r,y-r,2*r,2*r,r*.3);g.fill();g.fillStyle='#d8453a';g.fillRect(x-r*.28,y-r*.8,r*.56,r*1.6);g.fillRect(x-r*.8,y-r*.28,r*1.6,r*.56)}
+function vordach(g,x,y,w,a){box(g,x,y,w,6,'#e9ecf0',a,2.5);g.fillStyle='#d8453a';g.fillRect(x,y,w,1.3);g.fillStyle='#3a3f45';for(let k=2;k<w-1;k+=5)g.fillRect(x+k,y+4.2,.8,1.8)}
+function baum(g,x,y,r,sd,a){g.save();g.translate(x,y);tree(g,r,sd,a);g.restore()}
+function wacheKH(g,st,a,o){const t=o.t||0,W='#eef0f0',T='#4f9c8f',F=o.fahrzeuge!==false;
+  if(st===1){platte(g,44,38);g.fillStyle=W;rr(g,-15,-12,30,24,3);g.fill();stitch(g,-13.8,-10.8,27.6,21.6,2.5);gable(g,-14,-11,28,22,T,a,'x',3.5);
+    kreuz(g,0,-2,4.5);vordach(g,-6,-17,12,a);chimneyDraw(g,9,4,a);baum(g,-19,8,5,3,a);baum(g,19,-12,4.5,5,a);
+    if(F)auto(g,'ambulance',14,-25,-Math.PI/2,{t});return}
+  if(st===2){platte(g,64,48);g.fillStyle=W;rr(g,-26,-16,52,32,3);g.fill();stitch(g,-24.8,-14.8,49.6,29.6,2.5);
+    gable(g,-25,-15,34,30,T,a,'x',3.5);flatRoof(g,10,-15,15,30,'#d5dbdb',a,3);kreuz(g,-8,0,5);vordach(g,-8,-21,16,a);
+    for(let k=0;k<3;k++)fenster(g,12+k*0,-11+k*9,11,3);baum(g,-29,10,5,7,a);baum(g,29,10,5,9,a);parkBankKH(g,-18,19);
+    if(F){auto(g,'ambulance',-14,-30,-Math.PI/2,{t});auto(g,'ambulance',2,-30,-Math.PI/2,{t:t+.4})}return}
+  if(st===3){platte(g,84,58);g.fillStyle=W;rr(g,-34,-20,68,40,3);g.fill();stitch(g,-32.8,-18.8,65.6,37.6,2.5);
+    flatRoof(g,-33,-19,46,38,'#d5dbdb',a,4);for(let k=0;k<5;k++)fenster(g,-29+k*8.4,-14,5,2.6),fenster(g,-29+k*8.4,12,5,2.6);
+    gable(g,14,-19,19,38,T,a,'y',3.5);kreuz(g,-10,-1,6.5);vordach(g,-12,-25,24,a);
+    g.save();g.translate(-4,-1);g.restore();
+    for(let k=0;k<3;k++)baum(g,-36,-8+k*10,4.5,11+k,a);parkBankKH(g,24,25);baum(g,37,22,5,20,a);
+    if(F){auto(g,'ambulance',-19,-34,-Math.PI/2,{t});auto(g,'ambulance',-2,-34,-Math.PI/2,{t:t+.4});auto(g,'van',14,-34,-Math.PI/2,{col:'#eef0f0'})}return}
+  if(st===4){platte(g,104,72);g.fillStyle=W;rr(g,-42,-26,84,52,4);g.fill();stitch(g,-40.8,-24.8,81.6,49.6,3.5);
+    flatRoof(g,-41,-25,50,50,'#d5dbdb',a,4.5);for(let k=0;k<6;k++)fenster(g,-37+k*7.6,-20,5,2.6),fenster(g,-37+k*7.6,17,5,2.6);
+    // Bettenturm mit Dachlandeplatz
+    box(g,12,-23,26,36,'#e3e8e8',a,6);g.fillStyle='#4f9c8f';g.fillRect(12,-23,26,2.4);g.save();g.translate(25,-6);helipad(g,10);g.restore();kreuz(g,25,-6,3.2);
+    kreuz(g,-16,-3,6.5);vordach(g,-28,-31,24,a);
+    g.fillStyle='#7fb069';rr(g,-40,28,44,9,4);g.fill();for(let k=0;k<5;k++)baum(g,-36+k*9.5,32.5,4,30+k,a);
+    g.fillStyle='#8f9397';rr(g,12,28,34,8,1.5);g.fill();for(let k=0;k<5;k++){g.fillStyle='#f2efe6';g.fillRect(16+k*6.5,29,.6,6)}
+    if(F){auto(g,'ambulance',-34,-40,-Math.PI/2,{t});auto(g,'ambulance',-20,-40,-Math.PI/2,{t:t+.4});auto(g,'ambulance',-6,-40,-Math.PI/2,{t:t+.8})}return}
+  platte(g,128,94);g.fillStyle=W;rr(g,-56,-34,92,60,4);g.fill();stitch(g,-54.8,-32.8,89.6,57.6,3.5);
+  flatRoof(g,-55,-33,54,58,'#d5dbdb',a,5);for(let k=0;k<7;k++)fenster(g,-51+k*7.2,-28,4.6,2.6),fenster(g,-51+k*7.2,19,4.6,2.6);
+  box(g,-2,-31,38,18,'#e3e8e8',a,5);box(g,6,-9,30,32,'#e3e8e8',a,7);g.fillStyle='#4f9c8f';g.fillRect(6,-9,30,2.4);g.fillRect(-2,-31,38,2.4);
+  kreuz(g,21,6,5);
+  kreuz(g,-28,-4,7.5);vordach(g,-42,-40,28,a);
+  // Park mit Teich, Bänken, Rega-Landeplatz am Boden
+  g.fillStyle='#8fb468';rr(g,-60,28,60,16,5);g.fill();g.fillStyle='#82b9d6';g.beginPath();g.ellipse(-30,36,10,5,0,0,7);g.fill();for(let k=0;k<6;k++)if(k!=3&&k!=4)baum(g,-56+k*10,34,4.2,40+k,a);parkBankKH(g,-18,40);
+  g.save();g.translate(50,18);helipad(g,12);heli(g,{model:'rescue',alt:0,a:-1.9,t});g.restore();
+  if(F){auto(g,'ambulance',-48,-49,-Math.PI/2,{t});auto(g,'ambulance',-34,-49,-Math.PI/2,{t:t+.4});auto(g,'ambulance',-20,-49,-Math.PI/2,{t:t+.8});auto(g,'van',-6,-49,-Math.PI/2,{col:'#eef0f0'})}}
+function parkBankKH(g,x,y){g.fillStyle=PAL.shadow;g.fillRect(x+.6,y+.6,7,2);g.fillStyle='#9a6b3f';g.fillRect(x,y,7,2);g.fillStyle='#7a5230';g.fillRect(x,y,7,.6)}
+function wache(g,typ,st,seed,a=0,o={}){g.save();(typ==='FW'?wacheFW:typ==='KH'?wacheKH:wachePO)(g,Math.max(1,Math.min(5,st|0)),a,o);g.restore()}
