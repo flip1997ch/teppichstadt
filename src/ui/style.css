@@ -323,3 +323,48 @@ body.menu .glass,body.menu #toasts{visibility:hidden}
 #tm button{border:0;background:var(--btn-sec);color:var(--ink);border-radius:9px;font:inherit;padding:7px 10px;cursor:pointer}
 #tm button.on{background:rgba(74,222,128,.28)}#tm button:hover{filter:brightness(1.2)}
 #tm .mrow{display:flex;align-items:center;gap:8px}#tm .mrow input{flex:1;min-width:0;accent-color:var(--acc)}#tm .mrow label,#tm .mrow span{font-size:12px;color:var(--mute)}
+
+/* ===== Filz-Stil (23.12.2026): Fenster und Meldungen als warme Karten mit Naht, runde Symbolscheiben mit grünem Rand =====
+   Gilt für alle Fenster (Strasse, Hof, Dienste, Verschieben, Meldungen, Installieren, Testmenü, Dialoge) und die Meldungskarten.
+   Die dunklen Leisten oben und das Dock bleiben. Die Farben werden über die Variablen --ink, --mute, --line umgestellt, die Kinder erben sie. */
+:root{--cream:#f6f1e4;--cream2:#fffaf0;--fi:#2a2418;--fm:#7b705c;--fg:#2f9e5b;--fl:rgba(42,36,24,.14)}
+:is(#rm,#hm,#dm,#vm,#bm,#inst,#tm,#aw>div,#dlg>div,#help>div,#menu>div,.toast2){--ink:var(--fi);--mute:var(--fm);--line:var(--fl);--pan:var(--cream2);--btn-main:var(--fg);--btn-main-ink:#fff;--btn-sec:rgba(42,36,24,.08);
+  background:var(--cream);color:var(--fi);border:0;border-radius:22px;box-shadow:0 14px 34px rgba(0,0,0,.4);backdrop-filter:none;-webkit-backdrop-filter:none}
+:is(#aw>div,#dlg>div,#help>div,#menu>div,.toast2){position:relative}
+:is(#rm,#hm,#dm,#vm,#bm,#inst,#tm,#aw>div,#dlg>div,#help>div,#menu>div,.toast2)::before{content:"";position:absolute;inset:6px;border:1.5px dashed rgba(122,100,60,.28);border-radius:17px;pointer-events:none}
+:is(#rm,#hm,#dm,#vm,#bm,#inst,#tm){padding:16px}
+.rmH{gap:10px}.rmH b{flex:1;font-size:17px!important}
+.fdisc{flex:none;width:46px;height:46px;border-radius:50%;background:var(--cream2);box-shadow:inset 0 0 0 3px var(--fg),0 1px 3px rgba(0,0,0,.2);display:grid;place-items:center}.fdisc img{width:30px;height:30px}
+:is(#rmX,#hmX,#dmX,#vmX,#bmX,#instX,#popX){background:rgba(42,36,24,.08);border-radius:50%;color:#5b5240}
+:is(#rmX,#hmX,#dmX,#vmX,#bmX,#instX):hover{background:rgba(42,36,24,.16);color:var(--fi)}
+/* Tasten: grün = Hauptaktion, creme = Nebenaktion, rot umrandet = Löschen */
+:is(#rm,#hm,#dm,#vm,#bm,#inst,#tm,#aw>div,#dlg>div,#help>div,#menu>div) :is(.go,.rmB.pri,#awOk,#dYes){background:var(--fg)!important;color:#fff!important;border-radius:14px;min-height:44px}
+:is(#rm,#hm,#dm,#vm,#bm,#inst,#tm,#aw>div,#dlg>div,#help>div,#menu>div) :is(.go.calm,#help .go,#menu .go,#dNo,#menu button,#dlg #dNo,#instNo){background:rgba(42,36,24,.08)!important;color:var(--fi)!important;border-radius:14px}
+#inst .tb button:not(.go){background:rgba(42,36,24,.08)!important;color:var(--fi)!important;min-height:44px;padding:0 16px;border-radius:14px}
+#inst .tb{gap:10px}#inst .tb button{flex:1}
+:is(#rm,#hm,#dm,#vm,#bm) .rmB{background:var(--cream2);border:1.5px solid var(--fl);border-radius:14px;padding:10px 12px;color:var(--fi)}
+:is(#rm,#hm,#dm,#vm,#bm) .rmB:hover:not(:disabled){background:#fff}
+#rm .rmB.del,#vm .rmB.del{background:none;border:1.5px solid rgba(190,60,50,.5);color:#b53a30;justify-content:center;min-height:44px}
+#rm .rmB.pri{justify-content:center}
+.rmB em,#hm .hmUp em{background:rgba(42,36,24,.08)!important;color:var(--fm)!important;border-radius:999px;padding:4px 11px;font-weight:700}
+#hm .hmUp.ok em,#dm .dmC.ok em{background:var(--fg)!important;color:#fff!important}
+#hm .hmUp.ok,#dm .dmC.ok{border-color:rgba(47,158,91,.55)!important}
+.rmS{border:0!important;padding:4px 2px!important}.rmS label{text-transform:uppercase;letter-spacing:.08em;font-size:11px}
+#rmF,#hmR{accent-color:var(--fg)}
+/* Hof-Menü: Zahlen stehen direkt auf der Karte, getrennt durch Nähte */
+.hmS{gap:0!important}.hmS>div{background:none!important;border-radius:0!important}.hmS>div+div{border-left:1.5px dashed rgba(122,100,60,.28)}.hmS small{color:var(--fm)}
+#hm .hmUp{margin-top:10px}
+.hmSt.bad{color:#b86e00}
+/* Dienste wählen */
+#dm .dmC{background:var(--cream2);border-color:var(--fl)!important}#dm .dmC.ok:hover{background:#fff}#dm .dmC canvas{background:rgba(143,180,104,.3)}
+/* Meldungen (Karten unten links) */
+.toast2{padding:10px 16px 10px 10px;grid-template-columns:46px 1fr}.toast2 canvas{width:46px!important;height:46px!important;border-radius:50%;background:var(--cream2);box-shadow:inset 0 0 0 3px var(--fg),0 1px 3px rgba(0,0,0,.2);padding:6px}
+.toast2 small{color:var(--fm)}
+/* Meldungsübersicht, Testmenü */
+#bm .bmI,#bm button{color:var(--fi)}#bmT button{background:rgba(42,36,24,.08);border:0;color:var(--fi)}#bmT button.on{background:var(--fg);color:#fff}
+#tm button{background:rgba(42,36,24,.08);color:var(--fi)}#tm button.on{background:var(--fg);color:#fff}
+:is(#rm,#hm,#dm,#vm,#bm,#inst,#tm,#aw>div,#dlg>div,#help>div,#menu>div){color-scheme:light}
+#rm,#hm,#vm{width:290px}.rmB em,#hm .hmUp em,#dm .dmC em{white-space:nowrap}
+.rmH b{min-width:0}
+#rmF,#hmR,#tm input[type=range]{color-scheme:light;accent-color:var(--fg)}
+#inst{width:320px}

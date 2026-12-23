@@ -31,12 +31,8 @@ function taxDraw(){const b=civic(),n=Math.floor(G.tax||0);if(!b||n<1)return;
 
 /* Boots-Fortschritt (Philipp 21.12.): Punkt fest am Flusseingang (dort kommt das Boot her), Ring füllt sich bis zum nächsten Exportboot. Nur sichtbar, wenn der Ort im Bild liegt. */
 function boatDraw(){const dk=byId(G.dock);if(!dk||!river||boat||!G.market&&!(dk.cargo>0))return;
-  const p=at(river,river.cum,Math.min(110,river.cum[river.cum.length-1]*.2)),k=1/Math.max(.55,cam.z),m=30*k;
+  const p=at(river,river.cum,Math.min(110,river.cum[river.cum.length-1]*.2)),k=1/Math.max(.55,cam.z),m=60*k;
   if(p[0]<cam.x-m||p[0]>cam.x+VW/cam.z+m||p[1]<cam.y-m||p[1]>cam.y+VH/cam.z+m)return;
   const wait=expAvail(dk)<=0,left=Math.max(0,expT-now),f=wait?0:Math.min(1,1-left/EXP_T),t=wait?'wartet auf Ware':left>0?`${Math.floor(left/60)}:${String(Math.ceil(left%60)%60).padStart(2,'0')}`:'gleich';
-  ctx.save();ctx.translate(p[0],p[1]);ctx.scale(k,k);
-  ctx.fillStyle='rgba(13,16,18,.86)';ctx.beginPath();ctx.arc(0,0,13,0,6.283);ctx.fill();
-  ctx.lineWidth=2.4;ctx.strokeStyle='rgba(255,255,255,.14)';ctx.beginPath();ctx.arc(0,0,10.5,0,6.283);ctx.stroke();
-  if(f>0){ctx.strokeStyle=f>=.98?'#4ade80':'#6fb6e8';ctx.beginPath();ctx.arc(0,0,10.5,-Math.PI/2,-Math.PI/2+f*6.283);ctx.stroke()}
-  ctx.fillStyle=wait?'#9aa3a8':'#6fb6e8';ctx.beginPath();ctx.moveTo(-5.5,-.5);ctx.lineTo(5.5,-.5);ctx.lineTo(3,3.5);ctx.lineTo(-3,3.5);ctx.closePath();ctx.fill();ctx.fillRect(-.6,-5.5,1.2,5);
-  ctx.font='600 10px Inter,system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='top';ctx.lineWidth=3;ctx.strokeStyle='rgba(13,16,18,.8)';ctx.strokeText(t,0,16);ctx.fillStyle=wait?'#c3c9cc':'#f2f0ea';ctx.fillText(t,0,16);ctx.restore()}
+  ctx.save();ctx.translate(p[0],p[1]-22*k);ctx.scale(k,k);
+  filzBadge(ctx,{r:26,icon:'boot',f:wait?0:f,off:wait,col:'#2f9e5b'});filzLabel(ctx,t,44);ctx.restore()}

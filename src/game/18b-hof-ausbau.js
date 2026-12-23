@@ -107,19 +107,18 @@ function dockMenu(b){const L=$('hmL');$('hmT').textContent='Anlegestelle';const 
   const bt=boat?'da':expAvail(b)<=0?'—':rest>0?rest+' s':'gleich';
   $('hmI').innerHTML=hmStats([[Math.floor(b.cargo||0),'Lager'],[bt,'Nächstes Boot'],[fr(G.expSum||0),'Verdient']]);
   if(L.dataset.d&&$('hmR')){$('hmRv').textContent=k>=200?'Nahrung nicht exportieren':`Nahrung exportieren ab Lager ${k}`;return}
-  L.dataset.d=1;L.innerHTML=`<p class="rmS" id="hmRv"></p><input id="hmR" type="range" min="10" max="200" step="10" style="width:100%"><p class="rmS">Nur der Überschuss über diesem Wert wird verkauft (${fr(EXP_FOOD)} je Nahrung). Ganz rechts: aus.</p>`;
+  L.dataset.d=1;L.innerHTML=`<p class="rmS" id="hmRv"></p><input id="hmR" type="range" min="10" max="200" step="10" style="width:100%">`;
   const r=$('hmR');r.value=k;$('hmRv').textContent=k>=200?'Nahrung nicht exportieren':`Nahrung exportieren ab Lager ${k}`;r.oninput=()=>{G.keep=+r.value;$('hmRv').textContent=G.keep>=200?'Nahrung nicht exportieren':`Nahrung exportieren ab Lager ${G.keep}`};r.onchange=save}
-function hmUpdate(){const b=hmSel;if(!b)return;if(!blds.includes(b)){closeFarmMenu();return}
+function hmUpdate(){const b=hmSel;if(!b)return;if(!blds.includes(b)){closeFarmMenu();return}hmIcon(b);
   if(b.t==='D'){dockMenu(b);return}if(b.t==='SA'||b.t==='HF'){indMenu(b);return}$('hmL').dataset.d='';
   const per=1/hofRate(b),c=hofCar(b),rest=Math.max(0,Math.ceil(hofWait(b)-(now-(b.rdy==null?now:b.rdy))));
   const n=hofUps(b).length,st=!linked(b)?'Nicht mit dem Markt verbunden':c?(c.ret?'Traktor fährt zurück':'Traktor unterwegs'):hofReady(b)?(n>=HOF_FIX_AB?'Traktor fährt gleich los':`Traktor fährt in ${rest} s los · Klick: sofort`):'Wartet auf Ernte';
   $('hmT').textContent='Bauernhof · Stufe '+(n+1);
-  $('hmI').innerHTML=hmStats([[hofRate(b).toFixed(3).replace(/0+$/,'').replace(/\.$/,'')+'/s','Nahrung'],[Math.floor(b.store||0)+' / '+hofStore(b),'Lager'],[hofCap(b),'pro Fahrt']].concat(hofHas(b,'hofladen')?[[fr(b.shop||0),'Hofladen']]:[]))+`<div class="hmSt${!linked(b)?' bad':''}">${st}</div>`;
+  $('hmI').innerHTML=hmStats([[hofRate(b).toFixed(3).replace(/0+$/,'').replace(/\.$/,'')+'/s','Nahrung'],[Math.floor(b.store||0)+' / '+hofStore(b),'Lager'],[hofCap(b),'pro Fahrt']].concat(hofHas(b,'hofladen')?[[fr(b.shop||0),'Hofladen']]:[]))+(!linked(b)?`<div class="hmSt bad">${st}</div>`:'');
   const L=$('hmL');L.innerHTML='';
   const nx=hofNext(b);
   if(!nx){const p=document.createElement('p');p.className='hmMax';p.textContent='Voll ausgebaut';L.appendChild(p)}
-  else{const h=document.createElement('div');h.className='hmH2';h.textContent='Nächste Stufe';L.appendChild(h);
-    const bt=document.createElement('button'),ok=money>=hofPrice(b);bt.className='rmB hmUp'+(ok?' ok':'');
+  else{const bt=document.createElement('button'),ok=money>=hofPrice(b);bt.className='rmB hmUp'+(ok?' ok':'');
     const eff=nx.w;
     bt.innerHTML=`<span><b>${HOF_N[nx.id]}</b><small>${eff}</small></span><em>${fr(hofPrice(b))}</em>`;
     bt.title=ok?'':`Es fehlen ${fr(hofPrice(b)-money)}`;bt.setAttribute('aria-disabled',ok?'false':'true');bt.onclick=()=>{if(money>=hofPrice(b))hofBuy(b,nx.id);else{snd('klick');toast(`Es fehlen noch ${fr(hofPrice(b)-money)}.`)}};L.appendChild(bt)}
@@ -127,13 +126,8 @@ function hmUpdate(){const b=hmSel;if(!b)return;if(!blds.includes(b)){closeFarmMe
 function hmStats(a){return'<div class="hmS">'+a.map(x=>`<div><b>${x[0]}</b><small>${x[1]}</small></div>`).join('')+'</div>'}
 $('hmX').onclick=closeFarmMenu;
 
-/* Hinweis über dem Hof, wenn Ernte bereitliegt und der Traktor noch wartet */
+/* Hinweis über dem Hof, wenn Ernte bereitliegt und der Traktor noch wartet: rundes Filz-Abzeichen (Korb), Ring = Wartezeit bis zur Abfahrt,
+   Zahl = Menge im Lager, gelb bei vollem Lager (Philipp 23.12.) */
 function hofDraw(){const k=1/Math.max(.55,cam.z);for(const b of blds){if(b.t!=='F'||b.cons||!hofReady(b)||hofUps(b).length>=HOF_FIX_AB)continue;
-  const[w,d]=sz(b),y=b.y-Math.max(w,d)/2-8*k,f=Math.min(1,(now-(b.rdy==null?now:b.rdy))/HOF_WAIT);
-  /* grosses, rundes Abzeichen wie «Holz fehlt»: Nahrungs-Symbol, Ring zeigt die Wartezeit bis zur Abfahrt */
-  /* Klickbar = helle Pille mit Nahrungs-Symbol; der Balken zeigt die Wartezeit bis zur Abfahrt */
-  const t='Ernte',bob=Math.sin(now*3)*1.2;ctx.save();ctx.translate(b.x,y+4*k+bob);ctx.scale(k,k);ctx.font='600 11px Inter,system-ui,sans-serif';const tw=ctx.measureText(t).width+36;
-  ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=6;ctx.fillStyle='#f6f1e4';ctx.beginPath();ctx.roundRect(-tw/2,-12,tw,24,12);ctx.fill();ctx.shadowBlur=0;
-  ctx.fillStyle='rgba(42,36,24,.15)';ctx.fillRect(-tw/2+10,8,tw-20,2);ctx.fillStyle='#2f9e5b';ctx.fillRect(-tw/2+10,8,(tw-20)*f,2);
-  ctx.save();ctx.translate(-tw/2+5,-8.5);A.icon(ctx,'food',16,null,{rich:true});ctx.restore();
-  ctx.fillStyle='#2a2418';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(t,-tw/2+24,-1);ctx.restore()}}
+  const[w,d]=sz(b),y=b.y-Math.max(w,d)/2-8*k,f=Math.min(1,(now-(b.rdy==null?now:b.rdy))/HOF_WAIT),full=(b.store||0)>=hofStore(b)-.01,bob=Math.sin(now*3)*1.2;
+  ctx.save();ctx.translate(b.x,y-24*k+bob);ctx.scale(k,k);filzBadge(ctx,{icon:'korb',f,n:Math.floor(b.store||0),col:full?'#d98a00':'#2f9e5b'});ctx.restore()}}
