@@ -370,7 +370,7 @@ function render(){
       ctx.clip('nonzero');blitStatic(ctx);ctx.restore()}}
   if(A)for(const b of blds){const c=b.cons;if(!c)continue;const [w,d]=sz(b),rot=b.a+Math.PI/2,fr0=c.fin?Math.min(1,(now-c.fin)/(c.dur||2.2)):0,pr=c.got?.35+.55*(c.got/c.need)+.1*fr0:.2;
     ctx.save();ctx.translate(b.x,b.y);ctx.rotate(rot);
-    {let pl=null;if(b.t==='X'&&b.poly){const cr=Math.cos(-rot),sr=Math.sin(-rot);pl=b.poly.map(q=>{const dx=q[0]-b.x,dy=q[1]-b.y;return[dx*cr-dy*sr,dx*sr+dy*cr]})}
+    {let pl=null;if((b.t==='X'||b.t==='M')&&b.poly){const cr=Math.cos(-rot),sr=Math.sin(-rot);pl=b.poly.map(q=>{const dx=q[0]-b.x,dy=q[1]-b.y;return[dx*cr-dy*sr,dx*sr+dy*cr]})}
       A.construction(ctx,w,d,c.up?Math.max(.4,pr):pr,now+b.seed,rot,{seed:b.seed,poly:pl,lite:cam.z<.8,up:!!c.up,kind:b.t,roof:c.up?null:roofOf(b,w,d,rot)})}ctx.restore()}
   if(G.stumps)for(const s of G.stumps){if(s.young){const k=clamp(1-s.left/120,.15,1),r=2+s.r*.45*k;ctx.fillStyle='rgba(30,50,20,.25)';ctx.beginPath();ctx.arc(s.x+1.2,s.y+1.2,r,0,7);ctx.fill();ctx.fillStyle='#6f9a4a';ctx.beginPath();ctx.arc(s.x,s.y,r,0,7);ctx.fill();ctx.fillStyle='#86b35a';ctx.beginPath();ctx.arc(s.x-r*.3,s.y-r*.3,r*.5,0,7);ctx.fill()}
     else{ctx.fillStyle='rgba(30,40,20,.3)';ctx.beginPath();ctx.arc(s.x+.8,s.y+.8,2.6,0,7);ctx.fill();ctx.fillStyle='#8a5a32';ctx.beginPath();ctx.arc(s.x,s.y,2.6,0,7);ctx.fill();ctx.fillStyle='#e0c08a';ctx.beginPath();ctx.arc(s.x,s.y,1.6,0,7);ctx.fill()}}
