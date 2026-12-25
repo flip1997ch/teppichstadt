@@ -20,7 +20,7 @@ let wl=document.createElement('canvas'),wl2=document.createElement('canvas'),wJo
 /* Laternenlicht: sobald alle Laternen ruhig brennen, wird ihr Licht mit in die Fensterebene gebacken (spart hunderte additive Sprites pro Frame) */
 const lampsSteady=()=>!!(lampE&&lampE.list&&lampE.list.length&&lampE.list.every(l=>l.on>=1&&!(l.fl>0)));
 function winTick(){const D=A.DAY;if(D.lightsOn<=.02){wOK=false;wJob=null;return}const t0=performance.now();
-  const lsd=lampsSteady()?lampE:null;if(!wJob&&(now-wT>4||Math.abs(D.lightsOn-wK)>.08||blds.length!==wN||!wOK||lsd!==wLamp)){wJob={i:0,j:0,lamp:lsd,list:blds.filter(b=>b.t!=='X'&&b.t!=='D'&&!isSite(b)),k:D.lightsOn};
+  const lsd=lampsSteady()?lampE:null;if(!wJob&&(now-wT>4||Math.abs(D.lightsOn-wK)>.08||blds.length!==wN||!wOK||lsd!==wLamp)){wJob={i:0,j:0,lamp:lsd,list:blds.filter(b=>b.t!=='X'&&b.t!=='D'&&!PK_T.includes(b.t)&&!isSite(b)),k:D.lightsOn};
     const W=Math.ceil(WW*TS),H=Math.ceil(HH*TS);if(wl2.width!==W||wl2.height!==H){wl2.width=W;wl2.height=H}const g=wl2.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H)}
   if(!wJob)return;const g=wl2.getContext('2d');
   while(wJob.i<wJob.list.length){const b=wJob.list[wJob.i++],rot=b.a+Math.PI/2;g.setTransform(TS,0,0,TS,0,0);g.translate(b.x,b.y);g.rotate(rot);try{A.windows(g,artT(b),artL(b),b.seed,rot,{time:now})}catch(e){}
