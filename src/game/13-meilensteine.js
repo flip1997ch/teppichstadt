@@ -111,6 +111,7 @@ function msDone(b,c){const m=MSD[c.ms]||{name:'Bau'};msJust={id:c.ms,t:now};if(!
   else if(/^K[23]$/.test(c.ms)){b.lv=+c.ms[1];msGrowFit(b);dropHouses(boxOf(b),b);b._gk=null}
   else if(c.ms==='FP2'){b.lv=2;msGrowFit(b);dropHouses(boxOf(b),b)}
   else if(c.ms[0]==='H'){b.lv=+c.ms[1];msGrowFit(b);dropHouses(boxOf(b),b)}
+  else if(c.ms==='SA'){if(!G.hintSA)G.hintSA=1}
   else if(c.ms==='S1'){G.station=b.id;msg='Die Bahnhaltestelle ist fertig.'}
   else if(c.ms==='S1b'){G.station2=b.id}
   else if(/^S[23]$/.test(c.ms)){if(c.to){const r=flattenRails(c.to.rs),rs=r!=null?r:c.to.rs,f=stationFit(rs,b.side,+c.ms[1]);b.x=f.x;b.y=f.y;b.a=f.a;b.rs=rs}b.lv=+c.ms[1];dropHouses(boxOf(b),b)}
