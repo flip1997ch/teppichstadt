@@ -19,7 +19,7 @@ function tipText(x,y){
     if(b.merging)s+='<br>Wird mit den Nachbarhäusern zu einem Stadtblock umgebaut.';
     if(b.t==='X'&&b.lv<2)s+=G.station?'<br>An einer Hauptstrasse nahe dem Zentrum wird daraus ein Hochhaus.':'<br>Mit der Eisenbahn kann daraus ein Hochhaus werden.';
     if(b.cons)s+=`<br>${b.cons.up?'Wird ausgebaut':'Baustelle'}: ${b.cons.got} von ${b.cons.need} Brett-Lieferungen.`+(b.needW&&now-b.needW<6?' Es fehlt Holz.':'')+(linked(b)?'':' Nicht mit dem Markt verbunden.');
-    if(b.t==='F')s+=linked(b)?`<br>1 Nahrung alle ${(1/hofRate(b)).toFixed(0)} s · ${hofUps(b).length} von ${HOF_UP.length} Ausbauten.<br>${MOB?'Antippen':'Klicken'} für Ausbauten.`:'<br>Verbinde den Hof mit einem Weg zum Markt.';
+    if(b.t==='F')s+=linked(b)?`<br>Versorgt ${hofEW(b)} Einwohner · ${hofUps(b).length} von ${HOF_UP.length} Ausbauten.<br>${MOB?'Antippen':'Klicken'} für Ausbauten.`:'<br>Verbinde den Hof mit einem Weg zum Markt.';
     if(b.t==='A'&&civic()===b)s+=`<br>Steuern: ${fr(Math.floor(G.tax||0))} von ${fr(Math.floor(taxCap()))} · ${fr(Math.round(taxRate()*60))} pro Minute<br>${MOB?'Antippen':'Klicken'} zum Einsammeln.`;
     if(b.t==='D')s+=b.acc?'<br>Schiffe holen hier die Ernte ab.':'<br>Zieh einen Weg bis nah an die Anlegestelle.';
     if(b.t==='M')s+='<br>Das Herz des Dorfes. Rundherum wachsen Häuser.';
@@ -56,7 +56,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();const [wx,wy]=worldAt(e),r=cv
 function zoomBy(f){const cx=cam.x+VW/cam.z/2,cy=cam.y+VH/cam.z/2;cam.z=clamp(cam.z*f,zMin(),ZMAX);cam.x=cx-VW/cam.z/2;cam.y=cy-VH/cam.z/2;camMoved()}
 let lastPtr=[0,0];
 function primDown(e){lastPtr=[e.clientX,e.clientY];if(e.button!==0||pan)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}ptrC=[e.clientX,e.clientY];try{window.SND&&SND.start()}catch(_){}
-  const [x,y]=worldAt(e);if(mv&&mv.armed){mvHandle(x,y);return}if(tool===4){if(e.pointerType==='mouse'){if(mvPressMouse(e,x,y))return;tInfo(e.clientX,e.clientY)}return}
+  const [x,y]=worldAt(e);if(mv&&mv.armed){mvHandle(x,y);return}if(hofPlace){hofPlaceClick(e,x,y);return}if(tool===4){if(e.pointerType==='mouse'){if(mvPressMouse(e,x,y))return;tInfo(e.clientX,e.clientY)}return}
   if(tool===0){const n=pickNode(x,y,14);if(n&&n.k){money+=CTRL[n.k==='R'?6:7][1]/2;n.k=null;poof(n.x,n.y,0);snd('abriss');dirty=netDirty=true;save();return}demolishAt(x,y);save();return}
   if(CTRL[tool]){if(!isOpen(tool))return;placeCtrl(x,y);save();return}
   if(!isOpen(tool)){snd('fehler');return}

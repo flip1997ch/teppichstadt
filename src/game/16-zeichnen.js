@@ -374,7 +374,7 @@ function render(){
   if(rails&&rails.xs&&A)for(const x of rails.xs)if(x.lv<3&&x.cl>.02)A.crossing(ctx,x.x,x.y,x.a,x.lv,{closed:x.cl,t:now});
   if(rails){drawTrain(ctx);try{boarding(ctx)}catch(e){}}
   nightPass();
-  msDraw();taxDraw();hofDraw();boatDraw();mvDraw();
+  msDraw();siteTags();taxDraw();hofDraw();boatDraw();mvDraw();
   if(life)try{life.draw(ctx,'air')}catch(e){}
   try{window.ANIM&&ANIM.fx&&ANIM.fx.draw(ctx)}catch(e){}
   const pulse=(now*1.2)%1,anyF=farms().some(linked);
@@ -400,6 +400,7 @@ function render(){
     if(rmSel.pts){polyPath(ctx,rmSel.pts);ctx.strokeStyle=rmSel.bl?'rgba(239,68,68,.55)':'rgba(74,222,128,.5)';ctx.lineWidth=HW[e.lv]*2;ctx.stroke();ctx.setLineDash([6,5]);ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();ctx.setLineDash([])}}
   if(false){}
   else if(hoverP&&CTRL[tool]){const n=pickNode(hoverP[0],hoverP[1],24);if(n){if(tool===6)ringGhost(n);else{ctx.strokeStyle='#ffffffcc';ctx.lineWidth=2;ctx.setLineDash([4,3]);ctx.beginPath();ctx.arc(n.x,n.y,18,0,7);ctx.stroke();ctx.setLineDash([])}}}
+  if(hofPlace)hofGhost();
   if(ringPrev&&nodes.includes(ringPrev.n))ringGhost(ringPrev.n,ringPrev.pl)
   else if(hoverP&&tool===0){const b=pickB(...hoverP),q=!b&&nearEdge(hoverP[0],hoverP[1],12);
     if(b&&'RCIBX'.includes(b.t)){ctx.strokeStyle='#ef4444';ctx.lineWidth=2;ctx.beginPath();ctx.arc(b.x,b.y,rad(b)+4,0,7);ctx.stroke()}

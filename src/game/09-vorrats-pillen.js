@@ -22,7 +22,13 @@ function hudPills(pop,lf,fs){
   const set=(id,k,v,warn)=>{const el=$(id),tr=el.querySelector('.tr');el.classList.toggle('warn',!!warn);if(warn){tr.textContent='fehlt';tr.classList.remove('neg')}else{const t=trendOf(k,v);tr.textContent=t;tr.classList.toggle('neg',t.startsWith('-'))}};
   set('pPeople','people',pop,false);set('pMoney','money',money,false);
   set('pFood','food',G.res.food,now-(G.short.food||-99)<6);set('pWood','wood',G.res.wood,now-(G.short.wood||-99)<6||G.res.wood<4&&blds.some(b=>b.cons&&b.cons.sent<b.cons.need));
-  if(popOpen)fillPop(popOpen)}
+  hudEat();if(popOpen)fillPop(popOpen)}
+/* Nahrungs-Abzeichen: 5 Häuschen = wie viel der Einwohner die Höfe versorgen (Philipp 23.12.), daneben die Bilanz pro Minute */
+const HS_SVG=f=>`<svg viewBox="0 0 20 20" class="${f?'on':''}"><path d="M2 10 10 3l8 7v8H2z"/><rect x="8" y="12" width="4" height="6"/></svg>`;
+function hudEat(){const h=$('hFood');if(!h)return;const need=foodNeed(),sup=foodSupply();
+  if(need<=0){h.innerHTML='';return}
+  const f=Math.max(0,Math.min(5,Math.round(5*Math.min(1,sup/need)))),d=Math.round(sup-need),k=f+'|'+d;if(h.dataset.k===k)return;h.dataset.k=k;
+  h.innerHTML=[0,1,2,3,4].map(i=>HS_SVG(i<f)).join('')+`<b class="${d<0?'neg':''}">${d>0?'+'+d:d<0?'−'+(-d):'0'}</b>`}
 function chainFor(k){const L=[];let fix='',tgt=null,sub='';const pop=popTotal();
   if(k==='wood'){const hf=blds.filter(b=>b.t==='HF'),sa=blds.filter(b=>b.t==='SA'),sites=blds.filter(b=>b.cons&&b.cons.sent<b.cons.need);
     const ff=hf.length?hf.reduce((a,b)=>a+forestF(b),0)/hf.length:0;

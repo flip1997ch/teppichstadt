@@ -452,3 +452,10 @@ button:disabled,.tool.lock,.rmB:disabled{cursor:var(--z-verboten)!important}
 .dsep{display:none}
 /* schmale Bildschirme: Leisten oben links, Mitte, rechts teilen sich die Breite */
 @media (max-width:1000px){.h-res{left:252px;transform:none}.h-time{right:8px;top:8px!important}.h-time button{width:36px;height:36px}}
+
+/* Nahrungs-Abzeichen: Häuschen = versorgte Einwohner, Zahl = Bilanz pro Minute (Philipp 23.12.) */
+.pill .hs{display:flex;align-items:center;gap:1px}.pill .hs:empty{display:none}
+.pill .hs svg{width:14px;height:14px;fill:#e6dfcc;stroke:#b8b09a;stroke-width:1.4;stroke-dasharray:2 1.5;stroke-linejoin:round}
+.pill .hs svg.on{fill:#d9694a;stroke:#fff}.pill .hs svg.on rect{fill:#f6f1e4;stroke:none}
+.pill .hs b{margin-left:4px;font-size:12px;font-weight:700;color:#2f9e5b}.pill .hs b.neg{color:#c0612b}
+.pill:not(.warn):has(.hs:not(:empty)) .tr{display:none}

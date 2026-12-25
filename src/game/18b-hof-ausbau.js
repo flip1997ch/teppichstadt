@@ -3,25 +3,28 @@
    liefert und fährt leer zurück; erst dann fährt es wieder. Ausbauten werden gekauft (Klick auf den Hof):
    Silo, Scheune, Kuhstall, Gewächshaus, Windrad je +25 % Ernte, Maschinenhalle doppelte Ladung, Hofladen verkauft direkt.
    Grafik ART.farmUp (100x80), b.ups = gekaufte Ausbauten, b.fu = Hof hat den grossen Platz. */
-const HOF_T=20,HOF_P=[500,900,1200,1600,2000,2600,3500],HOF_UP=[
-  {id:'silo',w:'Grösseres Lager'},
-  {id:'scheune',w:'Traktor lädt 2 mehr pro Fahrt'},
-  {id:'maschinen',w:'Grosser Anhänger: doppelte Ladung'},
-  {id:'stall',w:'Weide mit Kühen: +25 % Ernte'},
-  {id:'hofladen',w:'Verkauft jede 3. Ernte direkt für Geld'},
-  {id:'garten',w:'+25 % Ernte, im Winter ohne Einbusse'},
-  {id:'windrad',w:'Traktor fährt schneller wieder los'}];
+/* Nahrungsmodell (Philipp 23.12.): Jeder Einwohner isst laufend FOOD_EW Nahrung pro Minute, die Höfe müssen das decken.
+   Ein Grundhof versorgt HOF_EW0 Einwohner, jeder Ausbau HOF_EW_UP mehr (voll ausgebaut 450). Alle Zahlen hier an einer Stelle. */
+const FOOD_EW=.03,HOF_EW0=100,HOF_EW_UP=50,EAT_RAMP=1200,FARM_K=1.35;
+const HOF_P=[500,900,1200,1600,2000,2600,3500],HOF_UP=[
+  {id:'silo',w:'Grösseres Lager, versorgt 50 Einwohner mehr'},
+  {id:'scheune',w:'Traktor lädt mehr, versorgt 50 Einwohner mehr'},
+  {id:'maschinen',w:'Grosser Anhänger, versorgt 50 Einwohner mehr'},
+  {id:'stall',w:'Weide mit Kühen, versorgt 50 Einwohner mehr'},
+  {id:'hofladen',w:'Verkauft jede 3. Ernte für Geld, versorgt 50 mehr'},
+  {id:'garten',w:'Versorgt 50 mehr, im Winter ohne Einbusse'},
+  {id:'windrad',w:'Traktor startet früher, versorgt 50 mehr'}];
 const HOF_N={silo:'Silo',scheune:'Scheune',stall:'Kuhstall',maschinen:'Maschinenhalle',garten:'Gewächshaus',hofladen:'Hofladen',windrad:'Windrad'};
 const hofUps=b=>b.ups||(b.ups=[]),hofHas=(b,id)=>hofUps(b).includes(id);
 /* Reihenfolge der Ausbauten je Hof (Philipp 22.12.): gekaufte zuerst, der Rest nach Zufall aus der Hofnummer. Preis richtet sich nach der Stufe. */
 function hofOrder(b){const have=hofUps(b),rest=HOF_UP.map(u=>u.id).filter(id=>!have.includes(id));let h=((b.seed||1)*2654435761)>>>0;
   for(let i=rest.length-1;i>0;i--){h=(Math.imul(h,1664525)+1013904223)>>>0;const j=h%(i+1);[rest[i],rest[j]]=[rest[j],rest[i]]}return have.concat(rest)}
 const hofNext=b=>{const id=hofOrder(b)[hofUps(b).length];return id?HOF_UP.find(u=>u.id===id):null},hofPrice=b=>HOF_P[Math.min(hofUps(b).length,HOF_P.length-1)];
-/* Ernte: Kuhstall und Gewächshaus je +25 %; im Winter halbiert, ausser mit Gewächshaus */
-function hofRate(b){let k=1;if(hofHas(b,'stall'))k+=.25;if(hofHas(b,'garten'))k+=.25;
-  else if(window.SEASON){try{const w=SEASON.get().w;if(w&&w.winter)k*=1-.5*w.winter}catch(e){}}return k/HOF_T}
+/* Ernte: Grundhof HOF_EW0 Einwohner, jeder Ausbau +HOF_EW_UP; im Winter halbiert, ausser mit Gewächshaus. Ergebnis: Nahrung pro Sekunde */
+const hofEW=b=>HOF_EW0+HOF_EW_UP*hofUps(b).length;
+function hofRate(b){let k=1;if(!hofHas(b,'garten')&&window.SEASON){try{const w=SEASON.get().w;if(w&&w.winter)k*=1-.5*w.winter}catch(e){}}return hofEW(b)*FOOD_EW/60*k}
 /* Ladung je Fahrt und Lagergrösse */
-const hofCap=b=>(3+(hofHas(b,'scheune')?2:0))*(hofHas(b,'maschinen')?2:1),hofStore=b=>Math.round((hofCap(b)*2+(hofHas(b,'silo')?10:0))*dnStore());
+const hofCap=b=>Math.max(3,Math.ceil(hofEW(b)*FOOD_EW*2))+(hofHas(b,'scheune')?2:0)+(hofHas(b,'maschinen')?Math.ceil(hofEW(b)*FOOD_EW):0),hofStore=b=>Math.round((hofCap(b)*2+(hofHas(b,'silo')?10:0))*dnStore());
 const hofCar=b=>cars.find(c=>c.farm===b&&!c.dead);
 /* Grafik-Stufe für den Rückfall ohne farmUp und für alte Logik (Fahrzeugtyp) */
 function hofLv(b){const n=hofUps(b).length;return n>=4?3:n>=2?2:1}
@@ -49,7 +52,7 @@ function hofTick(b){b.store=Math.min(hofStore(b),(b.store||0)+1);
   if(hofHas(b,'hofladen')&&(b.store||0)>=1&&((b.sold=(b.sold||0)+1)%3===0)){b.store--;money+=HOF_SHOP;b.shop=(b.shop||0)+HOF_SHOP}}
 /* Traktoren fahren allein, aber langsam los (Philipp 17.12.): Wartezeit nach der Heimkehr, ab dem 3. Ausbau nur noch kurz.
    Ein Klick auf den Hof schickt ihn sofort los. */
-const HOF_WAIT=75,HOF_WAIT_FIX=6,HOF_FIX_AB=3;
+const HOF_WAIT=40,HOF_WAIT_FIX=6,HOF_FIX_AB=3;
 const hofWait=b=>(hofUps(b).length>=HOF_FIX_AB?HOF_WAIT_FIX:HOF_WAIT)*(hofHas(b,'windrad')?.6:1);
 const hofHome=b=>{b.rdy=now};
 const hofReady=b=>linked(b)&&(b.store||0)>=1&&!hofCar(b);
@@ -70,19 +73,38 @@ function hofReturn(c){const b=c.farm,d=c.dst;if(!b||!blds.includes(b)||!b.acc||!
   let ideal=0;for(const L of legs)ideal+=(L.p1-L.p0)/SPEED[EM.get(L.e).lv];
   const r={mult:c.mult,load:0,farm:b,ret:true,cargo:null,legs,li:0,p:legs[0].p0,lane:0,kind:c.kind,src:d,dst:b,col:c.col,wait:0,time:0,ideal:Math.max(.5,ideal),age:0,dx:d.acc.x,dy:d.acc.y,da:0,res:null};
   placeCar(r,true);cars.push(r)}
-/* Hof kaufen (Philipp 18.12.): Höfe entstehen nur noch durch Kauf, an zufälligem freien Platz. Die ersten 3 Höfe (Gemeindehaus braucht 3) günstig und ohne Limit, danach 1 Hof pro 25 Einwohner. */
-const farmPrice=()=>{const n=farms().length;return n<2?80:n<3?160:Math.round(400*Math.pow(1.6,n-3)/10)*10},farmAllowed=()=>Math.max(3,1+Math.floor(popTotal()/25));
-function farmBuy(){const n=farms().length;
-  if(n>=farmAllowed()){snd('fehler');toast(`Noch kein Platz für einen weiteren Hof: Es braucht ${(n)*25} Einwohner, die Nahrung brauchen.`);return}
+/* Hof kaufen (Philipp 23.12.): Platz selbst wählen (Vorschau folgt dem Zeiger, Klick setzt), kein Einwohner-Limit mehr: ob ein weiterer Hof nötig ist,
+   zeigt das Nahrungs-Abzeichen. Preis steigt sanft (FARM_K), die ersten Höfe bleiben günstig. */
+const farmPrice=()=>{const n=farms().length;return n<2?80:n<3?160:Math.round(400*Math.pow(FARM_K,n-3)/10)*10};
+let hofPlace=false,hofPend=null,hofGhSeed=1+ri(9000);
+function hofPlaceOff(){hofPlace=false;hofPend=null}
+function farmBuy(){if(hofPlace){hofPlaceOff();snd('klick');return}
   const p=farmPrice();if(money<p){snd('fehler');toast(`Dafür fehlen noch ${fr(p-money)}.`);return}
-  for(let k=0;k<400;k++){const x=rnd(60,WW-60),y=rnd(60,HH-60);if(!farmOk(x,y))continue;
-    let md=1e9;for(const e of edges)md=Math.min(md,nearestOn(e.pts,e.cum,x,y).d);for(const b of blds)md=Math.min(md,hyp(b.x-x,b.y-y));
-    if(md>=170&&md<=400){money-=p;placeFarm(x,y);toast('Ein neuer Hof ist entstanden. Verbinde ihn mit deinem Wegnetz.',farms().slice(-1)[0]);save();farmBtnUpdate();return}}
-  snd('fehler');toast('Gerade ist kein freier Platz für einen Hof zu finden. Versuche es später noch einmal.')}
+  setTool(4);hofPlace=true;hofPend=null;toast(MOB?'Tippe aufs freie Land, wo der Hof stehen soll, und tippe nochmals zum Bauen.':'Klicke aufs freie Land, wo der Hof stehen soll. Esc bricht ab.')}
+/* Klick/Tippen im Platzwahl-Modus; Maus setzt sofort, Touch erst beim zweiten Tippen an derselben Stelle */
+function hofPlaceClick(e,x,y){
+  if(e.pointerType!=='mouse'){if(!hofPend||hyp(hofPend[0]-x,hofPend[1]-y)>40){hofPend=[x,y];snd('klick');return}x=hofPend[0];y=hofPend[1]}
+  if(!farmOk(x,y)){snd('fehler');toast('Hier ist kein Platz für einen Hof: Er braucht freies Land, etwas Abstand zu Wegen, Häusern, Wasser und anderen Höfen.');return}
+  const p=farmPrice();if(money<p){snd('fehler');toast(`Dafür fehlen noch ${fr(p-money)}.`);hofPlaceOff();return}
+  money-=p;placeFarm(x,y);hofPlaceOff();hofGhSeed=1+ri(9000);toast('Ein neuer Hof ist entstanden. Verbinde ihn mit deinem Wegnetz.',farms().slice(-1)[0]);save();farmBtnUpdate()}
+/* Vorschau: Hof halbtransparent, grün wenn der Platz frei ist, sonst rot; Preis darunter */
+function hofGhost(){const q=hofPend||(hoverP&&!MOB?hoverP:null);if(!q||!A||!A.building)return;const[x,y]=q,ok=farmOk(x,y),k=1/Math.max(.55,cam.z);
+  ctx.save();ctx.translate(x,y);ctx.globalAlpha=ok?.7:.4;try{A.building(ctx,'F',1,hofGhSeed,0)}catch(e){}ctx.globalAlpha=1;
+  ctx.fillStyle=ok?'rgba(74,222,128,.22)':'rgba(239,68,68,.28)';ctx.strokeStyle=ok?'#bbf7d0':'#fecaca';ctx.lineWidth=2*k;ctx.setLineDash([6*k,4*k]);ctx.beginPath();ctx.roundRect(-70,-56,140,112,10);ctx.fill();ctx.stroke();ctx.setLineDash([]);
+  ctx.scale(k,k);ctx.font='700 12px Inter,system-ui,sans-serif';const t=fr(farmPrice()),w=ctx.measureText(t).width+16;ctx.fillStyle='#f6f1e4';ctx.beginPath();ctx.roundRect(-w/2,56/k+6,w,22,11);ctx.fill();
+  ctx.fillStyle=ok?'#2a2418':'#b3261e';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,0,56/k+17);ctx.restore()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&hofPlace)hofPlaceOff()});
 const fbEl=$('farmBuy');
 function farmBtnUpdate(){if(!fbEl)return;fbEl.style.display='';
-  const n=farms().length,ok=n<farmAllowed();fbEl.innerHTML=`<img class="ti" alt="" src="${A.filzUrl('hofkaufen')}">Hof kaufen<small>${ok?fr(farmPrice()):'ab '+n*25+' Einw.'}</small>`;fbEl.classList.toggle('dis',!ok||money<farmPrice())}
+  fbEl.innerHTML=`<img class="ti" alt="" src="${A.filzUrl('hofkaufen')}">Hof kaufen<small>${fr(farmPrice())}</small>`;fbEl.classList.toggle('dis',money<farmPrice());fbEl.classList.toggle('on',hofPlace)}
 if(fbEl){fbEl.onclick=farmBuy;setInterval(farmBtnUpdate,700)}
+/* ===== Nahrungsverbrauch (Philipp 23.12.): Einwohner essen laufend aus dem Marktlager. Alte Spielstände steigen über EAT_RAMP Sekunden sanft ein. ===== */
+const eatRamp=()=>Math.min(1,(G.eatT==null?0:G.eatT)/EAT_RAMP);
+const foodNeed=()=>popTotal()*FOOD_EW*eatRamp();                              // Verbrauch pro Minute
+const foodSupply=()=>{let s=0;for(const b of blds)if(b.t==='F'&&!b.cons&&linked(b))s+=hofRate(b)*60;return s}; // Ernte verbundener Höfe pro Minute
+function eatStep(dt){if(!G.market||!G.res)return;
+  if(G.eatT==null){G.eatT=0;if(popTotal()>0)toast('Neu: Deine Einwohner essen jetzt mit. Die Höfe müssen sie versorgen. Das Nahrungs-Abzeichen oben zeigt, ob es reicht.')}
+  G.eatT=Math.min(EAT_RAMP,G.eatT+dt);const n=foodNeed();if(n>0)G.res.food=Math.max(0,G.res.food-n/60*dt)}
 /* Weide: Mit dem Kuhstall bekommt der Hof eine eigene Weide (sein grösstes Feld, eingezäunt). Nur dort stehen Kühe. */
 function hofWeide(b){if(!hofHas(b,'stall'))return;const mine=fields.filter(f=>f.f===b.id);if(!mine.length)return;
   let w=mine.find(f=>f.weide);if(!w){w=mine.reduce((a,f)=>f.w*f.h>a.w*a.h?f:a);w.weide=true;w.c=8;netDirty=true;markR(w.x,w.y,(w.rad||Math.max(w.w,w.h)/2)+12)}
@@ -114,7 +136,7 @@ function hmUpdate(){const b=hmSel;if(!b)return;if(!blds.includes(b)){closeFarmMe
   const per=1/hofRate(b),c=hofCar(b),rest=Math.max(0,Math.ceil(hofWait(b)-(now-(b.rdy==null?now:b.rdy))));
   const n=hofUps(b).length,st=!linked(b)?'Nicht mit dem Markt verbunden':c?(c.ret?'Traktor fährt zurück':'Traktor unterwegs'):hofReady(b)?(n>=HOF_FIX_AB?'Traktor fährt gleich los':`Traktor fährt in ${rest} s los · Klick: sofort`):'Wartet auf Ernte';
   $('hmT').textContent='Bauernhof · Stufe '+(n+1);
-  $('hmI').innerHTML=hmStats([[hofRate(b).toFixed(3).replace(/0+$/,'').replace(/\.$/,'')+'/s','Nahrung'],[Math.floor(b.store||0)+' / '+hofStore(b),'Lager'],[hofCap(b),'pro Fahrt']].concat(hofHas(b,'hofladen')?[[fr(b.shop||0),'Hofladen']]:[]))+(!linked(b)?`<div class="hmSt bad">${st}</div>`:'');
+  $('hmI').innerHTML=hmStats([[hofEW(b),'Einwohner'],[Math.floor(b.store||0)+' / '+hofStore(b),'Lager'],[hofCap(b),'pro Fahrt']].concat(hofHas(b,'hofladen')?[[fr(b.shop||0),'Hofladen']]:[]))+(!linked(b)?`<div class="hmSt bad">${st}</div>`:'');
   const L=$('hmL');L.innerHTML='';
   const nx=hofNext(b);
   if(!nx){const p=document.createElement('p');p.className='hmMax';p.textContent='Voll ausgebaut';L.appendChild(p)}
@@ -131,3 +153,16 @@ $('hmX').onclick=closeFarmMenu;
 function hofDraw(){const k=1/Math.max(.55,cam.z);for(const b of blds){if(b.t!=='F'||b.cons||!hofReady(b)||hofUps(b).length>=HOF_FIX_AB)continue;
   const[w,d]=sz(b),y=b.y-Math.max(w,d)/2-8*k,f=Math.min(1,(now-(b.rdy==null?now:b.rdy))/HOF_WAIT),full=(b.store||0)>=hofStore(b)-.01,bob=Math.sin(now*3)*1.2;
   ctx.save();ctx.translate(b.x,y-24*k+bob);ctx.scale(k,k);filzBadge(ctx,{icon:'korb',f,n:Math.floor(b.store||0),col:full?'#d98a00':'#2f9e5b'});ctx.restore()}}
+/* ===== Bauschild (Philipp 23.12.): kleine Filz-Tafel an jeder Baustelle. Grau = fehlt noch, farbig = geliefert. Häuser zeigen den Korb (Nahrung, beim Baustart bezahlt) und das Brett (Lieferung). ===== */
+function siteTags(){const V=(x,y,r)=>x+r>cam.x&&x-r<cam.x+VW/cam.z&&y+r>cam.y&&y-r<cam.y+VH/cam.z;if(!A||!A.filz||cam.z<.45)return;const k=1/Math.max(.55,cam.z);
+  for(const b of blds){const c=b.cons;if(!c||c.up||c.ms||b.dead||!V(b.x,b.y,90))continue;
+    const slots=[];if(b.t==='R')slots.push(['korb',1]);slots.push(['holz',Math.min(1,(c.got||0)/Math.max(1,c.need))]);
+    const[w,d]=sz(b),S=15,P=3,W=slots.length*S+(slots.length-1)*3+P*2,H=S+P*2;
+    ctx.save();ctx.translate(b.x,b.y-Math.max(w,d)/2-6*k);ctx.scale(k,k);
+    ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowBlur=3;ctx.shadowOffsetY=1;ctx.fillStyle='#f6f1e4';ctx.beginPath();ctx.roundRect(-W/2,-H,W,H,7);ctx.fill();ctx.shadowColor='transparent';
+    ctx.strokeStyle='rgba(42,36,24,.3)';ctx.lineWidth=1;ctx.setLineDash([2,2]);ctx.beginPath();ctx.roundRect(-W/2+1.5,-H+1.5,W-3,H-3,5.5);ctx.stroke();ctx.setLineDash([]);
+    slots.forEach(([n,f],i)=>{const im=A.filz(n);if(!im)return;const x=-W/2+P+i*(S+3),y=-H+P;
+      ctx.save();ctx.beginPath();ctx.arc(x+S/2,y+S/2,S/2,0,7);ctx.clip();ctx.fillStyle='#d8d1bd';ctx.fillRect(x,y,S,S);
+      ctx.globalAlpha=.4;ctx.filter='grayscale(1)';ctx.drawImage(im,x,y,S,S);ctx.filter='none';ctx.globalAlpha=1;
+      if(f>0){ctx.beginPath();ctx.rect(x,y,S*f,S);ctx.clip();ctx.drawImage(im,x,y,S,S)}ctx.restore()});
+    ctx.restore()}}
