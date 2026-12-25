@@ -37,8 +37,8 @@ A.season=({W,H,trees=[]})=>{
       this.wind.x=8+Math.sin(this.t*.13)*6;this.wind.y=3+Math.sin(this.t*.09)*3;
       const red=A.reduced?.3:1;
       // Schnee
-      this.acc.snow+=dt*45*w.winter*red;
-      while(this.acc.snow>=1){this.acc.snow--;if(this.count('snow')<110)this.fall.push({k:'snow',x:rnd(-40,W),y:rnd(-30,H),h:1,v:rnd(.18,.3),ph:rnd(0,TAU)})}
+      const wsn=(()=>{try{const x=window.WEATHER.get();return x.art==='schnee'?x.staerke:0}catch(e){return w.winter}})();this.acc.snow+=dt*(15+150*wsn)*Math.min(1,w.winter+wsn)*red;
+      while(this.acc.snow>=1){this.acc.snow--;if(this.count('snow')<40+260*wsn)this.fall.push({k:'snow',x:rnd(-40,W),y:rnd(-30,H),h:1,v:rnd(.18,.3),ph:rnd(0,TAU)})}
       // Laub und Blüten fallen von Bäumen (sonst irgendwo)
       this.acc.leaf+=dt*5*w.autumn*red;
       while(this.acc.leaf>=1){this.acc.leaf--;if(this.count('leaf')<26)this.fall.push(this.fromTree('leaf',pick(LEAF)))}
