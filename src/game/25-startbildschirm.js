@@ -14,14 +14,15 @@
   const DUR=red?.4:1.3,t0=performance.now();
   (function step(ts){const t=(ts-t0)/1000,p=Math.min(1,t/DUR),e=1-Math.pow(1-p,2);drawBar(e,t);$('lstep').innerHTML='<b>'+STEPS[Math.min(STEPS.length-1,(e*STEPS.length)|0)]+'</b>';$('lpct').textContent=Math.round(e*100)+' %';L.setAttribute('aria-valuenow',Math.round(e*100));
     if(p<1)requestAnimationFrame(step);else setTimeout(showStart,250)})(t0);
-  function showStart(){const pop=popTotal(),fresh=!G.firstDel&&pop===0;$('stGoT').textContent=fresh?'Spielen':'Weiterspielen';
-    $('stGoS').textContent=fresh?'Dein erster Hof wartet am Fluss':`${EPN[epoch(pop,farms().filter(linked).length)]} · ${pop.toLocaleString('de-CH')} Einwohner`;
+  function showStart(){const pop=popTotal(),fresh=!G.firstDel&&pop===0;frischStart=fresh;cityTitle();$('stGoT').textContent=fresh?'Spielen':'Weiterspielen';
+    $('stGoS').textContent=fresh?'Dein erster Hof wartet am Fluss':`${G.name?G.name+' · ':''}${EPN[epoch(pop,farms().filter(linked).length)]} · ${pop.toLocaleString('de-CH')} Einwohner`;
     $('stFoot').textContent=(typeof SEASON!=='undefined'?SEASON.get().label+' · ':'')+Math.floor(DAYC.h())+' Uhr'+(G.seed?` · Karte Nr. ${G.seed}`:'')+' · Version @BUILD@';
     L.classList.add('off');S.classList.add('on');setTimeout(()=>$('stGo').focus({preventScroll:true}),50)}
   function leave(jingle){try{window.SND&&SND.start();if(jingle)SND.play('start')}catch(e){}S.classList.remove('on');document.body.classList.remove('menu');setTimeout(layoutHud,30)}
-  $('stGo').onclick=()=>leave(true);
+  let frischStart=false;
+  $('stGo').onclick=()=>{leave(true);if(frischStart)openNew(true)};
   $('stNew').onclick=()=>{leave(true);$('nw').onclick()};
   $('stHelp').onclick=()=>{leave(true);$('help').style.display='flex'};
-  addEventListener('keydown',e=>{if(S.classList.contains('on')&&(e.key==='Enter'||e.key===' ')&&e.target===document.body){e.preventDefault();e.stopImmediatePropagation();leave(true)}},true);
+  addEventListener('keydown',e=>{if(S.classList.contains('on')&&(e.key==='Enter'||e.key===' ')&&e.target===document.body){e.preventDefault();e.stopImmediatePropagation();$('stGo').onclick()}},true);
 })();
 

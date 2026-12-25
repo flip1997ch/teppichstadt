@@ -15,10 +15,10 @@
 #dlg{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:7}
 #dlg>div{background:var(--pan);border:1px solid var(--line);padding:22px;border-radius:14px;max-width:360px}
 #dlg p{margin:0 0 16px}
-#dSeedL{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;opacity:.7;margin:0 0 6px}
-#dSeed{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0003;color:inherit;font:inherit;font-size:15px;letter-spacing:.06em;text-transform:none}
-#dSeed:focus{outline:2px solid #ffffff55;outline-offset:1px}
-#dSizeL{font-size:12px;letter-spacing:.04em;text-transform:uppercase;opacity:.7;margin:0 0 6px}#dSize{display:flex;gap:6px;margin:0 0 14px}#dSize button{flex:1;padding:9px 0;border-radius:9px;background:#0003;color:inherit;font:inherit;cursor:pointer}#dSize button.on{background:var(--ink);color:#111417;border-color:var(--ink)}
+#dSeedL,#dNameL{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;opacity:.7;margin:0 0 6px}
+#dSeed,#dName{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0003;color:inherit;font:inherit;font-size:15px;letter-spacing:.06em;text-transform:none}
+#dSeed:focus,#dName:focus{outline:2px solid #ffffff55;outline-offset:1px}
+#dNameL{margin-bottom:14px}#dSizeL{font-size:12px;letter-spacing:.04em;text-transform:uppercase;opacity:.7;margin:0 0 6px}#dSize{display:flex;gap:6px;margin:0 0 14px}#dSize button{flex:1;padding:9px 0;border-radius:9px;background:#0003;color:inherit;font:inherit;cursor:pointer}#dSize button.on{background:var(--ink);color:#111417;border-color:var(--ink)}
 #dCur{font-size:12px;opacity:.6;margin:8px 0 16px}
 #dlg button{border:1px solid var(--line)}
 #dYes{background:var(--ink);color:#111417}
@@ -375,9 +375,9 @@ body.menu .glass,body.menu #toasts{visibility:hidden}
 /* Fenster im Filz-Stil (warm): Auswahl grün und lesbar, Eingabefeld hell */
 #dlg>div #dSize button{background:rgba(42,36,24,.08);color:var(--fi);border:1.5px solid var(--fl);border-radius:12px;min-height:40px}
 #dlg>div #dSize button.on{background:var(--fg);color:#fff;border-color:var(--fg);font-weight:700}
-#dlg>div #dSeed{background:var(--cream2);color:var(--fi);border:1.5px solid var(--fl);border-radius:12px}
-#dlg>div #dSeed::placeholder{color:var(--fm);opacity:.8}
-#dlg>div #dSeed:focus{outline:2px solid var(--fg);outline-offset:1px}
+#dlg>div :is(#dSeed,#dName){background:var(--cream2);color:var(--fi);border:1.5px solid var(--fl);border-radius:12px}
+#dlg>div :is(#dSeed,#dName)::placeholder{color:var(--fm);opacity:.8}
+#dlg>div :is(#dSeed,#dName):focus{outline:2px solid var(--fg);outline-offset:1px}
 
 /* ===== Filz-Stil für die ganze Oberfläche (Philipp 23.12.): Leisten, Ziel, Dock, Zeit, Kaufen-Knöpfe ===== */
 :is(.glass,#mkBuy,#dnBuy){--ink:var(--fi);--mute:var(--fm);--line:var(--fl);--pan:var(--cream2);--btn-main:var(--fg);--btn-main-ink:#fff;--btn-sec:rgba(42,36,24,.08);color-scheme:light;
