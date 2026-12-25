@@ -6,7 +6,9 @@ function SNOWD(){const t=performance.now();if(t-_sdT>400){_sdT=t;try{_sd=SEASON.
 let NEU=true;   // Entwurf Räumfahrzeug (23.12.)
 function cutPts(e,s0,s1){const o=[];if(s1-s0<1)return o;for(let s=s0;s<s1;s+=7)o.push(at(e.pts,e.cum,s).slice(0,2));o.push(at(e.pts,e.cum,s1).slice(0,2));return o}
 /* Schneewall am Fahrbahnrand: heller Wulst mit weichem Schatten, nur dort, wo geräumt wurde */
-function plowWall(g,e,R,s0,s1,al){const c=cutPts(e,s0,s1);if(c.length<2)return;g.save();g.lineCap='round';g.lineJoin='round';
+/* Wälle enden vor der Kreuzung (halbe Breite der breitesten Strasse am Knoten + Gehweg), sonst ragen sie in die querende Fahrbahn */
+function wallTrim(id){const es=adj.get(id)||[];if(es.length<3)return 0;let m=1;for(const e of es)m=Math.max(m,e.lv);return HW[m]+4}
+function plowWall(g,e,R,s0,s1,al){s0=Math.max(s0,wallTrim(e.a));s1=Math.min(s1,e.len-wallTrim(e.b));const c=cutPts(e,s0,s1);if(c.length<2)return;g.save();g.lineCap='round';g.lineJoin='round';
   for(const sd of[-1,1]){const o=sd*(R.w/2+.5);
     polyPath(g,A.offset(c,o+sd*.9));g.strokeStyle='rgba(70,90,110,'+(.2*al).toFixed(2)+')';g.lineWidth=4;g.stroke();
     polyPath(g,A.offset(c,o));g.strokeStyle='rgba(252,254,255,'+(.95*al).toFixed(2)+')';g.lineWidth=3;g.stroke()}
