@@ -274,7 +274,7 @@ function drawB(g,b,sc){
     if(b.t==='X'&&b.poly&&A.blockPoly){g.save();if(sc!==1){g.translate(b.x,b.y);g.scale(sc,sc);g.translate(-b.x,-b.y)}try{brDraw(g,b)}catch(e){}g.restore();return}
     if(b.t==='F'&&b.fu>=2&&A.farmBuild){g.save();g.translate(b.x,b.y);g.rotate(rot);g.scale(sc,sc);A.farmBuild(g,{ups:hofUps(b),seed:b.seed,a:rot,noBlades:true,noAnimals:true});g.restore();return}
     if(b.t==='F'&&b.fu&&A.farmUp){g.save();g.translate(b.x,b.y);g.rotate(rot);g.scale(sc,sc);A.farmUp(g,{ups:hofUps(b),seed:b.seed,a:rot});g.restore();return}
-    if(b.t==='D'&&b.lv>=2){const q=nearestOn(river,river.cum,b.x,b.y),pa=Math.atan2(q.y-b.y,q.x-b.x),k=Math.max(0,q.d-river.w/2),bx=b.x+Math.cos(pa)*k,by=b.y+Math.sin(pa)*k;
+    if(b.t==='D'&&b.lv>=1){const q=nearestOn(river,river.cum,b.x,b.y),pa=Math.atan2(q.y-b.y,q.x-b.x),k=Math.max(0,q.d-river.w/2),bx=b.x+Math.cos(pa)*k,by=b.y+Math.sin(pa)*k;
       g.save();g.translate(bx,by);g.rotate(pa-Math.PI/2);g.scale(sc,sc);A.building(g,'H',b.lv,b.seed,pa-Math.PI/2);g.restore();return}
     if(b.t==='D'){const q=nearestOn(river,river.cum,b.x,b.y),pa=Math.atan2(q.y-b.y,q.x-b.x),bx=b.x+Math.cos(pa)*(d/2),by=b.y+Math.sin(pa)*(d/2);
       g.save();g.translate(bx,by);g.rotate(pa+Math.PI/2);A.pier(g,Math.max(20,q.d-d/2+14),pa+Math.PI/2);g.restore()}
@@ -371,6 +371,7 @@ function render(){
   for(const c of cars){if(!paused)placeCar(c);drawCar(c)}
   try{drawPlows(ctx);drawWinter(ctx)}catch(e){}
   if(life)try{life.draw(ctx,'over')}catch(e){}
+  try{hafenLeben()}catch(e){}
   if(rails&&rails.xs&&A)for(const x of rails.xs)if(x.lv<3&&x.cl>.02)A.crossing(ctx,x.x,x.y,x.a,x.lv,{closed:x.cl,t:now});
   if(rails){drawTrain(ctx);try{boarding(ctx)}catch(e){}}
   nightPass();
