@@ -197,7 +197,7 @@ const VAR={
     shadowCirc(g,12,-8,3,a,8);circ(g,12,-8,3,'#9a5a46');circ(g,12,-8,1.7,'#3a2a24')}}},
  ],
  K1:[ // Kapelle (Stufe 1): kleines Schiff mit Glasfenstern, Fächer-Apsis, Vorbau mit Stufen, Dachreiter mit Kreuz. Kirchhof zeichnet ART.churchYard
-  r=>{const c=rcol(r,['#b5654a','#a8483a','#c8553d']),sl='#5f7f78',sd=r()*5|0;return{w:33,h:66,chim:[],draw:(g,a)=>{g.save();g.scale(1.5,1.5);g.translate(0,-2.5); // Philipp 25.12.: Kapelle grösser als jedes Wohnhaus (x1.5)
+  r=>{const c=rcol(r,['#b5654a','#a8483a','#c8553d']),sl='#5f7f78',sd=r()*5|0;return{w:40,h:79,chim:[],draw:(g,a)=>{g.save();g.scale(1.8,1.8);g.translate(0,-2.5); // Philipp 25.12.: Kapelle grösser als jedes Wohnhaus (x1.8, Philipp: noch grösser)
     kApse(g,0,12,5.6,darken(c,.08),a,{n:4,sd});
     kWalls(g,-5.5,-7,11,19,a,'y',{sd,step:8,m:1.8});gable(g,-5.5,-7,11,19,c,a,'y',0);
     kPorch(g,0,-7,6,a,c,1);
