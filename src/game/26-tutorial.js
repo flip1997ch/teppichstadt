@@ -24,8 +24,19 @@ function tutRender(){const s=TUT[G.tut];if(!s)return;
   $('tutNext').hidden=!s.weiter;$('tutNext').textContent=s.fertig?'Fertig':'Weiter';
   if(tutHi){tutHi.classList.remove('tutHi');tutHi=null}if(s.hi){tutHi=document.querySelector(s.hi);if(tutHi)tutHi.classList.add('tutHi')}}
 function tutStep(n){G.tut=n;if(n>=TUT.length){tutDone();return}tutRender();snd('klick')}
+/* Einmaliger Hinweis, wenn das Sägewerk fertig ist (G.hintSA: 1 = wartet, 2 = gezeigt). Erscheint auch nach dem Tutorial, nie über anderen Fenstern. */
+var tutInfoOn=false;
+function tutInfoShow(){tutInfoOn=true;G.hintSA=2;paused=true;tutHeld=true;tutEl.classList.add('on','mid');
+  $('tutN').textContent='Neu im Dorf';$('tutT').textContent='Das Sägewerk';
+  $('tutX').innerHTML='Die Holzfäller liefern ihre Stämme jetzt hierher. Das Sägewerk sägt daraus <b>mehr Bretter</b> und fährt sie zum Markt. Es lässt sich <b>ausbauen</b>: '+(MOB?'Gebäude gedrückt halten':'Rechtsklick auf das Sägewerk')+' öffnet das Menü mit den Ausbauten (Gatter, Schuppen, Lkw …). Auch die Holzfäller haben Ausbauten.';
+  $('tutSkip').hidden=true;$('tutNext').hidden=false;$('tutNext').textContent='Verstanden';snd('klick')}
+function tutInfoEnd(){tutInfoOn=false;tutEl.classList.remove('on','mid');$('tutSkip').hidden=false;if(tutHeld){paused=false;tutHeld=false}try{save()}catch(_){}}
+function tutInfoFrei(){if(document.body.classList.contains('menu')||$('start').classList.contains('on')||$('load')?.classList.contains('on'))return false;
+  return !['aw','menu','help','dlg','rm','hm','vm','bm'].some(i=>{const e=$(i);return e&&getComputedStyle(e).display!=='none'&&e.offsetParent!==null})}
 function tutUI(pop,lf){
   if(!TUT||!tutEl)return;
+  if(tutInfoOn)return;
+  if(G.hintSA===1&&G.tut<0&&tutInfoFrei()){tutInfoShow();return}
   if(G.tut===undefined){let seen=0;try{seen=+localStorage.getItem(TUT_KEY)||0}catch(_){}
     if(seen||G.firstDel||pop>0){G.tut=-1;return}G.tut=0}
   if(G.tut<0){if(tutEl.classList.contains('on'))tutShow(false);return}
@@ -33,6 +44,6 @@ function tutUI(pop,lf){
   if(!tutEl.classList.contains('on'))tutShow(true);
   let s=TUT[G.tut];
   while(s&&(s.skip&&s.skip(pop,lf)||s.ok&&s.ok(pop,lf))){const n=G.tut+1;if(n>=TUT.length){tutDone();return}G.tut=n;s=TUT[n];tutRender();if(!(s.skip&&s.skip(pop,lf)||s.ok&&s.ok(pop,lf)))snd('klick')}}
-$('tutNext').onclick=()=>tutStep(G.tut+1);
+$('tutNext').onclick=()=>{if(tutInfoOn){tutInfoEnd();return}tutStep(G.tut+1)};
 $('tutSkip').onclick=tutDone;
 $('tutHelp').onclick=()=>{$('help').style.display='none';tutStart()};
