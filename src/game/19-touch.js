@@ -56,12 +56,19 @@ ffB.onclick=()=>{if(!DEV)return;fast=!fast;ffB.classList.toggle('on',fast)};
 const sndB=$('snd');let muted=false;try{muted=localStorage.getItem('teppichstadt-ton')==='aus'}catch(e){}
 const setMute=m=>{muted=m;sndB.classList.toggle('on',!m);sndB.title=m?'Ton ist aus':'Ton ist an';$('sndw').style.display=m?'none':'';try{window.SND&&SND.setStumm(m)}catch(e){}try{localStorage.setItem('teppichstadt-ton',m?'aus':'an')}catch(e){}};
 sndB.onclick=()=>{try{window.SND&&SND.start()}catch(e){}setMute(!muted)};setMute(muted);
-$('nw').onclick=()=>{dlg.style.display='flex';$('dSeed').value='';$('dCur').textContent=G.seed?`Aktuelle Karte: Nr. ${G.seed}`:'';$('dSeed').focus()};
+function cityTitle(){document.title=G.name?`${G.name} – Teppichstadt`:'Teppichstadt'}
+let erstStart=false;
+function openNew(first){erstStart=!!first;dlg.style.display='flex';$('dSeed').value='';$('dName').value=first?'':(G.name||'');
+  $('dTxt').textContent=first?'Wie soll deine Stadt heissen, und wie gross darf die Karte sein?':'Neue Karte beginnen? Deine jetzige Stadt wird dabei ersetzt.';
+  $('dYes').textContent=first?'Los geht\'s':'Ja, neue Karte';$('dNo').style.display=first?'none':'';
+  $('dCur').textContent=!first&&G.seed?`Aktuelle Karte: Nr. ${G.seed}`:'';$('dName').focus()}
+$('nw').onclick=()=>openNew(false);
 document.querySelectorAll('#dSize button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#dSize button').forEach(o=>o.classList.toggle('on',o===b))});
 $('dSeed').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,5)};
+$('dName').onkeydown=e=>{if(e.key==='Enter')$('dYes').onclick()};
 $('dSeed').onkeydown=e=>{if(e.key==='Enter')$('dYes').onclick()};
 $('dNo').onclick=()=>dlg.style.display='none';
-$('dYes').onclick=()=>{dlg.style.display='none';const v=parseInt($('dSeed').value,10);NM=new Map;EM=new Map;const sz0=(document.querySelector('#dSize .on')||{}).dataset?.s||'mittel';newMap(v>0?v:0,sz0);calcNet();setTool(4);save();toast(`Karte Nr. ${G.seed}. Verbinde den Hof mit der Anlegestelle.`)};
+$('dYes').onclick=()=>{dlg.style.display='none';const v=parseInt($('dSeed').value,10);NM=new Map;EM=new Map;const sz0=(document.querySelector('#dSize .on')||{}).dataset?.s||'mittel';newMap(v>0?v:0,sz0);G.name=$('dName').value.trim().slice(0,24);cityTitle();calcNet();setTool(4);save();toast(G.name?`Willkommen in ${G.name}. Verbinde den Hof mit der Anlegestelle.`:`Karte Nr. ${G.seed}. Verbinde den Hof mit der Anlegestelle.`)};
 addEventListener('keydown',e=>{try{window.SND&&SND.start()}catch(_){}
   if(dlg.style.display==='flex'){if(e.key==='Escape')dlg.style.display='none';return}
   if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;
