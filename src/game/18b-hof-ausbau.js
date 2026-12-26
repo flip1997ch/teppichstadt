@@ -105,6 +105,35 @@ const foodSupply=()=>{let s=0;for(const b of blds)if(b.t==='F'&&!b.cons&&linked(
 function eatStep(dt){if(!G.market||!G.res)return;
   if(G.eatT==null){G.eatT=0;if(popTotal()>0)toast('Neu: Deine Einwohner essen jetzt mit. Die Höfe müssen sie versorgen. Das Nahrungs-Abzeichen oben zeigt, ob es reicht.')}
   G.eatT=Math.min(EAT_RAMP,G.eatT+dt);const n=foodNeed();if(n>0)G.res.food=Math.max(0,G.res.food-n/60*dt)}
+/* Umzug eines eingeschlossenen Hofs (Philipp 25.12.): Die Stadt baut am Rand einen neuen Hof an die Strasse, der alte wird zum Laden.
+   Der neue Hof erbt Ausbauten, Lager und Ausbaustufe, der Spieler verliert nichts. Ohne freien Platz bleibt der Hof, wie er ist. */
+function hofUmzug(old){
+  const acc=old.acc?EM.get(old.acc.e):null,comp=acc?compOf.get(acc.a):null,C=[];
+  for(const e of edges){if(comp!=null&&compOf.get(e.a)!==comp)continue;
+    for(let s=50;s<e.len-50;s+=60){const p=at(e.pts,e.cum,s),th=Math.atan2(p[3],p[2]);
+      for(const side of[-1,1])for(const dist of[105,125])for(const fl of[0,Math.PI]){
+        const x=p[0]-p[3]*dist*side,y=p[1]+p[2]*dist*side;
+        if(x<80||y<80||x>WW-80||y>HH-80||isWater(x,y,60)||isRock(x,y,70)||hyp(x-old.x,y-old.y)<260)continue;
+        let bad=false,n=0;for(const b of blds){const d=hyp(b.x-x,b.y-y);if(b.t==='F'&&d<170){bad=true;break}if('RCIBX'.includes(b.t)&&d<240)n++}
+        if(bad)continue;for(const f of fields)if(f.f!==old.id&&hyp(f.x-x,f.y-y)<Math.max(f.w,f.h)/2+80){bad=true;break}
+        if(bad||rails&&nearestOn(rails.pts,rails.cum,x,y).d<105)continue;
+        C.push({x,y,a:th-Math.PI/2+fl,px:p[0],py:p[1],sc:n*60+hyp(x-old.x,y-old.y)*.15+Math.random()*40})}}}
+  C.sort((a,b)=>a.sc-b.sc);
+  for(const c of C.slice(0,80)){
+    const nf=mkB('F',c.x,c.y);nf.a=c.a;nf.lv=old.lv;blds.push(nf);
+    if(old.ups&&old.ups.length)nf.ups=old.ups.slice();
+    const fail=()=>{blds=blds.filter(o=>o!==nf);markB(nf)};
+    if(!hofFit(nf,true)){fail();continue} // Platz für den ausgebauten Hof (auch ohne Ausbauten, damit später gebaut werden kann)
+    // kurzer Feldweg von der Strasse bis in den Hof (kostenlos), damit der neue Hof gleich angebunden ist
+    const L0=hyp(nf.x-c.px,nf.y-c.py),ex=nf.x-(nf.x-c.px)/L0*50,ey=nf.y-(nf.y-c.py)/L0*50, // endet kurz vor der Hofmitte (sonst gilt der Weg als durch den Hof)
+      raw=[0,.33,.66,1].map(t=>[c.px+(ex-c.px)*t,c.py+(ey-c.py)*t]),pl=planStroke(raw,1);
+    if(!pl||pl.kind!=='new'||pl.blocked){fail();continue}
+    const m0=money;snapCars();commitStroke(pl,1);money=m0;calcNet();remapSplits();rerouteAll();
+    nf.store=old.store||0;nf.fam=famAt(nf.x,nf.y);
+    farmFields(nf,2+ri(2));clearTrees(nf.x,nf.y,105);if(hofHas(nf,'stall'))hofWeide(nf);
+    old.ups=undefined;old.store=0;old.fu=undefined;
+    poof(nf.x,nf.y,1);snd('gebaeude',{typ:'F',x:nf.x,y:nf.y});netDirty=true;return nf}
+  return null}
 /* Weide: Mit dem Kuhstall bekommt der Hof eine eigene Weide (sein grösstes Feld, eingezäunt). Nur dort stehen Kühe. */
 function hofWeide(b){if(!hofHas(b,'stall'))return;const mine=fields.filter(f=>f.f===b.id);if(!mine.length)return;
   let w=mine.find(f=>f.weide);if(!w){w=mine.reduce((a,f)=>f.w*f.h>a.w*a.h?f:a);w.weide=true;w.c=8;netDirty=true;markR(w.x,w.y,(w.rad||Math.max(w.w,w.h)/2)+12)}

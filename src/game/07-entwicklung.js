@@ -80,9 +80,10 @@ function develop(){
       const L=findLot(t,HE,mkt);
       if(L){const b=mkB(t,L.x,L.y);b.seed=L.seed;b.a=Math.atan2(L.ay-L.y,L.ax-L.x);blds.push(b);clearTrees(L.x,L.y,L.r+4);poof(L.x,L.y,1);snd('gebaeude',{typ:t,x:L.x,y:L.y});toast(msg);netDirty=true;break}}}
   if(mkt&&pop>=60)for(const f of farms()){let n=0;for(const o of blds)if('RCIBX'.includes(o.t)&&hyp(o.x-f.x,o.y-f.y)<105)n++;
-    if(n>=5){const have=new Set(blds.filter(o=>o.sub).map(o=>o.sub));const sub=pop>=250&&!have.has('supermarkt')?'supermarkt':!have.has('baeckerei')?'baeckerei':!have.has('metzgerei')?'metzgerei':['baeckerei','metzgerei'][ri(2)];
+    if(n>=5&&now-(f.spT||-999)>90){f.spT=now;const nf=hofUmzug(f);if(!nf)continue; // ohne Platz für einen neuen Hof bleibt der Hof (Philipp 25.12.)
+      const have=new Set(blds.filter(o=>o.sub).map(o=>o.sub));const sub=pop>=250&&!have.has('supermarkt')?'supermarkt':!have.has('baeckerei')?'baeckerei':!have.has('metzgerei')?'metzgerei':['baeckerei','metzgerei'][ri(2)];
       f.t='C';f.lv=sub==='supermarkt'?3:2;f.sub=sub;f.fam=famAt(f.x,f.y);fields=fields.filter(x=>x.f!==f.id);cows=cows.filter(c=>c.f!==f.id);f.born=now;poof(f.x,f.y,1);snd('upgrade',{x:f.x,y:f.y});
-      toast(`Der Hof ist von der Stadt umgeben und wird zur ${SUBN[sub]}.`,f);netDirty=true;break}}
+      toast(`Der Hof ist von der Stadt umgeben und wird zur ${SUBN[sub]}. Dein Hof mit allen Ausbauten zieht an den Stadtrand.`,nf);netDirty=true;break}}
   const list=blds.filter(b=>'RCIFBX'.includes(b.t)&&linked(b));
   const sch=G.ms&&G.ms.includes('E')?blds.find(o=>o.t==='E'&&!o.cons):null,nearS=b=>!!sch&&b.t==='R';
   const rList=sch?list.filter(b=>b.t==='R'):[];
