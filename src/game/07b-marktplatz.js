@@ -49,6 +49,11 @@ function mktPoly(cx,cy,lv,self,weich,R0ov){
     if(d>=lim-1){const L2=lim*1.6;let e2=lim;while(e2<L2){const x=cx+c*(e2+2),y=cy+s*(e2+2);if(blocked(x,y)){if(roadAt(x,y))d=e2;break}e2+=2}}
     r.push(d)}
   for(let k=0;k<2;k++)r=r.map((v,i)=>Math.min(v,(r[(i+MKT_N-1)%MKT_N]+r[(i+1)%MKT_N])/2+8)); // Spitzen glätten
+  // Zungen kappen: ragt eine Gruppe Strahlen weit über den Schnitt der Umgebung (±5 Strahlen) hinaus, wird sie darauf begrenzt
+  for(let k=0;k<3;k++){const q=r.slice();r=q.map((v,i)=>{let sm=0;for(let j=-5;j<=5;j++)sm+=q[(i+j+MKT_N)%MKT_N];return Math.min(v,sm/11*1.15)})}
+  // Einkerbungen glätten (Philipp 25.12.: «komische Formen»): liegt ein Strahl deutlich hinter der Sehne seiner Nachbarn (Hindernis schneidet ein Loch), werden die Nachbarn zurückgenommen. Nur kürzer, nie länger, also keine neuen Hindernisse.
+  {const ct=Math.cos(Math.PI*2/MKT_N);for(let it=0;it<60;it++){let ch=false;for(let i=0;i<MKT_N;i++){const a=(i+MKT_N-1)%MKT_N,b=(i+1)%MKT_N,chord=2*r[a]*r[b]*ct/(r[a]+r[b]);
+    if(r[i]<chord*.92){const big=r[a]>=r[b]?a:b;r[big]=Math.max(4,r[big]*.94);ch=true}}if(!ch)break}}
   const P=mktCorners(mktSimplify(r.map((v,i)=>{const a=i/MKT_N*Math.PI*2+rot;return[cx+Math.cos(a)*Math.max(4,v),cy+Math.sin(a)*Math.max(4,v)]}),2.5));
   const soft=H.filter(h=>h.soft&&polyBoxHit(P,h.B,1)).map(h=>h.b);
   return{P,cx,cy,area:polyArea(P),pr:Math.min(...r),soft}}
