@@ -6,7 +6,9 @@ function SNOWD(){const t=performance.now();if(t-_sdT>400){_sdT=t;try{_sd=SEASON.
 let NEU=true;   // Entwurf Räumfahrzeug (23.12.)
 function cutPts(e,s0,s1){const o=[];if(s1-s0<1)return o;for(let s=s0;s<s1;s+=7)o.push(at(e.pts,e.cum,s).slice(0,2));o.push(at(e.pts,e.cum,s1).slice(0,2));return o}
 /* Schneewall am Fahrbahnrand: heller Wulst mit weichem Schatten, nur dort, wo geräumt wurde */
-function plowWall(g,e,R,s0,s1,al){const c=cutPts(e,s0,s1);if(c.length<2)return;g.save();g.lineCap='round';g.lineJoin='round';
+/* Wälle enden vor der Kreuzung (halbe Breite der breitesten Strasse am Knoten + Gehweg), sonst ragen sie in die querende Fahrbahn */
+function wallTrim(id){const es=adj.get(id)||[];if(es.length<3)return 0;let m=1;for(const e of es)m=Math.max(m,e.lv);return HW[m]+4}
+function plowWall(g,e,R,s0,s1,al){s0=Math.max(s0,wallTrim(e.a));s1=Math.min(s1,e.len-wallTrim(e.b));const c=cutPts(e,s0,s1);if(c.length<2)return;g.save();g.lineCap='round';g.lineJoin='round';
   for(const sd of[-1,1]){const o=sd*(R.w/2+.5);
     polyPath(g,A.offset(c,o+sd*.9));g.strokeStyle='rgba(70,90,110,'+(.2*al).toFixed(2)+')';g.lineWidth=4;g.stroke();
     polyPath(g,A.offset(c,o));g.strokeStyle='rgba(252,254,255,'+(.95*al).toFixed(2)+')';g.lineWidth=3;g.stroke()}
@@ -49,14 +51,14 @@ function plowTick(dt){
   for(const e of edges)if(e.clr>0)plowSetClr(e,Math.max(0,e.clr-dt/200));
   for(let i=plows.length-1;i>=0;i--){const p=plows[i];
     if(EM.get(p.e.id)!==p.e||p.fade<=0){p.e._act=null;plows.splice(i,1);continue}
-    p.t+=dt;p.age=Math.min(1,p.age+dt/.5);if(p.off||D<.15||p.t>160){if(p.e._act){p.e._act=null;plowMark(p.e)}p.off=true;p.fade-=dt/.6;continue}
+    p.t+=dt;p.age=Math.min(1,p.age+dt/.5);if(p.off||D<.2||p.t>160){if(p.e._act){p.e._act=null;plowMark(p.e)}p.off=true;p.fade-=dt/.6;continue}
     const e=p.e,v=SPEED[e.lv]*.55;p.s+=p.dir*v*dt;
     if(p.s0===undefined)p.s0=p.dir>0?0:e.len;e._act={dir:p.dir,s0:p.s0,s:clamp(p.s+p.dir*9.6,0,e.len)};if(Math.abs(p.s-(p.sm||-99))>1){p.sm=p.s;plowMark(e)}
     const fr=p.dir>0?p.s/e.len:1-p.s/e.len;if(fr>0)plowSetClr(e,Math.max(e.clr||0,Math.min(1,fr)));
     if(p.s>=e.len||p.s<=0){e._act=null;p.s0=undefined;plowSetClr(e,1);plowMark(e);const node=NM.get(p.dir>0?e.b:e.a),ne=node&&plowNext(p,node);
       if(!ne){p.off=true;continue}p.e=ne;p.dir=ne.a===node.id?1:-1;p.s=p.dir>0?0:ne.len}}
-  plowAcc+=dt;if(D>.25&&plowAcc>5&&plows.length<Math.min(3,1+Math.floor(edges.length/40))){plowAcc=0;
-    let best=null,bc=.35;for(const e of edges){if(plows.some(p=>p.e===e))continue;const c=snowCover(e)+Math.random()*.15;if(c>bc){bc=c;best=e}}
+  plowAcc+=dt;if(D>.35&&plowAcc>5&&plows.length<Math.min(3,1+Math.floor(edges.length/40))){plowAcc=0;
+    let best=null,bc=.3;for(const e of edges){if(plows.some(p=>p.e===e))continue;const c=snowCover(e)+Math.random()*.15;if(c>bc){bc=c;best=e}}
     if(best){const dir=Math.random()<.5?1:-1;plows.push({e:best,dir,s:dir>0?0:best.len,t:0,age:0,fade:1})}}}
 /* Salzkörner hinter dem Streuteller und aufgewirbelter Schnee am Pflug (im Fahrzeug-Koordinatensystem, Front +x) */
 function plowSpray(g,p){const t=now;

@@ -11,7 +11,7 @@ const WEATHER=(()=>{
   function pick(){const w=(window.SEASON?SEASON.get().w:{sommer:1});
     const regen=.38*w.fruehling+.12*w.sommer+.42*w.herbst,schnee=.4*w.winter;
     const r=Math.random();return r<schnee?'schnee':r<schnee+regen?'regen':'klar'}
-  function tick(dt){if(!dt)return;
+  function tick(dt){if(!dt)return;try{SEASON.snowTick(dt)}catch(e){}
     if(over===null){left-=dt;if(left<=0){const n=pick();
       if(n==='klar'){ziel='klar';left=rnd(120,300)}else{ziel=n;art=n;st=Math.max(st,.01);ziel=n;left=rnd(70,180);target=rnd(.5,1)}}}
     const want=(ziel==='klar')?0:(over?.8:target);

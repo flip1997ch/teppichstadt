@@ -10,7 +10,14 @@ const SEASON=(()=>{const N=['fruehling','sommer','herbst','winter'],LBL=['Frühl
     const blend=override!==null?0:Math.max(0,(t-.85)/.15),w={fruehling:0,sommer:0,herbst:0,winter:0};w[N[idx]]=1-blend;w[N[(idx+1)%4]]+=blend;
     /* liegender Schnee 0..1: wächst im ersten Drittel des Winters an, bleibt liegen, taut im letzten Drittel (SNOWD in 16b) */
     const ss=x=>x<=0?0:x>=1?1:x*x*(3-2*x),snow=idx===3?Math.min(ss(t/.35),1-ss((t-.7)/.3)):0;
-    return{name:N[idx],label:LBL[idx],idx,t,next:N[(idx+1)%4],blend,w,snow:override!==null&&schneeQ!==null?schneeQ:snow}}
+    if(snowH===null)snowH=snow*.5;   // Start: halber Jahreszeitenwert, danach baut nur Schneefall Schnee auf
+    return{name:N[idx],label:LBL[idx],idx,t,next:N[(idx+1)%4],blend,w,snow:override!==null&&schneeQ!==null?schneeQ:snowH}}
+  /* Liegender Schnee: wächst nur bei Schneefall (WEATHER, Stärke 0..1), nur im Winter; taut im Winter langsam, sonst schnell */
+  let snowH=null;
+  function snowTick(dt){const s0=calc();if(override!==null&&schneeQ!==null)return;
+    let wa={art:'klar',staerke:0};try{wa=WEATHER.get()}catch(e){}
+    if(s0.w.winter>.5&&wa.art==='schnee')snowH=Math.min(1,snowH+wa.staerke*dt/300);
+    else snowH=Math.max(0,snowH-dt/(s0.w.winter>.5?1500:60))}
   function get(){return calc()}
   function tick(force){const s=calc(),k=s.name+':'+Math.round(s.blend*8)+':'+Math.round(s.snow*4);if(!force&&k===last)return;last=k;
     try{if(A&&A.setSeason)A.setSeason(s)}catch(e){}try{window.SND&&SND.setJahreszeit&&SND.setJahreszeit(s)}catch(e){}try{window.ANIM&&ANIM.setSeason&&ANIM.setSeason(s)}catch(e){}treeSpr.clear();treeSprS.clear();forestClear();
@@ -19,6 +26,6 @@ const SEASON=(()=>{const N=['fruehling','sommer','herbst','winter'],LBL=['Frühl
   function clear(){override=null;schneeQ=null;tick(true)}
   /* Testmenü: Jahreszeit festlegen (idx 0..3 oder null = Auto), Schneehöhe 0..1 oder null */
   function set(idx,sn){override=idx;schneeQ=(sn===undefined||sn===null)?null:+sn;tick(true);return calc()}
-  return{get,tick,cycle,clear,set,fest:()=>override!==null,on:f=>subs.push(f),NAMES:N}})();
+  return{get,tick,snowTick,cycle,clear,set,fest:()=>override!==null,on:f=>subs.push(f),NAMES:N}})();
 window.SEASON=SEASON;
 /* Leben und Jahreszeit-Effekte aus ANIM (Animations-Thread) */
