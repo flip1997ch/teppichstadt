@@ -180,7 +180,7 @@ $('hmX').onclick=closeFarmMenu;
 /* Hinweis über dem Hof, wenn Ernte bereitliegt und der Traktor noch wartet: rundes Filz-Abzeichen (Korb), Ring = Wartezeit bis zur Abfahrt,
    Zahl = Menge im Lager, gelb bei vollem Lager (Philipp 23.12.) */
 function hofDraw(){const k=1/Math.max(.55,cam.z);for(const b of blds){if(b.t!=='F'||b.cons||!hofReady(b)||hofUps(b).length>=HOF_FIX_AB)continue;
-  const[w,d]=sz(b),y=b.y-Math.max(w,d)/2-8*k,f=Math.min(1,(now-(b.rdy==null?now:b.rdy))/HOF_WAIT),full=(b.store||0)>=hofStore(b)-.01,bob=Math.sin(now*3)*1.2;
+  const[w,d]=sz(b),FB=b.fu?farmBox(b):null,top=FB?(Math.abs(FB.w*Math.sin(FB.rot))+Math.abs(FB.d*Math.cos(FB.rot)))/2:0,y=b.y-Math.max(Math.max(w,d)/2,top)-8*k,f=Math.min(1,(now-(b.rdy==null?now:b.rdy))/HOF_WAIT),full=(b.store||0)>=hofStore(b)-.01,bob=Math.sin(now*3)*1.2;
   ctx.save();ctx.translate(b.x,y-24*k+bob);ctx.scale(k,k);filzBadge(ctx,{icon:'korb',f,n:Math.floor(b.store||0),col:full?'#d98a00':'#2f9e5b'});ctx.restore()}}
 /* ===== Bauschild (Philipp 23.12.): kleine Filz-Tafel an jeder Baustelle. Grau = fehlt noch, farbig = geliefert. Häuser zeigen den Korb (Nahrung, beim Baustart bezahlt) und das Brett (Lieferung). ===== */
 function siteTags(){const V=(x,y,r)=>x+r>cam.x&&x-r<cam.x+VW/cam.z&&y+r>cam.y&&y-r<cam.y+VH/cam.z;if(!A||!A.filz||cam.z<.45)return;const k=1/Math.max(.55,cam.z);
