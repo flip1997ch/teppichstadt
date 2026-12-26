@@ -24,7 +24,7 @@ const dnEarned=pop=>{let n=0;for(const p of DN_POP)if(pop>=p)n++;return n};
 const dnPend=()=>Math.max(0,dnEarned(popTotal())-(G.dnUsed||0));
 /* Wirkungen */
 const dnPct=T=>DN[T].pc*dnLv(T);
-const dnStore=()=>1+dnPct('FW'),dnTax=()=>1+dnPct('PO')+spTaxB(),dnGrow=()=>dnPct('KH')+spGrowB();
+const dnStore=()=>1+dnPct('FW'),dnTax=()=>1+dnPct('PO')+spTaxB()+pkTaxB(),dnGrow=()=>dnPct('KH')+spGrowB()+pkGrowB();
 /* Platzsuche: freier Platz an einer Strasse im Ortskern. Ist dichtes Gebiet voll, darf ein Platz gewählt werden, auf dem wenige Wohnhäuser weichen müssen
    (hit = diese Häuser, der Spieler bestätigt das im Fenster). */
 function dnPlan(T){const HE=hubEdges(),mkt=byId(G.market);if(!mkt||!HE.length)return null;let best=null;

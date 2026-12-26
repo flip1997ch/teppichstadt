@@ -105,7 +105,7 @@ function develop(){
   if(A&&A.blockPoly)brSplit();
   if(mkt&&pop>=160&&G.ms&&G.ms.includes('A3')&&(A&&A.blockPoly?brTick(mkt,pop):Math.random()<(G.station?.35:.2)&&sitesActive()<maxSites()&&tryMerge(mkt)));
   supplySites();
-  msTick(pop,lf,HE,mkt);dnTick(pop);spTick(pop,HE,mkt);forestTick();if(G.res.wood>woodCap())G.res.wood=woodCap();
+  msTick(pop,lf,HE,mkt);dnTick(pop);spTick(pop,HE,mkt);pkTick(pop,HE,mkt);forestTick();if(G.res.wood>woodCap())G.res.wood=woodCap();
 }
 /* Nachbarhäuser im Zentrum verschmelzen zu einem Stadtblock */
 /* Platz für einen Ausbau (b.lv schon erhöht): erst normal, dann tiefer, dann ±12 px entlang der Strasse; mit Schule darf ein angrenzendes kleines Haus übernommen werden */

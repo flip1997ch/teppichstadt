@@ -96,7 +96,8 @@ function initLife(){life=null;szE=null;crowdE=null;crowdSig='';sleds=[];lampE=nu
     for(const b of blds){if((b.t!=='FW'&&b.t!=='PO'&&b.t!=='KH')||b.cons||b.x<x0||b.y<y0||b.x>x1||b.y>y1)continue;
       const L=A.wacheDyn(b.t,b.lv||1);if(!L.length)continue;const act=!!einE&&einDepB===b;
       g.save();g.translate(b.x,b.y);g.rotate(b.a+Math.PI/2);for(const it of L)A.wacheAnim(g,it,this.t+b.seed*.37,act);g.restore()}}});
-  if(A&&A.sport)spLife();   // Sportplätze und Stadien (13d-sport.js)
+  if(A&&A.sport)spLife();
+  if(A&&A.park)pkLife();   // Parks (13e-parks.js)   // Sportplätze und Stadien (13d-sport.js)
   /* Hof-Tiere bewegen sich (Philipp 22.12.): nur Höfe im Bild, damit es nichts kostet */
   if(A&&A.farmAnimals)life.add({layer:'over',kind:'hoftiere',t:0,step(dt){this.t+=dt*(ANIM.reduced?0:1)},draw(g){for(const b of blds){if(b.t!=='F'||b.fu<2||b.cons||!hofUps(b).length)continue;
     if(b.x<cam.x-90||b.y<cam.y-90||b.x>cam.x+innerWidth/cam.z+90||b.y>cam.y+innerHeight/cam.z+90)continue;
