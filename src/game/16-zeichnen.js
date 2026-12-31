@@ -213,12 +213,14 @@ mk('uebergaenge');  // Zufahrten
     const k=(L-cut)/L;g.strokeStyle='#d6b37a';g.lineWidth=7;g.beginPath();g.moveTo(b.x,b.y);g.lineTo(b.x+dx*k,b.y+dy*k);g.stroke()}
 mk('zufahrten');  /* Betonstreifen: Lücke zwischen Gehweg-Rand und Hausfront wird grau gepflastert, folgt der Strassenkurve */
   g.fillStyle=g.strokeStyle='#cdc6b4';g.lineJoin='round';g.lineWidth=2;
-  for(const b of blds){if(!'RCIBKEATPG'.includes(b.t)||b.poly||!b.acc||!V(b.x,b.y,rad(b)+30))continue;const e=EM.get(b.acc.e);if(!e||e.lv<2)continue;
+  for(const b of blds){if(!'RCIBKEATPG'.includes(b.t)||b.poly||!b.acc||!V(b.x,b.y,rad(b)+30))continue;if(gardenOf(b))continue;const e=EM.get(b.acc.e);if(!e||e.lv<2)continue;
     const q=nearestOn(e.pts,e.cum,b.x,b.y),[bw,bd]=sz(b),io=HW[e.lv]+10,oo=q.d-bd/2+2;if(oo-io<.8||oo-io>40)continue;
     const p0=at(e.pts,e.cum,q.s),side=Math.sign((b.x-p0[0])*-p0[3]+(b.y-p0[1])*p0[2])||1,hw=bw/2+7,s0=Math.max(0,q.s-hw),s1=Math.min(e.len,q.s+hw),n=Math.max(2,Math.ceil((s1-s0)/4)),A1=[],B1=[];
     for(let k=0;k<=n;k++){const p=at(e.pts,e.cum,s0+(s1-s0)*k/n);A1.push([p[0]-p[3]*io*side,p[1]+p[2]*io*side]);B1.push([p[0]-p[3]*(oo+bd/2)*side,p[1]+p[2]*(oo+bd/2)*side])}
     g.beginPath();A1.forEach((c,i)=>i?g.lineTo(c[0],c[1]):g.moveTo(c[0],c[1]));for(let k=B1.length-1;k>=0;k--)g.lineTo(B1[k][0],B1[k][1]);g.closePath();g.fill();g.stroke()}
-  if(A&&A.lots){const mk=byId(G.market);A.lots(g,blds.filter(b=>'RCIBXKEATPG'.includes(b.t)&&!(b.t==='X'&&b.poly)&&V(b.x,b.y,rad(b)+40)).map(b=>{const [w,d]=sz(b);const la=b.a+Math.PI/2,bk=[-Math.sin(la),Math.cos(la)],sd=[Math.cos(la),Math.sin(la)],wet=[-1,0,1].some(u=>isWater(b.x+bk[0]*(d/2+14)+sd[0]*u*w/2,b.y+bk[1]*(d/2+14)+sd[1]*u*w/2,3));return{x:b.x,y:b.y,w,h:d,a:la,wet,kind:mk&&hyp(b.x-mk.x,b.y-mk.y)<200||b.lv>=3?'town':'village',seed:b.seed}}))}
+  const gards=A&&A.gardenBase?blds.filter(b=>b.t==='R'&&V(b.x,b.y,rad(b)+60)).map(gardenOf).filter(Boolean):[];
+  if(A&&A.lots){const mk=byId(G.market);A.lots(g,blds.filter(b=>'RCIBXKEATPG'.includes(b.t)&&!(b.t==='X'&&b.poly)&&V(b.x,b.y,rad(b)+40)&&!(b.t==='R'&&gardenOf(b))).map(b=>{const [w,d]=sz(b);const la=b.a+Math.PI/2,bk=[-Math.sin(la),Math.cos(la)],sd=[Math.cos(la),Math.sin(la)],wet=[-1,0,1].some(u=>isWater(b.x+bk[0]*(d/2+14)+sd[0]*u*w/2,b.y+bk[1]*(d/2+14)+sd[1]*u*w/2,3));return{x:b.x,y:b.y,w,h:d,a:la,wet,kind:mk&&hyp(b.x-mk.x,b.y-mk.y)<200||b.lv>=3?'town':'village',seed:b.seed}}))}
+if(gards.length){A.gardenBase(g,gards.map(o=>o.L));for(const o of gards)A.gardenDetail(g,o.L,{stage:o.st,t:0})}
 mk('parzellen');  if(A){const m=g.getTransform();if(m.b===0&&m.c===0&&Math.abs(m.a-SS)<1e-3&&Math.abs(m.d-SS)<1e-3){g.setTransform(1,0,0,1,0,0);
       fSync();for(const T of fTiles.values())if(T.x1>(R?R.x0:0)&&T.x0<(R?R.x1:WW)&&T.y1>(R?R.y0:0)&&T.y0<(R?R.y1:HH)){if(!T.done&&(!sJob||!T.c))fBake(T,1e9);if(T.c)g.drawImage(T.c,T.X0+Math.round(m.e),T.Y0+Math.round(m.f))}
       g.setTransform(m)}else{if(DBG)tt.push('baumVektor',1,0);for(const t of trees)if(V(t.x,t.y,t.r+8))drawTree(g,t)}}
@@ -346,7 +348,7 @@ function render(){
     const chs=A?(b.t==='F'&&b.fu>=2&&A.farmBuild?[A.farmBaseChimney(b.seed)]:b.t==='F'&&b.fu&&A.farmUp?[A.farmChimney?A.farmChimney(b.seed):[-14,-30]]:A.chimney(artT(b),artL(b),b.seed)):null,ch=chs&&chs.length?chs[0]:null;if(A&&!ch)continue;
     const [w,d]=sz(b),lx=ch?ch[0]:w*.2,ly=ch?ch[1]:-d*.35,rot=b.a+Math.PI/2,x=b.x+lx*Math.cos(rot)-ly*Math.sin(rot),y=b.y+lx*Math.sin(rot)+ly*Math.cos(rot);
     if(A){ctx.save();ctx.translate(x,y);A.smoke(ctx,ph);ctx.restore()}else{ctx.fillStyle=`rgba(255,255,255,${.42*(1-ph)})`;ctx.beginPath();ctx.arc(x+ph*7,y-ph*13,2+ph*3.5,0,7);ctx.fill()}}
-  indLife();
+  garTick();garLife(ctx);indLife();
   if(boat&&A){const r=at(river,river.cum,boat.s),a=Math.atan2(r[3],r[2]),dk=byId(G.dock),sd=dk?(Math.sign((dk.x-r[0])*-r[3]+(dk.y-r[1])*r[2])||1):1;ctx.save();ctx.translate(r[0]-r[3]*8*sd,r[1]+r[2]*8*sd);/* auf der Stegseite */ctx.rotate(a);A.vehicle(ctx,boat.big?'freighter':'boat',{load:boat.sup?(boat.done?0:boat.big?8:4):boat.stop>0||boat.done?Math.min(boat.big?10:4,boat.load||0):0,a,cargo:boat.sup||'food',t:now,wake:!(boat.stop>0)});ctx.restore()}
   else if(boat){const r=at(river,river.cum,boat.s);ctx.save();ctx.translate(r[0]+6,r[1]);ctx.rotate(Math.atan2(r[3],r[2]));
     if(boat.stop<=0){ctx.strokeStyle='#ffffff88';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-14,-6);ctx.lineTo(-24,-10);ctx.moveTo(-14,6);ctx.lineTo(-24,10);ctx.stroke()}

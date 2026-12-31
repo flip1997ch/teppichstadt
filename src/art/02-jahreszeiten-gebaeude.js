@@ -61,8 +61,26 @@ function flatRoof(g,x,y,w,h,col,a,d=5){
   g.fillStyle=lit(col,-1,0,a,1.6);g.fillRect(x,y,b,h);
   g.fillStyle=lit(col,1,0,a,1.6);g.fillRect(x+w-b,y,b,h);
   g.fillStyle='rgba(0,0,0,.06)';g.fillRect(x+b,y+b,w-2*b,h-2*b);
+  flatRoofDetail(g,x,y,w,h,col,a,b);
   snowRoof(g,x+1.5,y+1.5,w-3,h-3,'f');g.strokeStyle=darken(col,.35);g.lineWidth=1;g.strokeRect(x+.5,y+.5,w-1,h-1);
 }
+// Teppich-Look und Kleinkram für Flachdächer: Steppnaht, Dachbahnen, Oberlicht, Lüfter, Klimagerät, Dachgarten (deterministisch nach Lage und Grösse)
+function flatRoofDetail(g,x,y,w,h,col,a,b){if(w<8||h<8)return;
+  const ix=x+b+1.2,iy=y+b+1.2,iw=w-2*(b+1.2),ih=h-2*(b+1.2);
+  g.save();g.strokeStyle='rgba(0,0,0,.07)';g.lineWidth=.6;const lg=w>=h;
+  if(lg)for(let k=iy+4.5;k<iy+ih-1;k+=4.5){g.beginPath();g.moveTo(ix,k);g.lineTo(ix+iw,k);g.stroke()}else for(let k=ix+4.5;k<ix+iw-1;k+=4.5){g.beginPath();g.moveTo(k,iy);g.lineTo(k,iy+ih);g.stroke()}
+  g.restore();
+  if(iw>6&&ih>6)stitch(g,ix+.3,iy+.3,iw-.6,ih-.6,1,'rgba(255,245,225,.45)');
+  if(iw*ih<150)return;
+  const r=rng(((x*7+y*13+w*31+h*17)|0)+1),n=Math.min(3,Math.floor(iw*ih/170)),spots=[];
+  for(let i=0;i<n;i++){const k=r(),sw=k<.3?5:k<.55?4:k<.8?6:Math.min(10,iw*.4),sh=k<.3?4:k<.55?4:k<.8?5:Math.min(7,ih*.4);
+    if(iw<sw+4||ih<sh+4)continue;const px=ix+2+r()*(iw-sw-4),py=iy+2+r()*(ih-sh-4);
+    if(spots.some(s=>Math.abs(s[0]-px)<s[2]+sw&&Math.abs(s[1]-py)<s[3]+sh))continue;spots.push([px,py,sw,sh]);
+    if(k<.3){box(g,px,py,sw,sh,'#9fc4d8',a,1.2);g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=.5;g.beginPath();g.moveTo(px+sw/2,py);g.lineTo(px+sw/2,py+sh);g.stroke();g.fillStyle='rgba(255,255,255,.5)';g.fillRect(px+.8,py+.8,1.4,1)} // Oberlicht
+    else if(k<.55){shadowCirc(g,px+sw/2,py+sw/2,sw/2,a,1.2);circ(g,px+sw/2,py+sw/2,sw/2,'#cfd3d6');circ(g,px+sw/2,py+sw/2,sw/2*.55,'#8d949a');circ(g,px+sw/2-.6,py+sw/2-.6,sw/2*.25,'#eef0f1')} // Lüfter
+    else if(k<.8){box(g,px,py,sw,sh,'#b4b9bd',a,1.5);g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=.4;for(let j=1;j<sh;j+=1.3){g.beginPath();g.moveTo(px+.8,py+j);g.lineTo(px+sw-.8,py+j);g.stroke()} // Klimagerät
+    }else{g.fillStyle='#8aa86a';g.fillRect(px,py,sw,sh);g.strokeStyle='#b49468';g.lineWidth=.9;g.strokeRect(px+.45,py+.45,sw-.9,sh-.9);for(let j=0;j<sw*sh/6;j++)circ(g,px+1+r()*(sw-2),py+1+r()*(sh-2),.7,['#4f8f48','#f6b6c8','#f6d24a','#6aa24c'][j%4])} // Dachgarten
+  }}
 function box(g,x,y,w,h,col,a,d=1.5){shadowRect(g,x,y,w,h,a,d,1);g.fillStyle=col;g.fillRect(x,y,w,h);g.fillStyle=lit(col,0,-1,a,2);g.fillRect(x,y,w,1.2);g.fillStyle=lit(col,-1,0,a,2);g.fillRect(x,y,1.2,h)}
 function chimneyDraw(g,x,y,a){box(g,x-2,y-2,4,4,'#7a4a3a',a,2);g.fillStyle='#3a2a24';g.fillRect(x-1,y-1,2,2)}
 function awning(g,x,y,w,h,col,a){shadowRect(g,x,y,w,h,a,1.5,0);for(let k=0,i=0;k<w;k+=3,i++){g.fillStyle=i%2?'#f6f1e6':col;g.fillRect(x+k,y,Math.min(3,w-k),h)}
