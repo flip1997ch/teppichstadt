@@ -38,8 +38,14 @@ function gaVeg(g,x,y,w,h,q){g.fillStyle='#7a5a3c';g.fillRect(x,y,w,h);const rows
 function gaLine(g,x0,y0,x1,y1,q,t){ // Wäscheleine mit Wäsche
   g.fillStyle='#8a6a48';g.fillRect(x0-.6,y0-.6,1.2,1.2);g.fillRect(x1-.6,y1-.6,1.2,1.2);
   g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=.5;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();
-  const n=4+((q()*2)|0),cs=['#f6f2e8','#d8453a','#3d74c8','#e8c240','#f6b6c8','#7fb8a8'];
-  for(let i=0;i<n;i++){const u=(i+.6)/(n+.3),x=x0+(x1-x0)*u,y=y0+(y1-y0)*u,w=2.4+q()*1.6,sw=Math.sin(t*1.6+i*1.3)*.35;g.fillStyle='rgba(30,40,20,.18)';g.fillRect(x+.6,y+1.2,w,2.6);g.fillStyle=cs[(q()*cs.length)|0];g.save();g.translate(x,y);g.rotate(sw*.15);g.fillRect(-w/2,-.2,w,2.8+sw*.4);g.restore()}}
+  const n=4+((q()*2)|0),cs=['#f6f2e8','#e9a0a0','#8fb4dc','#f0d68a','#b9d8b0','#d9c0e8'],an=Math.atan2(y1-y0,x1-x0);
+  for(let i=0;i<n;i++){const u=(i+.6)/(n+.3),x=x0+(x1-x0)*u,y=y0+(y1-y0)*u,k=q(),c=cs[(q()*cs.length)|0],sw=Math.sin(t*1.6+i*1.3)*.25;
+    g.save();g.translate(x,y);g.rotate(an+Math.PI/2*0+0);
+    // hängt senkrecht zur Leine: Schatten, Stoff, dunklere Unterkante, zwei Klammern
+    const w=k<.35?4.2:2.8,h=k<.35?2.4:3.4+sw;g.fillStyle='rgba(30,40,20,.2)';g.fillRect(-w/2+.6,.8,w,h);
+    g.fillStyle=c;g.fillRect(-w/2,0,w,h);g.fillStyle='rgba(0,0,0,.12)';g.fillRect(-w/2,h-.7,w,.7);
+    if(k>=.35&&k<.7){g.fillStyle=c;g.fillRect(-w/2-.9,0,.9,1.4);g.fillRect(w/2,0,.9,1.4)} // Hemd mit Ärmeln
+    g.fillStyle='#8a6a48';g.fillRect(-w/2+.3,-.3,.5,.8);g.fillRect(w/2-.8,-.3,.5,.8);g.restore()}}
 function gaPatio(g,x,y,w,h,q){g.fillStyle='rgba(30,40,20,.2)';g.fillRect(x+.8,y+.8,w,h);g.fillStyle='#cdc3ad';g.fillRect(x,y,w,h);g.strokeStyle='rgba(0,0,0,.1)';g.lineWidth=.4;
   for(let i=1;i<w/3;i++){g.beginPath();g.moveTo(x+i*3,y);g.lineTo(x+i*3,y+h);g.stroke()}for(let j=1;j<h/3;j++){g.beginPath();g.moveTo(x,y+j*3);g.lineTo(x+w,y+j*3);g.stroke()}}
 function gaShed(g,x,y,w,h,col){g.fillStyle='rgba(30,40,20,.24)';g.fillRect(x+1.2,y+1.6,w,h);g.fillStyle=col;g.fillRect(x,y,w,h);g.fillStyle=darken(col,.16);g.fillRect(x+w/2,y,w/2,h);g.strokeStyle='rgba(255,255,255,.4)';g.lineWidth=.5;g.beginPath();g.moveTo(x+w/2,y);g.lineTo(x+w/2,y+h);g.stroke()}
