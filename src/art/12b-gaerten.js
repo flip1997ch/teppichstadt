@@ -10,16 +10,16 @@ function gaBlob(g,L){const q=rng((L.seed||1)*977+5),x0=-L.w/2-L.l,x1=L.w/2+L.r,y
   edge(x0+4,y0,x1-4,y0);edge(x1,y0+4,x1,y1-4);edge(x1-4,y1,x0+4,y1);edge(x0,y1-4,x0,y0+4);
   g.beginPath();const m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];g.moveTo(...m(P[P.length-1],P[0]));
   for(let i=0;i<P.length;i++){const n=P[(i+1)%P.length],c=m(P[i],n);g.quadraticCurveTo(P[i][0],P[i][1],c[0],c[1])}g.closePath()}
-function gardenBase(g,list,edge){g.save();
-  // edge: Strassenkante (Weltpunkte, links nach rechts), Garten liegt darunter (grösseres y): alles darüber wird abgeschnitten, der Rand folgt der Kante
-  if(edge&&edge.length>1){const e0=edge[0],e1=edge[edge.length-1];g.beginPath();g.moveTo(e0[0],e0[1]);for(const p of edge)g.lineTo(p[0],p[1]);g.lineTo(e1[0],e1[1]+600);g.lineTo(e0[0],e0[1]+600);g.closePath();g.clip()}
-
-  const each=(f)=>{for(const L of list){g.save();g.translate(L.x,L.y);g.rotate(L.a||0);gaBlob(g,L);f(L);g.restore()}};
-  each(()=>{g.lineJoin='round';g.strokeStyle=GA.edge;g.lineWidth=3.2;g.stroke()});
-  each(L=>{g.fillStyle=((L.seed||1)%3)?GA.fill:GA.fill2;g.fill()});
-  // gemeinsame Fläche: Übergänge zwischen den Gärten mit dem Rasenton füllen (Naht nur aussen)
-  each(L=>{g.fillStyle=GA.fill;g.globalAlpha=.55;g.fill();g.globalAlpha=1});
-  // Steppnaht innen am Aussenrand
+// Strassenkante (Weltpunkte) in Gartenkoordinaten, nach x aufsteigend
+function gaLocalEdge(L,edge){const ca=Math.cos(-(L.a||0)),sa=Math.sin(-(L.a||0)),r=edge.map(([X,Y])=>{const dx=X-(L.x||0),dy=Y-(L.y||0);return[dx*ca-dy*sa,dx*sa+dy*ca]});return r[0][0]>r[r.length-1][0]?r.reverse():r}
+function gaClipEdge(g,E){g.beginPath();g.moveTo(E[0][0],E[0][1]);for(const p of E)g.lineTo(p[0],p[1]);g.lineTo(E[E.length-1][0],900);g.lineTo(E[0][0],900);g.closePath();g.clip()}
+function gaSeasonCol(c){const S=SEASON;let x=c;if(S.fall>0)x=mixC(x,'#c4c26a',Math.min(.3,S.fall*.3));if(S.snow>0)x=mixC(x,'#eef3f4',Math.min(.9,S.snow*.9));return x}
+function gardenBase(g,list){g.save();
+  // L.edge: Strassenkante (Weltpunkte). Der Garten liegt dahinter, alles davor wird abgeschnitten, sein Rand folgt der Kante.
+  const each=(f)=>{for(const L of list){g.save();g.translate(L.x,L.y);g.rotate(L.a||0);if(L.edge&&L.edge.length>1)gaClipEdge(g,gaLocalEdge(L,L.edge));gaBlob(g,L);f(L);g.restore()}};
+  each(()=>{g.lineJoin='round';g.strokeStyle=gaSeasonCol(GA.edge);g.lineWidth=3.2;g.stroke()});
+  each(L=>{g.fillStyle=gaSeasonCol(((L.seed||1)%3)?GA.fill:GA.fill2);g.fill()});
+  each(L=>{g.fillStyle=gaSeasonCol(GA.fill);g.globalAlpha=.55;g.fill();g.globalAlpha=1});
   each(L=>{g.save();g.clip();gaBlob(g,L);g.strokeStyle=GA.stitch;g.lineWidth=1.6;g.setLineDash([3,2.6]);g.stroke();g.restore()});
   g.restore()}
 const gaShadow=(g,x,y,rx,ry)=>{g.fillStyle='rgba(30,40,20,.2)';g.beginPath();g.ellipse(x+1,y+1.4,rx,ry,0,0,7);g.fill()};
@@ -53,12 +53,12 @@ function gardenDetail(g,L,o={}){const st=o.stage||1,q=rng((L.seed||1)*313+st),t=
   g.save();g.translate(L.x||0,L.y||0);g.rotate(L.a||0);g.lineJoin='round';
   const x0=-w/2-L.l,x1=w/2+L.r,y0=-d/2-L.f,y1=d/2+L.b,by=d/2+L.b-2.5;
   // Strassenkante in Gartenkoordinaten (dicht abgetastet), ey(x) = Höhe der Kante bei x
-  const FE=!!o.edge&&o.front!=='pflaster',ca=Math.cos(-(L.a||0)),sa=Math.sin(-(L.a||0));
-  const E=FE?(()=>{const r=o.edge.map(([X,Y])=>{const dx=X-(L.x||0),dy=Y-(L.y||0);return[dx*ca-dy*sa,dx*sa+dy*ca]}),out=[r[0]];for(let i=1;i<r.length;i++){const a=r[i-1],b=r[i],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/3));for(let k=1;k<=n;k++)out.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}return out})():null;
+  const edgeW=o.edge||L.edge,FE=!!edgeW&&o.front!=='pflaster';
+  const E=FE?(()=>{const r=gaLocalEdge(L,edgeW),out=[r[0]];for(let i=1;i<r.length;i++){const a=r[i-1],b=r[i],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/3));for(let k=1;k<=n;k++)out.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}return out})():null;
   const ey=x=>{let b=E[0];for(const p of E)if(Math.abs(p[0]-x)<Math.abs(b[0]-x))b=p;return b[1]};
   const sub=(xa,xb,inset)=>E.filter(p=>p[0]>=xa&&p[0]<=xb).map(p=>[p[0],p[1]+inset]);
   const fy=FE?ey(0)+2.5:-d/2-L.f+2.5;
-  if(FE){g.beginPath();g.moveTo(E[0][0],E[0][1]);for(const p of E)g.lineTo(p[0],p[1]);g.lineTo(E[E.length-1][0],600);g.lineTo(E[0][0],600);g.closePath();g.clip()} // nichts über der Strassenkante
+  if(FE)gaClipEdge(g,E); // nichts über der Strassenkante
   const sideR=q()<.5?1:-1;
   // 0) Rasenmuster (Stufe 3: gemähte Streifen)
   if(st>=3){g.save();gaBlob(g,L);g.clip();g.fillStyle='rgba(255,255,255,.07)';for(let x=x0;x<x1;x+=6)g.fillRect(x,y0,3,y1-y0);g.restore()}
@@ -86,13 +86,13 @@ function gardenDetail(g,L,o={}){const st=o.stage||1,q=rng((L.seed||1)*313+st),t=
   // 3) Inhalt nach Stufe
   const side=sideR>0?1:-1,bx=side>0?w/2+2:-w/2-L.l+2.5;
   if(st===1){ // Wiese: Baum, Holzstapel, Blümchen
-    g.save();g.translate(side>0?x1-9:x0+9,by-9);A.tree(g,5+q()*2.5,(L.seed||1)*7,0,{kind:q()<.5?'fruit':'leaf'});g.restore();
+    g.save();g.translate(side>0?x1-9:x0+9,by-9);tree(g,5+q()*2.5,(L.seed||1)*7,0,{kind:q()<.5?'fruit':'leaf'});g.restore();
     g.fillStyle='#8a6a48';for(let i=0;i<3;i++)g.fillRect(side>0?w/2+3:-w/2-6,d/2-6+i*1.5,3.6,1.2);
     for(let i=0;i<7;i++)circ(g,x0+4+q()*(x1-x0-8),y0+6+q()*(y1-y0-12),.8,['#fff','#f6d24a','#f6b6c8'][i%3]);
   }else if(st===2){ // Gemüsebeet, Wäscheleine, Obstbaum, Regentonne
     gaVeg(g,side>0?x0+4:x1-4-Math.min(14,w*.45),by-8,Math.min(14,w*.45),7,q);
     gaLine(g,side>0?w/2+3:-w/2-3,d/2-1,side>0?x1-4:x0+4,d/2+L.b*.5,q,t);
-    g.save();g.translate(side>0?x1-7:x0+7,by-4);A.tree(g,4.5,(L.seed||1)*11,0,{kind:'fruit'});g.restore();
+    g.save();g.translate(side>0?x1-7:x0+7,by-4);tree(g,4.5,(L.seed||1)*11,0,{kind:'fruit'});g.restore();
     circ(g,side>0?w/2+3.5:-w/2-3.5,-d/2+4,1.5,'#6a7a86');circ(g,side>0?w/2+3.5:-w/2-3.5,-d/2+4,1,'#4a8cb0');
     for(let i=0;i<4;i++)circ(g,x0+4+q()*(x1-x0-8),y0+6+q()*(y1-y0-12),.8,['#fff','#f6d24a','#f6b6c8'][i%3]);
   }else{ // gepflegt: Beete vorn, Terrasse mit Tisch+Schirm, Gartenhaus, Baum
@@ -105,14 +105,14 @@ function gardenDetail(g,L,o={}){const st=o.stage||1,q=rng((L.seed||1)*313+st),t=
     const ux=(side>0?w/2:-w/2-tw)+tw/2+.6,uy=d/2-5;g.fillStyle='rgba(30,40,20,.2)';g.beginPath();g.arc(ux+1,uy+1.2,4.4,0,7);g.fill();
     const uc=['#d8453a','#e8c240','#3d74c8'][(L.seed||1)%3];for(let i=0;i<8;i++){g.fillStyle=i%2?uc:'#f4efe2';g.beginPath();g.moveTo(ux,uy);g.arc(ux,uy,4.2,i*Math.PI/4,(i+1)*Math.PI/4);g.fill()}circ(g,ux,uy,.5,'#6a4c32');
     gaShed(g,side>0?x0+3:x1-3-5,by-6.5,5,5.5,['#a8693e','#8aa07a','#b89a6a'][(L.seed||1)%3]);
-    g.save();g.translate(side>0?x1-8:x0+8,by-12);A.tree(g,5.5,(L.seed||1)*13,0,{kind:q()<.5?'birch':'fruit'});g.restore();
+    g.save();g.translate(side>0?x1-8:x0+8,by-12);tree(g,5.5,(L.seed||1)*13,0,{kind:q()<.5?'birch':'fruit'});g.restore();
     gaVeg(g,side>0?x0+10:x1-10-8,by-5,8,4,q);
   }
   g.restore()}
 // Bewohner: Haustier, Kinder, Gartenarbeit (nur Stufe 2-3, Stufe 1 höchstens ein Haustier)
 function gardenLife(g,L,o={}){const st=o.stage||1,q=rng((L.seed||1)*701+3),t=o.t||0,w=L.w,d=L.d;g.save();g.translate(L.x||0,L.y||0);g.rotate(L.a||0);
   const x0=-w/2-L.l,x1=w/2+L.r,y1=d/2+L.b,k=q(),sx=(q()<.5?-1:1),cx=sx>0?(w/2+x1)/2:(-w/2+x0)/2;
-  const who=(kind,x,y,dir,ex)=>{g.save();g.translate(x,y);g.rotate(dir);if(kind==='dog'||kind==='cat')A.animal(g,kind,{a:0,t,seed:(L.seed||1),...ex});else A.human(g,{seed:(L.seed||1)*3+ex.i,age:ex.age,pose:ex.pose,t,a:0});g.restore()};
+  const who=(kind,x,y,dir,ex)=>{g.save();g.translate(x,y);g.rotate(dir);if(kind==='dog'||kind==='cat')animal(g,kind,{a:0,t,seed:(L.seed||1),...ex});else human(g,{seed:(L.seed||1)*3+ex.i,age:ex.age,pose:ex.pose,t,a:0});g.restore()};
   if(k<.45)who(q()<.6?'dog':'cat',cx+Math.sin(t*.5)*2,y1-9,sx>0?0:Math.PI,{});
   if(st>=2&&k>.3){ // Kinder mit Ball
     who('h',cx-3,y1-14,0,{i:1,age:'kid',pose:'walk'});who('h',cx+4,y1-12,Math.PI,{i:2,age:'kid',pose:'stand'});
