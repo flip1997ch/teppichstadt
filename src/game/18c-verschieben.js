@@ -18,7 +18,16 @@ function mvSpotD(x,y,b){const [w,d]=mvSize(b),q=river&&nearestOn(river,river.cum
 const MV_WALD=10;
 function mvWald(x,y,b){const r=rad(b)+8;let n=0;for(const t of trees){const d=hyp(t.x-x,t.y-y);if(d>r&&d<FOREST_R)n++}return n}
 function mvSpot(x,y,b){if(b.t==='HF'){const s=mvSpot0(x,y,b);if(s){s.trees=mvWald(s.x,s.y,b);if(s.ok&&s.trees<MV_WALD){s.ok=false;s.why='wald'}}return s}
-  if(SP_ALL.includes(b.t))return spSpot(x,y,b);if(b.t==='D')return mvSpotD(x,y,b);if(b.t!=='F')return mvSpot0(x,y,b);fbSkipFields=true;try{return mvSpot0(x,y,b)}finally{fbSkipFields=false}}
+  if(SP_ALL.includes(b.t))return spSpot(x,y,b);if(b.t==='D')return mvSpotD(x,y,b);if(b.t!=='F')return mvSpot0(x,y,b);fbSkipFields=true;try{const r=mvSpot0(x,y,b);return r&&r.ok?r:mvHofFrei(x,y,b,r)}finally{fbSkipFields=false}}
+/* Hof auch abseits der Strassen platzieren (Philipp 26.12.): freies Land, Front zur nächsten Strasse; die Verbindung baut mvHofAnschluss beim Absetzen */
+function mvHofNah(x,y){let best=null;for(const e of edges){const q=nearestOn(e.pts,e.cum,x,y);if(!best||q.d<best.d){const p=at(e.pts,e.cum,q.s);best={d:q.d,px:p[0],py:p[1]}}}return best}
+function mvHofStrich(x,y,n){const L0=n.d,ex=x-(x-n.px)/L0*50,ey=y-(y-n.py)/L0*50,raw=[0,.33,.66,1].map(t=>[n.px+(ex-n.px)*t,n.py+(ey-n.py)*t]),pl=planStroke(raw,1);return pl&&pl.kind==='new'&&!pl.blocked?pl:null}
+function mvHofFrei(x,y,b,alt){const [w,d]=mvSize(b),n=mvHofNah(x,y),a=n&&n.d<400?Math.atan2(n.py-y,n.px-x):b.a;
+  const ok=!!n&&n.d>=30&&n.d<260&&fitsBox({x,y,w,d,rot:a+Math.PI/2},b)&&(!b.fu||mvHofOk(b,x,y,a))&&!!mvHofStrich(x,y,n);
+  return ok?{x,y,a,w,d,ok:true}:(alt||{x,y,a,w,d,ok:false})}
+/* Kostenloser Feldweg von der nächsten Strasse bis kurz vor die Hofmitte, falls der Hof nach dem Verschieben keinen Anschluss hat */
+function mvHofAnschluss(b){if(b.acc&&linked(b))return;const n=mvHofNah(b.x,b.y);if(!n||n.d<30||n.d>280)return;
+  const pl=mvHofStrich(b.x,b.y,n);if(!pl)return;const m0=money;snapCars();commitStroke(pl,1);money=m0;calcNet();remapSplits();rerouteAll()}
 /* Hof: am Kandidatenplatz muss der ganze Hofplatz frei von Strasse, Schiene, Wasser und Gebäuden sein */
 function mvHofOk(b,x,y,a){const ox=b.x,oy=b.y,oa=b.a;b.x=x;b.y=y;b.a=a;try{return farmRoom(b)&&hofRoadFree(b)}finally{b.x=ox;b.y=oy;b.a=oa}}
 function mvSpot0(x,y,b){
@@ -54,7 +63,7 @@ function mvCommit(b,s){
   if(s.seed!=null)b.seed=s.seed;b.x=s.x;b.y=s.y;b.a=s.a;b.fixedA=true;b.acc=null;b.born=now;
   const B=boxOf(b);fieldsFix(f=>fieldHitBox(f,B,2),[B]);clearTrees(b.x,b.y,rad(b)+8);markB(b);poof(b.x,b.y,1);
   if(b.t==='M'){const o=mktPoly(b.x,b.y,b.lv,b,false);if(o&&o.area>=MKT_A[b.lv]*.6)mktApply(b,o);else{b.poly=mktRectPoly(b);b.pr=Math.min(...sz(b))/2;mktDims(b)}}
-  if(b.t==='K')khTick();dirty=netDirty=true;calcNet();rerouteAll();snd('upgrade',{spieler:true});toast(`${MV_NAME[b.t]||'Gebäude'} steht an neuem Platz.`,b);if(b.t==='F')mvHofArrive(b,nF);save();closeVm();mvEl.style.transform='';mvEl.style.bottom='auto'}
+  if(b.t==='K')khTick();dirty=netDirty=true;calcNet();rerouteAll();snd('upgrade',{spieler:true});toast(`${MV_NAME[b.t]||'Gebäude'} steht an neuem Platz.`,b);if(b.t==='F'){mvHofAnschluss(b);mvHofArrive(b,nF)}save();closeVm();mvEl.style.transform='';mvEl.style.bottom='auto'}
 $('vmX').onclick=closeVm;
 $('vmGo').onclick=()=>{if(!mv)return;
   if(!mv.armed){mv.armed=true;mv.spot=null;$('vmGo').textContent='Hier hin';mvEl.style.left='50%';mvEl.style.top='auto';mvEl.style.bottom='84px';mvEl.style.transform='translateX(-50%)';mvText();return}
