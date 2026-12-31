@@ -10,7 +10,10 @@ function gaBlob(g,L){const q=rng((L.seed||1)*977+5),x0=-L.w/2-L.l,x1=L.w/2+L.r,y
   edge(x0+4,y0,x1-4,y0);edge(x1,y0+4,x1,y1-4);edge(x1-4,y1,x0+4,y1);edge(x0,y1-4,x0,y0+4);
   g.beginPath();const m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];g.moveTo(...m(P[P.length-1],P[0]));
   for(let i=0;i<P.length;i++){const n=P[(i+1)%P.length],c=m(P[i],n);g.quadraticCurveTo(P[i][0],P[i][1],c[0],c[1])}g.closePath()}
-function gardenBase(g,list){g.save();
+function gardenBase(g,list,edge){g.save();
+  // edge: Strassenkante (Weltpunkte, links nach rechts), Garten liegt darunter (grösseres y): alles darüber wird abgeschnitten, der Rand folgt der Kante
+  if(edge&&edge.length>1){const e0=edge[0],e1=edge[edge.length-1];g.beginPath();g.moveTo(e0[0],e0[1]);for(const p of edge)g.lineTo(p[0],p[1]);g.lineTo(e1[0],e1[1]+600);g.lineTo(e0[0],e0[1]+600);g.closePath();g.clip()}
+
   const each=(f)=>{for(const L of list){g.save();g.translate(L.x,L.y);g.rotate(L.a||0);gaBlob(g,L);f(L);g.restore()}};
   each(()=>{g.lineJoin='round';g.strokeStyle=GA.edge;g.lineWidth=3.2;g.stroke()});
   each(L=>{g.fillStyle=((L.seed||1)%3)?GA.fill:GA.fill2;g.fill()});
@@ -42,27 +45,38 @@ function gaPatio(g,x,y,w,h,q){g.fillStyle='rgba(30,40,20,.2)';g.fillRect(x+.8,y+
 function gaShed(g,x,y,w,h,col){g.fillStyle='rgba(30,40,20,.24)';g.fillRect(x+1.2,y+1.6,w,h);g.fillStyle=col;g.fillRect(x,y,w,h);g.fillStyle=darken(col,.16);g.fillRect(x+w/2,y,w/2,h);g.strokeStyle='rgba(255,255,255,.4)';g.lineWidth=.5;g.beginPath();g.moveTo(x+w/2,y);g.lineTo(x+w/2,y+h);g.stroke()}
 function gardenDetail(g,L,o={}){const st=o.stage||1,q=rng((L.seed||1)*313+st),t=o.t||0,w=L.w,d=L.d;
   g.save();g.translate(L.x||0,L.y||0);g.rotate(L.a||0);g.lineJoin='round';
-  const x0=-w/2-L.l,x1=w/2+L.r,y0=-d/2-L.f,y1=d/2+L.b,fy=-d/2-L.f+2.5,by=d/2+L.b-2.5;
+  const x0=-w/2-L.l,x1=w/2+L.r,y0=-d/2-L.f,y1=d/2+L.b,by=d/2+L.b-2.5;
+  // Strassenkante in Gartenkoordinaten (dicht abgetastet), ey(x) = Höhe der Kante bei x
+  const FE=!!o.edge&&o.front!=='pflaster',ca=Math.cos(-(L.a||0)),sa=Math.sin(-(L.a||0));
+  const E=FE?(()=>{const r=o.edge.map(([X,Y])=>{const dx=X-(L.x||0),dy=Y-(L.y||0);return[dx*ca-dy*sa,dx*sa+dy*ca]}),out=[r[0]];for(let i=1;i<r.length;i++){const a=r[i-1],b=r[i],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/3));for(let k=1;k<=n;k++)out.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}return out})():null;
+  const ey=x=>{let b=E[0];for(const p of E)if(Math.abs(p[0]-x)<Math.abs(b[0]-x))b=p;return b[1]};
+  const sub=(xa,xb,inset)=>E.filter(p=>p[0]>=xa&&p[0]<=xb).map(p=>[p[0],p[1]+inset]);
+  const fy=FE?ey(0)+2.5:-d/2-L.f+2.5;
+  if(FE){g.beginPath();g.moveTo(E[0][0],E[0][1]);for(const p of E)g.lineTo(p[0],p[1]);g.lineTo(E[E.length-1][0],600);g.lineTo(E[0][0],600);g.closePath();g.clip()} // nichts über der Strassenkante
   const sideR=q()<.5?1:-1;
   // 0) Rasenmuster (Stufe 3: gemähte Streifen)
   if(st>=3){g.save();gaBlob(g,L);g.clip();g.fillStyle='rgba(255,255,255,.07)';for(let x=x0;x<x1;x+=6)g.fillRect(x,y0,3,y1-y0);g.restore()}
   // 1) Weg von der Haustür zur Strasse (Trampelpfad -> Steinplatten -> Plattenweg)
-  const px=((q()-.5)*w*.4)|0;
+  const px=((q()-.5)*w*.4)|0;const gy=FE?ey(px)+1:y0+.6,fyp=FE?ey(px)+2.5:fy,FD=-d/2-fyp;
   if(o.front==='pflaster'){}
-  else if(st===1){g.strokeStyle='rgba(185,150,95,.55)';g.lineCap='round';g.lineWidth=3;g.beginPath();g.moveTo(px,-d/2);g.bezierCurveTo(px+3,-d/2-L.f*.4,px-3,-d/2-L.f*.7,px+1,fy);g.stroke();
+  else if(st===1){g.strokeStyle='rgba(185,150,95,.55)';g.lineCap='round';g.lineWidth=3;g.beginPath();g.moveTo(px,-d/2);g.bezierCurveTo(px+3,-d/2-FD*.4,px-3,-d/2-FD*.7,px+1,fyp);g.stroke();
     g.strokeStyle='rgba(215,185,135,.55)';g.lineWidth=1.6;g.stroke()}
-  else{for(let y=-d/2-1.2;y>fy;y-=3.4){g.fillStyle='rgba(30,40,20,.16)';g.fillRect(px-1.6+.5,y+.6,3.4,2.4);g.fillStyle=st>=3?'#d6cdb9':'#c9b78f';g.fillRect(px-1.7,y-1.2,3.4,2.4)}}
+  else{for(let y=-d/2-1.2;y>fyp;y-=3.4){g.fillStyle='rgba(30,40,20,.16)';g.fillRect(px-1.6+.5,y+.6,3.4,2.4);g.fillStyle=st>=3?'#d6cdb9':'#c9b78f';g.fillRect(px-1.7,y-1.2,3.4,2.4)}}
   // 2) Rand: Zaun (Stufe 1, mit Lücken), Hecke (ab 2, ab 3 geschlossen mit Tor)
-  const hx=[[x0+3,y1-1,x1-3,y1-1]];if(!L.nl)hx.push([x0+1,y0+3,x0+1,y1-3]);if(!L.nr)hx.push([x1-1,y0+3,x1-1,y1-3]);
+  const frontLine=(kind)=>{if(!FE){const yy=y0+1.5;if(kind==='hedge'){gaHedge(g,x0+3,yy,px-3.5,yy,q);gaHedge(g,px+3.5,yy,x1-3,yy,q)}else{gaFence(g,x0+3,yy,px-3.5,yy,q,0);gaFence(g,px+3.5,yy,x1-3,yy,q,0)}return}
+    for(const[a,b]of[[x0+3,px-3.5],[px+3.5,x1-3]]){const P=sub(a,b,2.2);
+      if(kind==='hedge'){const cc=['#3f7f43','#4c8e4a','#5a9a4c'];for(let i=0;i<P.length;i+=1){const r=1.9+q()*.6;circ(g,P[i][0]+1,P[i][1]+1.2,r,'rgba(30,50,20,.22)')}for(let i=0;i<P.length;i+=1){const r=1.9+q()*.6;circ(g,P[i][0],P[i][1],r,cc[(q()*3)|0]);circ(g,P[i][0]-.5,P[i][1]-.6,r*.45,'#78b062')}}
+      else{for(let i=0;i<P.length-1;i++){if(q()<.1)continue;g.lineCap='round';g.strokeStyle='rgba(60,50,30,.18)';g.lineWidth=1.8;g.beginPath();g.moveTo(P[i][0]+.8,P[i][1]+1);g.lineTo(P[i+1][0]+.8,P[i+1][1]+1);g.stroke();g.strokeStyle='#efe4cb';g.lineWidth=1.2;g.beginPath();g.moveTo(...P[i]);g.lineTo(...P[i+1]);g.stroke()}}}};
+  const hx=[[x0+3,y1-1,x1-3,y1-1]];const sy=(x)=>FE?ey(x)+4:y0+3;if(!L.nl)hx.push([x0+1,sy(x0+1),x0+1,y1-3]);if(!L.nr)hx.push([x1-1,sy(x1-1),x1-1,y1-3]);
   // Grenze zum Nachbargarten: nur einzelne Büsche/Pfosten, die Rasenfläche läuft durch
-  const nb=(x)=>{const n=3+((q()*2)|0);for(let i=0;i<n;i++){const yy=y0+8+(y1-y0-16)*(i+q()*.6)/n;circ(g,x+1,yy+1.2,1.7,'rgba(30,50,20,.2)');circ(g,x,yy,1.7,'#4c8e4a');circ(g,x-.5,yy-.5,.8,'#78b062')}};
+  const nb=(x)=>{const n=3+((q()*2)|0);for(let i=0;i<n;i++){const ys=FE?ey(x)+6:y0+8,yy=ys+(y1-ys-8)*(i+q()*.6)/n;circ(g,x+1,yy+1.2,1.7,'rgba(30,50,20,.2)');circ(g,x,yy,1.7,'#4c8e4a');circ(g,x-.5,yy-.5,.8,'#78b062')}};
   if(L.nr&&st>=2)nb(x1-1);
   if(o.front==='pflaster'&&st===1){hx.length=0;hx.push([x0+3,y1-1,x1-3,y1-1])}
   if(st===1){for(const e of hx)gaFence(g,...e,q,0)}
-  else{for(const e of hx)gaHedge(g,...e,q,0);if(o.front==='pflaster'){}else if(st>=3){gaHedge(g,x0+3,y0+1.5,px-3.5,y0+1.5,q);gaHedge(g,px+3.5,y0+1.5,x1-3,y0+1.5,q);
-      g.fillStyle='#e9dfc8';g.fillRect(px-3.6,y0+.6,1.1,2);g.fillRect(px+2.5,y0+.6,1.1,2)}
-    else{gaFence(g,x0+3,y0+1.5,px-3.5,y0+1.5,q,0);gaFence(g,px+3.5,y0+1.5,x1-3,y0+1.5,q,0)}}
-  if(st===1&&o.front!=='pflaster'){g.fillStyle='#cdbf9c';g.fillRect(px-3.6,y0+.6,1.1,2);g.fillRect(px+2.5,y0+.6,1.1,2)}
+  else{for(const e of hx)gaHedge(g,...e,q,0);if(o.front==='pflaster'){}else if(st>=3){frontLine('hedge');
+      g.fillStyle='#e9dfc8';g.fillRect(px-3.6,gy,1.1,2);g.fillRect(px+2.5,gy,1.1,2)}
+    else frontLine('fence')}
+  if(st===1&&o.front!=='pflaster'){frontLine('fence');g.fillStyle='#cdbf9c';g.fillRect(px-3.6,gy,1.1,2);g.fillRect(px+2.5,gy,1.1,2)}
   // 3) Inhalt nach Stufe
   const side=sideR>0?1:-1,bx=side>0?w/2+2:-w/2-L.l+2.5;
   if(st===1){ // Wiese: Baum, Holzstapel, Blümchen
@@ -77,7 +91,7 @@ function gardenDetail(g,L,o={}){const st=o.stage||1,q=rng((L.seed||1)*313+st),t=
     for(let i=0;i<4;i++)circ(g,x0+4+q()*(x1-x0-8),y0+6+q()*(y1-y0-12),.8,['#fff','#f6d24a','#f6b6c8'][i%3]);
   }else{ // gepflegt: Beete vorn, Terrasse mit Tisch+Schirm, Gartenhaus, Baum
     const cs=[['#f6b6c8','#fff','#d8453a'],['#f6d24a','#fff','#b8a8e8']][(L.seed||1)%2];
-    if(o.front!=='pflaster'){gaFlowerBed(g,x0+3,y0+4,Math.max(5,px-3-x0-4),4.2,q,cs);gaFlowerBed(g,px+4.5,y0+4,Math.max(5,x1-px-9),4.2,q,cs)}
+    if(FE){for(const[a,b]of[[x0+5,px-5],[px+5,x1-5]]){const P=sub(a,b,7);if(P.length<2)continue;g.lineCap='round';g.lineJoin='round';g.strokeStyle='#7a5a3c';g.lineWidth=4;g.beginPath();P.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke();for(let i=0;i<P.length;i++){circ(g,P[i][0]+(q()-.5)*1.5,P[i][1]+(q()-.5)*3,.85,cs[(q()*cs.length)|0])}}}else if(o.front!=='pflaster'){gaFlowerBed(g,x0+3,y0+4,Math.max(5,px-3-x0-4),4.2,q,cs);gaFlowerBed(g,px+4.5,y0+4,Math.max(5,x1-px-9),4.2,q,cs)}
     const tx=side>0?w/2+1.5:-w/2-L.l+1.5,tw=Math.max(7,L.l>6||L.r>6?(side>0?L.r:L.l)-3:7);
     gaPatio(g,side>0?w/2:-w/2-tw,d/2-9,tw,9,q);
     g.fillStyle='#6a4c32';circ(g,(side>0?w/2:-w/2-tw)+tw/2,d/2-4.5,1.8,'#b08a5a');
