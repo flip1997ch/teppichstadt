@@ -51,3 +51,17 @@ function bwRender(box,tab){
     for(const b of H){const f=G.fam[b.id];box.appendChild(bmRow('people','Familie '+f.n,f.a.join(' und ')+(f.k.length?' · Kinder '+f.k.join(', '):'')+(f.pet?' · '+f.pt+' '+f.pet:'')+'',b))}}}
 /* Kurztext fürs Haus (tipText) */
 function bwTip(b){const f=G.fam&&G.fam[b.id];if(!f)return'';return`<br>Familie ${f.n}: ${f.a.join(' und ')}`+(f.k.length?`, Kinder ${f.k.join(' und ')}`:'')+(f.pet?`, ${f.pt} ${f.pet}`:'')}
+
+/* Familien-Karte: Klick oder Antippen eines Wohnhauses (aus tInfo in 19-touch.js); Fenster #fk */
+const fkEl=$('fk');
+function closeFam(){fkEl.style.display='none'}
+function openFam(b,x,y){const f=G.fam&&G.fam[b.id];if(!f)return false;
+  $('fkT').textContent='Familie '+f.n;
+  $('fkB').innerHTML='<b>'+f.a.join(' und ')+'</b>'+(f.k.length?'<br>Kinder: '+f.k.join(', '):'')+(f.pet?'<br>'+f.pt+' '+f.pet:'')+'<br><small>Wohnt im '+(TYPEN.R[Math.min(b.lv||1,4)-1]||'Haus')+' · seit Jahr '+f.y+' · '+popOf(b)+' Einwohner im Haus</small>';
+  let last=null;for(let i=(G.chr||[]).length-1;i>=0;i--)if(G.chr[i].h===b.id){last=G.chr[i];break}
+  $('fkS').textContent=last?'«'+last.t+'»':'';
+  fkEl.style.display='block';const w=fkEl.offsetWidth,h=fkEl.offsetHeight;
+  fkEl.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+'px';fkEl.style.top=Math.max(8,Math.min(innerHeight-h-8,y-h-24))+'px';
+  tip.style.display='none';return true}
+$('fkX').onclick=closeFam;
+$('fkC').onclick=()=>{closeFam();bmEl.style.display='block';bmTab='c';bmRender()};

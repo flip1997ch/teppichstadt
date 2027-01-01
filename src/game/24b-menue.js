@@ -20,6 +20,7 @@ volEl.oninput=()=>{try{window.SND&&(SND.start(),SND.setLautstaerke({master:volEl
   dlg:{el:dlg,open:()=>dlg.style.display==='flex',close:()=>{dlg.style.display='none'}},
   tm:{el:$('tm'),open:()=>$('tm').style.display==='block',close:()=>tmClose(),keep:()=>true}, // Testmenü bleibt offen, solange man die Karte bedient
   menu:{el:mnEl,open:()=>mnEl.style.display==='flex',close:()=>mnClose()},
+  fk:{el:$('fk'),open:()=>$('fk').style.display==='block',close:()=>closeFam()},
   pop:{el:$('pop'),open:()=>!$('pop').hidden,close:()=>closePop()}};
   const closeAll=(except)=>{for(const k in WIN){const w=WIN[k];if(k!==except&&w.open()&&!(w.keep&&w.keep()))w.close()}};
   // Öffnet sich ein Fenster, schliessen die anderen
@@ -27,7 +28,7 @@ volEl.oninput=()=>{try{window.SND&&(SND.start(),SND.setLautstaerke({master:volEl
   for(const k in WIN)obs.observe(WIN[k].el,{attributes:true,attributeFilter:['style','hidden']});
   // Klick daneben: nur schliessen, keine Aktion auf der Karte
   document.addEventListener('pointerdown',e=>{
-    const t=e.target;if(t.closest&&t.closest('#rm,#hm,#dm,#dnBuy,#vm,#pop,#help>div,#dlg>div,#menu>div,#tm'))return;
+    const t=e.target;if(t.closest&&t.closest('#rm,#hm,#dm,#dnBuy,#vm,#pop,#fk,#help>div,#dlg>div,#menu>div,#tm'))return;
     if(t!==cv&&t!==$('help')&&t!==dlg)return;
     let any=false;for(const k in WIN){const w=WIN[k];if(w.open()&&!(w.keep&&w.keep())){any=true;w.close()}}
     if(any&&t===cv){e.preventDefault();e.stopImmediatePropagation()}},true);
