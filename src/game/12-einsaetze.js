@@ -105,6 +105,7 @@ function initLife(){life=null;szE=null;crowdE=null;crowdSig='';sleds=[];lampE=nu
     g.save();g.translate(b.x,b.y);g.rotate(b.a+Math.PI/2);A.farmAnimals(g,{ups:hofUps(b),seed:b.seed,a:b.a+Math.PI/2,t:this.t+b.seed,sleep:A.DAY&&A.DAY.dark>.5?Math.min(1,(A.DAY.dark-.5)*3):0});g.restore()}}});
   if(ANIM.nachttiere)life.add(ANIM.nachttiere({spots:()=>trees,jahr:()=>SEASON.get(),sicht:()=>({x0:cam.x,y0:cam.y,x1:cam.x+VW/cam.z,y1:cam.y+VH/cam.z})}));
   if(ANIM.flock)life.add(ANIM.flock({W:WW,H:HH}));
+  if(ANIM.natur)life.add(ANIM.natur({view:()=>({x0:cam.x,y0:cam.y,x1:cam.x+VW/cam.z,y1:cam.y+VH/cam.z,z:cam.z}),trees:()=>trees,lakes:()=>lakes,rivers:()=>rivers,fields:()=>fields,season:()=>SEASON.get(),dark:()=>(window.ART&&ART.DAY?ART.DAY.dark:0),isWater,frei:(x,y)=>x>8&&y>8&&x<WW-8&&y<HH-8&&!edges.some(e=>nearestOn(e.pts,e.cum,x,y).d<HW[e.lv]+6)&&!blds.some(b=>hyp(b.x-x,b.y-y)<rad(b)+6),inField:(f,x,y,m)=>inField(f,x,y,m)}));
   if(ANIM.wild)life.add(ANIM.wild({spots:()=>trees,stunde:()=>DAYC.h(),frei:(x,y)=>x>20&&y>20&&x<WW-20&&y<HH-20&&!isWater(x,y,10)&&!edges.some(e=>nearestOn(e.pts,e.cum,x,y).d<45)&&!blds.some(b=>hyp(b.x-x,b.y-y)<70)}));
   if(river&&ANIM.ducks)life.add(ANIM.ducks(river,{breite:river.w||40}));
   if(river&&ANIM.glints)life.add(ANIM.glints(river,{breite:river.w||40}));
