@@ -479,3 +479,12 @@ button:disabled,.tool.lock,.rmB:disabled{cursor:var(--z-verboten)!important}
 .mkW:not(.no):hover{transform:translateY(-2px)}
 .mkOffer{margin-top:10px;display:grid;grid-template-columns:46px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:rgba(200,85,61,.12);border:1.5px dashed rgba(200,85,61,.5)}
 .mkOffer canvas{width:46px;height:58px}.mkOffer span{display:flex;flex-direction:column;gap:2px;font-size:13px}.mkOffer small{color:var(--fm);font-size:11.5px}.mkOffer button{min-height:36px;padding:6px 14px;white-space:nowrap}.mkOffer button:disabled{opacity:.5}
+.bmY{font-size:12px;font-weight:800;color:var(--fm,#7b705c);margin:10px 0 2px;letter-spacing:.05em}#bmT button{font-size:13px;padding:6px 4px}
+
+/* Familien-Karte (Klick aufs Haus), Filz-Stil wie die anderen Fenster */
+#fk{position:fixed;display:none;z-index:7;width:270px;background:#f6f1e4;color:#2a2418;border-radius:22px;box-shadow:0 14px 34px rgba(0,0,0,.4);padding:16px;font-size:13px;line-height:1.45}
+#fk::before{content:"";position:absolute;inset:6px;border:1.5px dashed rgba(122,100,60,.28);border-radius:17px;pointer-events:none}
+#fk .rmH{display:flex;align-items:center;gap:10px;font-size:17px;margin-bottom:8px}#fk .rmH b{flex:1}
+#fk .rmXb{width:28px;height:28px;border:0;border-radius:8px;background:none;color:#7b705c;font-size:18px;cursor:pointer}
+#fkB small{color:#7b705c}#fkS{margin:10px 0;background:#fffaf0;border:1.5px solid rgba(42,36,24,.14);border-radius:12px;padding:8px 10px}#fkS:empty{display:none}
+#fkC{width:100%;min-height:40px;border:0;border-radius:14px;background:rgba(42,36,24,.08);color:#2a2418;font-weight:700;cursor:pointer}
