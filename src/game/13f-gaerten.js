@@ -8,7 +8,7 @@ const garMin=()=>Date.now()/6e4;
 function garStage(b,k){if(b.gb===undefined)b.gb=garMin()-(b.seed%30)*3;const age=garMin()-b.gb;let st=age<GAR_T1?1:age<GAR_T2?2:3;if(b.lv<2)st=Math.min(st,2);if(k<1)st=Math.min(st,2);return st}
 // Garten zu Haus b oder null. Ergebnis wird je Zeichenlauf zwischengespeichert (nach Haus und Stufe), kein Zustand im Spielstand ausser b.gb
 function gardenOf(b){
-  if(!A||!A.gardenBase||b.t!=='R'||b.poly||b.sub||b.cons)return null;
+  if(!A||!A.gardenBase||b.t!=='R'||b.poly||b.sub||b.cons||b.wh)return null;
   const mk=byId(G.market),dc=mk?hyp(b.x-mk.x,b.y-mk.y):9999;if(dc<GAR_NO)return null;
   const k=dc<GAR_MID?.55:1,st=garStage(b,k),[w,d]=sz(b),la=b.a+Math.PI/2;
   const sig=b.x+','+b.y+','+b.a+','+st+','+lastSig+','+b.lv;if(b._gk===sig)return b._gv;
