@@ -139,8 +139,18 @@ function wS3(g,a,roof,seed,dyn,t){const x0A=-48,LA=84,yA=-28,x0B=-56,LB=104,yB=-
     // Ausfahrt Lkw-Strasse: Poliertunnel-Schaumwolken
     for(let i=0;i<4;i++){const f=((t*.35+i*.25)%1);g.fillStyle=`rgba(255,255,255,${.6*(1-f)})`;g.beginPath();g.arc(48+f*10,yB+Math.sin(i*3)*3,1.2+(1-f)*1.3,0,7);g.fill()}}}
 
+/* Nachtlicht (nach ART.nightTint): warme Lichtpfützen in Boxen, Hallen und am Kiosk */
+function wLight(g,s){g.save();g.globalCompositeOperation='lighter';
+  const pool=(x,y,r,c)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,c);q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+  const hall=(x0,cy,L)=>{for(let x=x0+8;x<x0+L;x+=14)pool(x,cy,13,'rgba(150,230,235,.38)')};
+  if(s===1){pool(-11.5,-4,16,'rgba(255,230,170,.42)');pool(11.5,-4,16,'rgba(255,230,170,.42)')}
+  else if(s===2)hall(-34,-5,68);
+  else{hall(-48,-28,84);hall(-56,-4,104);pool(29,26,15,'rgba(255,225,160,.4)');for(let i=0;i<4;i++)pool(-52+i*14,29,9,'rgba(255,240,200,.3)')}
+  g.restore()}
 function wash(g,s,seed=1,a=0,o={}){const mode=o.mode||'all',t=o.t||0,roof=PAL.roof[[2,5,0,1][Math.abs(seed|0)%4]];
+  if(mode==='light'){wLight(g,s>=3?3:s===2?2:1);return}
   g.save();g.lineCap='butt';const F=s>=3?wS3:s===2?wS2:wS1;
   if(mode!=='dyn')F(g,a,roof,seed,false,t);
   if(mode!=='static')F(g,a,roof,seed,true,t);
   g.restore()}
+for(const L of[1,2,3])VAR['WA'+L]=[0].map(k=>r=>{const sd=Math.floor(r()*9000)+1,[w,h]=washSize(L);return{w,h,chim:[],draw:(g,a)=>wash(g,L,sd,a,{mode:'static'})}});

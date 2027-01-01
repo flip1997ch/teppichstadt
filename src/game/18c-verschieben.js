@@ -3,10 +3,10 @@
    Gebäude halten (Ring füllt sich), dann ziehen und loslassen. Kein Menüknopf mehr (Philipp 23.12.).
    Der Bahnhof hängt an den Schienen und bleibt, wo er ist. Baustellen lassen sich nicht verschieben. */
 const MV_TYPES='MKEAGTPZD',MV_NAME={HF:'Holzfäller',SA:'Sägewerk',D:'Anlegestelle',F:'Bauernhof',M:'Dorfmarkt',K:'Kirche',E:'Schule',Z:'Zoo',FP:'Flugplatz',FW:'Feuerwehr',PO:'Polizei',KH:'Krankenhaus',A:'Gemeindehaus',G:'Gebäude',T:'Gebäude',P:'Gebäude'};
-Object.assign(MV_NAME,SP_N);   // Sportplätze und Stadien (13d-sport.js)
+Object.assign(MV_NAME,SP_N,{WA:'Waschstrasse'});   // Sportplätze und Stadien (13d-sport.js)
 let mv=null; // {b, spot:{x,y,a,ok}}
 const mvEl=$('vm');
-const mvAble=b=>!!b&&(MV_TYPES.includes(b.t)||b.t==='FP'||b.t==='F'||b.t==='HF'||b.t==='SA'||/^(FW|PO|KH)$/.test(b.t)||SP_ALL.includes(b.t))&&!b.cons&&!b.dead;
+const mvAble=b=>!!b&&(MV_TYPES.includes(b.t)||b.t==='FP'||b.t==='F'||b.t==='HF'||b.t==='SA'||/^(FW|PO|KH)$/.test(b.t)||SP_ALL.includes(b.t)||b.t==='WA')&&!b.cons&&!b.dead;
 function mvSize(b){return b.t==='M'?sz({t:'M',lv:b.lv,seed:b.seed}):sz(b)}
 /* Platz am Weg: nächster Weg zum Zielpunkt, Gebäude daneben, Front zum Weg */
 /* Anlegestelle: bleibt am Ufer (Abstand zum Fluss wie bisher) und muss an einem Weg liegen */
@@ -18,7 +18,7 @@ function mvSpotD(x,y,b){const [w,d]=mvSize(b),q=river&&nearestOn(river,river.cum
 const MV_WALD=10;
 function mvWald(x,y,b){const r=rad(b)+8;let n=0;for(const t of trees){const d=hyp(t.x-x,t.y-y);if(d>r&&d<FOREST_R)n++}return n}
 function mvSpot(x,y,b){if(b.t==='HF'){const s=mvSpot0(x,y,b);if(s){s.trees=mvWald(s.x,s.y,b);if(s.ok&&s.trees<MV_WALD){s.ok=false;s.why='wald'}}return s}
-  if(SP_ALL.includes(b.t))return spSpot(x,y,b);if(b.t==='D')return mvSpotD(x,y,b);if(b.t!=='F')return mvSpot0(x,y,b);fbSkipFields=true;try{const r=mvSpot0(x,y,b);return r&&r.ok?r:mvHofFrei(x,y,b,r)}finally{fbSkipFields=false}}
+  if(SP_ALL.includes(b.t)||b.t==='WA')return spSpot(x,y,b);if(b.t==='D')return mvSpotD(x,y,b);if(b.t!=='F')return mvSpot0(x,y,b);fbSkipFields=true;try{const r=mvSpot0(x,y,b);return r&&r.ok?r:mvHofFrei(x,y,b,r)}finally{fbSkipFields=false}}
 /* Hof auch abseits der Strassen platzieren (Philipp 26.12.): freies Land, Front zur nächsten Strasse; die Verbindung baut mvHofAnschluss beim Absetzen */
 function mvHofNah(x,y){let best=null;for(const e of edges){const q=nearestOn(e.pts,e.cum,x,y);if(!best||q.d<best.d){const p=at(e.pts,e.cum,q.s);best={d:q.d,px:p[0],py:p[1]}}}return best}
 function mvHofStrich(x,y,n){const L0=n.d,ex=x-(x-n.px)/L0*50,ey=y-(y-n.py)/L0*50,raw=[0,.33,.66,1].map(t=>[n.px+(ex-n.px)*t,n.py+(ey-n.py)*t]),pl=planStroke(raw,1);return pl&&pl.kind==='new'&&!pl.blocked?pl:null}
