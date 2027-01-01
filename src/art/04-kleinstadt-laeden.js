@@ -128,7 +128,7 @@ Object.assign(VAR,{
  ],
 });
 
-const ONE=new Set(['K','E','A','BA','ME','HL','UH']);
+const ONE=new Set(['K','E','A','BA','ME','HL','UH','WF','WS','WV','WB','WP','WG']);
 const vkey=(t,l)=>VAR[t+l]?t+l:t+(ONE.has(t)?1:l);
 function spec(t,l,seed){const key=vkey(t,l);const list=VAR[key];
   if(!list){const[w,h]=sizeL(t,l);return{w,h,chim:chimL(t,l),draw:(g,a)=>legacy(g,t,l,seed,a)}}
