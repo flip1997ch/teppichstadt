@@ -12,6 +12,7 @@ const A=ANIM,TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a
 const hs=n=>{n=Math.imul((n|0)^((n|0)>>>15),2246822507);n=Math.imul(n^(n>>>13),3266489909);return((n^(n>>>16))>>>0)/4294967296};
 const hyp=Math.hypot,SH='rgba(30,40,20,.24)',WSH='rgba(10,40,70,.22)';
 const el=(g,x,y,rx,ry,c,a=0)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,a,0,TAU);g.fill()};
+const K=.62; // Tiergrösse (Philipp 1.1.: zu gross)
 const ease=u=>u<.5?2*u*u:1-2*(1-u)*(1-u);
 const lerp=(a,b,u)=>a+(b-a)*u;
 
@@ -267,12 +268,12 @@ A.natur=(C)=>{
         if(!wi)for(const p of d.pads){g.save();g.translate(p.x+Math.sin(t*.5+p.a)*.4,p.y);g.rotate(p.a);pad(g,p.r,p.fl&&S.w.winter<.5);g.restore()}
         if(!wi&&d.pads.length>1&&dayOK()){const n=d.pads.length,sd=(l.x*3|0),k=Math.floor(t/7+hs(sd)*9),u=(t/7+hs(sd)*9)%1,A0=d.pads[k%n],B0=d.pads[(k+1)%n],hp=u>.88?(u-.88)/.12:0,
             hx=lerp(A0.x,B0.x,hp),hy=lerp(A0.y,B0.y,hp),ha=Math.atan2(B0.y-A0.y,B0.x-A0.x);
-          g.save();g.translate(hx,hy-(hp?Math.sin(hp*Math.PI)*3:0));g.rotate(hp?ha:hs(k*3+sd)*TAU);frog(g,t,hp?Math.sin(hp*Math.PI):0);g.restore();
+          g.save();g.translate(hx,hy-(hp?Math.sin(hp*Math.PI)*3:0));g.rotate(hp?ha:hs(k*3+sd)*TAU);g.scale(K,K);frog(g,t,hp?Math.sin(hp*Math.PI):0);g.restore();
           if(hp>.9)ring(g,B0.x,B0.y,(hp-.9)*60,.6)}
         if(!wi)for(let i=0;i<2;i++){const sd=(l.x*5+i*31)|0,w=t*.16+hs(sd)*TAU,rx=.52+hs(sd+2)*.2,p=lakeAt(l,Math.cos(w*(i?-1:1))*rx,Math.sin(w*(i?-1:1))*rx),
             q=lakeAt(l,Math.cos(w*(i?-1:1)+.05)*rx,Math.sin(w*(i?-1:1)+.05)*rx),ha=Math.atan2(q[1]-p[1],q[0]-p[0]);
           g.save();g.translate(p[0],p[1]);g.rotate(ha);g.strokeStyle='rgba(255,255,255,.4)';g.lineWidth=.7;g.beginPath();g.moveTo(-3,-1.6);g.lineTo(-12,-5);g.moveTo(-3,1.6);g.lineTo(-12,5);g.stroke();
-          if(C.duck)C.duck(g,i,t);else if(ART.animal){g.scale(1.7,1.7);ART.animal(g,'duck',{seed:i+1+(sd&7),t:t,a:ha})}g.restore()}
+          if(C.duck)C.duck(g,i,t);else if(ART.animal){g.scale(1.7*K,1.7*K);ART.animal(g,'duck',{seed:i+1+(sd&7),t:t,a:ha})}g.restore()}
         for(const r of d.reeds){g.save();g.translate(r.x,r.y);reed(g,r.h,r.ph,t);g.restore()}}
       for(const r of RV()){if(r.x1<v.x0||r.x0>v.x1||r.y1<v.y0||r.y0>v.y1)continue;const d=waterDecor(r,false);for(const q of d.reeds){if(q.x<v.x0-10||q.x>v.x1+10||q.y<v.y0-10||q.y>v.y1+10)continue;g.save();g.translate(q.x,q.y);reed(g,q.h,q.ph,t);g.restore()}}
       /* Felder */
@@ -286,28 +287,28 @@ A.natur=(C)=>{
             g.strokeStyle=`rgba(255,246,196,${al*1.9})`;g.lineWidth=6;g.beginPath();for(let y=-R;y<=R;y+=10)g.lineTo(xx+Math.sin(y/19+t*1.5)*5,y);g.stroke();
             g.strokeStyle=`rgba(90,70,20,${al*.8})`;g.lineWidth=2.4;g.beginPath();for(let y=-R;y<=R;y+=10)g.lineTo(xx+9+Math.sin(y/19+t*1.5)*5,y);g.stroke()}
           g.restore()}
-        if(h<.32&&S.w.winter<.6&&z>=.6){const P=[f.x,f.y];if(C.inField(f,P[0],P[1],-8)){g.save();g.translate(P[0],P[1]);g.rotate(hs(sd+3)*.6-.3);scarecrow(g,t+h*9,(t*.05+h*9|0)%3!==0);g.restore()}}
+        if(h<.32&&S.w.winter<.6&&z>=.6){const P=[f.x,f.y];if(C.inField(f,P[0],P[1],-8)){g.save();g.translate(P[0],P[1]);g.rotate(hs(sd+3)*.6-.3);g.scale(.75,.75);scarecrow(g,t+h*9,(t*.05+h*9|0)%3!==0);g.restore()}}
         if(h>.45&&h<.8&&S.w.herbst>.5&&z>=.6){for(let i=0;i<4;i++){const a=hs(sd+i*5)*TAU,r=(f.rad||40)*(.25+hs(sd+i)*.35),x=f.x+Math.cos(a)*r,y=f.y+Math.sin(a)*r;if(C.inField(f,x,y,-7)){g.save();g.translate(x,y);g.rotate(hs(sd+i*9)*.6-.3+(f.a||0));bale(g,i);g.restore()}}}}
     }
     /* bewegliche Wesen */
     for(const e of this.list){if(e.L!==layer)continue;
-      if(e.k==='sq'){g.save();g.globalAlpha=Math.min(e.al||0,e.ph?Math.max(0,1-e.t1/.7):1);g.translate(e.x,e.y);g.rotate(e.a);g.scale(e.ph?1-e.t1*.45:1,e.ph?1-e.t1*.45:1);squirrel(g,t*1+e.t,e.sitting,e.nut);g.restore()}
-      else if(e.k==='fx'){g.save();g.globalAlpha=e.al;g.translate(e.x,e.y);g.rotate(e.a);g.scale(.8,.8);fox(g,e.t,e.st==='walk'?1:0,e.head);g.restore()}
-      else if(e.k==='sp'){for(const r of e.rings)ring(g,r.x,r.y,2+r.t*16,.75*(1-r.t/.9));g.save();g.globalAlpha=e.al;g.translate(e.x,e.y);g.rotate(e.a);woodpecker(g,t,e.hit>0?1:0);g.restore()}
-      else if(e.k==='fl'){const al=1-e.z*.8;g.save();g.globalAlpha=al;g.translate(e.x,e.y-e.z*14);g.rotate(e.a);g.scale(1.9,1.9);if(ART.animal)ART.animal(g,'bird',{a:e.a,t:t+e.seed*.3,seed:e.seed,alt:1});g.restore()}
+      if(e.k==='sq'){g.save();g.globalAlpha=Math.min(e.al||0,e.ph?Math.max(0,1-e.t1/.7):1);g.translate(e.x,e.y);g.rotate(e.a);g.scale(K*(e.ph?1-e.t1*.45:1),K*(e.ph?1-e.t1*.45:1));squirrel(g,t*1+e.t,e.sitting,e.nut);g.restore()}
+      else if(e.k==='fx'){g.save();g.globalAlpha=e.al;g.translate(e.x,e.y);g.rotate(e.a);g.scale(.8*K,.8*K);fox(g,e.t,e.st==='walk'?1:0,e.head);g.restore()}
+      else if(e.k==='sp'){for(const r of e.rings)ring(g,r.x,r.y,2+r.t*16,.75*(1-r.t/.9));g.save();g.globalAlpha=e.al;g.translate(e.x,e.y);g.rotate(e.a);g.scale(K,K);woodpecker(g,t,e.hit>0?1:0);g.restore()}
+      else if(e.k==='fl'){const al=1-e.z*.8;g.save();g.globalAlpha=al;g.translate(e.x,e.y-e.z*14);g.rotate(e.a);g.scale(1.9*K,1.9*K);if(ART.animal)ART.animal(g,'bird',{a:e.a,t:t+e.seed*.3,seed:e.seed,alt:1});g.restore()}
       else if(e.k==='fi'){const u=e.t;
         if(u>.3){ring(g,e.x,e.y,(u-.3)*16,clamp(1-(u-.3)/1.4,0,.8));if(u>.45)ring(g,e.x,e.y,(u-.45)*12,clamp(1-(u-.45)/1.3,0,.6))}
         if(u<.75){const w=u/.75,h=Math.sin(w*Math.PI),px=e.x+Math.cos(e.a)*w*16,py=e.y+Math.sin(e.a)*w*16-h*9;
-          el(g,px+1,py+2+h*9,4,1.5,WSH);g.save();g.translate(px,py);g.rotate(e.a-(w-.5)*2.4);g.scale(1+h*.3,1+h*.3);fish(g,e.col);g.restore();
+          el(g,px+1,py+2+h*9,4,1.5,WSH);g.save();g.translate(px,py);g.rotate(e.a-(w-.5)*2.4);g.scale(K*(1+h*.3),K*(1+h*.3));fish(g,e.col);g.restore();
           if(w>.85||w<.12){for(let i=0;i<5;i++){const a=i/5*TAU;el(g,e.x+Math.cos(a)*3,e.y+Math.sin(a)*2-1,.7,.7,'rgba(255,255,255,.8)')}}}
         else if(u>.75&&u<.95){for(let i=0;i<5;i++){const a=i/5*TAU,k=(u-.75)*20;el(g,px0(e)+Math.cos(a)*k,py0(e)+Math.sin(a)*k*.7-1,.6,.6,'rgba(255,255,255,.7)')}}}
-      else if(e.k==='dr'){const h=2.5+Math.sin(e.t*3)*.8;g.save();g.globalAlpha=e.al;g.translate(e.x,e.y-h);g.rotate(e.a);g.scale(1.15,1.15);dragonfly(g,t+e.ph,e.col);g.restore()}
+      else if(e.k==='dr'){const h=2.5+Math.sin(e.t*3)*.8;g.save();g.globalAlpha=e.al;g.translate(e.x,e.y-h);g.rotate(e.a);g.scale(1.15*K,1.15*K);dragonfly(g,t+e.ph,e.col);g.restore()}
       else if(e.k==='he'){g.save();g.translate(e.x,e.y);
-        if(e.st==='in'||e.st==='out'){const u=e.st==='in'?Math.min(1,e.t/2.6):1-Math.min(1,e.ot/2.4),lift=(e.st==='in'?1-u:e.ot/2.4)*8;g.globalAlpha=e.st==='out'?Math.max(0,1-e.ot/2.4):1;g.translate(0,-lift);g.rotate(e.a+(e.st==='out'?1.2:0));heron(g,t,1,0)}
-        else{g.rotate(e.a);heron(g,t,0,e.neck)}g.restore()}
-      else if(e.k==='cr'){for(const c of e.c){if(c.cx==null)continue;const fly=e.st!=='ground';g.save();g.translate(c.cx,c.cy-(fly?(e.st==='in'?(1-Math.min(1,e.t/2.2))*7:Math.min(8,e.ot*5)):0));g.rotate(fly?c.fa:c.hd);
+        if(e.st==='in'||e.st==='out'){const u=e.st==='in'?Math.min(1,e.t/2.6):1-Math.min(1,e.ot/2.4),lift=(e.st==='in'?1-u:e.ot/2.4)*8;g.globalAlpha=e.st==='out'?Math.max(0,1-e.ot/2.4):1;g.translate(0,-lift);g.rotate(e.a+(e.st==='out'?1.2:0));g.scale(K,K);heron(g,t,1,0)}
+        else{g.rotate(e.a);g.scale(K,K);heron(g,t,0,e.neck)}g.restore()}
+      else if(e.k==='cr'){for(const c of e.c){if(c.cx==null)continue;const fly=e.st!=='ground';g.save();g.translate(c.cx,c.cy-(fly?(e.st==='in'?(1-Math.min(1,e.t/2.2))*7:Math.min(8,e.ot*5)):0));g.rotate(fly?c.fa:c.hd);g.scale(K,K);
           if(fly)crow(g,t+c.ph,'fly');else crow(g,t,c.pk);g.restore()}}
-      else if(e.k==='bu'){g.save();g.globalAlpha=e.al;g.translate(e.x,e.y-3-Math.sin(e.t*2+e.ph)*1.5);g.rotate(e.a);g.scale(1.3,1.3);butterfly(g,t+e.ph,e.c1,e.c2);g.restore()}
+      else if(e.k==='bu'){g.save();g.globalAlpha=e.al;g.translate(e.x,e.y-3-Math.sin(e.t*2+e.ph)*1.5);g.rotate(e.a);g.scale(1.3*K,1.3*K);butterfly(g,t+e.ph,e.c1,e.c2);g.restore()}
     }
   };
   const dayOK=()=>day()<.5;
