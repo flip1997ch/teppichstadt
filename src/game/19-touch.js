@@ -13,7 +13,7 @@ cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;e.preven
       tst.lp=setTimeout(()=>{if(tst&&tst.mode==='draw'){if((tst.mv||0)<10){stroke=null;ptrC=null;tst.mode='done';tInfo(tst.x0,tst.y0,true);buzz()}}},480)}
     else{const fb=tool===4&&!mv?pickB(...(()=>{const w=worldAt(tEv(e.clientX,e.clientY,e.pointerId,false));return w})()):null;
       if(fb&&mvHoldTouch(fb,e.clientX,e.clientY,()=>{if(tst&&tst.mode==='pend'){tst.mode='mvpick';tst.b=fb;buzz()}}));  // Halten füllt den Ring, dann ziehen
-      else tst.lp=setTimeout(()=>{if(tst&&tst.mode==='pend'){tst.mode='done';tInfo(tst.x0,tst.y0,true);buzz()}},480)}}
+      else tst.lp=setTimeout(()=>{if(tst&&tst.mode==='pend'&&!hofPlace){tst.mode='done';tInfo(tst.x0,tst.y0,true);buzz()}},480)}}
   else if(TP.size===2&&tst){clearTimeout(tst.lp);stroke=null;tip.style.display='none';const p=tPinch(),[wx,wy]=worldAt({clientX:cv.getBoundingClientRect().left+p.fx*cv.getBoundingClientRect().width,clientY:cv.getBoundingClientRect().top+p.fy*cv.getBoundingClientRect().height});
     tst.mode='pinch';tst.d0=p.d;tst.z0=cam.z;tst.wx=wx;tst.wy=wy}},{capture:true,passive:false});
 cv.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')return;e.preventDefault();e.stopImmediatePropagation();dbgT=[e.clientX,e.clientY];const P=TP.get(e.pointerId);if(!P||!tst)return;P.x=e.clientX;P.y=e.clientY;
@@ -30,7 +30,7 @@ function tEnd(e,cancel){if(e.pointerType!=='touch')return;e.preventDefault();e.s
     if(tst.mode==='mvdrag'&&mv&&mv.drag){if(cancel){mv=null;cv.style.cursor=''}else mvRelease(e);tst.mode='done'}
     else if(tst.mode==='mvpick'){mvPendEnd();if(!cancel)tInfo(tst.x0,tst.y0,true);tst.mode='done'}
     else if(tst.mode==='draw'){ptrC=null;if(cancel)stroke=null;else endStroke()}
-    else if(tst.mode==='pend'&&!cancel){mvPendEnd();if(tool===4)tInfo(tst.x0,tst.y0);else primDown(tEv(tst.x0,tst.y0,e.pointerId,false))}
+    else if(tst.mode==='pend'&&!cancel){mvPendEnd();if(tool===4&&!hofPlace)tInfo(tst.x0,tst.y0);else primDown(tEv(tst.x0,tst.y0,e.pointerId,false))}
     if(tst.mode==='pinch'||tst.mode==='draw'||tst.mode==='pend'||tst.mode==='mvdrag')tst.mode='done'}
   if(!TP.size){tst=null;hoverP=null}}
 cv.addEventListener('pointerup',e=>tEnd(e,false),{capture:true,passive:false});
