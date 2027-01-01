@@ -16,7 +16,7 @@ function buildWater(){
   rocks=G.rocks||[];
 }
 function isWater(x,y,m=0){
-  if(G&&G.sea&&seaD(x,y)>-m)return true;
+  if(G&&G.sea&&(seaD(x,y)>-m||lhHit(x,y,m)))return true;
   for(const r of rivers){if(x<r.x0-m||x>r.x1+m||y<r.y0-m||y>r.y1+m)continue;if(nearestOn(r,r.cum,x,y).d<r.w/2+m)return true}
   for(const l of lakes){const dx=x-l.x,dy=y-l.y,u=dx*l.c+dy*l.s,v=-dx*l.s+dy*l.c;if((u/(l.rx+m))**2+(v/(l.ry+m))**2<1)return true}
   return false}
@@ -49,7 +49,7 @@ function genWater(){
   // Teiche abseits
   const np=Math.round(ri(3)*WW*HH/(1280*832));for(let k=0;k<np;k++)for(let tr=0;tr<40;tr++){const x=rnd(120,WW-120),y=rnd(110,HH-110),l={x,y,rx:rnd(48,80),ry:rnd(34,52),rot:rnd(0,3.14),ph:rnd(0,6)};
     let ok=nearestOn(mr,mr.cum,x,y).d>l.rx+140&&!(G.sea&&seaD(x,y)>-(l.rx+90));for(const o of L)if(hyp(o.x-x,o.y-y)<o.rx+l.rx+120)ok=false;if(ok){L.push(l);break}}
-  G.rivers=R;G.lakes=L;G.kind=kind;
+  G.rivers=R;G.lakes=L;G.kind=kind;if(G.sea){river=mkRiv(main.pts,W);placeLH()}
 }
 function genRelief(){
   G.rocks=[];rocks=G.rocks;

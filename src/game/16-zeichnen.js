@@ -336,7 +336,7 @@ function render(){
   {const on=needSharp&&svOK&&camR.z===cam.z&&camR.x===cam.x&&camR.y===cam.y;if(on&&!sharpOn)sharpT=performance.now();sharpOn=on}
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#93b866';ctx.fillRect(0,0,cv.width,cv.height);blitStatic(ctx);camXf(ctx,cam);
   // Wellen
-  seaAnim(ctx,now);ctx.strokeStyle='#ffffff50';ctx.lineWidth=1.4;
+  seaAnim(ctx,now);seaLife(ctx,now);ctx.strokeStyle='#ffffff50';ctx.lineWidth=1.4;
   for(const rv of rivers)for(let k=0;k<rv.length;k+=3){const p=rv[k],o=Math.sin(now*1.1+k)*6,sd=(k%2?1:-1)*rv.w*.19;if(p[0]<-10||p[1]<-10||p[0]>WW+10||p[1]>HH+10||lakes.some(l=>hyp(l.x-p[0],l.y-p[1])<l.rx*.8))continue;ctx.beginPath();ctx.moveTo(p[0]+sd-5,p[1]+o);ctx.quadraticCurveTo(p[0]+sd,p[1]-4+o,p[0]+sd+5,p[1]+o);ctx.stroke()}
   for(const b of blds)if(now-b.born<=.5){const k=(now-b.born)/.5,sc=k<.7?k/.7*1.12:1.12-(k-.7)/.3*.12;drawB(ctx,b,Math.max(.05,sc));if(now-b.born>.45&&!b._mk){b._mk=1;markB(b)}}
   const SMF=smokeF();
