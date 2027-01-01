@@ -1,134 +1,125 @@
-/* ================= Kunstmuseum (Entwurf 1.1.2027) =================
+/* ================= Kunstmuseum (Philipp 1.1.2027) =================
    ART.museum(g,stufe 1-3,seed,a,{t,dyn})  um Ursprung, Front (Eingang, Vorplatz) -y, Garten hinten +y.
-   Masse: 64x56, 104x80, 144x104 (ART.museumSize). o.dyn===false = ohne bewegte Teile (Fahnen, Brunnen, Mobile, Glanz auf Glas).
-   ART.museumDyn(g,stufe,seed,a,t) zeichnet nur die bewegten Teile (zum Backen des ruhenden Teils).
-   ART.kunst(g,id,x,y,w,h,{rahmen}) Kunstwerk von vorn (Wandplatz im Kuratoren-Fenster), id 0-11 (ART.KUNST_INFO: Werk, Künstler, Wirkung, Saal). */
+   Masse: 64x56, 104x80, 144x104 (ART.museumSize). o.dyn===false = ruhiges Bild ohne bewegte Teile (Fahnentuch, Brunnenringe, Mobile, Glanz auf Glas, Kuppelglanz).
+   ART.museumDyn(g,stufe,a,t) zeichnet nur die bewegten Teile (gleiche Transformation wie museum), ART.museumLicht(g,stufe,a,t) Nachtlicht aus den Oberlichtern.
+   Im Spiel: ART.building(g,'MK',stufe,seed,a) = ruhiges Bild (VAR['MK1'..'MK3']).
+   ART.kunst(g,id,x,y,w,h) gewebter Wandteppich (12 Meisterwerke, ART.KUNST_INFO: Werk, Künstler, Wirkung e/v, Saal). */
 const MSZ=[[64,56],[104,80],[144,104]];
-
+const MLAY=[[1,1],[1,1],[1,1]];
+let MREC=null;const MDYN={};
 function museumSize(st){return MSZ[Math.max(1,Math.min(3,st|0))-1]}
 function mPlatte(g,w,h,col='#d6cdb6'){g.fillStyle=col;rr(g,-w/2,-h/2,w,h,5);g.fill();stitch(g,-w/2+1.6,-h/2+1.6,w-3.2,h-3.2,4,'rgba(255,250,235,.6)')}
-let MREC=null;
-function mGlas(g,x,y,w,h,t,dyn){if(MREC){MREC.push([x,y,w,h]);return}g.fillStyle='#3f5260';g.fillRect(x-.8,y-.8,w+1.6,h+1.6);
+function mGlint(g,x,y,w,h,t){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();const p=((t*.25+x*.013+y*.009)%1)*(w+h+12)-6;g.fillStyle='rgba(255,255,255,.45)';
+  g.beginPath();g.moveTo(x+p-4,y);g.lineTo(x+p,y);g.lineTo(x+p-h,y+h);g.lineTo(x+p-h-4,y+h);g.closePath();g.fill();g.restore()}
+function mGlas(g,x,y,w,h,t,dyn){if(MREC)MREC.glas.push([x,y,w,h]);g.fillStyle='#3f5260';g.fillRect(x-.8,y-.8,w+1.6,h+1.6);
   const gr=g.createLinearGradient(x,y,x+w,y+h);gr.addColorStop(0,'#cfe6ef');gr.addColorStop(1,'#7fb0c8');g.fillStyle=gr;g.fillRect(x,y,w,h);
   g.strokeStyle='rgba(63,82,96,.7)';g.lineWidth=.6;const n=Math.max(1,Math.round(Math.max(w,h)/7));
   for(let k=1;k<n;k++){g.beginPath();if(w>=h){g.moveTo(x+w*k/n,y);g.lineTo(x+w*k/n,y+h)}else{g.moveTo(x,y+h*k/n);g.lineTo(x+w,y+h*k/n)}g.stroke()}
-  if(dyn){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();const p=((t*.25+x*.013+y*.009)%1)*(w+h+12)-6;g.fillStyle='rgba(255,255,255,.45)';
-    g.beginPath();g.moveTo(x+p-4,y);g.lineTo(x+p,y);g.lineTo(x+p-h,y+h);g.lineTo(x+p-h-4,y+h);g.closePath();g.fill();g.restore()}
-  else{g.fillStyle='rgba(255,255,255,.32)';g.fillRect(x,y,w,Math.min(1.2,h*.3))}}
+  g.fillStyle='rgba(255,255,255,.32)';g.fillRect(x,y,w,Math.min(1.2,h*.3));if(dyn!==false)mGlint(g,x,y,w,h,t)}
 function mSockel(g,x,y,a,s=5){shadowRect(g,x-s/2,y-s/2,s,s,a,2,.8);g.fillStyle='#e8e2d2';rr(g,x-s/2,y-s/2,s,s,.8);g.fill();g.strokeStyle='#a89f8a';g.lineWidth=.5;g.stroke()}
+const MOBC=['#d8453a','#e8c240','#3d74c8'];
+function mMobile(g,t){g.strokeStyle='#4a4f55';g.lineWidth=.5;for(let i=0;i<3;i++){const an=t*.8+i*2.1,cx=Math.cos(an)*3.3,cy=Math.sin(an)*3.3;g.beginPath();g.moveTo(0,0);g.lineTo(cx,cy);g.stroke();circ(g,cx,cy,.9,MOBC[i])}circ(g,0,0,.6,'#4a4f55')}
 // Skulpturen von oben: 0 Bronzefigur, 1 Marmorkugel, 2 Schleife (Edelstahl), 3 Mobile (bewegt), 4 Teppichrolle (Hausgag)
 function mSkulptur(g,x,y,k,a,t,dyn){mSockel(g,x,y,a,k===4?7:5);g.save();g.translate(x,y);
   if(k===0){shadowCirc(g,0,-.4,1.6,a,2.2);circ(g,0,-.6,1.5,'#9a6a3f');circ(g,-.3,-.9,.6,'#c79560');circ(g,-1.5,.6,.9,'#8a5a32');circ(g,1.5,.6,.9,'#8a5a32')}
   else if(k===1){shadowCirc(g,0,0,1.9,a,2.2);circ(g,0,0,1.9,'#f2eee4');circ(g,-.6,-.6,.8,'#ffffff')}
   else if(k===2){g.strokeStyle='#b9c4cc';g.lineWidth=1.1;g.beginPath();g.ellipse(0,0,2.2,1.1,.6,0,7);g.stroke();g.strokeStyle='#e8eef2';g.lineWidth=.4;g.stroke();g.strokeStyle='#8f9ba4';g.beginPath();g.ellipse(0,0,1.2,2,-.5,0,7);g.stroke()}
-  else if(k===3){g.strokeStyle='#4a4f55';g.lineWidth=.5;const r=dyn?t*.8:0;for(let i=0;i<3;i++){const an=r+i*2.1;g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(an)*3.3,Math.sin(an)*3.3);g.stroke();circ(g,Math.cos(an)*3.3,Math.sin(an)*3.3,.9,['#d8453a','#e8c240','#3d74c8'][i])}circ(g,0,0,.6,'#4a4f55')}
+  else if(k===3){if(MREC)MREC.mobile.push([x,y]);if(dyn!==false)mMobile(g,t);else circ(g,0,0,.6,'#4a4f55')}
   else{g.fillStyle='#c8553d';rr(g,-3,-1.6,6,3.2,1.6);g.fill();g.strokeStyle='#f2d9a0';g.lineWidth=.4;g.beginPath();g.arc(-3+1.6,0,1.1,0,7);g.stroke();g.beginPath();g.arc(-1,0,.5,0,7);g.stroke()}
   g.restore()}
-function mFahne(g,x,y,col,a,t,dyn){shadowRect(g,x-.4,y-.4,.8,.8,a,1.6,.4);circ(g,x,y,1,'#8d969e');
-  const N=5,top=[],bot=[];for(let k=0;k<=N;k++){const f=k/N,w=dyn?Math.sin(t*4.2-f*5)*(.3+1.4*f):0;top.push([x+f*8,y-2+w]);bot.push([x+f*8,y+2.4+w*.9])}
-  g.fillStyle=col;poly(g,[...top,...bot.reverse()]);g.fill();g.strokeStyle=darken(col,.3);g.lineWidth=.35;g.stroke();
-  g.fillStyle='rgba(255,255,255,.7)';g.fillRect(x+2.2,y-.4,2.4,1.1)}   // weisser Pinselstrich als Zeichen
+function mTuch(g,x,y,col,t){const N=5,top=[],bot=[];for(let k=0;k<=N;k++){const f=k/N,w=Math.sin(t*4.2-f*5)*(.3+1.4*f);top.push([x+f*8,y-2+w]);bot.push([x+f*8,y+2.4+w*.9])}
+  g.fillStyle=col;poly(g,[...top,...bot.reverse()]);g.fill();g.strokeStyle=darken(col,.3);g.lineWidth=.35;g.stroke();g.fillStyle='rgba(255,255,255,.7)';g.fillRect(x+2.2,y-.4+Math.sin(t*4.2-.5)*.6,2.4,1.1)}
+function mFahne(g,x,y,col,a,t,dyn,ph=0){shadowRect(g,x-.4,y-.4,.8,.8,a,1.6,.4);circ(g,x,y,1,'#8d969e');if(MREC)MREC.fahne.push([x,y,col,ph]);if(dyn!==false)mTuch(g,x,y,col,t+ph)}
 function mHecke(g,x,y,w,h,a){shadowRect(g,x,y,w,h,a,1.6,h/2);g.fillStyle='#4f8a46';rr(g,x,y,w,h,h/2);g.fill();g.fillStyle='rgba(255,255,255,.14)';rr(g,x+1,y+.5,w-2,h*.35,h/4);g.fill();stitch(g,x+1,y+1,w-2,h-2,h/2-1,'rgba(255,250,235,.35)')}
 function mSchirm(g,x,y,col,a){shadowCirc(g,x,y,3,a,2);circ(g,x,y,3,col);for(let i=0;i<6;i++){const an=i*Math.PI/3;g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=.4;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(an)*3,y+Math.sin(an)*3);g.stroke()}circ(g,x,y,.5,'#f2efe6')}
 function mBeet(g,x,y,w,h,seed){const r=rng(seed);g.fillStyle='#6b4a32';rr(g,x,y,w,h,1.4);g.fill();const cs=['#f2b6c8','#f6d24a','#ffffff','#e8742a','#b8a8e8'];for(let i=0;i<w*h/6;i++)circ(g,x+1+r()*(w-2),y+1+r()*(h-2),.55,cs[(r()*5)|0])}
-function mWeg(g,pts,w=4){g.save();g.lineCap='round';g.lineJoin='round';poly(g,pts);g.strokeStyle='#cdbf9c';g.lineWidth=w;g.stroke();g.strokeStyle='rgba(255,250,235,.55)';g.lineWidth=.6;g.setLineDash([2.5,2]);g.lineWidth=.5;g.translate(0,0);g.stroke();g.restore()}
+function mWeg(g,pts,w=4){g.save();g.lineCap='round';g.lineJoin='round';poly(g,pts);g.strokeStyle='#cdbf9c';g.lineWidth=w;g.stroke();g.strokeStyle='rgba(255,250,235,.55)';g.setLineDash([2.5,2]);g.lineWidth=.5;g.stroke();g.restore()}
 function mBaum(g,x,y,r,seed,a){g.save();g.translate(x,y);tree(g,r,seed,a);g.restore()}
 function mStufen(g,x,y,w,n,a){for(let i=0;i<n;i++){g.fillStyle=i%2?'#ddd5c0':'#ece6d6';g.fillRect(x,y-i*2.2-2.2,w,2.2);g.fillStyle='rgba(60,50,30,.18)';g.fillRect(x,y-i*2.2-.6,w,.6)}}
-// Kuppel von oben: 16 Keile, Rippen, Laterne
-function mKuppel(g,cx,cy,R,a,t,dyn){shadowCirc(g,cx,cy,R,a,4.5);const base='#6f9c95',N=16;
+function mKuppelGlanz(g,cx,cy,R,t){const p=Math.sin(t*1.3);circ(g,cx+p*R*.1-R*.07,cy-R*.09,R*.06,'rgba(255,255,255,.6)')}
+function mKuppel(g,cx,cy,R,a,t,dyn){if(MREC)MREC.kuppel.push([cx,cy,R]);shadowCirc(g,cx,cy,R,a,4.5);const base='#6f9c95',N=16;
   for(let i=0;i<N;i++){const a0=i/N*Math.PI*2,a1=(i+1)/N*Math.PI*2,m=(a0+a1)/2;g.fillStyle=lit(base,Math.cos(m),Math.sin(m),a,1.5);g.beginPath();g.moveTo(cx,cy);g.arc(cx,cy,R,a0,a1);g.closePath();g.fill()}
   g.strokeStyle='rgba(30,55,50,.35)';g.lineWidth=.5;for(let i=0;i<N;i++){const an=i/N*Math.PI*2;g.beginPath();g.moveTo(cx+Math.cos(an)*R*.3,cy+Math.sin(an)*R*.3);g.lineTo(cx+Math.cos(an)*R,cy+Math.sin(an)*R);g.stroke()}
   g.strokeStyle='rgba(255,245,225,.45)';g.lineWidth=.8;g.setLineDash([2.5,2]);g.beginPath();g.arc(cx,cy,R*.68,0,7);g.stroke();g.setLineDash([]);
   g.strokeStyle=darken(base,.4);g.lineWidth=1;g.beginPath();g.arc(cx,cy,R-.5,0,7);g.stroke();
   circ(g,cx,cy,R*.3,'#3f5260');const gr=g.createRadialGradient(cx-1,cy-1,0,cx,cy,R*.27);gr.addColorStop(0,'#eaf6fa');gr.addColorStop(1,'#7fb0c8');g.fillStyle=gr;g.beginPath();g.arc(cx,cy,R*.26,0,7);g.fill();
-  if(dyn){const p=Math.sin(t*1.3);g.fillStyle='rgba(255,255,255,.55)';circ(g,cx+p*R*.1-R*.07,cy-R*.09,R*.06,'rgba(255,255,255,.6)')}
-  circ(g,cx,cy,1.1,'#d9b74a')}
-function mBrunnen(g,x,y,R,a,t,dyn){shadowCirc(g,x,y,R,a,2);circ(g,x,y,R,'#cfc5b0');circ(g,x,y,R-1.4,'#82b9d6');circ(g,x,y,R-1.4,'rgba(95,159,196,.5)');
-  if(dyn)for(let k=0;k<3;k++){const p=(t*.5+k/3)%1;g.strokeStyle=`rgba(255,255,255,${.8*(1-p)})`;g.lineWidth=.5;g.beginPath();g.arc(x,y,1.5+p*(R-3),0,7);g.stroke()}
-  circ(g,x,y,2,'#e8e2d2');circ(g,x,y,1.1,'#cfe6ef');g.strokeStyle='#a89f8a';g.lineWidth=.6;g.beginPath();g.arc(x,y,R-.3,0,7);g.stroke()}
-function museum(g,st,seed,a,o={}){st=Math.max(1,Math.min(3,st|0));const t=o.t||0,dyn=o.dyn!==false,[W,H]=MSZ[st-1],r=rng((seed|0)*31+7);
+  if(dyn!==false)mKuppelGlanz(g,cx,cy,R,t);circ(g,cx,cy,1.1,'#d9b74a')}
+function mRinge(g,x,y,R,t){for(let k=0;k<3;k++){const p=(t*.5+k/3)%1;g.strokeStyle=`rgba(255,255,255,${.8*(1-p)})`;g.lineWidth=.5;g.beginPath();g.arc(x,y,1.5+p*(R-3),0,7);g.stroke()}}
+function mBrunnen(g,x,y,R,a,t,dyn){if(MREC)MREC.brunnen.push([x,y,R]);shadowCirc(g,x,y,R,a,2);circ(g,x,y,R,'#cfc5b0');circ(g,x,y,R-1.4,'#82b9d6');circ(g,x,y,R-1.4,'rgba(95,159,196,.5)');
+  if(dyn!==false)mRinge(g,x,y,R,t);circ(g,x,y,2,'#e8e2d2');circ(g,x,y,1.1,'#cfe6ef');g.strokeStyle='#a89f8a';g.lineWidth=.6;g.beginPath();g.arc(x,y,R-.3,0,7);g.stroke()}
+function museum(g,st,seed,a,o={}){st=Math.max(1,Math.min(3,st|0));const t=o.t||0,dyn=o.dyn!==false,[W,H]=MSZ[st-1];
   const wall='#efe6d2',slate=['#7a8fa6','#8a7f9c','#6f8f8a'][(seed|0)%3],stone='#d9d0bd',flag=['#c8453a','#3d74c8','#e8a83a'];
   if(st===1){mPlatte(g,W,H);
-    // Garten hinten: Hecken, Beet, 2 Skulpturen, Baum, Bank
     mHecke(g,-28,17,13,3,a);mHecke(g,15,17,13,3,a);mBeet(g,-10,18,20,5,seed);
-    mSkulptur(g,-18,9+13,0,a,t,dyn);mSkulptur(g,18,9+13,dyn?3:1,a,t,dyn);
+    mSkulptur(g,-18,22,0,a,t,dyn);mSkulptur(g,18,22,3,a,t,dyn);
     mBaum(g,-26,14,9,seed+1,a);
-    // Haus
     g.fillStyle=wall;rr(g,-21,-13,42,28,2);g.fill();gable(g,-22,-14,44,30,slate,a,'x',4);
-    mGlas(g,-14,-1.2,28,3.4,t,dyn);                            // Oberlichtband auf dem First
-    // Vorbau mit Eingangsdach
+    mGlas(g,-14,-1.2,28,3.4,t,dyn);
     shadowRect(g,-6,-21,12,8,a,3,.6);g.fillStyle=wall;rr(g,-6,-21,12,8,1);g.fill();gable(g,-6,-21,12,8,darken(slate,.08),a,'y',0);
     mStufen(g,-7,-21,14,3,a);
     mFahne(g,-27,-20,flag[0],a,t,dyn);
-    // Vorplatz: Schild und Bank
     g.fillStyle='#8a6a4a';g.fillRect(12,-25,7,2);g.fillStyle='#f2efe6';g.fillRect(12.6,-24.7,5.8,1.2);
     return}
   if(st===2){mPlatte(g,W,H);
-    // Skulpturengarten hinten
     g.fillStyle='#93b866';rr(g,-44,14,88,22,4);g.fill();stitch(g,-42.5,15.5,85,19,3,'rgba(255,250,235,.4)');
     mWeg(g,[[0,14],[0,35]],4);mWeg(g,[[-36,25],[36,25]],3.2);
-    mSkulptur(g,-22,22,0,a,t,dyn);mSkulptur(g,22,22,1,a,t,dyn);mSkulptur(g,-22,33-1,2,a,t,dyn);mSkulptur(g,22,32,dyn?3:2,a,t,dyn);
+    mSkulptur(g,-22,22,0,a,t,dyn);mSkulptur(g,22,22,1,a,t,dyn);mSkulptur(g,-22,32,2,a,t,dyn);mSkulptur(g,22,32,3,a,t,dyn);
     mBeet(g,-9,29,7,4,seed);mBeet(g,2,29,7,4,seed+2);mBaum(g,-38,24,8,seed+3,a);mBaum(g,38,26,9,seed+4,a);
-    // Seitenflügel
     [-1,1].forEach(s=>{const x=s<0?-50:28;g.fillStyle=wall;rr(g,x,-16,22,30,1.5);g.fill();gable(g,x-.5,-16.5,23,31,slate,a,'y',4);mGlas(g,x+9,-10,3.4,18,t,dyn)});
-    // Haupttrakt mit Flachdach und drei Oberlichtern
     shadowRect(g,-30,-20,60,36,a,5,1);g.fillStyle=stone;g.fillRect(-30,-20,60,36);flatRoof(g,-30,-20,60,36,'#cfc6b2',a,0);
     mGlas(g,-24,-10,14,18,t,dyn);mGlas(g,-7,-10,14,18,t,dyn);mGlas(g,10,-10,14,18,t,dyn);
-    // Portikus mit Giebel
     shadowRect(g,-15,-32,30,12,a,3,.6);g.fillStyle=wall;rr(g,-15,-32,30,12,1);g.fill();gable(g,-16,-32,32,13,darken(stone,.06),a,'x',0);
-    g.fillStyle='#b8442e';circ(g,0,-26,2,'#b8442e');circ(g,0,-26,1.1,'#efe6d2');   // Rosette im Giebel (von oben: Dachzier)
+    circ(g,0,-26,2,'#b8442e');circ(g,0,-26,1.1,'#efe6d2');
     mStufen(g,-14,-32,28,4,a);
-    mFahne(g,-36,-34,flag[1],a,t,dyn);mFahne(g,30,-34,flag[0],a,t+.7,dyn);
+    mFahne(g,-36,-34,flag[1],a,t,dyn);mFahne(g,30,-34,flag[0],a,t,dyn,.7);
     mBaum(g,-44,-26,7,seed+5,a);mBaum(g,44,-28,8,seed+6,a);
     return}
-  // Stufe 3
   mPlatte(g,W,H);
-  // Café-Garten und Skulpturen hinten
   g.fillStyle='#93b866';rr(g,-64,22,128,26,5);g.fill();stitch(g,-62.5,23.5,125,23,4,'rgba(255,250,235,.4)');
   mWeg(g,[[-56,35],[56,35]],3.4);mWeg(g,[[0,22],[0,48]],3.4);
-  mSkulptur(g,-44,30,0,a,t,dyn);mSkulptur(g,-22,42,1,a,t,dyn);mSkulptur(g,22,30,2,a,t,dyn);mSkulptur(g,44,42,dyn?3:1,a,t,dyn);mSkulptur(g,0,41,4,a,t,dyn);
-  [[-8,30,'#d8453a'],[9,40,'#e8a83a'],[-12,43,'#3d74c8']].forEach(([x,y,c])=>{mSchirm(g,x+(x<0?-22:22)*0,y,c,a)});
+  mSkulptur(g,-44,30,0,a,t,dyn);mSkulptur(g,-22,42,1,a,t,dyn);mSkulptur(g,22,30,2,a,t,dyn);mSkulptur(g,44,42,3,a,t,dyn);mSkulptur(g,0,41,4,a,t,dyn);
+  [[-8,30,'#d8453a'],[9,40,'#e8a83a'],[-12,43,'#3d74c8']].forEach(([x,y,c])=>mSchirm(g,x,y,c,a));
   mBaum(g,-58,30,9,seed+1,a);mBaum(g,58,32,9,seed+2,a);mBaum(g,-60,44,7,seed+3,a);
-  // Flügel mit Glasanbau (links Ausstellung, rechts Glashalle)
   g.fillStyle=wall;rr(g,-70,-18,34,36,1.5);g.fill();gable(g,-70.5,-18.5,35,37,slate,a,'y',4);mGlas(g,-54,-12,3.6,24,t,dyn);
   shadowRect(g,36,-18,34,36,a,5,1);g.fillStyle='#8aa8b6';g.fillRect(36,-18,34,36);mGlas(g,38,-16,30,32,t,dyn);
-  // Haupttrakt + Trommel + Kuppel
   shadowRect(g,-36,-22,72,42,a,5,1);g.fillStyle=stone;g.fillRect(-36,-22,72,42);flatRoof(g,-36,-22,72,42,'#cfc6b2',a,0);
   mGlas(g,-31,-14,14,26,t,dyn);mGlas(g,17,-14,14,26,t,dyn);
   shadowRect(g,-19,-21,38,38,a,4,2);g.fillStyle='#e8e0cc';rr(g,-19,-21,38,38,2);g.fill();stitch(g,-17.5,-19.5,35,35,1.5,'rgba(120,100,70,.4)');
   mKuppel(g,0,-2,15.5,a,t,dyn);
-  // Portikus-Vorbau
   shadowRect(g,-18,-36,36,15,a,3,.6);g.fillStyle=wall;rr(g,-18,-36,36,15,1);g.fill();gable(g,-19,-36,38,16,darken(stone,.06),a,'x',0);
   circ(g,0,-29,2.4,'#b8442e');circ(g,0,-29,1.3,'#efe6d2');
   mStufen(g,-16,-36,32,5,a);
-  // Vorplatz: Brunnen, Grossskulptur, Fahnen
   mBrunnen(g,0,-41,7,a,t,dyn);
   mSockel(g,-34,-44,a,7);g.save();g.translate(-34,-44);shadowCirc(g,0,0,2.4,a,2.4);circ(g,0,0,2.4,'#9a6a3f');circ(g,-.6,-.8,1,'#c79560');g.restore();
   mSockel(g,34,-44,a,7);g.save();g.translate(34,-44);shadowCirc(g,0,0,2.4,a,2.4);circ(g,0,0,2.4,'#f2eee4');circ(g,-.7,-.7,1,'#fff');g.restore();
-  [-52,-40,40,52].forEach((x,i)=>mFahne(g,x-4,-38,flag[i%3],a,t+i*.5,dyn));
-  }
+  [-52,-40,40,52].forEach((x,i)=>mFahne(g,x-4,-38,flag[i%3],a,t,dyn,i*.5))}
+/* Liste der bewegten Teile je Stufe (einmal aufgezeichnet) */
+function mList(st){if(MDYN[st])return MDYN[st];const c=typeof OffscreenCanvas!=='undefined'?new OffscreenCanvas(8,8):document.createElement('canvas');
+  MREC={glas:[],fahne:[],brunnen:[],mobile:[],kuppel:[]};try{museum(c.getContext('2d'),st,1,0,{dyn:false})}finally{const r=MREC;MREC=null;MDYN[st]=r}return MDYN[st]}
+function museumDyn(g,st,a,t){const L=mList(st);
+  L.glas.forEach(([x,y,w,h])=>mGlint(g,x,y,w,h,t));L.fahne.forEach(([x,y,col,ph])=>mTuch(g,x,y,col,t+ph));
+  L.brunnen.forEach(([x,y,R])=>mRinge(g,x,y,R,t));L.mobile.forEach(([x,y])=>{g.save();g.translate(x,y);mMobile(g,t);g.restore()});L.kuppel.forEach(([cx,cy,R])=>mKuppelGlanz(g,cx,cy,R,t))}
 // Nachtlicht: warmes Licht aus den Oberlichtern (nach ART.nightTint zeichnen, gleiche Transformation wie museum)
-function museumLicht(g,st,seed,a,t=0){const rec=MREC=[];try{museum(g,st,seed,a,{t,dyn:false})}finally{MREC=null}
-  rec.forEach(([x,y,w,h])=>{const gr=g.createLinearGradient(x,y,x+w,y+h);gr.addColorStop(0,'#fff3c0');gr.addColorStop(1,'#f2c46a');g.fillStyle='#3f5260';g.fillRect(x-.8,y-.8,w+1.6,h+1.6);g.fillStyle=gr;g.fillRect(x,y,w,h);
+function museumLicht(g,st,a,t=0){mList(st).glas.forEach(([x,y,w,h])=>{const gr=g.createLinearGradient(x,y,x+w,y+h);gr.addColorStop(0,'#fff3c0');gr.addColorStop(1,'#f2c46a');g.fillStyle='#3f5260';g.fillRect(x-.8,y-.8,w+1.6,h+1.6);g.fillStyle=gr;g.fillRect(x,y,w,h);
     g.strokeStyle='rgba(120,80,30,.5)';g.lineWidth=.6;const n=Math.max(1,Math.round(Math.max(w,h)/7));for(let k=1;k<n;k++){g.beginPath();if(w>=h){g.moveTo(x+w*k/n,y);g.lineTo(x+w*k/n,y+h)}else{g.moveTo(x,y+h*k/n);g.lineTo(x+w,y+h*k/n)}g.stroke()}
     glow(g,x+w/2,y+h/2,Math.max(w,h)*.9,'#ffd98a',.6)})}
-function museumDyn(g,st,seed,a,t){museum(g,st,seed,a,{t,dyn:true})}
+for(let st=1;st<=3;st++)VAR['MK'+st]=[r=>{const sd=Math.floor(r()*9000)+1,[w,h]=MSZ[st-1];return{w,h,chim:[],draw:(g,a)=>museum(g,st,sd,a,{dyn:false})}}];
 
 // ---------- Kunstwerke = gewebte Wandteppiche (Stil: Kreuzstich aus Filzfeldern) ----------
 // Jedes Werk hat eine eigene Wirkung auf die Stadt; Saal-Thema: N Natur, H Handwerk, S Stadt.
 const KUNST_INFO=[
- {n:'Früchtekorb',k:'Caravaggio',j:'um 1599',tod:1610,saal:'A',w:'Nahrungslager fasst 10 % mehr'},
- {n:'Bacchus',k:'Caravaggio',j:'um 1596',tod:1610,saal:'A',w:'Mehr Besucher auf Stadtfesten'},
- {n:'Berufung des Matthäus',k:'Caravaggio',j:'1600',tod:1610,saal:'A',w:'Stadt wächst etwas schneller'},
- {n:'Die grosse Welle',k:'Hokusai',j:'um 1831',tod:1849,saal:'N',w:'Boot am Hafen zahlt 10 % mehr'},
- {n:'Sternennacht',k:'Van Gogh',j:'1889',tod:1890,saal:'N',w:'Nachts mehr Glühwürmchen und Eulen'},
- {n:'Mädchen mit dem Perlenohrring',k:'Vermeer',j:'um 1665',tod:1675,saal:'A',w:'Mehr Fussgänger und Schulklassen'},
- {n:'Der Kuss',k:'Klimt',j:'1908',tod:1918,saal:'M',w:'Feste und Hochzeiten häufiger'},
- {n:'Seerosen',k:'Monet',j:'1906',tod:1926,saal:'N',w:'Parks entstehen häufiger'},
- {n:'Mona Lisa',k:'Leonardo da Vinci',j:'um 1503',tod:1519,saal:'A',w:'Reisebusse kommen öfter vorbei'},
- {n:'Der Schrei',k:'Munch',j:'1893',tod:1944,saal:'M',w:'Einsatzfahrzeuge fahren schneller'},
- {n:'Sonntagnachmittag auf der Grande Jatte',k:'Seurat',j:'1884',tod:1891,saal:'N',w:'Parks und Gärten blühen üppiger'},
- {n:'Sonnenblumen',k:'Van Gogh',j:'1888',tod:1890,saal:'N',w:'Höfe ernten 5 % mehr'}];
+ {n:'Früchtekorb',k:'Caravaggio',j:'um 1599',tod:1610,saal:'A',w:'Lager fassen 10 % mehr',e:'lager',v:0.1},
+ {n:'Bacchus',k:'Caravaggio',j:'um 1596',tod:1610,saal:'A',w:'Steuern 2 % höher',e:'steuer',v:0.02},
+ {n:'Berufung des Matthäus',k:'Caravaggio',j:'1600',tod:1610,saal:'A',w:'Neue Häuser wachsen 3 % schneller',e:'wachstum',v:0.03},
+ {n:'Die grosse Welle',k:'Hokusai',j:'um 1831',tod:1849,saal:'N',w:'Exportboot zahlt 10 % mehr',e:'export',v:0.1},
+ {n:'Sternennacht',k:'Van Gogh',j:'1889',tod:1890,saal:'N',w:'Steuern 2 % höher',e:'steuer',v:0.02},
+ {n:'Mädchen mit dem Perlenohrring',k:'Vermeer',j:'um 1665',tod:1675,saal:'A',w:'Mehr Besucher fahren zum Museum',e:'besuch',v:1},
+ {n:'Der Kuss',k:'Klimt',j:'1908',tod:1918,saal:'M',w:'Neue Häuser wachsen 2 % schneller',e:'wachstum',v:0.02},
+ {n:'Seerosen',k:'Monet',j:'1906',tod:1926,saal:'N',w:'Parks entstehen häufiger',e:'park',v:1},
+ {n:'Mona Lisa',k:'Leonardo da Vinci',j:'um 1503',tod:1519,saal:'A',w:'Viele Besucher fahren zum Museum',e:'besuch',v:2},
+ {n:'Der Schrei',k:'Munch',j:'1893',tod:1944,saal:'M',w:'Lager fassen 5 % mehr',e:'lager',v:0.05},
+ {n:'Sonntagnachmittag auf der Grande Jatte',k:'Seurat',j:'1884',tod:1891,saal:'N',w:'Parks bringen 3 % mehr Steuern',e:'parksteuer',v:0.03},
+ {n:'Sonnenblumen',k:'Van Gogh',j:'1888',tod:1890,saal:'N',w:'Höfe ernten 5 % mehr',e:'ernte',v:0.05}];
 const KUNST_SAAL={A:'Alte Meister',N:'Natur und Licht',M:'Moderne'};
 const KUNSTCACHE=new Map();
 function kunstBild(g,id,x,y,w,h){const r=rng(id*97+5);g.save();
