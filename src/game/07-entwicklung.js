@@ -49,6 +49,22 @@ function findLot(t,HE,mkt){let bestL=null;
     const sc=t==='SA'?dd+8*Math.min(14,treesNear({x,y})):-dd; // Sägewerk: am Rand, nahe am Wald
     if(!bestL||sc>bestL.sc)bestL={x,y,ax,ay,seed,r,dd,sc}}
   return bestL}
+/* Wasser hinter dem Haus: Wasserlinie liegt bei Hausmitte + Tiefe/2 + WH_SHORE (so lang ist der Steg in ART.waterHouse), direkt hinter dem Haus noch Land */
+const WH_KINDS=['F','S','V','B','P','G'],WH_SHORE=22;
+function wasserHinten(x,y,ax,ay,d){const L=hyp(x-ax,y-ay)||1,ux=(x-ax)/L,uy=(y-ay)/L;
+  for(const s of[d/2+5,d/2+12])if(isWater(x+ux*s,y+uy*s,2))return false;
+  return isWater(x+ux*(d/2+WH_SHORE+3),y+uy*(d/2+WH_SHORE+3),0)&&isWater(x+ux*(d/2+WH_SHORE+3)-uy*6,y+uy*(d/2+WH_SHORE+3)+ux*6,0)&&isWater(x+ux*(d/2+WH_SHORE+3)+uy*6,y+uy*(d/2+WH_SHORE+3)-ux*6,0)}
+function waterLots(HE,mkt,R){const out=[];if(!A||!A.waterHouse)return out;
+  for(let j=0;j<260&&out.length<3;j++){const e=HE[ri(HE.length)];if(e.len<24)continue;const s=rnd(10,e.len-10),side=Math.random()<.5?1:-1,kind=WH_KINDS[ri(WH_KINDS.length)],seed=Math.random()*1e4|0;
+    const [bw,bd]=sz({t:'R',wh:kind,lv:1,seed}),p=at(e.pts,e.cum,s),ux=-p[3]*side,uy=p[2]*side,minOff=HW[e.lv]+(e.lv>=2?SWGAP:2)+bd/2;
+    // vom Strassenrand Richtung Wasser suchen, das Haus steht WH_SHORE vor dem Ufer (höchstens 45 px von der Strasse abgesetzt)
+    let D=0;for(let t=minOff+bd/2+WH_SHORE-2;t<minOff+bd/2+WH_SHORE+45;t+=2)if(isWater(p[0]+ux*t,p[1]+uy*t,0)){D=t;break}
+    if(!D)continue;const off=D-bd/2-WH_SHORE,x=p[0]+ux*off,y=p[1]+uy*off,ax=p[0],ay=p[1],dd=hyp(x-mkt.x,y-mkt.y);if(off<minOff-1||dd>R||!wasserHinten(x,y,ax,ay,bd))continue;
+    if(!fitsBox({x,y,w:bw,d:bd,rot:Math.atan2(ay-y,ax-x)+Math.PI/2}))continue;
+    // nicht Wand an Wand mit dem nächsten Wasserhaus
+    if(blds.some(o=>o.wh&&hyp(o.x-x,o.y-y)<bw+34))continue;
+    out.push([[x,y,ax,ay,seed,0,kind],(1-dd/R)**2+.3])}
+  return out}
 function develop(){
   const fs=farms(),lf=fs.filter(linked).length,pop=popTotal();
   G.farmT++;
@@ -68,11 +84,13 @@ function develop(){
         const bx={x,y,w:bw+(t==='HH'?12:0),d:bd+(t==='HH'?12:0),rot:Math.atan2(ay-y,ax-x)+Math.PI/2};if(t==='HH'&&(rails&&[[-1,-1],[1,-1],[1,1],[-1,1]].some(([i,j])=>nearestOn(rails.pts,rails.cum,x+i*bw*.6,y+j*bd*.6).d<26)))continue;if(!fitsBox(bx))continue;
         if(back){let touch=false;for(const o of blds)if(hyp(o.x-x,o.y-y)<bd+hyp(...sz(o))/2+2){touch=true;break}if(!touch)continue}let w=t==='I'?Math.max(.2,d/R):t==='C'||t==='B'||t==='HH'?(1-d/R)**4+.02:(1-d/R)**2+.05;w*=1-e.jam*.7;if(trees.some(tr=>hyp(tr.x-x,tr.y-y)<50))w*=1.5;
         if(back)w*=1.3;cand.push([[x,y,ax,ay,seed,back],w])}
-      G.noLot=cand.length?0:(G.noLot||0)+1;
-      const c=pickW(cand);if(!c||Math.random()>.3)continue; // seltener als früher (Philipp 17.12.: Häuser nicht so schnell)
+      // Häuser am Wasser (Philipp 1.1.2027): nur neue Wohnhäuser, Wasser gleich hinter dem Haus (Gartenseite)
+      const wc=t==='R'?waterLots(HE,mkt,R):[];
+      G.noLot=cand.length||wc.length?0:(G.noLot||0)+1;
+      const c=wc.length&&Math.random()<.7?pickW(wc):pickW(cand);if(!c||Math.random()>.3)continue; // seltener als früher (Philipp 17.12.: Häuser nicht so schnell)
       if(sitesActive()>=maxSites())continue;
       if(t==='R'){if(G.res.food<FOOD_R){G.short.food=now;continue}G.res.food-=FOOD_R}
-      const b=mkB(t,c[0],c[1]);b.lv=lvT;b.seed=c[4];b.back=c[5]||0;b.fam=famAt(c[0],c[1]);b.a=Math.atan2(c[3]-c[1],c[2]-c[0]);b.cons={need:t==='R'?1:t==='HH'?4:2,sent:0,got:0,t0:now};blds.push(b);snd('baustelle',{x:b.x,y:b.y});clearTrees(b.x,b.y,rad(b)+4);poof(b.x,b.y,0);netDirty=true;
+      const b=mkB(t,c[0],c[1]);b.lv=lvT;b.seed=c[4];b.back=c[5]||0;if(c[6])b.wh=c[6];b.fam=famAt(c[0],c[1]);b.a=Math.atan2(c[3]-c[1],c[2]-c[0]);b.cons={need:t==='R'?1:t==='HH'?4:2,sent:0,got:0,t0:now};blds.push(b);snd('baustelle',{x:b.x,y:b.y});clearTrees(b.x,b.y,rad(b)+4);poof(b.x,b.y,0);netDirty=true;
     }
   }
   if(mkt&&HE.length){const want=[].concat(G.station?[['G',280,'Ein Park ist entstanden.'],['T',320,'An der Hauptstrasse steht jetzt eine Tankstelle.'],['P',450,'Die Stadt baut ein Parkhaus.']]:[]);
@@ -115,7 +133,7 @@ function upSpot(b,eat){const e=b.acc&&EM.get(b.acc.e);if(!e)return null;const [b
   const spot=(ds,db)=>{const p=at(e.pts,e.cum,clamp(q.s+ds,0,e.len)),off=base+db;return{x:p[0]-p[3]*off*side,y:p[1]+p[2]*off*side}};
   const box=o=>({x:o.x,y:o.y,w:bw,d:bd,rot:b.a+Math.PI/2});
   for(const [ds,db] of [[0,0],[0,10],[0,20],[12,0],[-12,0],[12,10],[-12,10]]){const o=spot(ds,db);if(fitsBox(box(o),b))return o}
-  if(!eat)return null;const o=spot(0,0),B=box(o),vic=blds.filter(x=>x!==b&&x.t==='R'&&x.lv===1&&!x.cons&&!x.merging&&!x.sub&&hyp(x.x-o.x,x.y-o.y)<hyp(bw,bd)&&boxHit(B,boxOf(x),1));
+  if(!eat)return null;const o=spot(0,0),B=box(o),vic=blds.filter(x=>x!==b&&x.t==='R'&&!x.wh&&x.lv===1&&!x.cons&&!x.merging&&!x.sub&&hyp(x.x-o.x,x.y-o.y)<hyp(bw,bd)&&boxHit(B,boxOf(x),1));
   if(!vic.length||vic.length>2)return null;const keep=blds;blds=blds.filter(x=>!vic.includes(x));let ok=false;try{ok=fitsBox(B,b)}finally{blds=keep}return ok?{x:o.x,y:o.y,eat:vic.map(v=>v.id)}:null}
 function tryMerge(mkt){
   const cand=blds.filter(b=>b.t==='R'&&!b.cons&&!b.merging&&b.acc&&hyp(b.x-mkt.x,b.y-mkt.y)<240);if(!cand.length)return 'nocand';
