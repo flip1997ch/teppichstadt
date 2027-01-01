@@ -19,9 +19,12 @@ const MS=[
   {id:'K3',pop:700,wood:200,dur:300,name:'Stadtkirche',after:'K2',unl:'Zwillingstürme, Vorplatz und Kirchgarten',info:'Aus der Dorfkirche wird ein Münster mit Vorplatz.'},
   {id:'S3',pop:750,wood:240,dur:360,name:'Hauptbahnhof',after:'S2'},
   {id:'A5',pop:900,wood:240,dur:360,name:'Stadthaus',after:'A4',unl:'Höchste Steuern, grösstes Lager'},
+  {id:'MK1',pop:1100,wood:160,dur:260,name:'Galerie',after:'A5',unl:'Kunstmuseum: Meisterwerke finden und aufhängen',info:'Klicke aufs Museum, um Meisterwerke aufzuhängen. Die Stadt findet mit der Zeit neue Werke.'},
   {id:'Z',pop:1200,wood:300,dur:420,name:'Zoo',after:'A5',unl:'Giraffen, Elefanten, Löwen und Pinguine',info:'Die Leute fahren gern in den Zoo.'},
   {id:'FP',pop:1500,wood:400,dur:480,name:'Flugplatz',after:'Z',unl:'Kleinflugzeuge starten und landen',info:'Auf der Wiese neben der Piste landen kleine Flugzeuge.'},
+  {id:'MK2',pop:1850,wood:300,dur:420,name:'Kunstmuseum',after:'MK1',unl:'Zweiter Saal «Natur und Licht», mehr Wandplätze',info:'Das Museum wird grösser, es gibt mehr Platz für Meisterwerke.'},
   {id:'FP2',pop:2500,wood:700,dur:600,name:'Flughafen',after:'FP',unl:'Jets starten und landen',info:'Mit Terminal, Tower und gepflasterter Piste.'},
+  {id:'MK3',pop:2800,wood:520,dur:600,name:'Grosses Museum',after:'MK2',unl:'Dritter Saal «Moderne», Kuppel, Café-Garten',info:'Mit Kuppel, Glashalle, Brunnen und Café-Garten.'},
 ];
 /* Philipp 17.12.: Zuerst entsteht das Gemeindehaus (bei 3 verbundenen Höfen), den Dorfmarkt kauft man danach (Preis MKT_PREIS, Vorschlag). */
 const MKT_PREIS=200;
@@ -38,7 +41,7 @@ const fmtT=r=>`${Math.floor(r/60)}:${String(Math.floor(r%60)).padStart(2,'0')}`;
 let msFail=0;
 /* Liegt eine Strasse über einer Meilenstein-Baustelle (alter Spielstand), wird die Baustelle auf ein freies Grundstück verschoben, nie gelöscht */
 function msRescue(b,HE,mkt){
-  if(!/^(FP|SA|FW|PO|KH|FS|AF|DS|[KEZ])$|^A$/.test(b.t)||b.poly||b.cons.up||!mkt||!HE.length)return;
+  if(!/^(FP|SA|FW|PO|KH|FS|AF|DS|MK|[KEZ])$|^A$/.test(b.t)||b.poly||b.cons.up||!mkt||!HE.length)return;
   const Bx=boxOf(b);if(!edges.some(e=>roadInBox(e,Bx,HW[e.lv]-1)))return;
   const L=findLot(b.t,HE,mkt);if(!L)return;
   b.x=L.x;b.y=L.y;b.seed=L.seed;b.a=Math.atan2(L.ay-L.y,L.ax-L.x);b.acc=null;b.cons.noAcc=0;
@@ -73,8 +76,8 @@ function msRetry(pop,HE,mkt){
   for(const id of G.msSkip.slice()){const m=MSD[id];if(!m){G.msSkip=G.msSkip.filter(i=>i!==id);continue}
     if(pop<m.pop||(m.after&&!G.ms.includes(m.after)))continue;
     // schon vorhanden? Dann nur noch aus der Liste nehmen
-    const T=/^(K|E|Z|FP|SA)$/.test(id)?id:id==='FP2'?'FP':id[0]==='H'?(byId(G.dock)||{}).t:id[0],lv=/^(K|E|Z|FP|SA)$/.test(id)?0:id==='FP2'?2:+id.slice(-1);
-    const have=!!T&&/^(K|E|Z|FP|SA|K[23]|A[2-5]|FP2|H[23]|S[23])$/.test(id)&&blds.some(b=>b.t===T&&!b.cons&&(b.lv||1)>=Math.max(lv,1));
+    const T=/^(K|E|Z|FP|SA)$/.test(id)?id:id==='FP2'?'FP':/^MK/.test(id)?'MK':id[0]==='H'?(byId(G.dock)||{}).t:id[0],lv=/^(K|E|Z|FP|SA)$/.test(id)?0:id==='FP2'?2:+id.slice(-1);
+    const have=!!T&&/^(K|E|Z|FP|SA|K[23]|A[2-5]|FP2|H[23]|S[23]|MK[123])$/.test(id)&&blds.some(b=>b.t===T&&!b.cons&&(b.lv||1)>=Math.max(lv,1));
     if(have){G.msSkip=G.msSkip.filter(i=>i!==id);continue}
     if(msStart(m,mkt,HE)){G.msSkip=G.msSkip.filter(i=>i!==id);toast(`Nachgeholt: ${m.name} wird jetzt gebaut.`);return true}}
   return false}
@@ -86,7 +89,8 @@ function msStart(m,mkt,HE){
   if(m.id==='M'){b=placeMarketSite(HE,farms());if(!b)return false;G.res.wood=Math.max(G.res.wood,c.need*c.per);msg='Wo die Wege zusammenlaufen, entsteht ein Dorfmarkt. Die Bretter kommen von der Anlegestelle.'}
   else if(m.id==='A'&&!mkt){b=placeMarketSite(HE,farms(),'A');if(!b)return false;G.civic=b.id;G.res.wood=Math.max(G.res.wood,c.need*c.per);msg='Wo die Wege zusammenlaufen, entsteht das Gemeindehaus. Die Bretter kommen von der Anlegestelle.'}
   else if(/^A\d$/.test(m.id)){b=byId(G.civic);if(!b||!growOk(b,+m.id[1]))return false;c.up=true;msg=`Das Gemeindehaus wird ausgebaut: ${m.name}.`}
-  else if(m.id==='K'||m.id==='E'||m.id==='Z'||m.id==='FP'||m.id==='SA'||m.id==='A'){const L=findLot(m.id,HE,mkt);if(!L)return false;b=mkB(m.id,L.x,L.y);b.seed=L.seed;b.a=Math.atan2(L.ay-L.y,L.ax-L.x);blds.push(b);clearTrees(L.x,L.y,L.r+4);msg=`Bei ${m.pop} Einwohnern beginnt der Bau: ${m.name}.`}
+  else if(m.id==='K'||m.id==='E'||m.id==='Z'||m.id==='FP'||m.id==='SA'||m.id==='A'||m.id==='MK1'){const T=m.id==='MK1'?'MK':m.id;let L=findLot(T,HE,mkt);if(!L&&T==='MK'&&msFail>5)L=dnFree(T);if(!L)return false;b=mkB(T,L.x,L.y);b.seed=L.seed;b.a=Math.atan2(L.ay-L.y,L.ax-L.x);blds.push(b);clearTrees(L.x,L.y,L.r+4);msg=`Bei ${m.pop} Einwohnern beginnt der Bau: ${m.name}.`}
+  else if(/^MK[23]$/.test(m.id)){b=blds.find(o=>o.t==='MK'&&!o.cons&&!o.dead);if(!b||!growOk(b,+m.id[2]))return false;c.up=true;msg=`Das Museum wird ausgebaut: ${m.name}.`}
   else if(/^K[23]$/.test(m.id)){b=blds.find(o=>o.t==='K'&&!o.cons);if(!b||!growOk(b,+m.id[1]))return false;c.up=true;msg=`Die Kirche wird ausgebaut: ${m.name}.`}
   else if(m.id==='FP2'){b=blds.find(o=>o.t==='FP'&&!o.cons);if(!b||!growOk(b,2))return false;c.up=true;msg=`Der Flugplatz wird ausgebaut: ${m.name}.`}
   else if(m.id[0]==='H'){b=byId(G.dock);if(!b)return false;c.up=true;msg=`Am Fluss wird gebaut: ${m.name}.`}
@@ -106,6 +110,7 @@ function msDone(b,c){const m=MSD[c.ms]||{name:'Bau'};msJust={id:c.ms,t:now};if(!
   if(c.ms==='M'){G.market=b.id;G.mSite=0;G.mBuy=0;G.res.food=Math.max(G.res.food,20);G.res.wood=Math.max(G.res.wood,20);msg='Der Dorfmarkt ist fertig. Neu: Strasse und Bäume. Häuser brauchen ab jetzt Nahrung von den Höfen.'}
   else if(c.ms==='A'){G.civic=b.id;G.tax=0;if(!G.market)msg=`${m.name} ist fertig. Klicke darauf, um Steuern einzusammeln. Neu: Dorfmarkt kaufen (${MKT_PREIS}).`}
   else if(/^(FW|PO|KH)\d$/.test(c.ms))dnDone(b,c);
+  else if(/^MK\d$/.test(c.ms))mkDone(b,c);
   else if(/^(FS|AF|DS)1$/.test(c.ms))spDone(b,c);
   else if(/^A\d$/.test(c.ms)){b.lv=+c.ms[1];msGrowFit(b);dropHouses(boxOf(b),b)}
   else if(/^K[23]$/.test(c.ms)){b.lv=+c.ms[1];msGrowFit(b);dropHouses(boxOf(b),b);b._gk=null}
@@ -126,4 +131,3 @@ function msLabel(){const b=msSite();if(!b)return null;const c=b.cons,m=MSD[c.ms]
   if(!b.acc)return{b,t:'Strasse fehlt',long:`Verbinde die Baustelle (${m.name}) mit einer Strasse.`,p:0};
   if(c.fin){const r=Math.max(0,c.dur-(now-c.fin));return{b,t:fmtT(r),long:`${m.name}: fertig in ${fmtT(r)}.`,p:.5+.5*Math.min(1,(now-c.fin)/c.dur),done:1}}
   return{b,t:`${c.got*c.per} / ${c.need*c.per} Holz`,long:`${m.name} im Bau: ${c.got*c.per} von ${c.need*c.per} Holz geliefert.`,p:.5*c.got/c.need}}
-

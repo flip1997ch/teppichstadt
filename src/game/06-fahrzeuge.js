@@ -1,7 +1,7 @@
 /* ================= Fahrzeuge ================= */
 function pickW(list){let s=0;for(const [,w] of list)s+=w;let r=Math.random()*s;for(const [b,w] of list){r-=w;if(r<=0)return b}return list.length?list[list.length-1][0]:null}
 const VERKEHR=.6; /* Anteil des Alltagsverkehrs (Wohnen, Läden, Büros); Höfe, Holz und Industrie bleiben, sie liefern Waren */
-function rate(b){return isSite(b)?0:b.t==='X'?popOf(b)*.012*VERKEHR:b.t==='HF'?hfRate(b):b.t==='F'?hofRate(b):b.t==='R'?POP[b.lv]*.02*VERKEHR:b.t==='HH'?popOf(b)*.02*VERKEHR:b.t==='C'?.07*b.lv*VERKEHR:b.t==='I'?.1*b.lv:b.t==='B'?.06*b.lv*VERKEHR:spRate(b)}
+function rate(b){return isSite(b)?0:b.t==='X'?popOf(b)*.012*VERKEHR:b.t==='HF'?hfRate(b):b.t==='F'?hofRate(b):b.t==='R'?POP[b.lv]*.02*VERKEHR:b.t==='HH'?popOf(b)*.02*VERKEHR:b.t==='C'?.07*b.lv*VERKEHR:b.t==='I'?.1*b.lv:b.t==='B'?.06*b.lv*VERKEHR:spRate(b)+mkRate(b)}
 function chooseTrip(b){
   const L=[],dock=byId(G.dock),mkt=byId(G.market),sta=byId(G.station);
   if(b.t==='HF'){for(const o of blds)if(o.t==='SA'&&linked(o)&&!isSite(o)&&!saFull(o))L.push([o,3]);if(!L.length&&linked(mkt))L.push([mkt,1]);return[pickW(L),'truck']}
@@ -10,7 +10,7 @@ function chooseTrip(b){
   if(b.t==='C'||b.t==='B'){for(const o of blds)if((o.t==='R'||o.t==='X')&&(linked(o)&&!isSite(o)))L.push([o,o.t==='X'?5:o.lv]);return[pickW(L),b.t==='B'?'car':'van']}
   if(linked(sta)&&Math.random()<.12)return[sta,'bus'];
   if(linked(mkt))L.push([mkt,4]);if(linked(sta))L.push([sta,2]);
-  for(const o of blds)if(o!==b&&(linked(o)&&!isSite(o))&&('CIFKEABTPGZ'.includes(o.t)||o.t==='FP'))L.push([o,o.t==='F'?.5:('KEATPGZ'.includes(o.t)||o.t==='FP')?1.5:o.t==='B'?o.lv*1.5:o.lv]);
+  for(const o of blds)if(o!==b&&(linked(o)&&!isSite(o))&&('CIFKEABTPGZ'.includes(o.t)||o.t==='FP'||o.t==='MK'))L.push([o,o.t==='F'?.5:('KEATPGZ'.includes(o.t)||o.t==='FP'||o.t==='MK')?1.5:o.t==='B'?o.lv*1.5:o.lv]);
   return[pickW(L),'car'];
 }
 const GAP={car:15,van:17,truck:22,tractor:26,bus:30,kompakt:13,limo:15,kombi:16,suv:16,pickup:18,oldtimer:15,kasten:20,pritsche:19,kuehl:20,kipper:21,sattel:36,taxi:15,postauto:18,muell:22,gelenkbus:34,mofa:9,velo:8};

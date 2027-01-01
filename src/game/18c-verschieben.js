@@ -2,11 +2,11 @@
    Philipp 17.12.: Markt, Gemeindehaus, Kirche usw. lassen sich ohne Kosten umsetzen.
    Gebäude halten (Ring füllt sich), dann ziehen und loslassen. Kein Menüknopf mehr (Philipp 23.12.).
    Der Bahnhof hängt an den Schienen und bleibt, wo er ist. Baustellen lassen sich nicht verschieben. */
-const MV_TYPES='MKEAGTPZD',MV_NAME={HF:'Holzfäller',SA:'Sägewerk',D:'Anlegestelle',F:'Bauernhof',M:'Dorfmarkt',K:'Kirche',E:'Schule',Z:'Zoo',FP:'Flugplatz',FW:'Feuerwehr',PO:'Polizei',KH:'Krankenhaus',A:'Gemeindehaus',G:'Gebäude',T:'Gebäude',P:'Gebäude'};
+const MV_TYPES='MKEAGTPZD',MV_NAME={HF:'Holzfäller',SA:'Sägewerk',D:'Anlegestelle',F:'Bauernhof',M:'Dorfmarkt',K:'Kirche',E:'Schule',Z:'Zoo',MK:'Kunstmuseum',FP:'Flugplatz',FW:'Feuerwehr',PO:'Polizei',KH:'Krankenhaus',A:'Gemeindehaus',G:'Gebäude',T:'Gebäude',P:'Gebäude'};
 Object.assign(MV_NAME,SP_N);   // Sportplätze und Stadien (13d-sport.js)
 let mv=null; // {b, spot:{x,y,a,ok}}
 const mvEl=$('vm');
-const mvAble=b=>!!b&&(MV_TYPES.includes(b.t)||b.t==='FP'||b.t==='F'||b.t==='HF'||b.t==='SA'||/^(FW|PO|KH)$/.test(b.t)||SP_ALL.includes(b.t))&&!b.cons&&!b.dead;
+const mvAble=b=>!!b&&(MV_TYPES.includes(b.t)||b.t==='FP'||b.t==='MK'||b.t==='F'||b.t==='HF'||b.t==='SA'||/^(FW|PO|KH)$/.test(b.t)||SP_ALL.includes(b.t))&&!b.cons&&!b.dead;
 function mvSize(b){return b.t==='M'?sz({t:'M',lv:b.lv,seed:b.seed}):sz(b)}
 /* Platz am Weg: nächster Weg zum Zielpunkt, Gebäude daneben, Front zum Weg */
 /* Anlegestelle: bleibt am Ufer (Abstand zum Fluss wie bisher) und muss an einem Weg liegen */

@@ -22,7 +22,7 @@ function hofOrder(b){const have=hofUps(b),rest=HOF_UP.map(u=>u.id).filter(id=>!h
 const hofNext=b=>{const id=hofOrder(b)[hofUps(b).length];return id?HOF_UP.find(u=>u.id===id):null},hofPrice=b=>HOF_P[Math.min(hofUps(b).length,HOF_P.length-1)];
 /* Ernte: Grundhof HOF_EW0 Einwohner, jeder Ausbau +HOF_EW_UP; im Winter halbiert, ausser mit Gewächshaus. Ergebnis: Nahrung pro Sekunde */
 const hofEW=b=>HOF_EW0+HOF_EW_UP*hofUps(b).length;
-function hofRate(b){let k=1;if(!hofHas(b,'garten')&&window.SEASON){try{const w=SEASON.get().w;if(w&&w.winter)k*=1-.5*w.winter}catch(e){}}return hofEW(b)*FOOD_EW/60*k}
+function hofRate(b){let k=1;if(!hofHas(b,'garten')&&window.SEASON){try{const w=SEASON.get().w;if(w&&w.winter)k*=1-.5*w.winter}catch(e){}}return hofEW(b)*FOOD_EW/60*k*(1+mkE('ernte'))}
 /* Ladung je Fahrt und Lagergrösse */
 const hofCap=b=>Math.max(3,Math.ceil(hofEW(b)*FOOD_EW*2))+(hofHas(b,'scheune')?2:0)+(hofHas(b,'maschinen')?Math.ceil(hofEW(b)*FOOD_EW):0),hofStore=b=>Math.round((hofCap(b)*2+(hofHas(b,'silo')?10:0))*dnStore());
 const hofCar=b=>cars.find(c=>c.farm===b&&!c.dead);
