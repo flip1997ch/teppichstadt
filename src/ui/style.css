@@ -459,3 +459,5 @@ button:disabled,.tool.lock,.rmB:disabled{cursor:var(--z-verboten)!important}
 .pill .hs svg.on{fill:#d9694a;stroke:#fff}.pill .hs svg.on rect{fill:#f6f1e4;stroke:none}
 .pill .hs b{margin-left:4px;font-size:12px;font-weight:700;color:#2f9e5b}.pill .hs b.neg{color:#c0612b}
 .pill:not(.warn):has(.hs:not(:empty)) .tr{display:none}
+
+.bmY{font-size:12px;font-weight:800;color:var(--fm,#7b705c);margin:10px 0 2px;letter-spacing:.05em}#bmT button{font-size:13px;padding:6px 4px}

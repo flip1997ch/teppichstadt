@@ -16,6 +16,7 @@ function tipText(x,y){
     if(b.t==='SA')s+=`<br>Sägt die Stämme der Holzfäller zu Brettern.<br>Stämme im Lager: ${b.logs||0} / ${saLogCap(b)}<br>Bretter im Lager: ${b.store||0} / ${saStoreCap(b)}`;
     if(b.t==='M')s+=`<br>Nahrungslager: ${Math.floor(G.res.food)} · Jedes neue Haus braucht ${FOOD_R}.`;
     if(b.t==='R'||b.t==='X')s+=` · ${popOf(b)} Einwohner`;
+    if(b.t==='R'&&!b.cons)s+=bwTip(b);
     if(b.merging)s+='<br>Wird mit den Nachbarhäusern zu einem Stadtblock umgebaut.';
     if(b.t==='X'&&b.lv<2)s+=G.station?'<br>An einer Hauptstrasse nahe dem Zentrum wird daraus ein Hochhaus.':'<br>Mit der Eisenbahn kann daraus ein Hochhaus werden.';
     if(b.cons)s+=`<br>${b.cons.up?'Wird ausgebaut':'Baustelle'}: ${b.cons.got} von ${b.cons.need} Brett-Lieferungen.`+(b.needW&&now-b.needW<6?' Es fehlt Holz.':'')+(linked(b)?'':' Nicht mit dem Markt verbunden.');
