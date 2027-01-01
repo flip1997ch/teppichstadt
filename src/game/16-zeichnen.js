@@ -109,9 +109,10 @@ function inOther(x,y,self,m){for(const r of rivers)if(r!==self&&x>=r.x0-m&&x<=r.
 function runs(pts,keep){const out=[];let cur=[];for(const p of pts){if(keep(p))cur.push(p);else{if(cur.length>1)out.push(cur);cur=[]}}if(cur.length>1)out.push(cur);return out}
 function drawWater(g){
   const P=(A&&A.PAL)||{},bank=P.bank||'#7a9a52',water=P.water||'#5f9fc4',deep=P.waterDeep||'#548fb2',w2=P.water2||'#82b9d6',stitch=P.stitch||'rgba(255,255,255,.35)';
-  g.save();g.lineCap='round';g.lineJoin='round';
+  g.save();g.lineCap='round';g.lineJoin='round';seaSand(g);
   for(const r of rivers){polyPath(g,r);g.strokeStyle=bank;g.lineWidth=r.w+8;g.stroke()}
   for(const l of lakes){blob(g,l.poly);g.strokeStyle=bank;g.lineWidth=8;g.stroke()}
+  seaWater(g);g.lineCap='round';g.lineJoin='round';seaClipOut(g,-12);
   for(const r of rivers){polyPath(g,r);g.strokeStyle=water;g.lineWidth=r.w;g.stroke()}
   for(const l of lakes){blob(g,l.poly);g.fillStyle=water;g.fill()}
   // tiefe Rinne nur im Fluss, läuft im See aus
@@ -123,7 +124,7 @@ function drawWater(g){
   for(const l of lakes){const q=l.poly.map(([x,y])=>[l.x+(x-l.x)*.86,l.y+(y-l.y)*.86]);q.push(q[0]);for(const s of runs(q,p=>!inOther(p[0],p[1],l,6))){polyPath(g,s);g.stroke()}}
   g.setLineDash([6,9]);g.strokeStyle=w2;g.lineWidth=1.6;
   for(const r of rivers)for(const s of runs(r,p=>!inOther(p[0],p[1],r,-r.w*.2))){polyPath(g,s);g.stroke()}
-  g.setLineDash([]);iceDraw(g);
+  g.setLineDash([]);if(G.sea)g.restore();iceDraw(g);
   g.restore()}
 /* Boden in Kacheln (gleiche Kacheln für Voll- und Hintergrundzeichnung) */
 const GT=128;
@@ -335,7 +336,7 @@ function render(){
   {const on=needSharp&&svOK&&camR.z===cam.z&&camR.x===cam.x&&camR.y===cam.y;if(on&&!sharpOn)sharpT=performance.now();sharpOn=on}
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#93b866';ctx.fillRect(0,0,cv.width,cv.height);blitStatic(ctx);camXf(ctx,cam);
   // Wellen
-  ctx.strokeStyle='#ffffff50';ctx.lineWidth=1.4;
+  seaAnim(ctx,now);seaLife(ctx,now);ctx.strokeStyle='#ffffff50';ctx.lineWidth=1.4;
   for(const rv of rivers)for(let k=0;k<rv.length;k+=3){const p=rv[k],o=Math.sin(now*1.1+k)*6,sd=(k%2?1:-1)*rv.w*.19;if(p[0]<-10||p[1]<-10||p[0]>WW+10||p[1]>HH+10||lakes.some(l=>hyp(l.x-p[0],l.y-p[1])<l.rx*.8))continue;ctx.beginPath();ctx.moveTo(p[0]+sd-5,p[1]+o);ctx.quadraticCurveTo(p[0]+sd,p[1]-4+o,p[0]+sd+5,p[1]+o);ctx.stroke()}
   for(const b of blds)if(now-b.born<=.5){const k=(now-b.born)/.5,sc=k<.7?k/.7*1.12:1.12-(k-.7)/.3*.12;drawB(ctx,b,Math.max(.05,sc));if(now-b.born>.45&&!b._mk){b._mk=1;markB(b)}}
   const SMF=smokeF();

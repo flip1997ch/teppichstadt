@@ -16,6 +16,7 @@ function buildWater(){
   rocks=G.rocks||[];
 }
 function isWater(x,y,m=0){
+  if(G&&G.sea&&(seaD(x,y)>-m||lhHit(x,y,m)))return true;
   for(const r of rivers){if(x<r.x0-m||x>r.x1+m||y<r.y0-m||y>r.y1+m)continue;if(nearestOn(r,r.cum,x,y).d<r.w/2+m)return true}
   for(const l of lakes){const dx=x-l.x,dy=y-l.y,u=dx*l.c+dy*l.s,v=-dx*l.s+dy*l.c;if((u/(l.rx+m))**2+(v/(l.ry+m))**2<1)return true}
   return false}
@@ -27,18 +28,19 @@ function genRiver(a,b,amp,w){const L=hyp(b[0]-a[0],b[1]-a[1]),n=Math.ceil(L/12),
   for(let k=0;k<=n;k++){const t=k/n,d=t*L,env=Math.min(1,t*5,(1-t)*5)*.7+.3,o=(Math.sin(d*f1+p1)*amp+Math.sin(d*f2+p2)*amp*.3)*env;pts.push([a[0]+dx*d-dy*o,a[1]+dy*d+dx*o])}
   return{pts,w}}
 function genWater(){
-  const kind=ri(4),W=rnd(54,66);let a,b;
+  G.sea=RNG()<.5?genSea():null;const kind=ri(4),W=rnd(54,66);let a,b;
   // 0 senkrecht, 1 waagrecht, 2 diagonal, 3 Bogen (zwei benachbarte Ränder)
-  if(kind===0){a=edgePt(0,rnd(.2,.8));b=edgePt(2,rnd(.2,.8))}
+  if(G.sea){[a,b]=seaRiverEnds()}
+  else if(kind===0){a=edgePt(0,rnd(.2,.8));b=edgePt(2,rnd(.2,.8))}
   else if(kind===1){a=edgePt(3,rnd(.25,.75));b=edgePt(1,rnd(.25,.75))}
   else if(kind===2){const c=ri(2);a=c?edgePt(0,rnd(.05,.3)):edgePt(0,rnd(.7,.95));b=c?edgePt(2,rnd(.7,.95)):edgePt(2,rnd(.05,.3))}
   else{const s0=ri(4),s1=(s0+(RNG()<.5?1:3))%4;a=edgePt(s0,s0%2?rnd(.25,.45):rnd(.2,.4));b=edgePt(s1,s1%2?rnd(.55,.75):rnd(.6,.8))}
-  if(RNG()<.5)[a,b]=[b,a];
-  let main=genRiver(a,b,rnd(45,80),W);for(let tr=0;tr<12;tr++){const mr0=mkRiv(main.pts,W);if(nearestOn(mr0,mr0.cum,WW/2,HH/2).d<200*Math.sqrt(WW*HH/(1280*832)))break;const s0=ri(4),s1=(s0+2)%4;main=genRiver(edgePt(s0,rnd(.25,.75)),edgePt(s1,rnd(.25,.75)),rnd(45,80),W)}
+  if(!G.sea&&RNG()<.5)[a,b]=[b,a];
+  let main=genRiver(a,b,rnd(45,80),W);for(let tr=0;tr<12;tr++){const mr0=mkRiv(main.pts,W);if(nearestOn(mr0,mr0.cum,WW/2,HH/2).d<200*Math.sqrt(WW*HH/(1280*832)))break;if(G.sea){const e=seaRiverEnds();main=genRiver(e[0],e[1],rnd(45,80),W);continue}const s0=ri(4),s1=(s0+2)%4;main=genRiver(edgePt(s0,rnd(.25,.75)),edgePt(s1,rnd(.25,.75)),rnd(45,80),W)}
   const R=[main],L=[];
   const mr=mkRiv(main.pts,W),at2=t=>{const i=Math.round(t*(main.pts.length-1));return main.pts[i]};
   // Gabelung: Seitenarm mündet in den Hauptfluss
-  if(RNG()<.45){const t=rnd(.35,.65),j=at2(t),cand=[];for(let sd=0;sd<4;sd++)for(const tt of[.2,.5,.8]){const e=edgePt(sd,tt),d=hyp(e[0]-j[0],e[1]-j[1]);if(d<300||d>900)continue;
+  if(RNG()<.45){const t=rnd(.35,.65),j=at2(t),cand=[];for(let sd=0;sd<4;sd++)for(const tt of[.2,.5,.8]){if(G.sea&&sd===G.sea.s)continue;const e=edgePt(sd,tt),d=hyp(e[0]-j[0],e[1]-j[1]);if(d<300||d>900)continue;
       const mid=[(e[0]+j[0])/2,(e[1]+j[1])/2];if(nearestOn(mr,mr.cum,mid[0],mid[1]).d<180)continue;cand.push(e)}
     if(cand.length){const e=cand[ri(cand.length)];R.push(genRiver(e,j,rnd(25,45),W*rnd(.55,.7)))}}
   // See im Fluss
@@ -46,8 +48,8 @@ function genWater(){
     L.push({x:p[0],y:p[1],rx:rnd(105,145),ry:rnd(68,92),rot:Math.atan2(q[1]-p[1],q[0]-p[0]),ph:rnd(0,6),onRiver:t})}
   // Teiche abseits
   const np=Math.round(ri(3)*WW*HH/(1280*832));for(let k=0;k<np;k++)for(let tr=0;tr<40;tr++){const x=rnd(120,WW-120),y=rnd(110,HH-110),l={x,y,rx:rnd(48,80),ry:rnd(34,52),rot:rnd(0,3.14),ph:rnd(0,6)};
-    let ok=nearestOn(mr,mr.cum,x,y).d>l.rx+140;for(const o of L)if(hyp(o.x-x,o.y-y)<o.rx+l.rx+120)ok=false;if(ok){L.push(l);break}}
-  G.rivers=R;G.lakes=L;G.kind=kind;
+    let ok=nearestOn(mr,mr.cum,x,y).d>l.rx+140&&!(G.sea&&seaD(x,y)>-(l.rx+90));for(const o of L)if(hyp(o.x-x,o.y-y)<o.rx+l.rx+120)ok=false;if(ok){L.push(l);break}}
+  G.rivers=R;G.lakes=L;G.kind=kind;if(G.sea){river=mkRiv(main.pts,W);placeLH()}
 }
 function genRelief(){
   G.rocks=[];rocks=G.rocks;

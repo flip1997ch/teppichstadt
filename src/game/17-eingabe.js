@@ -16,6 +16,7 @@ function tipText(x,y){
     if(b.t==='SA')s+=`<br>Sägt die Stämme der Holzfäller zu Brettern.<br>Stämme im Lager: ${b.logs||0} / ${saLogCap(b)}<br>Bretter im Lager: ${b.store||0} / ${saStoreCap(b)}`;
     if(b.t==='M')s+=`<br>Nahrungslager: ${Math.floor(G.res.food)} · Jedes neue Haus braucht ${FOOD_R}.`;
     if(b.t==='R'||b.t==='X')s+=` · ${popOf(b)} Einwohner`;
+    if(b.t==='R'&&!b.cons)s+=bwTip(b);
     if(b.merging)s+='<br>Wird mit den Nachbarhäusern zu einem Stadtblock umgebaut.';
     if(b.t==='X'&&b.lv<2)s+=G.station?'<br>An einer Hauptstrasse nahe dem Zentrum wird daraus ein Hochhaus.':'<br>Mit der Eisenbahn kann daraus ein Hochhaus werden.';
     if(b.cons)s+=`<br>${b.cons.up?'Wird ausgebaut':'Baustelle'}: ${b.cons.got} von ${b.cons.need} Brett-Lieferungen.`+(b.needW&&now-b.needW<6?' Es fehlt Holz.':'')+(linked(b)?'':' Nicht mit dem Markt verbunden.');
@@ -29,6 +30,7 @@ function tipText(x,y){
     if(SP_ALL.includes(b.t)&&!b.cons){const st=SP_T.includes(b.t);s+=st?`<br>${SP_I[b.t].tag}.<br>`+(spMatch(b)?'Spieltag läuft: mehr Steuern und Wachstum, Besucher fahren an.':`Nächster Spieltag in ${fmtT(SP_CYC-((now+(b.seed||0)*.73)%SP_CYC))}.`):'<br>Ein Platz für Sport und Spiel. Er kostet nichts und bringt nichts, er gehört zur Stadt.';s+=`<br>Halten und ziehen zum Verschieben.`}
     if(b.t==='WA'&&!b.cons)s+=waInfo(b);
     if(PK_T.includes(b.t)&&!b.cons)s+=pkInfo(b);
+    if(b.t==='MK'&&!b.cons)s+=`<br>${MK_NAME[(b.lv||1)-1]}: ${mkS().f.length} von 12 Meisterwerken gefunden, ${mkHung().length} hängen.<br>${MOB?'Antippen':'Klicken'} zum Kuratieren.`;
     if(b.t==='B')s+=` · ${[0,10,25,60][b.lv]} Arbeitsplätze`;
     if('RCIBX'.includes(b.t)&&b.acc){const e=EM.get(b.acc.e);if(e&&b.lv<3&&b.lv>=e.lv)s+=`<br>Wächst weiter, sobald davor eine ${NAMES[b.lv+1]} liegt.`;else if(b.t==='R'&&b.lv===3&&G.station&&e.lv<3)s+='<br>An einer Hauptstrasse im Zentrum wird daraus ein Stadthaus.';else if(b.g<.4)s+='<br>Viel Stau in der Nähe, wächst langsamer.'}
     if(tool===0)s+='RCIBX'.includes(b.t)?(MOB?'<br>Antippen zum Abreissen.':'<br>Klicken zum Abreissen.'):'<br>Kann nicht abgerissen werden.';
