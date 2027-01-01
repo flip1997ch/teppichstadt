@@ -459,3 +459,23 @@ button:disabled,.tool.lock,.rmB:disabled{cursor:var(--z-verboten)!important}
 .pill .hs svg.on{fill:#d9694a;stroke:#fff}.pill .hs svg.on rect{fill:#f6f1e4;stroke:none}
 .pill .hs b{margin-left:4px;font-size:12px;font-weight:700;color:#2f9e5b}.pill .hs b.neg{color:#c0612b}
 .pill:not(.warn):has(.hs:not(:empty)) .tr{display:none}
+
+/* ===== Kunstmuseum (Fenster #dm im Modus «mk», Philipp 1.1.2027) ===== */
+#dm.mkw{width:660px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow:auto}
+.mkTabs{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.mkTabs button{border:0;border-radius:12px;padding:8px 14px;font-weight:600;font-size:13px;background:rgba(42,36,24,.08);color:var(--fi);cursor:pointer}
+.mkTabs button.on{background:#a8603a;color:#fff}.mkTabs button.lock{opacity:.5;cursor:default}
+.mkWall{display:flex;gap:10px;flex-wrap:wrap;padding:12px;border-radius:12px;background:repeating-linear-gradient(90deg,#f2e9d4 0 8px,#eee3c8 8px 16px);box-shadow:inset 0 -26px 0 #b98a55;min-height:150px;padding-bottom:36px}
+.mkSl{width:84px;padding:4px 4px 6px;border-radius:10px;border:2px dashed transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center}
+.mkSl.sel{border-color:#c8553d;background:rgba(200,85,61,.14)}
+.mkSl canvas{width:72px;height:90px;display:block}.mkSl b{font-size:11px;margin-top:3px;color:#3a3024;line-height:1.15}.mkSl small{font-size:10px;color:#7a6a52}
+.mkEmpty{width:72px;height:90px;border:2px dashed #b0a088;border-radius:6px;display:grid;place-items:center;font-size:30px;color:#b0a088}
+.mkHint{margin:8px 2px 0;font-size:12px;color:var(--fm)}.mkOff{margin-top:8px;width:auto;padding:6px 14px}
+.mkEf{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}.mkEf h4{width:100%;margin:0;font-size:13px}.mkEf>div{background:rgba(74,140,70,.15);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600}.mkEf small{width:100%}
+.mkEf b{font-weight:600}.mkEf span{color:var(--fm);text-align:right}.mkEf .bo{background:rgba(74,140,70,.16)}.mkEf small{color:var(--fm)}
+.mkCol h4{margin:12px 2px 6px;font-size:13px}.mkRow{display:flex;flex-wrap:wrap;gap:6px}
+.mkW{position:relative;width:46px;height:58px;cursor:pointer}.mkW canvas{width:46px;height:58px;display:block}.mkW i{position:absolute;right:0;top:0;font-size:10px;color:#4a8a3a;font-style:normal}
+.mkW.no{cursor:default}.mkW .q{width:46px;height:58px;border-radius:6px;background:#cbbfa0;display:grid;place-items:center;font-size:24px;color:#a89a7c}
+.mkW:not(.no):hover{transform:translateY(-2px)}
+.mkOffer{margin-top:10px;display:grid;grid-template-columns:46px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:rgba(200,85,61,.12);border:1.5px dashed rgba(200,85,61,.5)}
+.mkOffer canvas{width:46px;height:58px}.mkOffer span{display:flex;flex-direction:column;gap:2px;font-size:13px}.mkOffer small{color:var(--fm);font-size:11.5px}.mkOffer button{min-height:36px;padding:6px 14px;white-space:nowrap}.mkOffer button:disabled{opacity:.5}
