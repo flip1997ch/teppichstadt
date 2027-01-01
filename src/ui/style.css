@@ -477,3 +477,5 @@ button:disabled,.tool.lock,.rmB:disabled{cursor:var(--z-verboten)!important}
 .mkW{position:relative;width:46px;height:58px;cursor:pointer}.mkW canvas{width:46px;height:58px;display:block}.mkW i{position:absolute;right:0;top:0;font-size:10px;color:#4a8a3a;font-style:normal}
 .mkW.no{cursor:default}.mkW .q{width:46px;height:58px;border-radius:6px;background:#cbbfa0;display:grid;place-items:center;font-size:24px;color:#a89a7c}
 .mkW:not(.no):hover{transform:translateY(-2px)}
+.mkOffer{margin-top:10px;display:grid;grid-template-columns:46px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:rgba(200,85,61,.12);border:1.5px dashed rgba(200,85,61,.5)}
+.mkOffer canvas{width:46px;height:58px}.mkOffer span{display:flex;flex-direction:column;gap:2px;font-size:13px}.mkOffer small{color:var(--fm);font-size:11.5px}.mkOffer button{min-height:36px;padding:6px 14px;white-space:nowrap}.mkOffer button:disabled{opacity:.5}
