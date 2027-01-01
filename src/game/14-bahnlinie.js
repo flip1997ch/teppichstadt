@@ -14,6 +14,7 @@ function genRails(avoid){
     const pts=catmull(ctl,8);let ok=true,runs=0,runL=0,inW=false,maxRun=0;
     for(const p of pts){const inside=p[0]>4&&p[1]>4&&p[0]<WW-4&&p[1]<HH-4;
       if(inside&&isRock(p[0],p[1],10)){ok=false;break}
+      if(inside&&G.sea&&seaD(p[0],p[1])>-24){ok=false;break}
       if(avoid&&inside){for(const b of avoid)if(hyp(b.x-p[0],b.y-p[1])<rad(b)+16){ok=false;break}if(!ok)break}
       const w=inside&&isWater(p[0],p[1],5);if(w&&!inW){runs++;runL=0}if(w){runL+=8;maxRun=Math.max(maxRun,runL)}inW=w}
     if(!ok||runs>2||maxRun>150)continue;

@@ -16,7 +16,7 @@ const PK_RULES=[['PKP',[60,360],'Am Strassenrand ist ein kleiner Park entstanden
 const PK_PER=48,PK_CD=140;
 const pkCount=()=>blds.filter(b=>PK_T.includes(b.t)).length;
 const pkKinds=()=>{const s=new Set();for(const b of blds)if(PK_T.includes(b.t)&&!b.dead)s.add(PK_G[b.t]);return s};
-const pkTaxB=()=>Math.min(.18,.03*pkKinds().size),pkGrowB=()=>pkKinds().has('S')?.03:0;
+const pkTaxB=()=>Math.min(.18,.03*pkKinds().size)+(pkKinds().size?mkE('parksteuer'):0),pkGrowB=()=>pkKinds().has('S')?.03:0;
 const pkHomes=(x,y,r)=>{let n=0;for(const b of blds)if((b.t==='R'||b.t==='HH'||b.t==='X')&&!b.dead&&hyp(b.x-x,b.y-y)<r)n++;return n};
 /* Felder weichen aus (fieldsFix nach dem Bau), zählen darum nicht als Hindernis; sonst fänden grosse Parks kaum Platz */
 function pkFits(Bx){fbSkipFields=true;try{return spFits(Bx)}finally{fbSkipFields=false}}
@@ -49,7 +49,7 @@ function pkShore(){const mkt=byId(G.market);if(!mkt||!lakes.length)return null;l
 function pkPlace(T,L){const b=mkB(T,L.x,L.y);b.seed=L.seed;b.a=L.a;b.fixedA=true;blds.push(b);clearTrees(L.x,L.y,L.r+6);const B=boxOf(b);fieldsFix(f=>fieldHitBox(f,B,2),[B]);return b}
 function pkTick(pop,HE,mkt){
   if(!mkt||!HE.length||msSite())return;
-  if(now-(G.pkT||-999)<PK_CD||now-(G.spField||-999)<100||pkCount()>=Math.floor(pop/PK_PER))return;
+  if(now-(G.pkT||-999)<PK_CD/(1+.4*mkE('park'))||now-(G.spField||-999)<100||pkCount()>=Math.floor(pop/PK_PER))return;
   G.pkT=now;
   for(const[T,need,msg]of PK_RULES){const have=blds.filter(b=>PK_G[b.t]===PK_G[T]).length;if(have>=need.length||pop<need[have])continue;
     let L=null,typ=T;if(T==='PKT'){L=pkShore();if(L)typ='PKU'}if(!L)L=pkLot(T);
