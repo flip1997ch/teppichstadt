@@ -59,7 +59,7 @@ const dnOpenQ=()=>dmEl.style.display==='block';
 function closeDn(){dmEl.style.display='none'}
 function openDn(){if(!blds.length)return;dnUpdate();dmEl.style.display='block';
   const w=dmEl.offsetWidth,h=dmEl.offsetHeight;dmEl.style.left=Math.max(8,(innerWidth-w)/2)+'px';dmEl.style.top=Math.max(8,(innerHeight-h)/2)+'px';snd('klick')}
-function dnUpdate(){dmEl.classList.toggle('mkw',dmMode==='mk');if(dmMode==='mk')return mkUpdate();if(dmMode==='sp')return spUpdate();$('dmT').textContent='Neuer Dienst';const L=$('dmL'),n=dnPend(),site=msSite();L.innerHTML='';
+function dnUpdate(){dmEl.classList.toggle('mkw',dmMode==='mk');if(dmMode==='mk')return mkUpdate();if(dmMode==='sp')return spUpdate();if(dmMode==='ld')return ldUpdate();$('dmT').textContent='Neuer Dienst';const L=$('dmL'),n=dnPend(),site=msSite();L.innerHTML='';
   $('dmI').textContent=n>0?(n>1?`Du hast ${n} Dienstpunkte. Ein Punkt baut oder erweitert ein Gebäude, die anderen bleiben dir erhalten.`:'Du hast einen Dienstpunkt. Er baut oder erweitert ein Gebäude.'):'Gerade ist kein Dienstpunkt frei. Der nächste kommt bei '+(DN_POP.find(p=>p>popTotal())||'-')+' Einwohnern.';
   for(const T of DN_T){const cur=dnLv(T),nx=cur+1,full=nx>5;
     const bt=document.createElement('button'),ok=!full&&n>0&&!site;bt.className='rmB dmC'+(ok?' ok':'');
