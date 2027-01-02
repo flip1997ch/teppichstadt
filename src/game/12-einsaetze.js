@@ -97,6 +97,7 @@ function initLife(){life=null;szE=null;crowdE=null;crowdSig='';sleds=[];lampE=nu
       const L=A.wacheDyn(b.t,b.lv||1);if(!L.length)continue;const act=!!einE&&einDepB===b;
       g.save();g.translate(b.x,b.y);g.rotate(b.a+Math.PI/2);for(const it of L)A.wacheAnim(g,it,this.t+b.seed*.37,act);g.restore()}}});
   if(A&&A.sport)spLife();
+  if(A&&A.wash)waLife();   // Waschstrasse (13g-waschstrasse.js)
   if(A&&A.museumDyn)mkLife();   // Kunstmuseum (13f-museum.js)
   if(A&&A.park)pkLife();   // Parks (13e-parks.js)   // Sportplätze und Stadien (13d-sport.js)
   /* Hof-Tiere bewegen sich (Philipp 22.12.): nur Höfe im Bild, damit es nichts kostet */

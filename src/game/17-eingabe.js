@@ -28,6 +28,7 @@ function tipText(x,y){
     if(b.t==='FP')s+=`<br>${b.lv>=2?'Jets und kleine Flugzeuge':'Kleine Flugzeuge'} starten und landen. Die Leute schauen gern zu.`;else if(b.t==='Z')s+='<br>Giraffen, Elefanten, Löwen und Pinguine. Die Leute fahren gern hierher.';else if('KEAGTP'.includes(b.t))s+='<br>Gehört zum Ortskern. Die Leute fahren gern hierher.';
     if(b.t==='FW'||b.t==='PO'||b.t==='KH'){const T=b.t;s+=`<br>${DN[T].st[Math.min(4,(b.lv||1)-1)]} · Stufe ${b.lv||1}`+(b.cons?'':`<br>${DN[T].eff.replace('{p}',Math.round(DN[T].pc*(b.lv||1)*100)+' %')}`)}
     if(SP_ALL.includes(b.t)&&!b.cons){const st=SP_T.includes(b.t);s+=st?`<br>${SP_I[b.t].tag}.<br>`+(spMatch(b)?'Spieltag läuft: mehr Steuern und Wachstum, Besucher fahren an.':`Nächster Spieltag in ${fmtT(SP_CYC-((now+(b.seed||0)*.73)%SP_CYC))}.`):'<br>Ein Platz für Sport und Spiel. Er kostet nichts und bringt nichts, er gehört zur Stadt.';s+=`<br>Halten und ziehen zum Verschieben.`}
+    if(b.t==='WA'&&!b.cons)s+=waInfo(b);
     if(PK_T.includes(b.t)&&!b.cons)s+=pkInfo(b);
     if(b.t==='MK'&&!b.cons)s+=`<br>${MK_NAME[(b.lv||1)-1]}: ${mkS().f.length} von 12 Meisterwerken gefunden, ${mkHung().length} hängen.<br>${MOB?'Antippen':'Klicken'} zum Kuratieren.`;
     if(b.t==='B')s+=` · ${[0,10,25,60][b.lv]} Arbeitsplätze`;
