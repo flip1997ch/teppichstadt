@@ -99,6 +99,7 @@ function initLife(){life=null;szE=null;crowdE=null;crowdSig='';sleds=[];lampE=nu
   if(A&&A.sport)spLife();
   if(A&&A.wash)waLife();   // Waschstrasse (13g-waschstrasse.js)
   if(A&&A.museumDyn)mkLife();   // Kunstmuseum (13f-museum.js)
+  if(A&&A.fest)feLife();   // Feste im Jahreslauf (13h-feste.js)
   if(A&&A.park)pkLife();   // Parks (13e-parks.js)   // Sportplätze und Stadien (13d-sport.js)
   /* Hof-Tiere bewegen sich (Philipp 22.12.): nur Höfe im Bild, damit es nichts kostet */
   if(A&&A.farmAnimals)life.add({layer:'over',kind:'hoftiere',t:0,step(dt){this.t+=dt*(ANIM.reduced?0:1)},draw(g){for(const b of blds){if(b.t!=='F'||b.fu<2||b.cons||!hofUps(b).length)continue;

@@ -16,6 +16,7 @@ function roadInBox(e,Bx,lim){const c=Math.cos(Bx.rot),s=Math.sin(Bx.rot),hw=Bx.w
   return false}
 let fbSkipFields=false; // Felder weichen aus (fieldsFix), darum beim Ausbau von Sondergebäuden nicht als Hindernis zählen
 function fitsBox(Bx,self){
+  if(typeof feHit==='function'&&feHit(Bx))return false; // Festplatz (13h-feste.js)
   const mk=byId(G.market),core=mk&&hyp(mk.x-Bx.x,mk.y-Bx.y)<170,gap=core?0:2.5,r=hyp(Bx.w,Bx.d)/2;
   if(Bx.x<r+6||Bx.y<r+6||Bx.x>WW-r-6||Bx.y>HH-r-6)return false;
   const cs=corners(Bx);
