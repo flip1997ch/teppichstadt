@@ -96,7 +96,7 @@ function newMap(seed,size){
   const sameSide=(x,y)=>{for(let k=1;k<12;k++){const t=k/12;if(isWater(d.x+(x-d.x)*t,d.y+(y-d.y)*t))return false}return true};
   let placed=false;for(const [lo,hi,ss] of [[200,380,1],[170,460,1],[150,600,0]]){if(placed)break;
     for(let k=0;k<500;k++){const x=rnd(100,WW-100),y=rnd(100,HH-100),dd=hyp(x-d.x,y-d.y);if(dd<lo||dd>hi||(ss&&!sameSide(x,y))||!farmOk(x,y))continue;placeFarm(x,y);placed=true;money=Math.max(120,Math.ceil(dd*.18*1.5)+(ss?0:dd*.4|0)+20);break}}
-  if(G.land)delete G.land.gen;makeNoise();RNG=Math.random;resetDyn();dirty=netDirty=terrDirty=true;if(typeof SEASON!=='undefined')initLife();
+  if(G.land){landSeaOpen();landGen();delete G.land.gen}makeNoise();RNG=Math.random;resetDyn();dirty=netDirty=terrDirty=true;if(typeof SEASON!=='undefined')initLife();
   {const f=farms()[0]||d,cx=(f.x+d.x)/2,cy=(f.y+d.y)/2;cam.z=WW<=1280?zMin():1;cam.x=cx-VW/cam.z/2;cam.y=cy-VH/cam.z/2;camClamp();camR.z=-1}
 }
 function mkB(t,x,y){return{id:bid++,t,lv:1,x,y,a:0,col:ri(6),del:0,born:now,rt:RNG(),cargo:0,acc:null,g:.7,seed:RNG()*1e4|0}}

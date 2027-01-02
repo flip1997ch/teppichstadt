@@ -17,7 +17,14 @@ function lockedAt(x,y,m=0){const L=G&&G.land;if(!L||L.gen)return false;if(LR.L!=
 /* Nur für die Kartenerzeugung: liegt der Punkt (mit Rand m) im offenen Kern? */
 function inCore(x,y,m){const L=G&&G.land;return!L||(x>L.o[0]+m&&x<L.o[2]-m&&y>L.o[1]+m&&y<L.o[3]-m)}
 function landAt(x,y){const L=G&&G.land;if(!L||L.gen)return null;if(LR.L!==L||LR.n!==(L.n||0))landBuild();for(const r of LR.a)if(x>=r.x0&&x<r.x1&&y>=r.y0&&y<r.y1)return r.id;return null}
-const landCount=()=>G.land?Object.keys(G.land.b).length:0;
+const landCount=()=>G.land?(G.land.n||0):0;   // nur gekaufte Sektoren zählen für den Preis
+/* Sektoren, die fast nur aus Meer bestehen, sind von Anfang an offen (nichts zu kaufen, nichts zu bauen). Aufruf am Ende der Kartenerzeugung. */
+/* Schnittstelle für Gebiete (Berge, Wüste, Burg ...): Funktionen fn(id,rect) in LAND_HOOK.gen (bei der Kartenerzeugung, je Sektor, G.land.gen noch gesetzt,
+   dort darf man Bäume/Felsen/Gelände erzeugen) und LAND_HOOK.open (beim Aufdecken, G.land.b[id] schon gesetzt) einhängen. rect={id,x0,y0,x1,y1}. */
+const LAND_HOOK={gen:[],open:[]};
+function landRun(kind,id){const r=landRect(id);for(const fn of LAND_HOOK[kind])try{fn(id,r)}catch(e){console.error(e)}}
+function landGen(){for(const id in LAND_C)landRun('gen',id)}
+function landSeaOpen(){const L=G.land;if(!L||!G.sea)return;for(const id in LAND_C){const r=landRect(id);let n=0;for(let i=0;i<5;i++)for(let j=0;j<5;j++)if(seaD(r.x0+(r.x1-r.x0)*(i+.5)/5,r.y0+(r.y1-r.y0)*(j+.5)/5)>0)n++;if(n>=22)L.b[id]=1}}
 /* Grenzt der Sektor an offenes Land (Kern oder gekaufter Sektor)? */
 function landNear(id){const c=LAND_C[id];for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=c[0]+dx,y=c[1]+dy;if(x<0||y<0||x>2||y>2)continue;if(x===1&&y===1)return true;const o=Object.keys(LAND_C).find(k=>LAND_C[k][0]===x&&LAND_C[k][1]===y);if(o&&G.land.b[o])return true}return false}
 const landPrice=()=>LAND_PRICE[Math.min(landCount(),LAND_PRICE.length-1)],landNeed=()=>LAND_POP[Math.min(landCount(),LAND_POP.length-1)];
@@ -36,7 +43,7 @@ function landBuy(id){const L=G.land;if(!L||L.b[id])return false;
   if(!landNear(id)){snd('fehler');toast('Decke zuerst ein Nachbargebiet auf, das an dein Land grenzt.');return false}
   if(popTotal()<landNeed()){snd('fehler');toast(`Dieses Land gibt es ab ${landNeed()} Einwohnern.`);return false}
   const p=landPrice();if(money<p){snd('fehler');toast(`Es fehlen noch Fr. ${p-Math.floor(money)}.`);return false}
-  money-=p;L.b[id]=1;L.n=(L.n||0)+1;LANIM={id,t0:performance.now()/1000};snd('freischaltung');
+  money-=p;L.b[id]=1;L.n=(L.n||0)+1;LANIM={id,t0:performance.now()/1000};snd('freischaltung');landRun('open',id);
   toast(`${LAND_N[id]} ist aufgedeckt: ${landPeek(id)}.`);save();return true}
 /* ---------- Zeichnen ---------- */
 function feltPat(c){if(!LFP){const k=document.createElement('canvas');k.width=k.height=128;const g=k.getContext('2d');g.fillStyle='#b8ad96';g.fillRect(0,0,128,128);
