@@ -21,7 +21,7 @@ function isWater(x,y,m=0){
   for(const l of lakes){const dx=x-l.x,dy=y-l.y,u=dx*l.c+dy*l.s,v=-dx*l.s+dy*l.c;if((u/(l.rx+m))**2+(v/(l.ry+m))**2<1)return true}
   return false}
 const rockAt=(x,y)=>rocks.find(k=>hyp(k.x-x,k.y-y)<k.r+3),rockCost=k=>Math.round(20+k.r*4); // Steine gegen Geld entfernen (Philipp)
-function isRock(x,y,m=0){for(const k of rocks)if(hyp(k.x-x,k.y-y)<k.r+m)return true;return false}
+function isRock(x,y,m=0){if(lockedAt(x,y,m))return true;for(const k of rocks)if(hyp(k.x-x,k.y-y)<k.r+m)return true;return false}
 /* Fluss von Rand zu Rand mit Mäandern */
 function edgePt(side,t){return side===0?[t*WW,-50]:side===1?[WW+50,t*HH]:side===2?[t*WW,HH+50]:[-50,t*HH]}
 function genRiver(a,b,amp,w){const L=hyp(b[0]-a[0],b[1]-a[1]),n=Math.ceil(L/12),dx=(b[0]-a[0])/L,dy=(b[1]-a[1])/L,f1=rnd(.0045,.0075),f2=rnd(.014,.02),p1=rnd(0,6),p2=rnd(0,6),pts=[];
@@ -58,21 +58,22 @@ function genRelief(){
 }
 const SIZES={klein:[1280,832],mittel:[1920,1248],gross:[2560,1664]};
 function newMap(seed,size){
-  seed=seed>0?seed|0:1+(Math.random()*99998|0);RNG=mulberry(seed*2654435761);size=SIZES[size]?size:'mittel';sizeWorld(...SIZES[size]);const AF=WW*HH/(1280*832);
+  seed=seed>0?seed|0:1+(Math.random()*99998|0);RNG=mulberry(seed*2654435761);size=SIZES[size]?size:'mittel';const[CW,CH]=SIZES[size];sizeWorld(Math.round(CW*1.5),Math.round(CH*1.5));   // Welt 1,5-fach, gewählte Grösse liegt offen in der Mitte (03d-land.js)
+  const AF=WW*HH/(1280*832);
   nodes=[];edges=[];blds=[];trees=[];fields=[];rails=null;money=120;trips=0;cows=[];
-  G={fv:1,size,W:WW,H:HH,tempo:'ruhig',seed,dock:0,market:0,station:0,farmT:0,nextFarm:20,firstDel:false,res:{food:0,wood:0},short:{},eatT:EAT_RAMP};
+  G={fv:1,size,W:WW,H:HH,tempo:'ruhig',seed,dock:0,market:0,station:0,farmT:0,nextFarm:20,firstDel:false,res:{food:0,wood:0},short:{},eatT:EAT_RAMP,land:{o:[Math.round(CW/4),Math.round(CH/4),Math.round(CW/4)+CW,Math.round(CH/4)+CH],b:{},n:0,gen:1}};
   genWater();buildWater();genRelief();
   // Anlegestelle am Hauptfluss, nicht im See, mit Land dahinter
   let dock=null;
   // Start zentral: unter allen gültigen Stellen die nächste zur Kartenmitte nehmen
   for(let tr=0;tr<400;tr++){const t=rnd(.08,.92),s=t*river.cum[river.cum.length-1],p=at(river,river.cum,s);
-    if(p[0]<80||p[1]<80||p[0]>WW-80||p[1]>HH-80)continue;
+    if(p[0]<80||p[1]<80||p[0]>WW-80||p[1]>HH-80||!inCore(p[0],p[1],40))continue;
     if(lakes.some(l=>hyp(l.x-p[0],l.y-p[1])<l.rx+70))continue;
     for(const sd of RNG()<.5?[1,-1]:[-1,1]){const o=river.w/2+18,x=p[0]-p[3]*o*sd,y=p[1]+p[2]*o*sd,bx=p[0]-p[3]*(o+160)*sd,by=p[1]+p[2]*(o+160)*sd;
-      if(bx<60||by<60||bx>WW-60||by>HH-60||isWater(x,y,8)||isWater(bx,by,30)||isRock(x,y,30))continue;
+      if(bx<60||by<60||bx>WW-60||by>HH-60||!inCore(bx,by,30)||!inCore(x,y,30)||isWater(x,y,8)||isWater(bx,by,30)||isRock(x,y,30))continue;
       const dc=hyp(x-WW/2,y-HH/2);if(!dock||dc<dock.dc)dock={x,y,dc,a:Math.atan2(y-p[1],x-p[0])};break}}
   if(!dock){const Lr=river.cum[river.cum.length-1];for(let k=0;k<=40&&!dock;k++){const p=at(river,river.cum,Lr*(.1+.8*((k*.618)%1)));
-      if(p[0]<60||p[1]<60||p[0]>WW-60||p[1]>HH-60)continue;for(const sd of[1,-1]){const o=river.w/2+18,x=p[0]-p[3]*o*sd,y=p[1]+p[2]*o*sd;if(!isWater(x,y,8)){dock={x,y,a:Math.atan2(y-p[1],x-p[0])};break}}}}
+      if(p[0]<60||p[1]<60||p[0]>WW-60||p[1]>HH-60||!inCore(p[0],p[1],30))continue;for(const sd of[1,-1]){const o=river.w/2+18,x=p[0]-p[3]*o*sd,y=p[1]+p[2]*o*sd;if(!isWater(x,y,8)){dock={x,y,a:Math.atan2(y-p[1],x-p[0])};break}}}}
   if(!dock){lakes.length=0;G.lakes=[];const p=at(river,river.cum,river.cum[river.cum.length-1]/2);dock={x:p[0]-p[3]*(river.w/2+18),y:p[1]+p[2]*(river.w/2+18)};dock.a=Math.atan2(dock.y-p[1],dock.x-p[0])}
   const d=mkB('D',dock.x,dock.y);d.a=dock.a;blds.push(d);G.dock=d.id;
   rails=genRails(null);G.railV=rails?2:0;G.ms=[];
@@ -95,7 +96,7 @@ function newMap(seed,size){
   const sameSide=(x,y)=>{for(let k=1;k<12;k++){const t=k/12;if(isWater(d.x+(x-d.x)*t,d.y+(y-d.y)*t))return false}return true};
   let placed=false;for(const [lo,hi,ss] of [[200,380,1],[170,460,1],[150,600,0]]){if(placed)break;
     for(let k=0;k<500;k++){const x=rnd(100,WW-100),y=rnd(100,HH-100),dd=hyp(x-d.x,y-d.y);if(dd<lo||dd>hi||(ss&&!sameSide(x,y))||!farmOk(x,y))continue;placeFarm(x,y);placed=true;money=Math.max(120,Math.ceil(dd*.18*1.5)+(ss?0:dd*.4|0)+20);break}}
-  makeNoise();RNG=Math.random;resetDyn();dirty=netDirty=terrDirty=true;if(typeof SEASON!=='undefined')initLife();
+  if(G.land){landSeaOpen();landGen();delete G.land.gen}makeNoise();RNG=Math.random;resetDyn();dirty=netDirty=terrDirty=true;if(typeof SEASON!=='undefined')initLife();
   {const f=farms()[0]||d,cx=(f.x+d.x)/2,cy=(f.y+d.y)/2;cam.z=WW<=1280?zMin():1;cam.x=cx-VW/cam.z/2;cam.y=cy-VH/cam.z/2;camClamp();camR.z=-1}
 }
 function mkB(t,x,y){return{id:bid++,t,lv:1,x,y,a:0,col:ri(6),del:0,born:now,rt:RNG(),cargo:0,acc:null,g:.7,seed:RNG()*1e4|0}}
@@ -104,7 +105,7 @@ const SL=[0,1,3,4],artT=b=>b.sub&&A?SUBT[b.sub]:b.wh&&A&&A.waterHouse?'W'+b.wh:b
 const sz=b=>{if(b.t==='X')return[b.w||60,b.d||36];if(b.t==='F'&&b.fu&&A&&A.FARM_UP){const Q=b.fu>=2&&A.FARM_ADD?A.FARM_ADD:A.FARM_UP;return[Q.w,Q.h]}if(b.poly&&b.pw)return[b.pw,b.pd];if(A&&A.size)try{return A.size(artT(b),artL(b),b.seed)}catch(e){}return SIZE[b.t][Math.min(b.lv,SIZE[b.t].length)-1]};
 const rad=b=>{const [w,d]=sz(b);return hyp(w,d)/2*.85};
 function clearTrees(x,y,r){const n=trees.length;trees=trees.filter(t=>hyp(t.x-x,t.y-y)>r+t.r*.5);if(trees.length!==n)markR(x,y,r+20)}
-function farmOk(x,y){if(x<60||y<60||x>WW-60||y>HH-60||isWater(x,y,60)||isRock(x,y,70))return false;
+function farmOk(x,y){if(x<60||y<60||x>WW-60||y>HH-60||isWater(x,y,60)||isRock(x,y,70)||(G.land&&G.land.gen&&!inCore(x,y,60)))return false;
   for(const b of blds)if(hyp(b.x-x,b.y-y)<(b.t==='F'?280:140))return false;
   for(const f of fields)if(hyp(f.x-x,f.y-y)<Math.max(f.w,f.h)/2+150)return false;
   for(const e of edges)if(nearestOn(e.pts,e.cum,x,y).d<95)return false;

@@ -377,6 +377,7 @@ function render(){
   try{hafenLeben()}catch(e){}
   if(rails&&rails.xs&&A)for(const x of rails.xs)if(x.lv<3&&x.cl>.02)A.crossing(ctx,x.x,x.y,x.a,x.lv,{closed:x.cl,t:now});
   if(rails){drawTrain(ctx);try{boarding(ctx)}catch(e){}}
+  landDraw(ctx);   // Filzdecke über noch nicht gekauftem Land, vor der Nacht, damit sie mitdunkelt (03d-land.js)
   nightPass();
   msDraw();siteTags();taxDraw();hofDraw();boatDraw();mvDraw();
   if(life)try{life.draw(ctx,'air')}catch(e){}

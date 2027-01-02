@@ -57,7 +57,7 @@ function planStroke(raw,lv){
   if(!out.blocked)for(const b of blds)if(b.cons&&b.cons.ms&&!b.poly){const Bx=boxOf(b),cs=Math.cos(Bx.rot),sn=Math.sin(Bx.rot),mg=HW[lv]+2;
     if(pts.some(p=>{const dx=p[0]-Bx.x,dy=p[1]-Bx.y;return Math.abs(dx*cs+dy*sn)<Bx.w/2+mg&&Math.abs(-dx*sn+dy*cs)<Bx.d/2+mg})){out.blocked='Der Weg kann nicht über die Baustelle führen. Führe ihn daran vorbei.';break}}
   let run=0,maxRun=0;for(let k=1;k<pts.length;k++){if(isWater(pts[k][0],pts[k][1]))run+=c[k]-c[k-1];else run=0;maxRun=Math.max(maxRun,run)}
-  for(const p of pts)if(isRock(p[0],p[1],HW[lv]-1)){out.blocked='Hier liegen Felsen im Weg. Führe den Weg daran vorbei oder entferne sie mit Abreissen.';break}
+  for(const p of pts)if(isRock(p[0],p[1],HW[lv]-1)){out.blocked=lockedAt(p[0],p[1],HW[lv]-1)?'Dieses Land gehört dir noch nicht. Tippe auf den Filz, um es aufzudecken.':'Hier liegen Felsen im Weg. Führe den Weg daran vorbei oder entferne sie mit Abreissen.';break}
   if(maxRun>150)out.blocked='So lange Brücken gehen nicht. Überquere den Fluss auf kürzerem Weg.';
   out.houses=blds.filter(b=>'RCIBX'.includes(b.t)&&nearestOn(pts,c,b.x,b.y).d<HW[lv]+rad(b)*.6).length;
   return out;
@@ -157,7 +157,7 @@ function placeCtrl(x,y){
   if(nodes.some(q=>hyp(q.x-x,q.y-y)<26)||nearEdge(x,y,HW[3]+8)){snd('fehler');toast('Hier treffen nur zwei Wege zusammen. Kreisel und Ampel gehören auf eine Kreuzung oder auf freie Wiese.');return}
   if(x<80||y<80||x>WW-80||y>HH-80){snd('fehler');toast('Zu nah am Kartenrand für eine fertige Kreuzung.');return}
   if(isWater(x,y,24)){snd('fehler');toast('Eine Kreuzung im Wasser geht nicht. Setze sie ans Ufer.');return}
-  if(isRock(x,y,24)){snd('fehler');toast('Hier liegen Felsen. Setze die Kreuzung daneben.');return}
+  if(isRock(x,y,24)){snd('fehler');toast(lockedAt(x,y,24)?'Dieses Land gehört dir noch nicht.':'Hier liegen Felsen. Setze die Kreuzung daneben.');return}
   const lv=G.station?3:2,L=70,s1=[],s2=[];for(let t=-L;t<=L;t+=6){s1.push([x+t,y]);s2.push([x,y+t])}
   const p1=planStroke(s1,lv),p2=planStroke(s2,lv);
   if(!p1||!p2||p1.kind!=='new'||p2.kind!=='new'){snd('fehler');toast('Hier passt keine fertige Kreuzung hin.');return}
